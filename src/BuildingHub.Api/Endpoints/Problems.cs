@@ -102,6 +102,8 @@ internal static class Problems
         [ErrorCodes.ChargePreviewOutdated] = StatusCodes.Status409Conflict,
         [ErrorCodes.ChargePeriodAlreadyIssued] = StatusCodes.Status409Conflict,
         [ErrorCodes.RecurringChargeStopped] = StatusCodes.Status409Conflict,
+        [ErrorCodes.NoUsableCredit] = StatusCodes.Status409Conflict,
+        [ErrorCodes.CreditUsed] = StatusCodes.Status409Conflict,
         [ErrorCodes.PaymentClaimAlreadyReviewed] = StatusCodes.Status409Conflict,
         [ErrorCodes.PaymentClaimNotSender] = StatusCodes.Status403Forbidden,
         [ErrorCodes.IdempotencyKeyReused] = StatusCodes.Status422UnprocessableEntity,

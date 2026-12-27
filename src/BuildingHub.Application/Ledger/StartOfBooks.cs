@@ -5,6 +5,7 @@ using BuildingHub.Application.Access;
 using BuildingHub.Application.Audit;
 using BuildingHub.Application.Buildings;
 using BuildingHub.Application.Common;
+using BuildingHub.Application.Payments;
 using BuildingHub.Application.People;
 using BuildingHub.Application.Treasury;
 using BuildingHub.Contracts.Building;
@@ -36,6 +37,7 @@ public sealed class StartOfBooks(
     LedgerPostingService posting,
     TreasuryPosting treasury,
     BankAccounts bankAccounts,
+    TenureDebts debts,
     IUserAccounts users,
     Idempotency idempotency,
     TotpStepUp totp,
@@ -296,11 +298,12 @@ public sealed class StartOfBooks(
             opening.HeldIn(bank!.Id);
         }
 
-        var debts = await db.Obligations.Where(o => o.Kind == ObligationKind.Opening && !o.IsCancelled).ToListAsync(token);
-        var added = opening.CorrectDebts(debts, startDay, out var paid);
+        var owed = await db.Obligations.Where(o => o.Kind == ObligationKind.Opening && !o.IsCancelled).ToListAsync(token);
+        var added = opening.CorrectDebts(owed, startDay, out var paid);
         if (paid.Count > 0)
         {
-            return Result.Failure<bool>(await PaidErrorsAsync(paid, figures, token));
+            return Result.Failure<bool>(await SettledErrorsAsync(
+                [.. paid.Select(d => new OpeningFigureKey(OpeningFigureKind.Debt, d.Fund, d.TenureId))], LedgerErrors.OpeningDebtPaid, "figures.debts", figures, token));
         }
 
         db.Obligations.AddRange(added);
@@ -340,6 +343,12 @@ public sealed class StartOfBooks(
         if (await OverpaidManagerAsync(changed, figures, token) is { } overpaid)
         {
             return overpaid;
+        }
+
+        var overused = await OverusedCreditsAsync(changed, token);
+        if (overused.Count > 0)
+        {
+            return Result.Failure<bool>(await SettledErrorsAsync(overused, LedgerErrors.OpeningCreditUsed, "figures.credits", figures, token));
         }
 
         audit.Record("ledger.opening_balances_corrected", nameof(OpeningBalances), opening.Id, new
@@ -471,29 +480,45 @@ public sealed class StartOfBooks(
         return apartments.Count == 0 ? null : new DomainError(PeopleErrors.OutOfRange, "startDate") { Apartments = await NumbersAsync(apartments, token) };
     }
 
-    private async Task<List<DomainError>> PaidErrorsAsync(IReadOnlyList<Obligation> paid, List<OpeningFigureInput> figures, CancellationToken token)
+    /// <summary>Names the figures of tenures that would be below what was paid of a debt or used of a credit: by their place in
+    /// the request, and by apartment on <paramref name="list"/> when the request left them out.</summary>
+    private async Task<List<DomainError>> SettledErrorsAsync(
+        IReadOnlyList<OpeningFigureKey> settled, string code, string list, List<OpeningFigureInput> figures, CancellationToken token)
     {
         var errors = new List<DomainError>();
         var removed = new List<long>();
-        foreach (var debt in paid)
+        foreach (var key in settled)
         {
-            if (figures.Find(f => f.Key == new OpeningFigureKey(OpeningFigureKind.Debt, debt.Fund, debt.TenureId)) is { } figure)
+            if (figures.Find(f => f.Key == key) is { } figure)
             {
-                errors.Add(new DomainError(LedgerErrors.OpeningDebtPaid, $"figures.{figure.Field}.amount"));
+                errors.Add(new DomainError(code, $"figures.{figure.Field}.amount"));
             }
             else
             {
-                removed.Add(debt.TenureId);
+                removed.Add(key.TenureId!.Value);
             }
         }
 
         if (removed.Count > 0)
         {
             var apartments = await db.Tenures.AsNoTracking().Where(t => removed.Contains(t.Id)).Select(t => t.ApartmentId).ToListAsync(token);
-            errors.Add(new DomainError(LedgerErrors.OpeningDebtPaid, "figures.debts") { Apartments = await NumbersAsync(apartments, token) });
+            errors.Add(new DomainError(code, list) { Apartments = await NumbersAsync(apartments, token) });
         }
 
         return errors;
+    }
+
+    /// <summary>The changed credits of which more was used, paid back or transferred than there is now.</summary>
+    private async Task<List<OpeningFigureKey>> OverusedCreditsAsync(List<OpeningFigureKey> changed, CancellationToken token)
+    {
+        var credits = changed.Where(k => k.Kind == OpeningFigureKind.Credit).ToList();
+        if (credits.Count == 0)
+        {
+            return [];
+        }
+
+        var left = await debts.CreditsAsync([.. credits.Select(k => k.TenureId!.Value).Distinct()], token);
+        return credits.FindAll(k => left.TryGetValue(k.TenureId!.Value, out var funds) && funds.GetValueOrDefault(k.Fund).IsNegative);
     }
 
     /// <summary>A fund that paid a manager back cannot turn out to have owed them less than that.</summary>

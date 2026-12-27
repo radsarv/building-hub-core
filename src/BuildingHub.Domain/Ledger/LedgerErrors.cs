@@ -61,4 +61,7 @@ public static class LedgerErrors
 
     /// <summary>More of the opening debt was paid already (R-0032 FR-9).</summary>
     public const string OpeningDebtPaid = "ledger.opening_debt_paid";
+
+    /// <summary>More of the opening credit was used already (R-0032 FR-9).</summary>
+    public const string OpeningCreditUsed = "ledger.opening_credit_used";
 }

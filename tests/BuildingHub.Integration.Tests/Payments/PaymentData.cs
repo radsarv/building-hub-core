@@ -14,6 +14,7 @@ internal static class PaymentData
     public const string PaymentsPath = BuildingRoot + "/payments";
     public const string Debts = PaymentsPath + "/debts";
     public const string Claims = PaymentsPath + "/claims";
+    public const string Credit = PaymentsPath + "/credit";
     public const string Own = PaymentsPath + "/own";
 
     public static RecordPaymentRequest Transfer(long tenure, long amount, params PaymentSplit[]? split) =>

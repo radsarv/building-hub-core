@@ -2,6 +2,7 @@ using System.Net;
 using BuildingHub.Contracts.Building;
 using BuildingHub.Contracts.Charges;
 using BuildingHub.Contracts.Ledger;
+using BuildingHub.Contracts.Payments;
 using BuildingHub.Contracts.People;
 using BuildingHub.Contracts.Rules;
 using BuildingHub.Contracts.Treasury;
@@ -281,6 +282,34 @@ public sealed class OpeningBalancesTests(DatabaseFixture database) : IAsyncLifet
         await TakeBackAsync(_manager, payment);
         var after = await CorrectAsync(started, figures with { Debts = [new(home.Resident, 200)], OwedToManagers = [new(FundCode.ResidentOperating, 400)] });
         Assert.Equal((200L, 400L), (after.Debts[0].Amount, after.OwedToManagers[0].Amount));
+    }
+
+    [Fact]
+    public async Task An_opening_credit_is_not_corrected_below_what_was_used_of_it()
+    {
+        var home = await HomeAsync(_manager, "1");
+        var figures = new OpeningFigures([new(FundCode.ResidentOperating, 0, 1_000)], [new(home.Resident, 300)], [new(home.Resident, 500)], null);
+        await SaveAsync(figures);
+        var started = await ConfirmAsync();
+        await _manager.PostOkAsync<CreditUse>(Credit + "/apply", new ApplyCreditRequest(home.Resident), Guid.NewGuid());
+        var refund = await _manager.PostOkAsync<CreditUse>(Credit + "/refund", new RefundCreditRequest(home.Resident, Today, 100, MoneyAccountKind.CashBox), Guid.NewGuid());
+
+        await AssertFieldsAsync(await CorrectRawAsync(started, figures with { Credits = [new(home.Resident, 399)] }), "figures.credits[0].amount: ledger.opening_credit_used");
+        await AssertFieldsAsync(
+            await CorrectRawAsync(started, figures with { Credits = [new(home.Resident, 500, FundCode.Reserve)] }), "figures.credits: ledger.opening_credit_used");
+        using (var refused = await CorrectRawAsync(started, figures with { Credits = null }))
+        {
+            var error = (await ApiClient.AssertProblemAsync(refused, HttpStatusCode.BadRequest, "validation.invalid_request")).GetProperty("errors")[0];
+            Assert.Equal(("figures.credits", "ledger.opening_credit_used", "1"), (error.GetProperty("field").GetString(), error.GetProperty("code").GetString(), error.GetProperty("apartments")[0].GetString()));
+        }
+
+        // The debt was paid by credit, so it is not corrected below that either.
+        await AssertFieldsAsync(await CorrectRawAsync(started, figures with { Debts = [new(home.Resident, 299)] }), "figures.debts[0].amount: ledger.opening_debt_paid");
+
+        var after = await CorrectAsync(started, figures with { Credits = [new(home.Resident, 400)] });
+        Assert.Equal(0, (await AccountOfAsync(_manager, home.Resident)).Balance.Credit);
+        await _manager.PostOkAsync<CreditUse>($"{Credit}/refunds/{refund.Id}/reverse", new ReverseRecordRequest(Today, "Not made"), Guid.NewGuid());
+        Assert.Equal(300L, (await CorrectAsync(after, figures with { Credits = [new(home.Resident, 300)] })).Credits[0].Amount);
     }
 
     [Fact]

@@ -17,10 +17,12 @@ public sealed record JournalEntryDraft(DateOnly Date, JournalEntryKind Kind, str
     /// account may have been deactivated in between.</summary>
     public bool AllowsInactiveAccounts { get; init; }
 
-    /// <summary>Whether the kind says nothing by itself. A payment, a move of money between accounts, a reimbursement
-    /// and an opening balance may go without a description: their kind and lines say what happened.</summary>
+    /// <summary>Whether the kind says nothing by itself. A payment, a move of money between accounts, a reimbursement,
+    /// an opening balance, and credit used or paid back may go without a description: their kind and lines say what
+    /// happened.</summary>
     public bool NeedsDescription =>
-        Kind is not (JournalEntryKind.Payment or JournalEntryKind.CashDeposit or JournalEntryKind.AccountTransfer or JournalEntryKind.Reimbursement or JournalEntryKind.Opening);
+        Kind is not (JournalEntryKind.Payment or JournalEntryKind.CashDeposit or JournalEntryKind.AccountTransfer or JournalEntryKind.Reimbursement
+            or JournalEntryKind.Opening or JournalEntryKind.CreditApplication or JournalEntryKind.Refund);
 
     /// <summary>The entry that takes <paramref name="entry"/> back (R-0007 FR-3): the same lines, block included, with
     /// debit and credit swapped, and the reason as its description.</summary>

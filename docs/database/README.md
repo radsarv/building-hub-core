@@ -61,7 +61,7 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `Ledger.Account` | Code (unique per building), NameFa, NameEn, Type (the group: Asset, Liability, FundBalance, Income, OperationalExpense, CapitalExpense, ExceptionalExpense), IsSystem, IsActive |
 | `Ledger.Fund` | Code (Owner, ResidentOperating, Reserve, ShortfallCoverage; unique per building), NameFa, NameEn |
 | `Ledger.FiscalYear` | The first one starts on the go-live date (R-0032 FR-2). StartDate, EndDate (inclusive), Status (Open, Closed), ClosedAt and ClosedByUserId (while closed, `CK_FiscalYear_Closed`) |
-| `Ledger.JournalEntry` | FiscalYearId, Number, EntryDate, Kind (Charge, Payment, Expense, CashDeposit, OtherIncome, Reimbursement, FundTransfer, AccountTransfer, Adjusting, Reversal, YearClose, Opening), Description, SourceType and SourceId (the record behind it, `CK_JournalEntry_Source`), ReversesEntryId (set exactly for a reversal, unique, `CK_JournalEntry_Reverses`), PostedAt, PostedByUserId, ManagementTermId (the term open when posted). ImportBatchId and IsHistorical join with the historical import (M6) |
+| `Ledger.JournalEntry` | FiscalYearId, Number, EntryDate, Kind (Charge, Payment, Expense, CashDeposit, OtherIncome, Reimbursement, FundTransfer, AccountTransfer, Adjusting, Reversal, YearClose, Opening, CreditApplication, Refund, CreditTransfer), Description, SourceType and SourceId (the record behind it, `CK_JournalEntry_Source`), ReversesEntryId (set exactly for a reversal, unique, `CK_JournalEntry_Reverses`), PostedAt, PostedByUserId, ManagementTermId (the term open when posted). ImportBatchId and IsHistorical join with the historical import (M6) |
 | `Ledger.JournalLine` | JournalEntryId, AccountId, FundId, Debit, Credit (rials), TenureId, ManagementTermId (the sub-ledgers), BlockId (step 3.1), null for the whole building (ADR 0023). MoneyAccountId (step 3.3), set exactly on lines of the bank and the cash box (ADR 0024; checked by the `LedgerConsistency` job) |
 | `Ledger.OpeningBalances` (step 3.5a) | One per building: ConfirmedAt and ConfirmedByUserId once the books started, BankAccountId (the account that held the opening money; `CK_OpeningBalances_Confirmed`) |
 | `Ledger.OpeningFigure` (step 3.5a) | OpeningBalancesId, Kind (Bank, CashBox, Debt, Credit, OwedToManager), Fund, TenureId (debts and credits) or ManagementTermId (owed to a manager), Amount above zero, OwedSince (debts). `CK_OpeningFigure_Owner`; one figure of a kind per fund and tenure or term |
@@ -78,7 +78,11 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `Payments.ClaimReview` (step 4.2) | ClaimId (unique: a claim ends once), Action (Approved, Rejected, Withdrawn), ApprovedAmount (exactly for an approval), Reason, ByUserId, IsOwn, At; never changed (trigger) |
 | `Payments.Payment` (step 4.1) | TenureId, PaidOn (the real day), Method (BankTransfer, Card, Cash), ReceivedIn (Bank, CashBox; the bank account is on the journal line), Amount, CreditAmount and CreditFund (set together, `CK_Payment_Credit`), Reference, ReceiptFileId, JournalEntryId. A note is the entry's description; reversed when its entry is. ClaimId (step 4.2; unique, null for one the manager recorded): the claim it was approved from, which keeps the receipt |
 | `Payments.PaymentAllocation` (step 4.1) | PaymentId, ObligationId (unique per payment), Amount. Never changes; stays when the payment is reversed |
-| `Payments.CreditApplication`, `CreditTransfer`, `Refund`, `WriteOff` | amounts, tenures, journal entry |
+| `Payments.CreditApplication` (step 4.3) | TenureId, Date, JournalEntryId; its amount is the sum of its parts. Reversed when its entry is, like the next ones |
+| `Payments.CreditApplicationPart` (step 4.3) | ApplicationId, ObligationId, CreditFund (the fund that held the credit; unique together), Amount. Never changes |
+| `Payments.Refund` (step 4.3) | TenureId, Date, Fund (that held the credit), PaidFrom (Bank, CashBox), Amount, FileId, JournalEntryId. A note is the entry's description |
+| `Payments.CreditTransfer` (step 4.3) | FromTenureId, ToTenureId (`CK_CreditTransfer_Tenures`: not the same), Date, FromFund, ToFund, Amount, JournalEntryId. The reason is the entry's description |
+| `Payments.WriteOff` | amounts, tenure, journal entry |
 | `Treasury.Bank` (central, step 3.3) | NameFa, NameEn, MaxReserve (1,000,000); 29 seeded by the migration from the central bank's list (https://www.cbi.ir/BanksInstitutions/BankInstitute.aspx). Formats join in M8 |
 | `Treasury.MoneyAccount` (step 3.3) | Kind (Bank, CashBox), BankId, BranchName, BranchCode, HolderNames, Reserve, OpeningBankBalance and OpeningPersonalBalance (R-0029 FR-6), ActiveFrom, ActiveTo; the cash box has none of the bank's details |
 | `Treasury.MoneyAccountNumber` (step 3.3) | MoneyAccountId, Kind (Account, Iban, Card; one of each), Value (the normalised number) |
@@ -132,6 +136,7 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | Paid ≤ amount | `CHECK ("PaidAmount" BETWEEN 0 AND "Amount")`; a cancelled debt has nothing paid (`CK_Obligation_Cancelled`) |
 | Issued shares never change | Trigger `TR_ChargeLineShare_NoChange` against update and delete, on PostgreSQL also truncate (R-0008 FR-8) |
 | What a payment paid never changes | Trigger `TR_PaymentAllocation_NoChange`, likewise (R-0010 FR-8) |
+| What credit paid never changes | Trigger `TR_CreditApplicationPart_NoChange`, likewise (R-0011 FR-3). That credit agrees with the payments and uses behind it, and is not below zero, is checked by the `LedgerConsistency` job |
 | A claim ends once and becomes one payment | Unique `IX_ClaimReview_ClaimId` and `IX_Payment_ClaimId`; trigger `TR_ClaimReview_NoChange` keeps the review as it was (R-0010 FR-6, AC-4). That an approved claim has its payment with the approved amount is checked by the `LedgerConsistency` job |
 | Credit ≤ payment | `CK_Payment_Credit`; that allocations and credit are the whole payment, and that paid amounts and credit agree with them, is checked by the `LedgerConsistency` job |
 | Bank transaction dedupe | `UNIQUE ("MoneyAccountId", "DedupeHash")` |
@@ -142,7 +147,7 @@ With one database user, these triggers are the main protection against direct ta
 
 - `JournalLine ("TenantId", "AccountId", "FundId") INCLUDE ("Debit", "Credit", "JournalEntryId")`, `JournalLine ("TenantId", "TenureId")`, `JournalEntry ("TenantId", "EntryDate")`
 - `Obligation ("TenantId", "TenureId")`, `Obligation ("TenantId", "DueDate")`, `Obligation ("TenantId", "ChargeLineId", "TenureId", "Kind")` unique; one opening debt in force per tenure and fund (`IX_Obligation_Opening`)
-- `Payment ("TenantId", "TenureId")`, `Payment ("TenantId", "PaidOn")`, `PaymentAllocation ("TenantId", "PaymentId", "ObligationId")` unique, `PaymentAllocation ("TenantId", "ObligationId")`
+- `Payment ("TenantId", "TenureId")`, `Payment ("TenantId", "PaidOn")`, `PaymentAllocation ("TenantId", "PaymentId", "ObligationId")` unique, `PaymentAllocation ("TenantId", "ObligationId")`, `CreditApplicationPart ("TenantId", "ObligationId")`, and `("TenantId", "TenureId")` on `CreditApplication`, `Refund` and both sides of `CreditTransfer`
 - `PaymentClaim ("TenantId", "Status")`, `BankTransaction ("Status", "TransactionDate")`
 - `AuditEvent ("EntityType", "EntityId")`, `AuditEvent ("OccurredAt")`
 - `Tenure ("ApartmentId", "Kind", "FromDate")`

@@ -84,6 +84,18 @@ public sealed class Tenure : TrackedEntity, ITenantOwned
         return other.ApartmentId == ApartmentId && other.Kind == Kind && DatedPeriod.Overlaps(FromDate, ToDate, other.FromDate, other.ToDate);
     }
 
+    /// <summary>The co-owners, or the contact of a residency when there is one.</summary>
+    public IReadOnlyList<long> PeopleIds() =>
+        Kind == TenureKind.Ownership ? [.. _coOwners.Select(c => c.PartyId)] : ContactPartyId is { } contact ? [contact] : [];
+
+    /// <summary>Whether both tenures are of exactly the same known people, whatever their shares (R-0011 FR-5).</summary>
+    public bool HasSamePeople(Tenure other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        var people = PeopleIds();
+        return people.Count > 0 && people.ToHashSet().SetEquals(other.PeopleIds());
+    }
+
     /// <summary>The person an owner-occupied apartment's residency names: the co-owner with the largest share, the
     /// first one listed on a tie.</summary>
     public long? MainOwnerId() => _coOwners.OrderByDescending(c => c.SharePercent).FirstOrDefault()?.PartyId;

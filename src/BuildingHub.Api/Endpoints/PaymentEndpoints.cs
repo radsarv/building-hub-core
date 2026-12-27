@@ -10,7 +10,7 @@ namespace BuildingHub.Api.Endpoints;
 
 /// <summary>Payments of owners and residents and what they owe (R-0011, R-0010 FR-4 and FR-8), under
 /// <c>/buildings/{route}/payments</c>. The active manager records and reverses payments with an <c>Idempotency-Key</c> header
-/// (ADR 0010); the auditor and the administrator read. Claims (R-0010) are under <c>claims</c> for the same people, and what
+/// (ADR 0010); the auditor and the administrator read. What is done with credit is under <c>credit</c>. Claims (R-0010) are under <c>claims</c> for the same people, and what
 /// owners and residents see and send themselves is under <c>own</c>.</summary>
 internal static class PaymentEndpoints
 {
@@ -67,9 +67,53 @@ internal static class PaymentEndpoints
         payments.MapGet("/debts/{tenureId:long}", async (long tenureId, TenureDebts service, CancellationToken cancellationToken) =>
                 Problems.From(await service.GetAsync(tenureId, cancellationToken)))
             .Reads<PayerAccount>("GetPayerAccount");
+        payments.MapGet("/debts/{tenureId:long}/credit", async (long tenureId, TenureCredits service, CancellationToken cancellationToken) =>
+                Problems.From(await service.HistoryAsync(tenureId, cancellationToken)))
+            .Reads<CreditHistory>("GetCreditHistory");
+        payments.MapGet("/debts/{tenureId:long}/transfer-targets", async (long tenureId, TenureCredits service, CancellationToken cancellationToken) =>
+                Problems.From(await service.TransferTargetsAsync(tenureId, cancellationToken)))
+            .Reads<IReadOnlyList<PayerBalance>>("ListCreditTransferTargets");
+        MapCredit(payments.MapGroup("/credit"));
         MapClaims(payments.MapGroup("/claims"));
         MapOwn(payments.MapGroup("/own"));
         return building;
+    }
+
+    private static void MapCredit(RouteGroupBuilder credit)
+    {
+        credit.MapGet("/usable", async (long? tenureId, long? amount, TenureCredits service, CancellationToken cancellationToken) =>
+                Problems.From(await service.UsableAsync(tenureId, amount, cancellationToken)))
+            .RequirePolicy(Policies.ManagementRead)
+            .WithName("ListUsableCredit")
+            .Produces<IReadOnlyList<UsableCredit>>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+        credit.MapPost("/apply", (
+                ApplyCreditRequest request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, TenureCredits service, CancellationToken cancellationToken) =>
+                WithKeyAsync(idempotencyKey, key => service.ApplyAsync(request, key, cancellationToken)))
+            .Posts<CreditUse>("ApplyCredit");
+        credit.MapPost("/apply-all", (
+                [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, TenureCredits service, CancellationToken cancellationToken) =>
+                WithKeyAsync(idempotencyKey, key => service.ApplyAllAsync(key, cancellationToken)))
+            .Posts<IReadOnlyList<CreditUse>>("ApplyAllCredit");
+        credit.MapPost("/refund", (
+                RefundCreditRequest request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, TenureCredits service, CancellationToken cancellationToken) =>
+                WithKeyAsync(idempotencyKey, key => service.RefundAsync(request, key, cancellationToken)))
+            .Posts<CreditUse>("RefundCredit");
+        credit.MapPost("/transfer", (
+                TransferCreditRequest request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, TenureCredits service, CancellationToken cancellationToken) =>
+                WithKeyAsync(idempotencyKey, key => service.TransferAsync(request, key, cancellationToken)))
+            .Posts<CreditUse>("TransferCredit");
+        foreach (var (path, kind) in new[] { ("applications", CreditUseKind.Application), ("refunds", CreditUseKind.Refund), ("transfers", CreditUseKind.Transfer) })
+        {
+            credit.MapGet($"/{path}/{{id:long}}", async (long id, TenureCredits service, CancellationToken cancellationToken) =>
+                    Problems.From(await service.GetAsync(kind, id, cancellationToken)))
+                .Reads<CreditUse>($"GetCredit{kind}");
+            credit.MapPost($"/{path}/{{id:long}}/reverse", (
+                    long id, ReverseRecordRequest request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, TenureCredits service, CancellationToken cancellationToken) =>
+                    WithKeyAsync(idempotencyKey, key => service.ReverseAsync(kind, id, request, key, cancellationToken)))
+                .Posts<CreditUse>($"ReverseCredit{kind}");
+        }
     }
 
     private static void MapClaims(RouteGroupBuilder claims)

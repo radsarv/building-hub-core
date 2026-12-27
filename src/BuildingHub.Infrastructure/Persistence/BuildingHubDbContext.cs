@@ -165,6 +165,14 @@ public sealed class BuildingHubDbContext(
 
     public DbSet<Domain.Payments.PaymentAllocation> PaymentAllocations => Set<Domain.Payments.PaymentAllocation>();
 
+    public DbSet<Domain.Payments.CreditApplication> CreditApplications => Set<Domain.Payments.CreditApplication>();
+
+    public DbSet<Domain.Payments.CreditApplicationPart> CreditApplicationParts => Set<Domain.Payments.CreditApplicationPart>();
+
+    public DbSet<Domain.Payments.Refund> Refunds => Set<Domain.Payments.Refund>();
+
+    public DbSet<Domain.Payments.CreditTransfer> CreditTransfers => Set<Domain.Payments.CreditTransfer>();
+
     public DbSet<Domain.Payments.PaymentClaim> PaymentClaims => Set<Domain.Payments.PaymentClaim>();
 
     public DbSet<Domain.Payments.ClaimReview> ClaimReviews => Set<Domain.Payments.ClaimReview>();
@@ -399,6 +407,7 @@ public sealed class BuildingHubDbContext(
         });
         builder.Entity<Domain.Charges.ChargeLineShare>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.ChargeLineShareNoChangeTrigger));
         builder.Entity<Domain.Payments.PaymentAllocation>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.PaymentAllocationNoChangeTrigger));
+        builder.Entity<Domain.Payments.CreditApplicationPart>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.CreditApplicationPartNoChangeTrigger));
         builder.Entity<Domain.Payments.ClaimReview>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.ClaimReviewNoChangeTrigger));
         SqlServerIndexBuilderExtensions.IncludeProperties(
             JournalLineConfiguration.BalanceIndex(builder.Entity<JournalLine>()), nameof(JournalLine.DebitRials), nameof(JournalLine.CreditRials), nameof(JournalLine.JournalEntryId));

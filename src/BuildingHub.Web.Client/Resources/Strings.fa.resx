@@ -178,14 +178,19 @@
   <data name="Error.charges.expense_reversed" xml:space="preserve"><value>هزینه‌ای که این سطر جبران می‌کند برگشت خورده است.</value></data>
   <data name="Error.charges.batch_issued" xml:space="preserve"><value>این شارژ صادر شده و دیگر تغییر نمی‌کند. آن را برگردانید و پیش‌نویس تازه‌ای بسازید.</value></data>
   <data name="Error.charges.batch_not_issued" xml:space="preserve"><value>این شارژ صادر نشده است و چیزی برای برگرداندن ندارد.</value></data>
-  <data name="Error.charges.batch_has_payments" xml:space="preserve"><value>این شارژ پرداخت دارد. نخست پرداخت‌ها را برگردانید و سپس شارژ را.</value></data>
+  <data name="Error.charges.batch_has_payments" xml:space="preserve"><value>بخشی از این شارژ پرداخت شده است. نخست پرداخت‌ها را برگردانید و پیش‌پرداخت به‌کاررفته را پس بگیرید و سپس شارژ را برگردانید.</value></data>
   <data name="Error.charges.preview_outdated" xml:space="preserve"><value>پس از پیش‌نمایش چیزی تغییر کرده و سهم‌ها دیگر همان نیست. پیش‌نمایش تازه را ببینید و سپس صادر کنید.</value></data>
   <data name="Error.charges.period_already_issued" xml:space="preserve"><value>این شارژ تکراری پیش‌تر برای این دوره صادر شده است. برای صدور دوباره، نخست آن شارژ را برگردانید.</value></data>
   <data name="Error.charges.recurring_stopped" xml:space="preserve"><value>این شارژ تکراری متوقف است. نخست آن را ادامه دهید.</value></data>
   <data name="Error.payments.claim_already_reviewed" xml:space="preserve"><value>این پرداخت پیش‌تر تأیید، رد یا پس گرفته شده است.</value></data>
   <data name="Error.payments.claim_not_sender" xml:space="preserve"><value>فقط کسی که این پرداخت را فرستاده می‌تواند آن را پس بگیرد.</value></data>
-  <data name="Field.payments.more_than_open" xml:space="preserve"><value>بیش از ماندهٔ این بدهی است.</value></data>
+  <data name="Field.payments.more_than_open" xml:space="preserve"><value>بیش از ماندهٔ بدهی است.</value></data>
   <data name="Field.payments.split_exceeds_amount" xml:space="preserve"><value>جمع بخش‌ها بیش از مبلغ پرداخت است.</value></data>
+  <data name="Error.payments.no_usable_credit" xml:space="preserve"><value>پیش‌پرداختی به کار نمی‌آید: یا پیش‌پرداختی نیست، یا بدهی بازی نیست، یا صندوق آن برای بدهی صندوق دیگر پول کافی ندارد.</value></data>
+  <data name="Error.payments.credit_used" xml:space="preserve"><value>پیش‌پرداختی که از اینجا آمده به کار رفته است. نخست آن کاربردها را پس بگیرید.</value></data>
+  <data name="Field.payments.refund_exceeds_credit" xml:space="preserve"><value>بیش از پیش‌پرداخت است.</value></data>
+  <data name="Field.payments.more_than_credit" xml:space="preserve"><value>بیش از پیش‌پرداخت است.</value></data>
+  <data name="Field.payments.other_people" xml:space="preserve"><value>پیش‌پرداخت فقط به واحدی از همین شخص یا همین شریکان می‌رود.</value></data>
   <data name="Field.charges.category_name_taken" xml:space="preserve"><value>دستهٔ هزینهٔ دیگری همین نام را دارد.</value></data>
   <data name="Field.charges.category_not_offered" xml:space="preserve"><value>این دسته برای هزینه به کار نمی‌رود.</value></data>
   <data name="MergeTotpHint" xml:space="preserve"><value>لازم است، چون یکی کردن می‌تواند حساب مقصد پرداخت‌های ساختمان را عوض کند.</value></data>
@@ -706,6 +711,7 @@
   <data name="Error.ledger.opening_bank_differs" xml:space="preserve"><value>پول صندوق‌ها در بانک با سهم ساختمان از حساب بانکی برابر نیست.</value></data>
   <data name="Error.ledger.opening_balances_changed" xml:space="preserve"><value>مانده‌های آغازین پس از نمایش تغییر کرده است. دوباره آن‌ها را ببینید و سپس ادامه دهید.</value></data>
   <data name="Field.ledger.opening_debt_paid" xml:space="preserve"><value>از این بدهی آغازین بیش از این مبلغ پرداخت شده است.</value></data>
+  <data name="Field.ledger.opening_credit_used" xml:space="preserve"><value>از این پیش‌پرداخت آغازین بیش از این مبلغ به کار رفته است.</value></data>
   <data name="Error.idempotency.key_required" xml:space="preserve"><value>درخواست کامل نبود. صفحه را دوباره بار کنید و دوباره تلاش کنید.</value></data>
   <data name="Error.idempotency.key_reused" xml:space="preserve"><value>این درخواست پیش‌تر با اطلاعات دیگری فرستاده شده است. صفحه را دوباره بار کنید و دوباره تلاش کنید.</value></data>
   <data name="Field.access.totp_invalid" xml:space="preserve"><value>کد نادرست است یا زمانش گذشته است. کد کنونی برنامه را بنویسید.</value></data>
@@ -1166,6 +1172,9 @@
   <data name="EntryKind.Reimbursement" xml:space="preserve"><value>بازپرداخت به مدیر</value></data>
   <data name="EntryKind.FundTransfer" xml:space="preserve"><value>جابه‌جایی بین صندوق‌ها</value></data>
   <data name="EntryKind.AccountTransfer" xml:space="preserve"><value>انتقال به حساب بانکی جدید</value></data>
+  <data name="EntryKind.CreditApplication" xml:space="preserve"><value>به کار بردن پیش‌پرداخت</value></data>
+  <data name="EntryKind.Refund" xml:space="preserve"><value>پس دادن پیش‌پرداخت</value></data>
+  <data name="EntryKind.CreditTransfer" xml:space="preserve"><value>انتقال پیش‌پرداخت</value></data>
   <data name="EntryKind.Opening" xml:space="preserve"><value>ماندهٔ آغازین</value></data>
   <data name="Reversed" xml:space="preserve"><value>برگشت خورده</value></data>
   <data name="JournalSearchHint" xml:space="preserve"><value>شماره یا شرح</value></data>

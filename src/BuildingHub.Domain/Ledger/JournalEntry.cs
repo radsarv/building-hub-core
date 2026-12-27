@@ -33,6 +33,15 @@ public enum JournalEntryKind
 
     /// <summary>What a fund had and owed on the start day of the books (R-0032 FR-5).</summary>
     Opening,
+
+    /// <summary>Uses a tenure's credit for its debts (R-0011 FR-3).</summary>
+    CreditApplication,
+
+    /// <summary>Pays credit back (R-0011 FR-4).</summary>
+    Refund,
+
+    /// <summary>Moves credit to another tenure of the same people (R-0011 FR-5).</summary>
+    CreditTransfer,
 }
 
 /// <summary>A posted journal entry (<c>Ledger.JournalEntry</c>, R-0007 FR-3, FR-4). It never changes and is never

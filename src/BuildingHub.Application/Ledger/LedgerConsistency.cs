@@ -79,10 +79,12 @@ public sealed class LedgerConsistency(IAppDb db)
             .ToListAsync(cancellationToken);
         Add("debts_differ", nameof(Tenure), Differing(owed, debts));
 
-        // What is paid of a debt is what the payments in force paid of it (R-0010 FR-5, FR-8).
+        // What is paid of a debt is what the payments and the credit in force paid of it (R-0010 FR-5, FR-8, R-0011 FR-3).
         var inForce = db.Payments.AsNoTracking().Where(p => !db.JournalEntries.Any(r => r.ReversesEntryId == p.JournalEntryId));
+        var used = db.CreditApplications.AsNoTracking().Where(u => !db.JournalEntries.Any(r => r.ReversesEntryId == u.JournalEntryId));
         Add("paid_differs", nameof(Obligation), await db.Obligations.AsNoTracking()
-            .Where(o => o.PaidRials != db.PaymentAllocations.Where(a => a.ObligationId == o.Id && inForce.Any(p => p.Id == a.PaymentId)).Sum(a => a.AmountRials))
+            .Where(o => o.PaidRials != db.PaymentAllocations.Where(a => a.ObligationId == o.Id && inForce.Any(p => p.Id == a.PaymentId)).Sum(a => a.AmountRials)
+                + db.CreditApplicationParts.Where(c => c.ObligationId == o.Id && used.Any(u => u.Id == c.ApplicationId)).Sum(c => c.AmountRials))
             .Select(o => o.Id).ToListAsync(cancellationToken));
 
         // Every rial of a payment settled a debt or became credit, and its entry has the same amount (R-0011).
@@ -97,7 +99,8 @@ public sealed class LedgerConsistency(IAppDb db)
                 p.ClaimId == c.Id && p.TenureId == c.TenureId && db.ClaimReviews.Any(r => r.ClaimId == c.Id && r.ApprovedRials == p.AmountRials)))
             .Select(c => c.Id).ToListAsync(cancellationToken));
 
-        // The advances of a tenure are its opening credit and what payments left over, fund by fund (R-0011 FR-2).
+        // The advances of a tenure are its opening credit and what payments left over, less what was used, paid back and
+        // transferred, fund by fund, and never below zero (R-0011 FR-2 to FR-5).
         var advances = await ByTenureAsync(ChartOfAccounts.AdvancesFromResidents, ChartOfAccounts.AdvancesFromOwners);
         var opening = await db.OpeningBalances.AsNoTracking().Where(o => o.ConfirmedAt != null)
             .SelectMany(o => o.Figures).Where(f => f.Kind == OpeningFigureKind.Credit)
@@ -107,7 +110,18 @@ public sealed class LedgerConsistency(IAppDb db)
             .GroupBy(p => new { p.TenureId, p.CreditFund })
             .Select(g => new TenureSum(g.Key.TenureId, g.Key.CreditFund!.Value, -g.Sum(p => p.CreditRials)))
             .ToListAsync(cancellationToken);
-        Add("credit_differs", nameof(Tenure), Differing(advances, [.. opening, .. left]));
+        var applied = await used.SelectMany(u => u.Parts, (u, p) => new { u.TenureId, p.CreditFund, p.AmountRials })
+            .GroupBy(p => new { p.TenureId, p.CreditFund })
+            .Select(g => new TenureSum(g.Key.TenureId, g.Key.CreditFund, g.Sum(p => p.AmountRials)))
+            .ToListAsync(cancellationToken);
+        var refunded = await db.Refunds.AsNoTracking().Where(f => !db.JournalEntries.Any(r => r.ReversesEntryId == f.JournalEntryId))
+            .GroupBy(f => new { f.TenureId, f.Fund })
+            .Select(g => new TenureSum(g.Key.TenureId, g.Key.Fund, g.Sum(f => f.AmountRials)))
+            .ToListAsync(cancellationToken);
+        var transfers = await db.CreditTransfers.AsNoTracking().Where(t => !db.JournalEntries.Any(r => r.ReversesEntryId == t.JournalEntryId)).ToListAsync(cancellationToken);
+        var moved = transfers.SelectMany(t => new[] { new TenureSum(t.FromTenureId, t.FromFund, t.AmountRials), new TenureSum(t.ToTenureId, t.ToFund, -t.AmountRials) });
+        Add("credit_differs", nameof(Tenure), Differing(advances, [.. opening, .. left, .. applied, .. refunded, .. moved]));
+        Add("credit_below_zero", nameof(Tenure), advances.Where(a => a.Net > 0).Select(a => a.TenureId ?? 0).Distinct());
         return findings;
 
         void Add(string rule, string type, IEnumerable<long> ids) => findings.AddRange(ids.Select(id => new LedgerFinding(rule, type, id)));

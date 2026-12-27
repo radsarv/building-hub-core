@@ -133,3 +133,84 @@ internal sealed class ClaimReviewConfiguration : IEntityTypeConfiguration<ClaimR
         // Reviews never change: the migration adds TR_ClaimReview_NoChange.
     }
 }
+
+internal sealed class CreditApplicationConfiguration : IEntityTypeConfiguration<CreditApplication>
+{
+    public void Configure(EntityTypeBuilder<CreditApplication> entity)
+    {
+        entity.ToTable("CreditApplication", "Payments");
+        entity.MapTenantOwned();
+        entity.MapRecord(a => new { a.TenantId, a.JournalEntryId });
+        entity.Ignore(a => a.Amount);
+        entity.HasOne<Tenure>().WithMany()
+            .HasForeignKey(a => new { a.TenantId, a.TenureId }).HasPrincipalKey(t => new { t.TenantId, t.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasMany(a => a.Parts).WithOne()
+            .HasForeignKey(p => new { p.TenantId, p.ApplicationId }).HasPrincipalKey(a => new { a.TenantId, a.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.Navigation(a => a.Parts).HasField("_parts");
+        entity.HasIndex(a => new { a.TenantId, a.TenureId });
+    }
+}
+
+internal sealed class CreditApplicationPartConfiguration : IEntityTypeConfiguration<CreditApplicationPart>
+{
+    public void Configure(EntityTypeBuilder<CreditApplicationPart> entity)
+    {
+        entity.ToTable("CreditApplicationPart", "Payments");
+        entity.MapTenantOwned();
+        entity.MapEnumAsText(p => p.CreditFund, nameof(CreditApplicationPart.CreditFund));
+        entity.Property(p => p.AmountRials).HasColumnName("Amount");
+        entity.Ignore(p => p.Amount);
+        entity.HasOne<Obligation>().WithMany()
+            .HasForeignKey(p => new { p.TenantId, p.ObligationId }).HasPrincipalKey(o => new { o.TenantId, o.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasIndex(p => new { p.TenantId, p.ApplicationId, p.ObligationId, p.CreditFund }).IsUnique().HasDatabaseName("IX_CreditApplicationPart_Obligation");
+        entity.HasIndex(p => new { p.TenantId, p.ObligationId });
+        entity.ToTable(t => t.HasCheckConstraint("CK_CreditApplicationPart_Amount", "\"Amount\" > 0"));
+
+        // Parts never change: the migration adds TR_CreditApplicationPart_NoChange.
+    }
+}
+
+internal sealed class RefundConfiguration : IEntityTypeConfiguration<Refund>
+{
+    public void Configure(EntityTypeBuilder<Refund> entity)
+    {
+        entity.ToTable("Refund", "Payments");
+        entity.MapTenantOwned();
+        entity.MapRecord(r => new { r.TenantId, r.JournalEntryId });
+        entity.MapEnumAsText(r => r.Fund, nameof(Refund.Fund));
+        entity.MapEnumAsText(r => r.PaidFrom, nameof(Refund.PaidFrom));
+        entity.Property(r => r.AmountRials).HasColumnName("Amount");
+        entity.Ignore(r => r.Amount);
+        entity.HasOne<Tenure>().WithMany()
+            .HasForeignKey(r => new { r.TenantId, r.TenureId }).HasPrincipalKey(t => new { t.TenantId, t.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne<StoredFile>().WithMany().HasForeignKey(r => r.FileId).OnDelete(DeleteBehavior.Restrict);
+        entity.HasIndex(r => r.FileId).IsUnique();
+        entity.HasIndex(r => new { r.TenantId, r.TenureId });
+        entity.ToTable(t => t.HasCheckConstraint("CK_Refund_Amount", "\"Amount\" > 0"));
+    }
+}
+
+internal sealed class CreditTransferConfiguration : IEntityTypeConfiguration<CreditTransfer>
+{
+    public void Configure(EntityTypeBuilder<CreditTransfer> entity)
+    {
+        entity.ToTable("CreditTransfer", "Payments");
+        entity.MapTenantOwned();
+        entity.MapRecord(t => new { t.TenantId, t.JournalEntryId });
+        entity.MapEnumAsText(t => t.FromFund, nameof(CreditTransfer.FromFund));
+        entity.MapEnumAsText(t => t.ToFund, nameof(CreditTransfer.ToFund));
+        entity.Property(t => t.AmountRials).HasColumnName("Amount");
+        entity.Ignore(t => t.Amount);
+        entity.HasOne<Tenure>().WithMany()
+            .HasForeignKey(t => new { t.TenantId, t.FromTenureId }).HasPrincipalKey(t => new { t.TenantId, t.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne<Tenure>().WithMany()
+            .HasForeignKey(t => new { t.TenantId, t.ToTenureId }).HasPrincipalKey(t => new { t.TenantId, t.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasIndex(t => new { t.TenantId, t.FromTenureId });
+        entity.HasIndex(t => new { t.TenantId, t.ToTenureId });
+        entity.ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_CreditTransfer_Amount", "\"Amount\" > 0");
+            t.HasCheckConstraint("CK_CreditTransfer_Tenures", "\"FromTenureId\" <> \"ToTenureId\"");
+        });
+    }
+}
