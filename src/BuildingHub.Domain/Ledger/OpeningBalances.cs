@@ -161,10 +161,8 @@ public sealed class OpeningBalances : TrackedEntity, ITenantOwned
         {
             OpeningFigureKind.Bank => JournalLineDraft.Debit(ChartOfAccounts.Bank, fund, f.Amount),
             OpeningFigureKind.CashBox => JournalLineDraft.Debit(ChartOfAccounts.CashBox, fund, f.Amount),
-            OpeningFigureKind.Debt => JournalLineDraft.Debit(
-                IsOwner(f) ? ChartOfAccounts.ReceivableFromOwners : ChartOfAccounts.ReceivableFromResidents, fund, f.Amount, f.TenureId),
-            OpeningFigureKind.Credit => JournalLineDraft.Credit(
-                IsOwner(f) ? ChartOfAccounts.AdvancesFromOwners : ChartOfAccounts.AdvancesFromResidents, fund, f.Amount, f.TenureId),
+            OpeningFigureKind.Debt => JournalLineDraft.Debit(ChartOfAccounts.ReceivableFrom(KindOf(f)), fund, f.Amount, f.TenureId),
+            OpeningFigureKind.Credit => JournalLineDraft.Credit(ChartOfAccounts.AdvancesFrom(KindOf(f)), fund, f.Amount, f.TenureId),
             _ => JournalLineDraft.Credit(ChartOfAccounts.PayableToManager, fund, f.Amount, managementTermId: f.ManagementTermId),
         }).ToList();
         if (!sheet.Balance.IsZero)
@@ -176,7 +174,7 @@ public sealed class OpeningBalances : TrackedEntity, ITenantOwned
 
         return new JournalEntryDraft(startDay, JournalEntryKind.Opening, description, lines) { Source = new JournalSource(nameof(OpeningBalances), Id) };
 
-        bool IsOwner(OpeningFigure figure) => kinds[figure.TenureId!.Value] == TenureKind.Ownership;
+        TenureKind KindOf(OpeningFigure figure) => kinds[figure.TenureId!.Value];
     }
 
     /// <summary>The debts to make when the figures are confirmed.</summary>

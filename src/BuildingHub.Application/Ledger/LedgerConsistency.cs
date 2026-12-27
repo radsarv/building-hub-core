@@ -1,5 +1,7 @@
 using BuildingHub.Application.Common;
+using BuildingHub.Domain.Charges;
 using BuildingHub.Domain.Ledger;
+using BuildingHub.Domain.Payments;
 using BuildingHub.Domain.People;
 using BuildingHub.Domain.Treasury;
 using Microsoft.EntityFrameworkCore;
@@ -70,22 +72,57 @@ public sealed class LedgerConsistency(IAppDb db)
         Add("replaced_account_not_empty", nameof(MoneyAccount), replaced);
 
         // What each tenure owes in the ledger is the sum of its open debts, fund by fund (ADR 0005, R-0008 FR-9).
-        var owed = await db.JournalLines.AsNoTracking()
-            .Where(l => db.Accounts.Any(a => a.Id == l.AccountId && (a.Code == ChartOfAccounts.ReceivableFromResidents || a.Code == ChartOfAccounts.ReceivableFromOwners)))
-            .Join(db.Funds, l => l.FundId, f => f.Id, (l, f) => new { l.TenureId, Fund = f.Code, Net = l.DebitRials - l.CreditRials })
-            .GroupBy(l => new { l.TenureId, l.Fund })
-            .Select(g => new { g.Key.TenureId, g.Key.Fund, Net = g.Sum(l => l.Net) })
-            .ToListAsync(cancellationToken);
+        var owed = await ByTenureAsync(ChartOfAccounts.ReceivableFromResidents, ChartOfAccounts.ReceivableFromOwners);
         var debts = await db.Obligations.AsNoTracking().Where(o => !o.IsCancelled)
             .GroupBy(o => new { o.TenureId, o.Fund })
-            .Select(g => new { TenureId = (long?)g.Key.TenureId, g.Key.Fund, Net = g.Sum(o => o.AmountRials - o.PaidRials) })
+            .Select(g => new TenureSum(g.Key.TenureId, g.Key.Fund, g.Sum(o => o.AmountRials - o.PaidRials)))
             .ToListAsync(cancellationToken);
-        Add("debts_differ", nameof(Tenure), owed.Select(o => (o.TenureId, o.Fund, o.Net)).Concat(debts.Select(d => (d.TenureId, d.Fund, Net: -d.Net)))
-            .GroupBy(d => (d.TenureId, d.Fund))
-            .Where(g => g.Sum(d => d.Net) != 0)
-            .Select(g => g.Key.TenureId ?? 0).Distinct());
+        Add("debts_differ", nameof(Tenure), Differing(owed, debts));
+
+        // What is paid of a debt is what the payments in force paid of it (R-0010 FR-5, FR-8).
+        var inForce = db.Payments.AsNoTracking().Where(p => !db.JournalEntries.Any(r => r.ReversesEntryId == p.JournalEntryId));
+        Add("paid_differs", nameof(Obligation), await db.Obligations.AsNoTracking()
+            .Where(o => o.PaidRials != db.PaymentAllocations.Where(a => a.ObligationId == o.Id && inForce.Any(p => p.Id == a.PaymentId)).Sum(a => a.AmountRials))
+            .Select(o => o.Id).ToListAsync(cancellationToken));
+
+        // Every rial of a payment settled a debt or became credit, and its entry has the same amount (R-0011).
+        Add("payment_differs", nameof(Payment), await db.Payments.AsNoTracking()
+            .Where(p => p.AmountRials != p.CreditRials + db.PaymentAllocations.Where(a => a.PaymentId == p.Id).Sum(a => a.AmountRials)
+                || p.AmountRials != db.JournalLines.Where(l => l.JournalEntryId == p.JournalEntryId).Sum(l => l.DebitRials))
+            .Select(p => p.Id).ToListAsync(cancellationToken));
+
+        // The advances of a tenure are its opening credit and what payments left over, fund by fund (R-0011 FR-2).
+        var advances = await ByTenureAsync(ChartOfAccounts.AdvancesFromResidents, ChartOfAccounts.AdvancesFromOwners);
+        var opening = await db.OpeningBalances.AsNoTracking().Where(o => o.ConfirmedAt != null)
+            .SelectMany(o => o.Figures).Where(f => f.Kind == OpeningFigureKind.Credit)
+            .Select(f => new TenureSum(f.TenureId, f.Fund, -f.AmountRials))
+            .ToListAsync(cancellationToken);
+        var left = await inForce.Where(p => p.CreditFund != null)
+            .GroupBy(p => new { p.TenureId, p.CreditFund })
+            .Select(g => new TenureSum(g.Key.TenureId, g.Key.CreditFund!.Value, -g.Sum(p => p.CreditRials)))
+            .ToListAsync(cancellationToken);
+        Add("credit_differs", nameof(Tenure), Differing(advances, [.. opening, .. left]));
         return findings;
 
         void Add(string rule, string type, IEnumerable<long> ids) => findings.AddRange(ids.Select(id => new LedgerFinding(rule, type, id)));
+
+        // Debits less credits of the two accounts.
+        Task<List<TenureSum>> ByTenureAsync(string residents, string owners) => db.JournalLines.AsNoTracking()
+            .Where(l => db.Accounts.Any(a => a.Id == l.AccountId && (a.Code == residents || a.Code == owners)))
+            .Join(db.Funds, l => l.FundId, f => f.Id, (l, f) => new { l.TenureId, Fund = f.Code, Net = l.DebitRials - l.CreditRials })
+            .GroupBy(l => new { l.TenureId, l.Fund })
+            .Select(g => new TenureSum(g.Key.TenureId, g.Key.Fund, g.Sum(l => l.Net)))
+            .ToListAsync(cancellationToken);
     }
+
+    /// <summary>The tenures whose sums in the ledger are not those of the records behind them, in any fund; 0 for lines that
+    /// name none.</summary>
+    private static IEnumerable<long> Differing(IEnumerable<TenureSum> ledger, IEnumerable<TenureSum> records) =>
+        ledger.Concat(records.Select(r => r with { Net = -r.Net }))
+            .GroupBy(s => (s.TenureId, s.Fund))
+            .Where(g => g.Sum(s => s.Net) != 0)
+            .Select(g => g.Key.TenureId ?? 0).Distinct();
+
+    /// <summary>An amount of a tenure in a fund.</summary>
+    private sealed record TenureSum(long? TenureId, FundCode Fund, long Net);
 }

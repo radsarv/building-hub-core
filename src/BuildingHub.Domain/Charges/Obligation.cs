@@ -51,6 +51,9 @@ public sealed class Obligation : TrackedEntity, ITenantOwned
 
     public Money Paid => Money.FromRials(PaidRials);
 
+    /// <summary>What is still to be paid; nothing of a cancelled debt.</summary>
+    public Money Open => IsCancelled ? Money.Zero : Amount - Paid;
+
     internal static IEnumerable<Obligation> Of(AllocatedLine line, TenureShare share, DateOnly dueDate)
     {
         // A share may be less than half a rial; nobody owes nothing.
@@ -95,6 +98,27 @@ public sealed class Obligation : TrackedEntity, ITenantOwned
         }
 
         (AmountRials, DueDate) = (debt.AmountRials, debt.OwedSince ?? startDay);
+    }
+
+    internal void Pay(Money amount)
+    {
+        if (!amount.IsPositive || amount > Open)
+        {
+            throw new InvalidOperationException("A debt is paid up to what is open of it.");
+        }
+
+        PaidRials += amount.Rials;
+    }
+
+    /// <summary>Takes a payment of the debt back.</summary>
+    internal void Reopen(Money amount)
+    {
+        if (!amount.IsPositive || amount > Paid)
+        {
+            throw new InvalidOperationException("No more is taken back than was paid.");
+        }
+
+        PaidRials -= amount.Rials;
     }
 
     internal void Cancel()

@@ -1,4 +1,5 @@
 using BuildingHub.Domain.Common;
+using BuildingHub.Domain.People;
 
 namespace BuildingHub.Domain.Ledger;
 
@@ -36,6 +37,15 @@ public static class ChartOfAccounts
 
     /// <summary>What rounding shares up adds (R-0008 FR-6).</summary>
     public const string RoundingDifferences = "4900";
+
+    /// <summary>What a tenure owes.</summary>
+    public static string ReceivableFrom(TenureKind payer) => payer == TenureKind.Ownership ? ReceivableFromOwners : ReceivableFromResidents;
+
+    /// <summary>What a tenure paid in advance.</summary>
+    public static string AdvancesFrom(TenureKind payer) => payer == TenureKind.Ownership ? AdvancesFromOwners : AdvancesFromResidents;
+
+    /// <summary>The fund of a tenure's opening figures and credit when nobody names another (R-0032 FR-3).</summary>
+    public static FundCode FundOf(TenureKind payer) => payer == TenureKind.Ownership ? FundCode.Owner : FundCode.ResidentOperating;
 
     /// <summary>Whether lines of the account name a money account (R-0029 FR-5).</summary>
     public static bool HoldsMoney(string accountCode) => accountCode is Bank or CashBox;

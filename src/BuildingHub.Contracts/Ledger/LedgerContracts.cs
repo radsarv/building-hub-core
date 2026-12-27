@@ -117,7 +117,7 @@ public sealed record ReverseEntryRequest(DateOnly Date, string Reason);
 public sealed record JournalEntryReference(long Id, long Number, DateOnly Date, string Description);
 
 /// <summary>An entry in the journal. <c>Amount</c> is its total debit. <c>Description</c> is the reason for adjusting
-/// entries and reversals, the year's label for a year close, and may be empty for moves of money, reimbursements and opening
+/// entries and reversals, the year's label for a year close, and may be empty for payments, moves of money, reimbursements and opening
 /// balances.</summary>
 public sealed record JournalEntryItem(
     long Id,

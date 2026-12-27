@@ -6,14 +6,13 @@ using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.Ledger;
 using BuildingHub.Contracts.People;
 using BuildingHub.Contracts.Rules;
-using BuildingHub.Contracts.System;
 using BuildingHub.Contracts.Treasury;
 using BuildingHub.Domain.Charges;
-using BuildingHub.Integration.Tests.Access;
 using BuildingHub.Integration.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using static BuildingHub.Integration.Tests.Charges.ChargeData;
 using static BuildingHub.Integration.Tests.Ledger.LedgerData;
+using static BuildingHub.Integration.Tests.Payments.PaymentData;
 using static BuildingHub.Integration.Tests.People.PeopleData;
 using static BuildingHub.Integration.Tests.Treasury.TreasuryData;
 using ApartmentAmount = BuildingHub.Contracts.Charges.ApartmentAmount;
@@ -65,7 +64,7 @@ public sealed class ChargeTests(DatabaseFixture database) : IAsyncLifetime
         Assert.Null(lines[^1].Apartment);
         Assert.Equal(homes.Select(h => h.Resident), await DebtsAsync(debts => debts.OrderBy(d => d.Id).Select(d => d.TenureId)));
         Assert.True(await AuditedAsync(_host, "charges.draft_added") && await AuditedAsync(_host, "charges.batch_issued"));
-        Assert.Equal(0, await FindingsAsync());
+        Assert.Equal(0, await FindingsAsync(_host));
     }
 
     [Fact]
@@ -154,8 +153,7 @@ public sealed class ChargeTests(DatabaseFixture database) : IAsyncLifetime
         var path = $"{Batches}/{issued.Charge.Id}/reverse";
         var reverse = new ReverseRecordRequest(Today, "Wrong bill");
 
-        // Payments come in M4, so the test pays one debt itself.
-        await PayAsync(100);
+        var payment = await PayAsync(_manager, home.Resident, 100);
         using (var refused = await _manager.PostAsync(path, reverse, idempotencyKey: Guid.NewGuid()))
         {
             var problem = await ApiClient.AssertProblemAsync(refused, HttpStatusCode.Conflict, "charges.batch_has_payments");
@@ -163,7 +161,7 @@ public sealed class ChargeTests(DatabaseFixture database) : IAsyncLifetime
         }
 
         Assert.Equal(ChargeBatchState.Issued, (await GetAsync(issued.Charge.Id)).Charge.State);
-        await PayAsync(0);
+        await TakeBackAsync(_manager, payment);
         await AssertFieldsAsync(await _manager.PostAsync(path, reverse with { Reason = " " }, idempotencyKey: Guid.NewGuid()), "reason: validation.required");
 
         var key = Guid.NewGuid();
@@ -174,11 +172,8 @@ public sealed class ChargeTests(DatabaseFixture database) : IAsyncLifetime
         Assert.Equal([true, true], await DebtsAsync(debts => debts.Select(d => d.IsCancelled)));
         Assert.Equal(reversed.Issued.Reversal, (await _manager.PostOkAsync<ChargeDetails>(path, reverse, key)).Issued!.Reversal);
         await AssertRefusedAsync(await _manager.PostAsync(path, reverse, idempotencyKey: Guid.NewGuid()), HttpStatusCode.Conflict, "ledger.already_reversed");
-        Assert.Equal(0, await FindingsAsync());
+        Assert.Equal(0, await FindingsAsync(_host));
         Assert.True(await AuditedAsync(_host, "charges.batch_reversed"));
-
-        Task<int> PayAsync(long rials) => _host.WithDbAsync(db => db.Database.ExecuteSqlAsync(
-            $"""UPDATE "Charges"."Obligation" SET "PaidAmount" = {rials} WHERE "TenureId" = {home.Resident}""", _token));
     }
 
     [Fact]
@@ -467,7 +462,7 @@ public sealed class ChargeTests(DatabaseFixture database) : IAsyncLifetime
         await Assert.ThrowsAnyAsync<DbException>(() => ExecuteAsync("""UPDATE "Charges"."Obligation" SET "PaidAmount" = "Amount" + 1"""));
 
         await ExecuteAsync("""UPDATE "Charges"."Obligation" SET "Amount" = 999999""");
-        Assert.Equal(1, await FindingsAsync());
+        Assert.Equal(1, await FindingsAsync(_host));
         await ExecuteAsync("""UPDATE "Charges"."Obligation" SET "Amount" = 1000000""");
 
         Task<int> ExecuteAsync(string sql) => _host.WithDbAsync(db => db.Database.ExecuteSqlRawAsync(sql, _token));
@@ -476,13 +471,6 @@ public sealed class ChargeTests(DatabaseFixture database) : IAsyncLifetime
     private Task<ChargeDetails> GetAsync(long id) => _manager.GetOkAsync<ChargeDetails>($"{Batches}/{id}");
 
     private Task<List<T>> DebtsAsync<T>(Func<IQueryable<Obligation>, IQueryable<T>> query) => _host.WithDbAsync(db => query(db.Obligations.AsNoTracking()).ToListAsync(_token));
-
-    /// <summary>The buildings the nightly job finds something wrong with.</summary>
-    private async Task<int> FindingsAsync()
-    {
-        using var admin = await StaffAccounts.SignInAsync(_host, "admin", SetupData.AdminPassword);
-        return (await admin.PostOkAsync<JobRunItem>("system/jobs/LedgerConsistency/run", null)).Failed;
-    }
 
     private async Task<RuleItem> RuleAsync(DateOnly from, RuleSettings settings)
     {

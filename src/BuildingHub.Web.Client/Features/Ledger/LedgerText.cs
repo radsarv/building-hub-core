@@ -21,7 +21,7 @@ public static class LedgerText
         return year.IsInitial ? text["InitialPeriodOf", year.Label].Value : year.IsGap ? text["GapPeriod", year.Label].Value : year.Label;
     }
 
-    /// <summary>The description of an entry. Moves of money and reimbursements may have none: their kind says it.</summary>
+    /// <summary>The description of an entry. Payments, moves of money and reimbursements may have none: their kind says it.</summary>
     public static string Description(JournalEntryKind kind, string description, IStringLocalizer<Strings> text)
     {
         ArgumentNullException.ThrowIfNull(description);

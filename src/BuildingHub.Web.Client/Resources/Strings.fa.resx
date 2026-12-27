@@ -182,6 +182,8 @@
   <data name="Error.charges.preview_outdated" xml:space="preserve"><value>پس از پیش‌نمایش چیزی تغییر کرده و سهم‌ها دیگر همان نیست. پیش‌نمایش تازه را ببینید و سپس صادر کنید.</value></data>
   <data name="Error.charges.period_already_issued" xml:space="preserve"><value>این شارژ تکراری پیش‌تر برای این دوره صادر شده است. برای صدور دوباره، نخست آن شارژ را برگردانید.</value></data>
   <data name="Error.charges.recurring_stopped" xml:space="preserve"><value>این شارژ تکراری متوقف است. نخست آن را ادامه دهید.</value></data>
+  <data name="Field.payments.more_than_open" xml:space="preserve"><value>بیش از ماندهٔ این بدهی است.</value></data>
+  <data name="Field.payments.split_exceeds_amount" xml:space="preserve"><value>جمع بخش‌ها بیش از مبلغ پرداخت است.</value></data>
   <data name="Field.charges.category_name_taken" xml:space="preserve"><value>دستهٔ هزینهٔ دیگری همین نام را دارد.</value></data>
   <data name="Field.charges.category_not_offered" xml:space="preserve"><value>این دسته برای هزینه به کار نمی‌رود.</value></data>
   <data name="MergeTotpHint" xml:space="preserve"><value>لازم است، چون یکی کردن می‌تواند حساب مقصد پرداخت‌های ساختمان را عوض کند.</value></data>

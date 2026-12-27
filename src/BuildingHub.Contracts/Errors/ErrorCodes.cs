@@ -388,6 +388,14 @@ public static class ErrorCodes
     /// <summary>The recurring charge is stopped.</summary>
     public const string RecurringChargeStopped = "charges.recurring_stopped";
 
+    // Payments (R-0010, R-0011)
+
+    /// <summary>More than is open of the debt a part of the payment is for (R-0010 FR-4); a field error.</summary>
+    public const string PaymentMoreThanOpen = "payments.more_than_open";
+
+    /// <summary>The parts of a payment are more than the payment together; a field error.</summary>
+    public const string PaymentSplitExceedsAmount = "payments.split_exceeds_amount";
+
     // Field errors, in the errors array of a 400 response
     public const string Required = "validation.required";
     public const string TooLong = "validation.too_long";
