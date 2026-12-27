@@ -39,6 +39,8 @@ Release 1.0:
 - **FR-13:** The page of the account must advise keeping it for the building only, and for residency costs only where owner costs are large.
 - **FR-14:** The auditor must be able to see every personal row as kept by FR-9.
 
+- **FR-20:** On the form of a payment claim, owners and residents must see the details of the account in use for paying into it: card number, account number, IBAN, the names of its holders and its bank. A number that is not recorded is left out.
+
 After release 1.0:
 
 - **FR-15:** Tenures must see an account page: the account's details for paying into it, and its transactions from the ledger. Expenses are shown in full, their own payments in full, and the payments of others as monthly totals only, so that nobody can tell who has not paid (R-0014 FR-6). Other blocks follow R-0028 FR-10.
@@ -92,3 +94,4 @@ After release 1.0:
 | 2026-12-23 | Items marked [Proposed] accepted; marks removed | Merge of the pull request without comments (PR #41) | Project owner, 2026-12-23 |
 | 2026-12-23 | FR-2: 29 banks from the central bank's list; Persian names as listed, English names partly from Wikipedia. FR-4: the code also for adding the account (question 12 of the M3 prototypes). FR-6: opening balances are kept with the account and not posted to the ledger | Step 3.3 | Project owner, 2026-12-23 (merge of PR #43) |
 | 2026-12-24 | FR-6: the opening balance and the funds' opening money agree | R-0032 | Project owner, 2026-12-24 |
+| 2026-12-27 | FR-20: the account's details on the claim form, in release 1.0; the account page of FR-15 stays after it | Review of the M4 prototypes (`prototypes/m4/index.html`, question 4) | Project owner, 2026-12-27 |
