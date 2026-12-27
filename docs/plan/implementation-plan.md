@@ -259,8 +259,38 @@ Later: residents' own debts, the debt status between owner and resident (R-0004 
 
 ### M4 — Claims and payments (L) **[R]** — R-0010, R-0011
 
-Claims with receipt image or text; review actions; allocations; credit, credit application, transfer, refund, write-off; tenures-to-settle list; moving a former resident's debt to the owner, or to the new resident by agreement (R-0011 FR-8, FR-9); deactivating debts over two years old (R-0011 FR-10); own debts and the debt status between owner and resident (R-0004 FR-10). The idempotency records came with step 2.2.
+Claims with receipt image or text; review actions; allocations; credit, credit application, transfer, refund, write-off; tenures-to-settle list; moving a former resident's debt to the owner, or to the new resident by agreement (R-0011 FR-8, FR-9); deactivating debts over two years old (R-0011 FR-10); own debts and the debt status between owner and resident (R-0004 FR-10). The idempotency records came with step 2.2, cash deposits (R-0011 FR-6, AC-3) with step 3.3.
 Verified by: concurrency and idempotency tests; consistency job.
+
+Steps (proposed 2026-12-27; accepted by the owner with the merge of the pull request that adds them, together with the proposed answers under [Open questions](#open-questions) and the schema, API and security-sensitive changes of M4; one pull request each; no new dependency). Steps 4.1 to 4.5 are server side only, on both engines:
+
+| Step | Work | Verified by |
+| --- | --- | --- |
+| 4.0 | Prototypes (UX-01), fa and en, phone and desktop: a person's debts, credit and payments; sending and withdrawing a claim; the answer to a debt offered to the new resident; the claims to review with approve, corrected amount, split and reject; recording a payment; payments and their reversal; debts and credit of a tenure with apply, refund and transfer; tenures to settle with write-off, move and deactivation | Owner's review; a claim in at most 3 screens on a phone (R-0010 NFR-1) |
+| 4.1 | Payments (R-0011 FR-1, FR-2, FR-11; R-0010 FR-4, FR-5, FR-8): `Payment` and `PaymentAllocation`; a payment recorded by the manager into the bank or the cash box, split by hand or oldest debt first, the rest as credit; one entry in the funds and blocks of the debts paid; reversal that reopens them; open debts and credit by tenure, and payments, for the readers; nightly checks of paid amounts against allocations and of credit against the ledger | The calculations of R-0010 AC-2 and AC-3 on recorded payments; R-0008 AC-6 and an opening debt with real payments; two payments of one debt at once; entries per the standard table; per-role and isolation tests |
+| 4.2 | Claims (R-0010 FR-1 to FR-7): `PaymentClaim` and `ClaimReview`; sent by the payer or recorded by the manager for them, with a receipt file or pasted text; withdrawn, approved, approved with a corrected amount or rejected, the approval posting the payment of step 4.1; a person's own debts, credit, payments and claims | R-0010 AC-1 to AC-5; R-0017 AC-3; data-scope tests per role, former residents and co-owners included |
+| 4.3 | Credit (R-0011 FR-3 to FR-5): applied to open debts, for one tenure or for all at once, refunded, transferred; the reversal of each; a payment is not reversed, nor an opening credit corrected, below what was used of the credit | R-0011 AC-1, AC-2; tests of that limit, also with two uses at once; entries per the standard table |
+| 4.4 | Balances left behind (R-0002 FR-7; R-0011 FR-7, FR-10): the list of tenures to settle; write-off against the shortfall coverage reserve, and its reversal; deactivating a debt and making it effective again; the reversal of a charge refused for debts written off | R-0002 AC-3; R-0011 AC-7, AC-8; the write-off entry, with the reserve lower and the debt's fund whole; the domain document corrected |
+| 4.5 | Moving a former resident's debt (R-0011 FR-8, FR-9): to the owner at once, or offered to the new resident, who accepts or denies; answer recorded by the manager with a note or a signed file; withdrawn or taken back; the reversal of a charge refused for moved debts. Then the debt status between owner and resident (R-0004 FR-10) | R-0011 AC-4 to AC-6; R-0004 AC-5; audit and per-role tests |
+| 4.6 | Client pages for the manager, the auditor and the administrator: claims, payments, debts and credit, tenures to settle; links from journal entries to these records; the number of claims waiting, in the menu | bUnit tests; axe and headless check of every new page, and one claim from sending to reversal in the browser |
+| 4.7 | Client pages for owners and residents: "My apartments" with debts, credit, payments, claims and the debt status; sending a claim; answering an offered debt | The same; R-0010 NFR-1 |
+
+What M3 left for M4, and where it goes:
+
+| Left by | Item | Step |
+| --- | --- | --- |
+| 3.5 | A payment raises `PaidRials` of the debt in the transaction that posts it, under the building's lock (`TreasuryPosting.LockLimitsAsync`), which reversing a charge takes too | 4.1 |
+| 3.5, 3.5a | Tests that set a paid amount in the database use real payments instead | 4.1 |
+| 3.0, 3.3 | "Collected" of each block, zero so far, is what is charged less what is open: receivable lines carry the debt's block, and a write-off must not count as collected | 4.1, 4.4 |
+| 3.5a | A correction must not bring an opening credit below what was used of it | 4.3 |
+| 3.5a, 3.5 | The check `debts_differ` and the correction of an opening debt know what was moved or written off, which is kept apart from what was paid | 4.4, 4.5 |
+| 3.7b | Residents' own charges and payments join the opening debts in "My apartments" | 4.2, 4.7 |
+| M3 "Later" | Debt status (R-0004 FR-10), moved debts, deactivated debts, write-offs | 4.4, 4.5 |
+| M1, M2 | R-0002 AC-3 with the tenures to settle; R-0017 AC-3 on claims | 4.4, 4.2 |
+| M1 | The texts that announce M4 (`EndTenureNote`, "My apartments") | 4.6, 4.7 |
+| 1.7b | A claim approval in the Windows smoke test (`docs/deployment/windows-smoke-test.md`, 9) | 4.6 |
+
+Later: messages about claims and offered debts, and claims in the bot, in M4B; reading pasted receipts (R-0010 FR-9, question 2), matching claims to bank rows, statements, and deactivated debts in reports in M5; the refusal of a handover while claims are pending in M6; notices in the app in M8.
 
 ### M4B — Messenger bots (L) **[R]** — R-0021, R-0019 FR-3
 
@@ -408,7 +438,22 @@ Features the multi-tenancy change needs that the owner did not list, proposed wi
 
 ## Open questions
 
-- None.
+For the steps of M4. Each has a proposed answer; merging the pull request that adds them without comments accepts them, and the step that builds each one records it in the requirement. Questions 1 to 4 change or fill a gap in what is written today; the others settle details.
+
+1. **What does a write-off cost, and whom?** (R-0011 FR-7, step 4.4) The entry in the domain document debits 6900 and credits 3400 in the reserve, which cancel out: the reserve loses nothing and the debt's own fund bears the loss. *Proposed:* the reserve pays the debt. In the debt's fund, debit 1100 or 1110 and credit 1200/1210 (tenure); in the reserve, debit 6900 and credit 1100 or 1110. A buffer debt is the reserve's own: debit 6900, credit 1200/1210. No more than the reserve has there (`treasury.balance_too_low`), so part of a debt may be written off. A reason is enough, without the decision that R-0007 FR-8 asks for other moves between funds, because this is what the reserve is for.
+2. **When is a pasted receipt read?** (R-0010 FR-9) It needs the bank templates of R-0013, which come in M5. *Proposed:* M4 keeps the pasted text with the claim and the payer types amount, date and reference; reading it comes with the templates in M5.
+3. **May credit of one fund pay a debt of another?** (R-0011 FR-2, FR-3, step 4.3) Credit is kept per fund, so a resident's credit in the operating fund could not pay their buffer debt, which belongs to the reserve. *Proposed:* yes, for debts of the same tenure, those of the credit's fund first. The money moves with it from the credit's fund to the debt's fund, if it is there, without a decision, because it is the payer's money.
+4. **May credit move between owner and resident?** (R-0011 FR-5 and its constraint, step 4.3) FR-5 allows a transfer to another tenure of the same person; the constraint asks for "a reversing entry and reason" between the two roles. *Proposed:* yes, with a reason, as an entry of its own that moves the money between the funds and can be reversed. Both tenures must have the same people; anything else is refunded and paid again.
+5. **Which debt is paid first, and where does the rest go?** (R-0010 FR-4, step 4.1) *Proposed:* by due date over all funds, debts not yet due included; on the same day an opening debt, then the charge, then its buffer. The rest is credit in the owner fund for an ownership and in the resident operating fund for a residency, as for opening credits (R-0032 FR-3).
+6. **Is credit used by itself when a charge is issued?** *Proposed:* no. The manager applies it (R-0011 FR-3), with one action for all tenures that have both credit and open debts.
+7. **Claim or payment, when the manager enters it?** (R-0010 FR-2, R-0011 FR-1) *Proposed:* one form. Money the manager has seen is recorded as a payment at once; "check later" records a claim for the payer. Cash goes to the cash box and everything else to the bank; the manager can change that.
+8. **Which day does a payment count on?** *Proposed:* the entry has the day of payment. If that year is closed, the manager chooses a later day and the payment keeps its real one. A day before the start of the books or in the future is refused (R-0032 FR-6).
+9. **Who sees and sends claims of a tenure?** *Proposed:* every co-owner, and the contact of a residency, sees its debts, payments and claims and may send one, also after moving out. Only the sender withdraws it. A claim with the same reference, or the same amount and day, as another one of the tenure is accepted with a warning to the manager.
+10. **May managers approve their own claims?** Nobody else can, since a building has one manager. *Proposed:* yes, marked "own" for the auditor.
+11. **Does a payment, approval, refund or write-off need a code?** *Proposed:* no, like expenses on the site. The bot keeps its own rule (R-0021 FR-5).
+12. **What stops a reversal, a move or a deactivation?** *Proposed:* a payment is reversed only after the uses of its credit were taken back (`payments.credit_used`). A pending claim of the tenure stops moving, deactivating and writing off its debts unless it names other debts, because without a choice it pays the oldest.
+13. **When is a tenure settled?** (R-0002 FR-7, step 4.4) *Proposed:* the list is worked out: ended tenures with an open debt or credit. A deactivated debt alone does not keep one there. The planned column `SettledAt` is not needed.
+14. **What is kept about a refund?** (R-0011 FR-4, step 4.3) *Proposed:* date, amount, bank or cash box, a note and an optional file. No bank number of the person until R-0020 in M5; a transfer fee is a separate expense.
 
 ## Progress
 
@@ -523,3 +568,5 @@ Features the multi-tenancy change needs that the owner did not list, proposed wi
 - 2026-12-26 M3 step 3.7a: client pages for charges (R-0008), from the accepted prototypes. New pages: charges, one charge with its lines, preview by apartment and by line, issue and reversal, and recurring charges with their issue for a period. An expense can be charged from its page, the journal links to the charge behind an entry, and a journal line of an apartment's debt names the apartment and whether its owner or resident owes it. The building settings have the days to pay a charge. The prototype of the start of the books is in [`prototypes/m3/`](../../prototypes/m3/index.html), with eight questions for the owner. Tests for a manager appointed a second time were added, who sees all their own terms (R-0012). Choices for the owner's review are in the revision history of R-0008. Next: the owner's review of the prototype, then step 3.7b.
 - 2026-12-26 M3 step 3.7a merged (PR #52); its choices are accepted with the merge, and so are the eight answers proposed with the prototype of the start of the books (R-0032).
 - 2026-12-26 M3 step 3.7b: client pages for the start of the books (R-0032 AC-5; `docs/api`, "Start of the books"), from the accepted prototype. One page holds the money of each fund, the debts and prepayments of the apartments, what the funds owe the manager and the balance sheet that follows from them; the manager saves drafts, confirms, and corrects with a reason after seeing only what changes. Until the start, the pages that record money say so and record nothing. "My apartments" shows a person's own opening debt or prepayment and what a correction changed, from the new read-only `GET ledger/opening-balances/own`. No change of the schema: the amount before a correction is read from the opening entries. Choices for the owner's review are in the revision history of R-0032. M3 is complete with this step. Next: the steps of M4 written and accepted.
+- 2026-12-27 M3 step 3.7b merged (PR #53); its choices are accepted with the merge. M3 is complete.
+- 2026-12-27 Steps of M4 written (4.0 to 4.7), with the items M3 left for M4 and fourteen open questions with a proposed answer each. They are accepted with the merge of their pull request. Next: step 4.0.
