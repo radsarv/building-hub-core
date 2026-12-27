@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Your payment — BuildingHub (prototype)">پرداخت شما — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="../m3/m3.css">
+<link rel="stylesheet" href="m4.css">
+<script src="../m2/m2.js"></script>
+<script src="../m3/m3.js"></script>
+<script src="m4.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="my-claim.html" data-menu="my-home.html" data-role="resident">
+<div class="proto-bar" data-states="pending withdraw withdrawn too-late approved corrected rejected reversed cowner loading error" data-label-pending="در انتظار" data-label-withdraw="پس گرفتن" data-label-withdrawn="پس گرفته شد" data-label-too-late="رد: بررسی شده" data-label-approved="تأیید شد" data-label-corrected="مبلغ دیگر" data-label-rejected="رد شد" data-label-reversed="برگشت خورد" data-label-cowner="فرستندهٔ دیگر" data-label-loading="بارگیری" data-label-error="خطا"></div>
+<main>
+<div class="proto-note">R-0010 FR-3، FR-6 تا FR-8، AC-1. فرستنده هر گام را با دلیلش می‌بیند. فقط فرستنده آن را پس می‌گیرد؛ شریک دیگرِ همان مالکیت آن را فقط می‌بیند.</div>
+<p class="back"><a href="my-home.html" data-en="← My apartments">→ واحدهای من</a></p>
+<div data-state="loading error"><h1 data-en="Your payment">پرداخت شما</h1></div>
+<div data-state="loading"><p role="status" class="sr-only" data-en="Loading">در حال بارگیری</p>
+<div class="card loading" aria-hidden="true"><span></span><span></span><span></span></div></div>
+<div class="message error" role="alert" data-state="error"><p data-en="The page could not be loaded. Nothing was changed.">صفحه بارگیری نشد. چیزی تغییر نکرده است.</p><button type="button" data-go="pending" data-en="Try again">تلاش دوباره</button></div>
+<div data-state="pending withdraw cowner"><h1><span data-en="Payment of 5,000,000 IRR">پرداخت 5,000,000 ریال</span> <span class="badge brand" data-en="Waiting for the manager">در انتظار مدیر</span></h1></div>
+<div data-state="withdrawn"><h1><span data-en="Payment of 5,000,000 IRR">پرداخت 5,000,000 ریال</span> <span class="badge" data-en="Withdrawn">پس گرفته شد</span></h1></div>
+<div data-state="rejected"><h1><span data-en="Payment of 5,000,000 IRR">پرداخت 5,000,000 ریال</span> <span class="badge off" data-en="Rejected">رد شد</span></h1>
+<div class="message warning" role="alert"><p data-en="The manager rejected this payment: it is not in the bank account.">مدیر این پرداخت را رد کرد: در حساب بانکی دیده نشد.</p><p data-en="If you have paid, send it again with its receipt, or talk to the manager.">اگر پرداخته‌اید، با رسید دوباره بفرستید یا با مدیر گفت‌وگو کنید.</p><a href="claim.html?state=filled" class="button" data-en="Send again">فرستادن دوباره</a></div>
+</div>
+<div data-state="approved too-late"><h1><span data-en="Payment of 8,200,000 IRR">پرداخت 8,200,000 ریال</span> <span class="badge ok" data-en="In the books">ثبت‌شده در دفتر</span></h1></div>
+<div class="message error" role="alert" data-state="too-late"><span data-en="Not withdrawn: the manager approved it a moment ago. If it is wrong, talk to the manager.">پس گرفته نشد: مدیر همین حالا آن را تأیید کرد. اگر اشتباه است با مدیر گفت‌وگو کنید.</span></div>
+<div data-state="corrected"><h1><span data-en="Payment of 4,000,000 IRR">پرداخت 4,000,000 ریال</span> <span class="badge ok" data-en="In the books">ثبت‌شده در دفتر</span></h1>
+<div class="message info" role="note"><span data-en="You wrote 4,200,000 IRR; the manager approved 4,000,000 IRR: the bank shows 4,000,000.">شما 4,200,000 ریال نوشتید؛ مدیر 4,000,000 ریال را تأیید کرد: در بانک 4,000,000 دیده می‌شود.</span></div>
+</div>
+<div data-state="reversed"><h1><span data-en="Payment of 4,000,000 IRR">پرداخت 4,000,000 ریال</span> <span class="badge off" data-en="Reversed">برگشت خورده</span></h1>
+<div class="message warning" role="alert"><span data-en="The manager reversed this payment on 1405/10/18: the bank returned the transfer. The debts it had paid are open again.">مدیر این پرداخت را در 1405/10/18 برگشت زد: بانک انتقال را برگرداند. بدهی‌هایی که پرداخته بود دوباره باز شد.</span></div>
+</div>
+<div class="card" data-state="pending withdraw withdrawn rejected cowner"><dl class="facts"><dt data-en="Amount">مبلغ</dt><dd><span data-en="5,000,000 IRR">5,000,000 ریال</span></dd><dt data-en="Day of payment">روز پرداخت</dt><dd>1405/10/19</dd><dt data-en="How">چگونه</dt><dd><span data-en="Bank transfer">انتقال بانکی</span></dd><dt data-en="Reference">شمارهٔ پیگیری</dt><dd><span class="ltr">778102</span></dd><dt data-en="Receipt">رسید</dt><dd><a href="#" class="ltr">receipt.jpg</a></dd><dt data-en="Apartment">واحد</dt><dd><span data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;1&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;A-1&lt;/span&gt;"><span data-blocks='one'>1</span><span data-blocks='many'>الف-1</span></span></dd></dl>
+</div>
+<div class="card" data-state="approved too-late"><dl class="facts"><dt data-en="Amount">مبلغ</dt><dd><span data-en="8,200,000 IRR">8,200,000 ریال</span></dd><dt data-en="Day of payment">روز پرداخت</dt><dd>1405/09/09</dd><dt data-en="How">چگونه</dt><dd><span data-en="Bank transfer">انتقال بانکی</span></dd><dt data-en="Reference">شمارهٔ پیگیری</dt><dd><span class="ltr">640915</span></dd><dt data-en="Receipt">رسید</dt><dd><a href="#" class="ltr">receipt.jpg</a></dd><dt data-en="Apartment">واحد</dt><dd><span data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;1&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;A-1&lt;/span&gt;"><span data-blocks='one'>1</span><span data-blocks='many'>الف-1</span></span></dd></dl>
+</div>
+<div class="card" data-state="corrected reversed"><dl class="facts"><dt data-en="Amount you wrote">مبلغی که نوشتید</dt><dd><span data-en="4,200,000 IRR">4,200,000 ریال</span></dd><dt data-en="Amount">مبلغ</dt><dd><span data-en="4,000,000 IRR">4,000,000 ریال</span></dd><dt data-en="Day of payment">روز پرداخت</dt><dd>1405/10/05</dd><dt data-en="How">چگونه</dt><dd><span data-en="Bank transfer">انتقال بانکی</span></dd><dt data-en="Reference">شمارهٔ پیگیری</dt><dd><span class="ltr">712233</span></dd><dt data-en="Receipt">رسید</dt><dd><a href="#" class="ltr">receipt.jpg</a></dd><dt data-en="Apartment">واحد</dt><dd><span data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;1&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;A-1&lt;/span&gt;"><span data-blocks='one'>1</span><span data-blocks='many'>الف-1</span></span></dd></dl>
+</div>
+<div data-state="approved too-late"><h2 data-en="What it paid">آنچه پرداخت شد</h2>
+<table class="responsive"><caption class="sr-only" data-en="What it paid">آنچه پرداخت شد</caption><thead><tr><th scope="col" data-en="Debt">بدهی</th><th scope="col" class="num" data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr><td><span data-en="Costs of Aban 1405">هزینه‌های آبان 1405</span></td><td class="num">8,200,000</td></tr>
+</tbody></table>
+
+<h2 data-en="History">تاریخچه</h2><ol class="thread"><li><div class="meta"><span class="date">1405/09/10</span> · <span data-en="Manager">مدیر</span></div><span data-en="Approved">تأیید شد</span></li><li><div class="meta"><span class="date">1405/09/09</span> · <span data-en="You">شما</span></div><span data-en="Sent">فرستاده شد</span></li></ol></div>
+<div data-state="corrected"><h2 data-en="What it paid">آنچه پرداخت شد</h2>
+<table class="responsive"><caption class="sr-only" data-en="What it paid">آنچه پرداخت شد</caption><thead><tr><th scope="col" data-en="Debt">بدهی</th><th scope="col" class="num" data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr><td><span data-en="Costs of Azar 1405">هزینه‌های آذر 1405</span></td><td class="num">4,000,000</td></tr>
+</tbody></table>
+
+<h2 data-en="History">تاریخچه</h2><ol class="thread"><li><div class="meta"><span class="date">1405/10/06</span> · <span data-en="Manager">مدیر</span></div><span data-en="Approved with 4,000,000 IRR instead of 4,200,000 IRR: the bank shows 4,000,000">با 4,000,000 ریال به جای 4,200,000 ریال تأیید شد: در بانک 4,000,000 دیده می‌شود</span></li><li><div class="meta"><span class="date">1405/10/05</span> · <span data-en="You">شما</span></div><span data-en="Sent">فرستاده شد</span></li></ol></div>
+<div data-state="reversed"><h2 data-en="History">تاریخچه</h2><ol class="thread"><li><div class="meta"><span class="date">1405/10/18</span> · <span data-en="Manager">مدیر</span></div><span data-en="Reversed: the bank returned the transfer">برگشت خورد: بانک انتقال را برگرداند</span></li><li><div class="meta"><span class="date">1405/10/06</span> · <span data-en="Manager">مدیر</span></div><span data-en="Approved with 4,000,000 IRR instead of 4,200,000 IRR">با 4,000,000 ریال به جای 4,200,000 ریال تأیید شد</span></li><li><div class="meta"><span class="date">1405/10/05</span> · <span data-en="You">شما</span></div><span data-en="Sent">فرستاده شد</span></li></ol></div>
+<div data-state="rejected"><h2 data-en="History">تاریخچه</h2><ol class="thread"><li><div class="meta"><span class="date">1405/10/20</span> · <span data-en="Manager">مدیر</span></div><span data-en="Rejected: it is not in the bank account">رد شد: در حساب بانکی دیده نشد</span></li><li><div class="meta"><span class="date">1405/10/19</span> · <span data-en="You">شما</span></div><span data-en="Sent">فرستاده شد</span></li></ol></div>
+<div data-state="withdrawn"><h2 data-en="History">تاریخچه</h2><ol class="thread"><li><div class="meta"><span class="date">1405/10/20</span> · <span data-en="You">شما</span></div><span data-en="Withdrawn">پس گرفته شد</span></li><li><div class="meta"><span class="date">1405/10/19</span> · <span data-en="You">شما</span></div><span data-en="Sent">فرستاده شد</span></li></ol></div>
+<div data-state="pending withdraw"><h2 data-en="History">تاریخچه</h2><ol class="thread"><li><div class="meta"><span class="date">1405/10/19</span> · <span data-en="You">شما</span></div><span data-en="Sent">فرستاده شد</span></li></ol>
+<div class="actions start"><button type="button" data-go="withdraw" data-en="Withdraw">پس گرفتن</button></div>
+</div>
+<div data-state="cowner"><h2 data-en="History">تاریخچه</h2><ol class="thread"><li><div class="meta"><span class="date">1405/10/19</span> · <span data-en="The other owner">شریک دیگر</span></div><span data-en="Sent">فرستاده شد</span></li></ol>
+<p class="muted small" data-en="Only the person who sent it can withdraw it.">فقط کسی که آن را فرستاده می‌تواند پس بگیرد.</p></div>
+<div class="dialog-backdrop" data-state="withdraw"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="f15"><h2 id="f15" style="margin-block-start: 0" data-en="Withdraw this payment?">این پرداخت پس گرفته شود؟</h2><p data-en="The manager no longer has to check it, and your debt stays as it is. It remains in the history. You can send another one.">مدیر دیگر آن را بررسی نمی‌کند و بدهی شما همان می‌ماند. در تاریخچه می‌ماند و می‌توانید یکی دیگر بفرستید.</p><div class="actions"><button type="button" data-go="pending" data-en="Cancel">انصراف</button><button type="button" class="primary" data-go="withdrawn" data-en="Withdraw">پس گرفتن</button></div>
+</div></div>
+</main>
+</body>
+</html>

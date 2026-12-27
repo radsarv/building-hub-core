@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Payments — BuildingHub (prototype)">پرداخت‌ها — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="../m3/m3.css">
+<link rel="stylesheet" href="m4.css">
+<script src="../m2/m2.js"></script>
+<script src="../m3/m3.js"></script>
+<script src="m4.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="payments.html" data-role="manager">
+<div class="proto-bar" data-states="list empty loading error reader" data-label-list="فهرست" data-label-empty="خالی" data-label-loading="بارگیری" data-label-error="خطا" data-label-reader="حسابرس"></div>
+<main>
+<div class="proto-note">R-0011 FR-1؛ R-0010 FR-8. آنچه از مالکان و ساکنان رسیده و در دفتر ثبت شده است. حسابرس و مدیر سامانه می‌خوانند. مالک و ساکن پرداخت‌های خود را در «واحدهای من» می‌بینند.</div>
+<div class="toolbar"><h1 class="grow" data-en="Payments">پرداخت‌ها</h1><span data-state="list empty"><a href="record-payment.html" class="button primary" data-en="Record payment">ثبت پرداخت</a></span>
+</div><div data-state="loading"><p role="status" class="sr-only" data-en="Loading">در حال بارگیری</p>
+<div class="card loading" aria-hidden="true"><span></span><span></span><span></span></div></div>
+<div class="message error" role="alert" data-state="error"><p data-en="The page could not be loaded. Nothing was changed.">صفحه بارگیری نشد. چیزی تغییر نکرده است.</p><button type="button" data-go="list" data-en="Try again">تلاش دوباره</button></div>
+<div data-state="empty"><div class="card"><p><strong><span data-en="No payments yet.">هنوز پرداختی ثبت نشده است.</span></strong></p><p class="muted small" data-en="Payments come here when you approve a claim or record one yourself.">پرداخت‌ها با تأیید شما یا ثبت خودتان به اینجا می‌آید.</p></div>
+</div>
+<div data-state="list reader"><div class="toolbar"><div><div class="field"><label for="f69" data-en="From">از</label><input id="f69" value="1405/10/01"></div>
+</div><div><div class="field"><label for="f70" data-en="To">تا</label><input id="f70" value="1405/10/20"></div>
+</div><div><div data-blocks="one"><div class="field"><label for="f71" data-en="Apartment">واحد</label><select id="f71"><option selected data-en="All">همه</option><option data-en="1">1</option><option data-en="2">2</option><option data-en="3">3</option><option data-en="4">4</option><option data-en="5">5</option><option data-en="6">6</option></select></div>
+</div><div data-blocks="many"><div class="field"><label for="f72" data-en="Apartment">واحد</label><select id="f72"><option selected data-en="All">همه</option><option data-en="A-1">الف-1</option><option data-en="A-2">الف-2</option><option data-en="A-3">الف-3</option><option data-en="B-1">ب-1</option><option data-en="B-2">ب-2</option><option data-en="B-3">ب-3</option></select></div>
+</div></div><div><div class="field"><label for="f73" data-en="Into">به</label><select id="f73"><option selected data-en="All">همه</option><option data-en="Bank">بانک</option><option data-en="Cash box">صندوق نقدی</option></select></div>
+</div></div>
+<table class="responsive"><caption class="sr-only" data-en="Payments">پرداخت‌ها</caption><thead><tr><th scope="col" data-en="Date">تاریخ</th><th scope="col" data-en="Payer">پرداخت‌کننده</th><th scope="col" data-en="For">برای</th><th scope="col" data-en="Into">به</th><th scope="col" data-en="Status">وضعیت</th><th scope="col" class="num" data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr><td><a href="payment.html" class="date" data-en="1405/10/17">1405/10/17</a></td><td><span data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;2&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;A-2&lt;/span&gt; · Amir Farzi"><span data-blocks='one'>2</span><span data-blocks='many'>الف-2</span> · امیر فرضی</span> <span class="muted small"><span data-en="Resident">ساکن</span></span></td><td><span data-en="Monthly charge, Dey 1405">شارژ ماهانهٔ دی 1405</span></td><td><span data-en="Bank">بانک</span></td><td></td><td class="num">3,500,000</td></tr>
+<tr><td><a href="payment.html" class="date" data-en="1405/10/16">1405/10/16</a></td><td><span data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;6&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;B-3&lt;/span&gt; · Pari Sample"><span data-blocks='one'>6</span><span data-blocks='many'>ب-3</span> · پری نمونه</span> <span class="muted small"><span data-en="Resident">ساکن</span></span></td><td><span data-en="Monthly charge, Dey 1405">شارژ ماهانهٔ دی 1405</span></td><td><span data-en="Cash box">صندوق نقدی</span></td><td></td><td class="num">3,500,000</td></tr>
+<tr><td><a href="payment.html" class="date" data-en="1405/10/14">1405/10/14</a></td><td><span data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;6&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;B-3&lt;/span&gt; · Bahram Farzi"><span data-blocks='one'>6</span><span data-blocks='many'>ب-3</span> · بهرام فرضی</span> <span class="muted small"><span data-en="Owner">مالک</span></span></td><td><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم بام</span></td><td><span data-en="Bank">بانک</span></td><td></td><td class="num">2,000,000</td></tr>
+<tr><td><a href="payment.html?state=credit-used" class="date" data-en="1405/10/12">1405/10/12</a></td><td><span data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;5&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;B-2&lt;/span&gt; · Mina Farzi"><span data-blocks='one'>5</span><span data-blocks='many'>ب-2</span> · مینا فرضی</span> <span class="muted small"><span data-en="Owner">مالک</span></span></td><td><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم بام</span> <span class="muted small" data-en="and credit">و پیش‌پرداخت</span></td><td><span data-en="Bank">بانک</span></td><td></td><td class="num">3,200,000</td></tr>
+<tr><td><a href="payment.html" class="date" data-en="1405/10/10">1405/10/10</a></td><td><span data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;6&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;B-3&lt;/span&gt; · Pari Sample"><span data-blocks='one'>6</span><span data-blocks='many'>ب-3</span> · پری نمونه</span> <span class="muted small"><span data-en="Resident">ساکن</span></span></td><td><span data-en="Costs of Azar 1405">هزینه‌های آذر 1405</span></td><td><span data-en="Bank">بانک</span></td><td></td><td class="num">14,000,000</td></tr>
+<tr><td><a href="payment.html" class="date" data-en="1405/10/08">1405/10/08</a></td><td><span data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;2&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;A-2&lt;/span&gt; · Amir Farzi"><span data-blocks='one'>2</span><span data-blocks='many'>الف-2</span> · امیر فرضی</span> <span class="muted small"><span data-en="Resident">ساکن</span></span></td><td><span data-en="Costs of Azar 1405">هزینه‌های آذر 1405</span></td><td><span data-en="Bank">بانک</span></td><td></td><td class="num">9,500,000</td></tr>
+<tr><td><a href="payment.html" class="date" data-en="1405/10/06">1405/10/06</a></td><td><span data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;4&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;B-1&lt;/span&gt; · Nima Azmayeshi"><span data-blocks='one'>4</span><span data-blocks='many'>ب-1</span> · نیما آزمایشی</span> <span class="muted small"><span data-en="Resident">ساکن</span></span></td><td><span data-en="Costs of Azar 1405">هزینه‌های آذر 1405</span></td><td><span data-en="Cash box">صندوق نقدی</span></td><td></td><td class="num">1,000,000</td></tr>
+<tr><td><a href="payment.html" class="date" data-en="1405/10/05">1405/10/05</a></td><td><span data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;1&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;A-1&lt;/span&gt; · Sara Sample"><span data-blocks='one'>1</span><span data-blocks='many'>الف-1</span> · سارا نمونه</span> <span class="muted small"><span data-en="Resident">ساکن</span></span></td><td><span data-en="Costs of Azar 1405">هزینه‌های آذر 1405</span></td><td><span data-en="Bank">بانک</span></td><td></td><td class="num">4,000,000</td></tr>
+<tr><td><a href="payment.html" class="date" data-en="1405/10/05">1405/10/05</a></td><td><span data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;4&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;B-1&lt;/span&gt; · Zahra Sample"><span data-blocks='one'>4</span><span data-blocks='many'>ب-1</span> · زهرا نمونه</span> <span class="muted small"><span data-en="Resident">ساکن</span></span></td><td><span data-en="Costs of Azar 1405">هزینه‌های آذر 1405</span></td><td><span data-en="Bank">بانک</span></td><td></td><td class="num">6,800,000</td></tr>
+<tr><td><a href="payment.html?state=reversed" class="date" data-en="1405/10/04">1405/10/04</a></td><td><span data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;5&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;B-2&lt;/span&gt; · Hassan Farzi"><span data-blocks='one'>5</span><span data-blocks='many'>ب-2</span> · حسن فرضی</span> <span class="muted small"><span data-en="Resident">ساکن</span></span></td><td><span data-en="Costs of Azar 1405">هزینه‌های آذر 1405</span></td><td><span data-en="Bank">بانک</span></td><td><span class="badge off" data-en="Reversed">برگشت خورده</span></td><td class="num">5,000,000</td></tr>
+<tr class="total"><td><span data-en="Total, without reversed ones">جمع، بی برگشت‌خورده‌ها</span></td><td></td><td></td><td></td><td></td><td class="num">47,500,000</td></tr>
+</tbody></table>
+</div>
+</main>
+</body>
+</html>

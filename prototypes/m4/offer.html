@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Debt of the former resident — BuildingHub (prototype)">بدهی ساکن پیشین — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="../m3/m3.css">
+<link rel="stylesheet" href="m4.css">
+<script src="../m2/m2.js"></script>
+<script src="../m3/m3.js"></script>
+<script src="m4.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="offer.html" data-menu="my-home.html" data-role="resident" data-as-zahra="offer accept deny accepted denied gone loading error">
+<div class="proto-bar" data-states="offer accept deny accepted denied gone loading error" data-label-offer="پیشنهاد" data-label-accept="پذیرفتن" data-label-deny="نپذیرفتن" data-label-accepted="پذیرفته شد" data-label-denied="پذیرفته نشد" data-label-gone="مدیر پس گرفت" data-label-loading="بارگیری" data-label-error="خطا"></div>
+<main>
+<div class="proto-note">R-0011 FR-8، FR-9، AC-6. ساکن تازه پیش از پاسخ می‌بیند بدهی چیست و هر پاسخ چه می‌کند. نام ساکن پیشین و دلیل مدیر نشان داده نمی‌شود (پرسش 5). پاسخ برگشت ندارد؛ فقط مدیر می‌تواند جابه‌جایی را تا پیش از پرداخت پس بگیرد.</div>
+<p class="back"><a href="my-home.html?state=offer" data-en="← My apartments">→ واحدهای من</a></p>
+<h1 data-en="Debt of the former resident of apartment &lt;span data-blocks=&#x27;one&#x27;&gt;4&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;B-1&lt;/span&gt;">بدهی ساکن پیشین واحد <span data-blocks='one'>4</span><span data-blocks='many'>ب-1</span></h1><div data-state="loading"><p role="status" class="sr-only" data-en="Loading">در حال بارگیری</p>
+<div class="card loading" aria-hidden="true"><span></span><span></span><span></span></div></div>
+<div class="message error" role="alert" data-state="error"><p data-en="The page could not be loaded. Nothing was changed.">صفحه بارگیری نشد. چیزی تغییر نکرده است.</p><button type="button" data-go="offer" data-en="Try again">تلاش دوباره</button></div>
+<div data-state="offer accept deny"><p data-en="The manager asks whether you take over this debt, as you agreed with them or with the former resident. You do not have to. Until you answer, it is not your debt.">مدیر می‌پرسد آیا این بدهی را، طبق توافق با او یا با ساکن پیشین، می‌پذیرید. ناچار به پذیرفتن نیستید. تا پاسخ ندهید بدهی شما نیست.</p></div>
+<div class="message error" role="alert" data-state="gone"><span data-en="Your answer was not recorded: the manager withdrew the request a moment ago. The debt is not yours.">پاسخ شما ثبت نشد: مدیر همین حالا درخواست را پس گرفت. این بدهی از آن شما نیست.</span></div>
+<div class="message success" role="status" data-state="accepted"><span data-en="You accepted. 2,000,000 IRR was added to your debts, with its first due date.">پذیرفتید. 2,000,000 ریال با همان مهلت نخست به بدهی‌های شما افزوده شد.</span></div>
+<div class="message success" role="status" data-state="denied"><span data-en="You did not accept. Nothing was added to your debts.">نپذیرفتید. چیزی به بدهی‌های شما افزوده نشد.</span></div>
+<div class="card" data-state="offer accept deny accepted denied"><dl class="facts"><dt data-en="Amount">مبلغ</dt><dd><strong><span data-en="2,000,000 IRR">2,000,000 ریال</span></strong></dd><dt data-en="From">بابت</dt><dd><span data-en="Costs of Azar 1405">هزینه‌های آذر 1405</span></dd><dt data-en="For the days">برای روزهای</dt><dd><span class="date">1405/09/01</span> <span data-en="to">تا</span> <span class="date">1405/09/10</span></dd><dt data-en="Due">مهلت</dt><dd>1405/10/11 <span class="badge off" data-en="Overdue">سررسید گذشته</span></dd><dt data-en="Asked on">تاریخ درخواست</dt><dd>1405/10/20</dd></dl>
+<details><summary data-en="5 lines">5 سطر</summary><ul class="how"><li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span>166,000</span><span class="why"><span data-en="Reserve">صندوق ذخیره</span> · <span data-en="not paid">پرداخت‌نشده</span></span></li><li><span data-en="Water">آب</span><span>370,000</span><span class="why"><span data-en="Resident operating">صندوق جاری ساکنان</span> · <span data-en="not paid">پرداخت‌نشده</span></span></li><li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span>400,000</span><span class="why"><span data-en="Resident operating">صندوق جاری ساکنان</span> · <span data-en="not paid">پرداخت‌نشده</span></span></li><li><span data-en="Gas">گاز</span><span>1,045,500</span><span class="why"><span data-en="Resident operating">صندوق جاری ساکنان</span> · <span data-en="not paid">پرداخت‌نشده</span></span></li><li><span data-en="Collection buffer, water">افزودهٔ پوشش کسری، آب</span><span>18,500</span><span class="why"><span data-en="Shortfall reserve">ذخیرهٔ پوشش کسری</span> · <span data-en="not paid">پرداخت‌نشده</span></span></li></ul></details></div>
+<div data-state="offer accept deny"><div class="pay-row"><button type="button" data-go="accept" data-en="I accept this debt">این بدهی را می‌پذیرم</button><button type="button" data-go="deny" data-en="I do not accept it">نمی‌پذیرم</button></div></div>
+<div data-state="accepted denied gone"><a href="my-home.html" data-en="My apartments">واحدهای من</a></div>
+<div class="dialog-backdrop" data-state="accept"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="f16"><h2 id="f16" style="margin-block-start: 0" data-en="Take over this debt?">این بدهی را می‌پذیرید؟</h2><p data-en="You will owe 2,000,000 IRR to the building. It is overdue already, since its due date stays 1405/10/11. You cannot take this answer back.">شما 2,000,000 ریال به ساختمان بدهکار می‌شوید. چون مهلتش همان 1405/10/11 می‌ماند، سررسیدش گذشته است. این پاسخ را نمی‌توانید پس بگیرید.</p><div class="actions"><button type="button" data-go="offer" data-en="Cancel">انصراف</button><button type="button" class="primary" data-go="accepted" data-en="Yes, I accept">بله، می‌پذیرم</button></div>
+</div></div>
+<div class="dialog-backdrop" data-state="deny"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="f17"><h2 id="f17" style="margin-block-start: 0" data-en="Not accept this debt?">این بدهی را نمی‌پذیرید؟</h2><p data-en="Nothing is added to your debts. The apartment’s owner will owe it. You cannot take this answer back.">چیزی به بدهی شما افزوده نمی‌شود و مالک واحد بدهکار آن می‌شود. این پاسخ را نمی‌توانید پس بگیرید.</p><div class="actions"><button type="button" data-go="offer" data-en="Cancel">انصراف</button><button type="button" class="primary" data-go="denied" data-en="I do not accept it">نمی‌پذیرم</button></div>
+</div></div>
+</main>
+</body>
+</html>

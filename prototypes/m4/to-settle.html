@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="To settle — BuildingHub (prototype)">تسویه‌نشده‌ها — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="../m3/m3.css">
+<link rel="stylesheet" href="m4.css">
+<script src="../m2/m2.js"></script>
+<script src="../m3/m3.js"></script>
+<script src="m4.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="to-settle.html" data-role="manager">
+<div class="proto-bar" data-states="list waiting empty loading error reader" data-label-list="فهرست" data-label-waiting="در انتظار پاسخ" data-label-empty="خالی" data-label-loading="بارگیری" data-label-error="خطا" data-label-reader="حسابرس"></div>
+<main>
+<div class="proto-note">R-0002 FR-7، AC-3؛ R-0011 FR-7 تا FR-10. سکونت یا مالکیتی که پایان یافته و هنوز بدهی یا پیش‌پرداخت دارد. فهرست خودش حساب می‌شود؛ بدهی غیرفعال به‌تنهایی کسی را اینجا نگه نمی‌دارد (پاسخ 13).</div>
+<h1 data-en="To settle">تسویه‌نشده‌ها</h1><div data-state="loading"><p role="status" class="sr-only" data-en="Loading">در حال بارگیری</p>
+<div class="card loading" aria-hidden="true"><span></span><span></span><span></span></div></div>
+<div class="message error" role="alert" data-state="error"><p data-en="The page could not be loaded. Nothing was changed.">صفحه بارگیری نشد. چیزی تغییر نکرده است.</p><button type="button" data-go="list" data-en="Try again">تلاش دوباره</button></div>
+<p class="muted" data-en="Owners and residents who left and still owe something or have credit. A debt never passes to the next resident by itself.">مالکان و ساکنانی که رفته‌اند و هنوز بدهی یا پیش‌پرداخت دارند. بدهی هرگز خودبه‌خود به ساکن بعدی نمی‌رسد.</p><div data-state="empty"><div class="card"><strong><span data-en="Everybody who left is settled.">حساب همهٔ کسانی که رفته‌اند تسویه است.</span></strong></div>
+</div>
+<div data-state="list reader"><table class="responsive"><caption class="sr-only" data-en="To settle">تسویه‌نشده‌ها</caption><thead><tr><th scope="col" data-en="Apartment and person">واحد و شخص</th><th scope="col" data-en="Left on">پایان</th><th scope="col" data-en="Status">وضعیت</th><th scope="col" class="num" data-en="Owes (IRR)">بدهی (ریال)</th><th scope="col" class="num" data-en="Credit (IRR)">پیش‌پرداخت (ریال)</th></tr></thead><tbody><tr><td><a href="settle.html" data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;4&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;B-1&lt;/span&gt; · Nima Azmayeshi"><span data-blocks='one'>4</span><span data-blocks='many'>ب-1</span> · نیما آزمایشی</a> <span class="muted small"><span data-en="Resident">ساکن</span></span></td><td>1405/09/10</td><td><span class="badge off" data-en="Owes">بدهکار</span></td><td class="num">3,500,000</td><td class="num">0</td></tr>
+<tr><td><a href="settle.html?state=credit" data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;6&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;B-3&lt;/span&gt; · Kaveh Sample"><span data-blocks='one'>6</span><span data-blocks='many'>ب-3</span> · کاوه نمونه</a> <span class="muted small"><span data-en="Resident">ساکن</span></span></td><td>1405/08/30</td><td><span class="badge" data-en="Has credit">پیش‌پرداخت دارد</span></td><td class="num">0</td><td class="num">900,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td></td><td></td><td class="num">3,500,000</td><td class="num">900,000</td></tr>
+</tbody></table>
+</div>
+<div data-state="waiting"><table class="responsive"><caption class="sr-only" data-en="To settle">تسویه‌نشده‌ها</caption><thead><tr><th scope="col" data-en="Apartment and person">واحد و شخص</th><th scope="col" data-en="Left on">پایان</th><th scope="col" data-en="Status">وضعیت</th><th scope="col" class="num" data-en="Owes (IRR)">بدهی (ریال)</th><th scope="col" class="num" data-en="Credit (IRR)">پیش‌پرداخت (ریال)</th></tr></thead><tbody><tr><td><a href="settle.html?state=offered" data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;4&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;B-1&lt;/span&gt; · Nima Azmayeshi"><span data-blocks='one'>4</span><span data-blocks='many'>ب-1</span> · نیما آزمایشی</a> <span class="muted small"><span data-en="Resident">ساکن</span></span></td><td>1405/09/10</td><td><span class="badge brand" data-en="Offered to the new resident, waiting">به ساکن تازه پیشنهاد شده، در انتظار</span></td><td class="num">2,000,000</td><td class="num">0</td></tr>
+<tr><td><a href="settle.html?state=credit" data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;6&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;B-3&lt;/span&gt; · Kaveh Sample"><span data-blocks='one'>6</span><span data-blocks='many'>ب-3</span> · کاوه نمونه</a> <span class="muted small"><span data-en="Resident">ساکن</span></span></td><td>1405/08/30</td><td><span class="badge" data-en="Has credit">پیش‌پرداخت دارد</span></td><td class="num">0</td><td class="num">900,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td></td><td></td><td class="num">2,000,000</td><td class="num">900,000</td></tr>
+</tbody></table>
+</div>
+</main>
+</body>
+</html>

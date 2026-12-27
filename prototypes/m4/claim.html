@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="I have paid — BuildingHub (prototype)">پرداخت کرده‌ام — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="../m3/m3.css">
+<link rel="stylesheet" href="m4.css">
+<script src="../m2/m2.js"></script>
+<script src="../m3/m3.js"></script>
+<script src="m4.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="claim.html" data-menu="my-home.html" data-role="resident">
+<div class="proto-bar" data-states="form filled overdue-all text choose none more large future failed sent" data-label-form="فرم" data-label-filled="پر شده" data-label-overdue-all="همهٔ بدهی" data-label-text="متن رسید" data-label-choose="انتخاب بدهی" data-label-none="بی رسید" data-label-more="بیش از بدهی" data-label-large="پروندهٔ بزرگ" data-label-future="تاریخ آینده" data-label-failed="ارسال نشد" data-label-sent="فرستاده شد"></div>
+<main>
+<div class="proto-note">R-0010 FR-1، FR-9، NFR-1؛ R-0017 FR-1. از «واحدهای من» تا پایان سه صفحه است: واحدهای من، همین فرم، نتیجه. مبلغ با یک دکمه پر می‌شود و انتخاب بدهی اختیاری است (پرسش‌های 2 و 3). خواندن خودکار متن رسید در M5 می‌آید. حساب ساختمان: پرسش 4.</div>
+<div data-state="form filled overdue-all text choose none more large future failed"><p class="back"><a href="my-home.html" data-en="← My apartments">→ واحدهای من</a></p>
+
+<h1 data-en="I have paid">پرداخت کرده‌ام</h1>
+<div class="message error" role="alert" data-state="failed"><span data-en="Not sent: there is no connection. Nothing you wrote was lost; try again.">فرستاده نشد: ارتباط برقرار نیست. آنچه نوشته‌اید سر جایش است؛ دوباره تلاش کنید.</span></div>
+
+<div class="card"><p data-en="For apartment &lt;span data-blocks=&#x27;one&#x27;&gt;1&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;A-1&lt;/span&gt;. The manager checks it against the bank and records it.">برای واحد <span data-blocks='one'>1</span><span data-blocks='many'>الف-1</span>. مدیر آن را با حساب بانکی می‌سنجد و ثبت می‌کند.</p><details><summary data-en="The building’s account to pay into">حساب ساختمان برای پرداخت</summary><dl class="facts"><dt data-en="IBAN">شبا</dt><dd><span class="iban">IR07 0990 0000 0000 0100 2006 04</span></dd><dt data-en="Holder">به نام</dt><dd><span data-en="Sample Tower Building">ساختمان برج نمونه</span></dd><dt data-en="Bank">بانک</dt><dd><span data-en="Sample Bank">بانک نمونه</span></dd></dl>
+</details><div style="block-size: 0.75rem"></div><div class="field" data-state="form"><label for="f5" data-en="Amount you paid (IRR)">مبلغی که پرداخته‌اید (ریال)</label><input id="f5" value="" class="ltr"><div class="quick"><button type="button" data-go="filled" data-en="Overdue: 5,000,000 IRR">سررسید گذشته: 5,000,000 ریال</button><button type="button" data-go="overdue-all" data-en="Everything: 8,500,000 IRR">همهٔ بدهی: 8,500,000 ریال</button></div></div>
+<div class="field" data-state="filled text choose none large future failed"><label for="f6" data-en="Amount you paid (IRR)">مبلغی که پرداخته‌اید (ریال)</label><input id="f6" value="5,000,000" class="ltr"><div class="quick"><button type="button" data-go="filled" data-en="Overdue: 5,000,000 IRR">سررسید گذشته: 5,000,000 ریال</button><button type="button" data-go="overdue-all" data-en="Everything: 8,500,000 IRR">همهٔ بدهی: 8,500,000 ریال</button></div></div>
+<div class="field" data-state="overdue-all"><label for="f7" data-en="Amount you paid (IRR)">مبلغی که پرداخته‌اید (ریال)</label><input id="f7" value="8,500,000" class="ltr"><div class="quick"><button type="button" data-go="filled" data-en="Overdue: 5,000,000 IRR">سررسید گذشته: 5,000,000 ریال</button><button type="button" data-go="overdue-all" data-en="Everything: 8,500,000 IRR">همهٔ بدهی: 8,500,000 ریال</button></div></div>
+<div class="field" data-state="more"><label for="f8" data-en="Amount you paid (IRR)">مبلغی که پرداخته‌اید (ریال)</label><input id="f8" value="9,000,000" class="ltr" aria-describedby="f8h"><div class="quick"><button type="button" data-go="filled" data-en="Overdue: 5,000,000 IRR">سررسید گذشته: 5,000,000 ریال</button><button type="button" data-go="overdue-all" data-en="Everything: 8,500,000 IRR">همهٔ بدهی: 8,500,000 ریال</button></div><div class="hint" id="f8h" data-en="500,000 IRR more than you owe. It is kept as your credit.">500,000 ریال بیش از بدهی شماست و پیش‌پرداخت شما می‌ماند.</div></div>
+<div class="row"><div class="field" data-state="form filled overdue-all text choose none more large failed"><label for="f9" data-en="Day of payment">روز پرداخت</label><input id="f9" value="1405/10/19"></div>
+<div class="field" data-state="future"><label for="f10" data-en="Day of payment">روز پرداخت</label><input id="f10" value="1405/10/29" aria-describedby="f10e" aria-invalid="true"><div class="error-text" id="f10e" data-en="This day has not come yet.">این روز هنوز نرسیده است.</div></div>
+<div class="field" data-state="form none"><label for="f11" data-en="Reference number (optional)">شمارهٔ پیگیری (اختیاری)</label><input id="f11" value="" class="ltr"></div>
+<div class="field" data-state="filled overdue-all text choose more large future failed"><label for="f12" data-en="Reference number (optional)">شمارهٔ پیگیری (اختیاری)</label><input id="f12" value="778102" class="ltr"></div>
+</div>
+<fieldset><legend data-en="How">چگونه</legend><div class="choices"><label><input type="radio" name="f13" checked> <span data-en="Bank transfer">انتقال بانکی</span></label><label><input type="radio" name="f13"> <span data-en="Card to card">کارت به کارت</span></label><label><input type="radio" name="f13"> <span data-en="Cash to the manager">نقد به مدیر</span></label></div></fieldset>
+<div data-state="form none"><div class="field"><span style="font-weight: 600" data-en="Receipt">رسید</span><div class="quick"><button type="button" data-go="filled" data-en="Add a picture or PDF">افزودن عکس یا PDF</button><button type="button" data-go="text" data-en="Paste the bank’s message">چسباندن پیامک بانک</button></div><div class="hint" data-en="A picture is made smaller before it is sent.">عکس پیش از فرستادن کوچک می‌شود.</div></div></div>
+<div data-state="filled overdue-all choose more future failed"><div class="field"><span style="font-weight: 600" data-en="Receipt">رسید</span><ul class="files"><li><span class="ltr">receipt-1405-10-19.jpg</span> <span class="muted small">212 KB</span> <button type="button" data-go="none" data-en="Remove">برداشتن</button></li></ul></div></div>
+<div data-state="large"><div class="field"><span style="font-weight: 600" data-en="Receipt">رسید</span><div class="quick"><button type="button" data-go="filled" data-en="Add a picture or PDF">افزودن عکس یا PDF</button></div><div class="error-text" role="alert" data-en="&lt;span class=&#x27;ltr&#x27;&gt;receipt.pdf&lt;/span&gt; was not added: it has 2.1 MB, and the limit is 512 KB. Take a picture of it instead.">پروندهٔ <span class='ltr'>receipt.pdf</span> افزوده نشد: 2.1 مگابایت است و سقف 512 کیلوبایت. به جای آن عکسش را بفرستید.</div></div></div>
+<div class="field" data-state="text"><label for="f14" data-en="The bank’s message">پیامک بانک</label><textarea id="f14" rows="4" aria-describedby="f14h" data-en="Transfer 5,000,000 IRR
+to Sample Tower Building
+1405/10/19 18:42
+Reference 778102">انتقال 5,000,000 ریال
+به ساختمان برج نمونه
+1405/10/19 18:42
+پیگیری 778102</textarea><div class="hint" id="f14h" data-en="The manager sees this text. Fill in the amount and day above yourself.">مدیر همین متن را می‌بیند. مبلغ و روز را خودتان بالا بنویسید.</div></div>
+<div class="message warning" role="alert" data-state="none"><span data-en="There is no receipt. You can send it like this, but checking may take longer.">رسیدی نیست. می‌توانید همین‌گونه بفرستید، ولی بررسی شاید بیشتر طول بکشد.</span></div>
+<div data-state="form filled overdue-all text none more large future failed"><p class="small" style="display: inline" data-en="It pays your oldest debts first.">نخست دیرینه‌ترین بدهی شما را می‌پردازد.</p> <button type="button" class="link" data-go="choose" data-en="Choose the debts">انتخاب بدهی‌ها</button></div>
+<div data-state="choose"><fieldset><legend data-en="For which debts">برای کدام بدهی‌ها</legend><div style="display: grid; gap: 0.35rem"><label class="checkbox"><input type="checkbox"> <span><span data-en="Costs of Azar 1405">هزینه‌های آذر 1405</span> · <span data-en="5,000,000 IRR">5,000,000 ریال</span></span></label><label class="checkbox"><input type="checkbox" checked> <span><span data-en="Monthly charge, Dey 1405">شارژ ماهانهٔ دی 1405</span> · <span data-en="3,500,000 IRR">3,500,000 ریال</span></span></label></div></fieldset>
+<div class="message warning" role="alert"><span data-en="You chose 3,500,000 IRR of debts. The other 1,500,000 IRR pay your oldest debt.">بدهی‌های انتخاب‌شده 3,500,000 ریال است. 1,500,000 ریال دیگر دیرینه‌ترین بدهی شما را می‌پردازد.</span></div>
+</div>
+<div class="actions"><a href="my-home.html" class="button" data-en="Cancel">انصراف</a><button type="button" class="primary" data-go="sent" data-en="Send to the manager">فرستادن برای مدیر</button></div>
+</div>
+</div>
+<div data-state="sent"><h1 data-en="Sent to the manager">برای مدیر فرستاده شد</h1>
+<div class="message success" role="status"><span data-en="Your payment of 5,000,000 IRR is waiting for the manager.">پرداخت 5,000,000 ریال شما در انتظار مدیر است.</span></div>
+
+<div class="card"><p data-en="Your debt goes down once the manager approves it. You see the answer under “My apartments”. Until then you can withdraw it.">بدهی شما پس از تأیید مدیر کم می‌شود. پاسخ را در «واحدهای من» می‌بینید. تا آن زمان می‌توانید آن را پس بگیرید.</p><div class="actions"><a href="my-claim.html" class="button" data-en="See it">دیدن آن</a><a href="my-home.html?state=pending" class="button primary" data-en="My apartments">واحدهای من</a></div>
+</div>
+</div>
+</main>
+</body>
+</html>
