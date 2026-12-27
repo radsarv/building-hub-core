@@ -269,7 +269,7 @@ public sealed class OpeningBalancesTests(DatabaseFixture database) : IAsyncLifet
             await CorrectRawAsync(started, figures with { OwedToManagers = [new(FundCode.ResidentOperating, 399)] }), "figures.owedToManagers[0].amount: treasury.more_than_owed");
         await AssertFieldsAsync(await CorrectRawAsync(started, figures with { OwedToManagers = null }), "figures.owedToManagers: treasury.more_than_owed");
 
-        var payment = await PayAsync(_manager, home.Resident, 200);
+        var payment = await PayAsync(_manager, Transfer(home.Resident, 200) with { ReceivedIn = MoneyAccountKind.CashBox });
         Assert.Equal(started.Debts[0].Amount - 200, (await AccountOfAsync(_manager, home.Resident)).Balance.Owed);
         await AssertFieldsAsync(await CorrectRawAsync(started, figures with { Debts = [new(home.Resident, 199)] }), "figures.debts[0].amount: ledger.opening_debt_paid");
         using (var refused = await CorrectRawAsync(started, figures with { Debts = null }))
