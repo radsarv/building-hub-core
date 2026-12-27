@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Record payment — BuildingHub (prototype)">ثبت پرداخت — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="../m3/m3.css">
+<link rel="stylesheet" href="m4.css">
+<script src="../m2/m2.js"></script>
+<script src="../m3/m3.js"></script>
+<script src="m4.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="record-payment.html" data-menu="payments.html" data-role="manager">
+<div class="proto-bar" data-states="new filled split over cash later closed before future saved saved-later" data-label-new="تازه" data-label-filled="پر شده" data-label-split="تقسیم دستی" data-label-over="بیش از بدهی" data-label-cash="نقد" data-label-later="بعداً بررسی شود" data-label-closed="سال بسته" data-label-before="پیش از آغاز دفترها" data-label-future="تاریخ آینده" data-label-saved="ثبت شد" data-label-saved-later="برای بررسی ماند"></div>
+<main>
+<div class="proto-note">R-0010 FR-2، AC-2، AC-3؛ R-0011 FR-1، FR-2. یک فرم برای پولی که مدیر دیده و پولی که باید بعداً بررسی شود (پاسخ 7). نقد به صندوق نقدی می‌رود و بقیه به بانک؛ مدیر می‌تواند عوض کند. اگر سالِ روز پرداخت بسته باشد، روز سند پرسیده می‌شود (پاسخ 8).</div>
+<div data-state="new filled split over cash later closed before future"><p class="back"><a href="payments.html" data-en="← Payments">→ پرداخت‌ها</a></p>
+
+<h1 data-en="Record payment">ثبت پرداخت</h1>
+<div class="proto-note" data-state="closed">این حالت سال بعد را نشان می‌دهد: امروز 1406/01/15 است و سال مالی 1405 بسته شده.</div>
+
+<div class="card"><div data-state="new"><div data-blocks="one"><div class="field"><label for="f43" data-en="Payer">پرداخت‌کننده</label><select id="f43"><option selected data-en="Choose one">انتخاب کنید</option><option data-en="1 · Sara Sample · Resident">1 · سارا نمونه · ساکن</option><option data-en="1 · Reza Azmayeshi · Owner">1 · رضا آزمایشی · مالک</option><option data-en="2 · Amir Farzi · Resident">2 · امیر فرضی · ساکن</option><option data-en="2 · Mina Farzi · Owner">2 · مینا فرضی · مالک</option><option data-en="3 · Naser Sample and Maryam Sample · Owner">3 · ناصر نمونه و مریم نمونه · مالک</option><option data-en="4 · Nima Azmayeshi · Resident">4 · نیما آزمایشی · ساکن</option><option data-en="4 · Zahra Sample · Resident">4 · زهرا نمونه · ساکن</option><option data-en="4 · Leila Azmayeshi · Owner">4 · لیلا آزمایشی · مالک</option><option data-en="5 · Hassan Farzi · Resident">5 · حسن فرضی · ساکن</option><option data-en="5 · Mina Farzi · Owner">5 · مینا فرضی · مالک</option><option data-en="6 · Kaveh Sample · Resident">6 · کاوه نمونه · ساکن</option></select></div>
+</div><div data-blocks="many"><div class="field"><label for="f44" data-en="Payer">پرداخت‌کننده</label><select id="f44"><option selected data-en="Choose one">انتخاب کنید</option><option data-en="A-1 · Sara Sample · Resident">الف-1 · سارا نمونه · ساکن</option><option data-en="A-1 · Reza Azmayeshi · Owner">الف-1 · رضا آزمایشی · مالک</option><option data-en="A-2 · Amir Farzi · Resident">الف-2 · امیر فرضی · ساکن</option><option data-en="A-2 · Mina Farzi · Owner">الف-2 · مینا فرضی · مالک</option><option data-en="A-3 · Naser Sample and Maryam Sample · Owner">الف-3 · ناصر نمونه و مریم نمونه · مالک</option><option data-en="B-1 · Nima Azmayeshi · Resident">ب-1 · نیما آزمایشی · ساکن</option><option data-en="B-1 · Zahra Sample · Resident">ب-1 · زهرا نمونه · ساکن</option><option data-en="B-1 · Leila Azmayeshi · Owner">ب-1 · لیلا آزمایشی · مالک</option><option data-en="B-2 · Hassan Farzi · Resident">ب-2 · حسن فرضی · ساکن</option><option data-en="B-2 · Mina Farzi · Owner">ب-2 · مینا فرضی · مالک</option><option data-en="B-3 · Kaveh Sample · Resident">ب-3 · کاوه نمونه · ساکن</option></select></div>
+</div></div>
+<div data-state="filled split cash later closed before future over"><div data-blocks="one"><div class="field"><label for="f45" data-en="Payer">پرداخت‌کننده</label><select id="f45" aria-describedby="f45h"><option selected data-en="5 · Hassan Farzi · Resident">5 · حسن فرضی · ساکن</option></select><div class="hint" id="f45h" data-en="Owes 5,200,000 IRR, of which 3,200,000 IRR is overdue.">5,200,000 ریال بدهکار است که سررسید 3,200,000 ریال آن گذشته.</div></div>
+</div><div data-blocks="many"><div class="field"><label for="f46" data-en="Payer">پرداخت‌کننده</label><select id="f46" aria-describedby="f46h"><option selected data-en="B-2 · Hassan Farzi · Resident">ب-2 · حسن فرضی · ساکن</option></select><div class="hint" id="f46h" data-en="Owes 5,200,000 IRR, of which 3,200,000 IRR is overdue.">5,200,000 ریال بدهکار است که سررسید 3,200,000 ریال آن گذشته.</div></div>
+</div></div>
+<div class="row"><div class="field" data-state="new"><label for="f47" data-en="Amount (IRR)">مبلغ (ریال)</label><input id="f47" value="" class="ltr"></div>
+<div class="field" data-state="filled split cash later closed before future"><label for="f48" data-en="Amount (IRR)">مبلغ (ریال)</label><input id="f48" value="4,000,000" class="ltr"></div>
+<div class="field" data-state="over"><label for="f49" data-en="Amount (IRR)">مبلغ (ریال)</label><input id="f49" value="5,700,000" class="ltr"></div>
+<div class="field" data-state="new filled split over cash later"><label for="f50" data-en="Day of payment">روز پرداخت</label><input id="f50" value="1405/10/20"></div>
+<div class="field" data-state="closed"><label for="f51" data-en="Day of payment">روز پرداخت</label><input id="f51" value="1405/12/28"></div>
+<div class="field" data-state="before"><label for="f52" data-en="Day of payment">روز پرداخت</label><input id="f52" value="1405/06/25" aria-describedby="f52e" aria-invalid="true"><div class="error-text" id="f52e" data-en="The books started on 1405/07/01. What was paid before belongs to the opening balances.">دفترها از 1405/07/01 آغاز شده است. آنچه پیش از آن پرداخت شده جزو مانده‌های آغازین است.</div></div>
+<div class="field" data-state="future"><label for="f53" data-en="Day of payment">روز پرداخت</label><input id="f53" value="1405/10/29" aria-describedby="f53e" aria-invalid="true"><div class="error-text" id="f53e" data-en="This day has not come yet.">این روز هنوز نرسیده است.</div></div>
+</div>
+<div class="field" data-state="closed"><label for="f54" data-en="Day of the journal entry">روز سند</label><input id="f54" value="1406/01/15" aria-describedby="f54h"><div class="hint" id="f54h" data-en="The year 1405 is closed. The payment keeps its own day; the entry goes to this one.">سال 1405 بسته است. پرداخت روز خودش را نگه می‌دارد و سند در این روز ثبت می‌شود.</div></div>
+<fieldset data-state="new filled split over later closed before future"><legend data-en="How">چگونه</legend><div class="choices"><label><input type="radio" name="f55" checked> <span data-en="Bank transfer">انتقال بانکی</span></label><label><input type="radio" name="f55"> <span data-en="Card to card">کارت به کارت</span></label><label><input type="radio" name="f55"> <span data-en="Cash">نقد</span></label></div></fieldset>
+<fieldset data-state="cash"><legend data-en="How">چگونه</legend><div class="choices"><label><input type="radio" name="f56"> <span data-en="Bank transfer">انتقال بانکی</span></label><label><input type="radio" name="f56"> <span data-en="Card to card">کارت به کارت</span></label><label><input type="radio" name="f56" checked> <span data-en="Cash">نقد</span></label></div></fieldset>
+<fieldset data-state="new filled split over later closed before future"><legend data-en="Into">به</legend><div class="choices"><label><input type="radio" name="f57" checked> <span data-en="Bank">بانک</span></label><label><input type="radio" name="f57"> <span data-en="Cash box">صندوق نقدی</span></label></div></fieldset>
+<fieldset data-state="cash"><legend data-en="Into">به</legend><div class="choices"><label><input type="radio" name="f58"> <span data-en="Bank">بانک</span></label><label><input type="radio" name="f58" checked> <span data-en="Cash box">صندوق نقدی</span></label></div></fieldset>
+<div class="row"><div class="field"><label for="f59" data-en="Reference number (optional)">شمارهٔ پیگیری (اختیاری)</label><input id="f59" value="" class="ltr"></div>
+<div class="field"><label for="f60" data-en="Note (optional)">یادداشت (اختیاری)</label><input id="f60" value=""></div>
+</div>
+<div class="field"><span style="font-weight: 600" data-en="Receipt (optional)">رسید (اختیاری)</span><div><button type="button" data-en="Add file">افزودن پرونده</button></div></div><fieldset data-state="new filled split over cash closed before future"><legend data-en="Have you seen this money?">این پول را دیده‌اید؟</legend><div class="choices"><label><input type="radio" name="f61" checked> <span data-en="Yes, record the payment">بله، پرداخت ثبت شود</span></label><label><input type="radio" name="f61"> <span data-en="No, check it later">نه، بعداً بررسی می‌کنم</span></label></div></fieldset>
+<fieldset data-state="later"><legend data-en="Have you seen this money?">این پول را دیده‌اید؟</legend><div class="choices"><label><input type="radio" name="f62"> <span data-en="Yes, record the payment">بله، پرداخت ثبت شود</span></label><label><input type="radio" name="f62" checked> <span data-en="No, check it later">نه، بعداً بررسی می‌کنم</span></label></div><div class="hint" data-en="It waits among the claims, and the debts stay until you approve it.">در پرداخت‌های اعلام‌شده می‌ماند و تا تأیید شما بدهی‌ها کم نمی‌شود.</div></fieldset>
+<div data-state="filled cash closed"><table class="responsive"><caption class="sr-only" data-en="Debts this payment settles">بدهی‌هایی که این پرداخت تسویه می‌کند</caption><thead><tr><th scope="col" data-en="Debt">بدهی</th><th scope="col" data-en="Due">مهلت</th><th scope="col" class="num" data-en="Left (IRR)">مانده (ریال)</th><th scope="col" class="num" data-en="This payment (IRR)">این پرداخت (ریال)</th></tr></thead><tbody><tr><td><span data-en="Costs of Azar 1405">هزینه‌های آذر 1405</span></td><td>1405/10/11</td><td class="num">3,200,000</td><td class="num">3,200,000</td></tr>
+<tr><td><span data-en="Monthly charge, Dey 1405">شارژ ماهانهٔ دی 1405</span></td><td>1405/10/25</td><td class="num">2,000,000</td><td class="num">800,000</td></tr>
+<tr class="total"><td><span data-en="To debts">به بدهی‌ها</span></td><td></td><td class="num"></td><td class="num">4,000,000</td></tr>
+</tbody></table>
+
+<button type="button" class="link" data-go="split" data-en="Split it myself">خودم تقسیم می‌کنم</button></div>
+<div data-state="split"><table class="responsive"><caption class="sr-only" data-en="Debts this payment settles">بدهی‌هایی که این پرداخت تسویه می‌کند</caption><thead><tr><th scope="col" data-en="Debt">بدهی</th><th scope="col" data-en="Due">مهلت</th><th scope="col" class="num" data-en="Left (IRR)">مانده (ریال)</th><th scope="col" class="num" data-en="This payment (IRR)">این پرداخت (ریال)</th></tr></thead><tbody><tr><td><span data-en="Costs of Azar 1405">هزینه‌های آذر 1405</span></td><td>1405/10/11</td><td class="num">3,200,000</td><td class="num pay"><label class="sr-only" for="f65" data-en="Costs of Azar 1405, this payment">هزینه‌های آذر 1405، این پرداخت</label><input id="f65" class="ltr" inputmode="numeric" value="2,000,000"></td></tr>
+<tr><td><span data-en="Monthly charge, Dey 1405">شارژ ماهانهٔ دی 1405</span></td><td>1405/10/25</td><td class="num">2,000,000</td><td class="num pay"><label class="sr-only" for="f66" data-en="Monthly charge, Dey 1405, this payment">شارژ ماهانهٔ دی 1405، این پرداخت</label><input id="f66" class="ltr" inputmode="numeric" value="2,000,000"></td></tr>
+<tr class="total"><td><span data-en="To debts">به بدهی‌ها</span></td><td></td><td class="num"></td><td class="num">4,000,000</td></tr>
+</tbody></table>
+
+<button type="button" class="link" data-go="filled" data-en="Oldest debts first">نخست دیرینه‌ترین بدهی</button></div>
+<div data-state="over"><table class="responsive"><caption class="sr-only" data-en="Debts this payment settles">بدهی‌هایی که این پرداخت تسویه می‌کند</caption><thead><tr><th scope="col" data-en="Debt">بدهی</th><th scope="col" data-en="Due">مهلت</th><th scope="col" class="num" data-en="Left (IRR)">مانده (ریال)</th><th scope="col" class="num" data-en="This payment (IRR)">این پرداخت (ریال)</th></tr></thead><tbody><tr><td><span data-en="Costs of Azar 1405">هزینه‌های آذر 1405</span></td><td>1405/10/11</td><td class="num">3,200,000</td><td class="num">3,200,000</td></tr>
+<tr><td><span data-en="Monthly charge, Dey 1405">شارژ ماهانهٔ دی 1405</span></td><td>1405/10/25</td><td class="num">2,000,000</td><td class="num">2,000,000</td></tr>
+<tr class="total"><td><span data-en="To debts">به بدهی‌ها</span></td><td></td><td class="num"></td><td class="num">5,200,000</td></tr>
+</tbody></table>
+<p data-en="The remaining 500,000 IRR become credit of this payer.">500,000 ریال مانده پیش‌پرداخت همین پرداخت‌کننده می‌شود.</p></div>
+<div class="actions"><a href="payments.html" class="button" data-en="Cancel">انصراف</a><button type="button" class="primary" data-go="saved" data-state="filled split over cash closed" data-en="Record payment">ثبت پرداخت</button><button type="button" class="primary" data-state="new before future" disabled data-en="Record payment">ثبت پرداخت</button><button type="button" class="primary" data-go="saved-later" data-state="later" data-en="Keep for checking">نگه داشتن برای بررسی</button></div>
+</div>
+</div>
+<div data-state="saved"><h1 data-en="Payment recorded">پرداخت ثبت شد</h1>
+<div class="message success" role="status"><span data-en="4,000,000 IRR of Hassan Farzi was recorded in the bank. They still owe 1,200,000 IRR.">4,000,000 ریال از حسن فرضی در بانک ثبت شد. هنوز 1,200,000 ریال بدهکار است.</span></div>
+
+<div class="actions start"><button type="button" data-go="new" data-en="Record another">ثبت پرداخت دیگر</button><a href="payment.html" class="button" data-en="See the payment">دیدن پرداخت</a></div>
+</div>
+<div data-state="saved-later"><h1 data-en="Kept for checking">برای بررسی ماند</h1>
+<div class="message success" role="status"><span data-en="The payment of 4,000,000 IRR waits among the claims. The debts have not changed.">پرداخت 4,000,000 ریال در پرداخت‌های اعلام‌شده در انتظار است. بدهی‌ها عوض نشده است.</span></div>
+
+<div class="actions start"><a href="claims.html" class="button" data-en="Claims">پرداخت‌های اعلام‌شده</a></div>
+</div>
+</main>
+</body>
+</html>

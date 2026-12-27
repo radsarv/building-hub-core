@@ -17,7 +17,7 @@ Every payment claim is reviewed once, with a recorded outcome, and an approved c
 - **FR-1:** A user linked to a tenure must be able to submit a payment claim with amount, payment date, method (bank transfer, card, cash), optional reference, and either a receipt image or pasted receipt text, optionally pointing at specific obligations.
 - **FR-2:** The manager must be able to record a claim on behalf of a person without an account.
 - **FR-3:** The manager must be able to approve a claim, approve it with a corrected amount (reason required), or reject it (reason required).
-- **FR-4:** On approval the manager must be able to split the payment across several obligations, each fully or partly; by default the oldest obligations are settled first; any remainder becomes credit on the tenure.
+- **FR-4:** On approval the manager must be able to split the payment across several obligations, each fully or partly; by default the oldest obligations are settled first; any remainder becomes credit on the tenure. The manager splits by charge, not by cost line; inside a charge the lines are settled in the order of the charge, its collection buffer last.
 - **FR-5:** Approval, payment creation, allocation and ledger posting must happen in one transaction.
 - **FR-6:** Every review action must be kept in the claim's history; claims are never deleted.
 - **FR-7:** The submitter must be able to withdraw a claim while it is pending.
@@ -58,3 +58,4 @@ Every payment claim is reviewed once, with a recorded outcome, and an approved c
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
+| 2026-12-27 | FR-4: a payment is split by charge | Review of the M4 prototypes (`prototypes/m4/index.html`, question 6) | Project owner, 2026-12-27 |

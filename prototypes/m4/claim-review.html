@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Check a payment — BuildingHub (prototype)">بررسی پرداخت — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="../m3/m3.css">
+<link rel="stylesheet" href="m4.css">
+<script src="../m2/m2.js"></script>
+<script src="../m3/m3.js"></script>
+<script src="m4.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="claim-review.html" data-role="manager">
+<div class="proto-bar" data-states="review split split-wrong corrected no-reason duplicate own cash reject already approved approved-corrected rejected withdrawn loading error reader" data-label-review="بررسی" data-label-split="تقسیم دستی" data-label-split-wrong="تقسیم بیش از مبلغ" data-label-corrected="مبلغ دیگر" data-label-no-reason="بی دلیل" data-label-duplicate="شاید تکراری" data-label-own="از خودِ مدیر" data-label-cash="نقد، بی رسید" data-label-reject="رد کردن" data-label-already="رد: بررسی شده" data-label-approved="تأیید شد" data-label-approved-corrected="با مبلغ دیگر" data-label-rejected="رد شد" data-label-withdrawn="پس گرفته شد" data-label-loading="بارگیری" data-label-error="خطا" data-label-reader="حسابرس"></div>
+<main>
+<div class="proto-note">R-0010 FR-3 تا FR-6، AC-1 تا AC-5؛ R-0011 FR-2. رسید، مبلغ و تقسیم در یک صفحه است و مدیر معمولاً فقط «تأیید» را می‌زند. اگر مبلغ عوض شود دلیل لازم می‌شود. تقسیم دستی برای هر شارژ است نه هر سطر (پرسش 6). رد دوم کسی که دیر رسیده: <code class="ltr">payments.claim_already_reviewed</code>.</div>
+<p class="back"><a href="claims.html" data-en="← Claims">→ پرداخت‌های اعلام‌شده</a></p>
+<div data-state="loading error"><h1 data-en="Check a payment">بررسی پرداخت</h1></div>
+<div data-state="loading"><p role="status" class="sr-only" data-en="Loading">در حال بارگیری</p>
+<div class="card loading" aria-hidden="true"><span></span><span></span><span></span></div></div>
+<div class="message error" role="alert" data-state="error"><p data-en="The page could not be loaded. Nothing was changed.">صفحه بارگیری نشد. چیزی تغییر نکرده است.</p><button type="button" data-go="review" data-en="Try again">تلاش دوباره</button></div>
+<div data-state="review split split-wrong corrected no-reason duplicate own cash reject already"><h1><span data-en="Check a payment">بررسی پرداخت</span> <span class="badge brand" data-en="Waiting">در انتظار</span> <span data-state="own"><span class="badge" data-en="Own">از خودِ مدیر</span></span>
+</h1></div>
+<div class="message error" role="alert" data-state="already"><p data-en="Nothing was recorded: this claim was approved a moment ago in another window.">چیزی ثبت نشد: این پرداخت همین حالا در پنجرهٔ دیگری تأیید شد.</p><a href="claim-review.html?state=approved" data-en="See the result">دیدن نتیجه</a></div>
+<div class="message warning" role="alert" data-state="duplicate"><p data-en="This may be the same payment twice: apartment &lt;span data-blocks=&#x27;one&#x27;&gt;1&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;A-1&lt;/span&gt; has another one with reference 778102, sent on 1405/10/18.">شاید همین پرداخت دو بار فرستاده شده: واحد <span data-blocks='one'>1</span><span data-blocks='many'>الف-1</span> پرداخت دیگری با شمارهٔ پیگیری 778102 دارد که در 1405/10/18 فرستاده شده است.</p><a href="claims.html?state=all" data-en="See the other one">دیدن آن یکی</a></div>
+<div class="message info" role="note" data-state="own"><span data-en="You sent this claim yourself, for your own apartment. You can approve it; the auditor sees it marked “Own”.">این پرداخت را خودتان برای واحد خودتان فرستاده‌اید. می‌توانید تأییدش کنید؛ حسابرس آن را با نشان «از خودِ مدیر» می‌بیند.</span></div>
+<div data-state="review split split-wrong corrected no-reason duplicate own cash reject"><div class="review"><div><div class="card"><div data-state="review split split-wrong corrected no-reason duplicate reject"><h2 style="margin-block-start: 0" data-en="Receipt">رسید</h2><div class="receipt" role="img" aria-label="تصویر رسید" data-en-aria-label="Picture of the receipt"><span data-en="Picture of the receipt">تصویر رسید</span></div><p data-en=""></p><a href="#" class="ltr">receipt-1405-10-19.jpg</a>
+<div style="block-size: 0.75rem"></div>
+<dl class="facts"><dt data-en="Payer">پرداخت‌کننده</dt><dd><a href="tenure.html" data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;1&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;A-1&lt;/span&gt; · Sara Sample"><span data-blocks='one'>1</span><span data-blocks='many'>الف-1</span> · سارا نمونه</a> <span class="muted small" data-en="Resident">ساکن</span></dd><dt data-en="Amount">مبلغ</dt><dd><strong><span data-en="5,000,000 IRR">5,000,000 ریال</span></strong></dd><dt data-en="Day of payment">روز پرداخت</dt><dd>1405/10/19</dd><dt data-en="How">چگونه</dt><dd><span data-en="Bank transfer">انتقال بانکی</span></dd><dt data-en="Reference">شمارهٔ پیگیری</dt><dd><span class="ltr">778102</span></dd><dt data-en="For">برای</dt><dd><span data-en="Oldest debts first">نخست دیرینه‌ترین بدهی</span></dd><dt data-en="Sent">فرستاده در</dt><dd>1405/10/19 19:05</dd></dl>
+</div>
+<div data-state="own"><h2 style="margin-block-start: 0" data-en="The bank’s message">پیامک بانک</h2><blockquote class="pasted" data-en="Card to card 3,200,000 IRR
+1405/10/18 09:12
+Reference 551870">کارت به کارت 3,200,000 ریال
+1405/10/18 09:12
+پیگیری 551870</blockquote>
+<div style="block-size: 0.75rem"></div>
+<dl class="facts"><dt data-en="Payer">پرداخت‌کننده</dt><dd><span data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;3&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;A-3&lt;/span&gt; · Naser Sample and Maryam Sample"><span data-blocks='one'>3</span><span data-blocks='many'>الف-3</span> · ناصر نمونه و مریم نمونه</span> <span class="muted small"><span data-en="Owner">مالک</span></span></dd><dt data-en="Sent by">فرستنده</dt><dd><span data-en="Maryam Sample">مریم نمونه</span></dd><dt data-en="Amount">مبلغ</dt><dd><strong><span data-en="3,200,000 IRR">3,200,000 ریال</span></strong></dd><dt data-en="Day of payment">روز پرداخت</dt><dd>1405/10/18</dd><dt data-en="How">چگونه</dt><dd><span data-en="Card to card">کارت به کارت</span></dd></dl>
+</div>
+<div data-state="cash"><dl class="facts"><dt data-en="Payer">پرداخت‌کننده</dt><dd><span data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;4&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;B-1&lt;/span&gt; · Zahra Sample"><span data-blocks='one'>4</span><span data-blocks='many'>ب-1</span> · زهرا نمونه</span> <span class="muted small"><span data-en="Resident">ساکن</span></span></dd><dt data-en="Amount">مبلغ</dt><dd><strong><span data-en="3,500,000 IRR">3,500,000 ریال</span></strong></dd><dt data-en="Day of payment">روز پرداخت</dt><dd>1405/10/20</dd><dt data-en="How">چگونه</dt><dd><span data-en="Cash to the manager">نقد به مدیر</span></dd><dt data-en="Receipt">رسید</dt><dd><span data-en="None">ندارد</span></dd><dt data-en="For">برای</dt><dd><span data-en="Monthly charge, Dey 1405">شارژ ماهانهٔ دی 1405</span></dd></dl>
+</div>
+</div>
+</div><div><div class="card"><h2 style="margin-block-start: 0" data-en="Your decision">تصمیم شما</h2><div class="row"><div class="field" data-state="review split split-wrong duplicate reject"><label for="f21" data-en="Amount received (IRR)">مبلغ دریافت‌شده (ریال)</label><input id="f21" value="5,000,000" class="ltr"></div>
+<div class="field" data-state="corrected no-reason"><label for="f22" data-en="Amount received (IRR)">مبلغ دریافت‌شده (ریال)</label><input id="f22" value="4,800,000" class="ltr" aria-describedby="f22h"><div class="hint" id="f22h" data-en="The payer wrote 5,000,000 IRR.">پرداخت‌کننده 5,000,000 ریال نوشته است.</div></div>
+<div class="field" data-state="own"><label for="f23" data-en="Amount received (IRR)">مبلغ دریافت‌شده (ریال)</label><input id="f23" value="3,200,000" class="ltr"></div>
+<div class="field" data-state="cash"><label for="f24" data-en="Amount received (IRR)">مبلغ دریافت‌شده (ریال)</label><input id="f24" value="3,500,000" class="ltr"></div>
+<fieldset data-state="review split split-wrong corrected no-reason duplicate own reject"><legend data-en="Into">به</legend><div class="choices"><label><input type="radio" name="f25" checked> <span data-en="Bank">بانک</span></label><label><input type="radio" name="f25"> <span data-en="Cash box">صندوق نقدی</span></label></div></fieldset>
+<fieldset data-state="cash"><legend data-en="Into">به</legend><div class="choices"><label><input type="radio" name="f26"> <span data-en="Bank">بانک</span></label><label><input type="radio" name="f26" checked> <span data-en="Cash box">صندوق نقدی</span></label></div></fieldset>
+</div>
+<div class="field" data-state="corrected"><label for="f27" data-en="Reason (required)">دلیل (لازم)</label><textarea id="f27" rows="2" aria-describedby="f27h" data-en="The bank shows 4,800,000">در بانک 4,800,000 دیده می‌شود</textarea><div class="hint" id="f27h" data-en="The payer sees it.">پرداخت‌کننده آن را می‌بیند.</div></div>
+<div class="field" data-state="no-reason"><label for="f28" data-en="Reason (required)">دلیل (لازم)</label><textarea id="f28" rows="2" aria-describedby="f28e" aria-invalid="true" data-en=""></textarea><div class="error-text" id="f28e" data-en="The amount differs from what the payer wrote. Write why.">مبلغ با نوشتهٔ پرداخت‌کننده فرق دارد. دلیلش را بنویسید.</div></div>
+<div data-state="review duplicate reject"><table class="responsive"><caption class="sr-only" data-en="Debts this payment settles">بدهی‌هایی که این پرداخت تسویه می‌کند</caption><thead><tr><th scope="col" data-en="Debt">بدهی</th><th scope="col" data-en="Due">مهلت</th><th scope="col" class="num" data-en="Left (IRR)">مانده (ریال)</th><th scope="col" class="num" data-en="This payment (IRR)">این پرداخت (ریال)</th></tr></thead><tbody><tr><td><span data-en="Costs of Azar 1405">هزینه‌های آذر 1405</span></td><td>1405/10/11</td><td class="num">5,000,000</td><td class="num">5,000,000</td></tr>
+<tr><td><span data-en="Monthly charge, Dey 1405">شارژ ماهانهٔ دی 1405</span></td><td>1405/10/25</td><td class="num">3,500,000</td><td class="num">0</td></tr>
+<tr class="total"><td><span data-en="To debts">به بدهی‌ها</span></td><td></td><td class="num"></td><td class="num">5,000,000</td></tr>
+</tbody></table>
+</div>
+<div data-state="corrected no-reason"><table class="responsive"><caption class="sr-only" data-en="Debts this payment settles">بدهی‌هایی که این پرداخت تسویه می‌کند</caption><thead><tr><th scope="col" data-en="Debt">بدهی</th><th scope="col" data-en="Due">مهلت</th><th scope="col" class="num" data-en="Left (IRR)">مانده (ریال)</th><th scope="col" class="num" data-en="This payment (IRR)">این پرداخت (ریال)</th></tr></thead><tbody><tr><td><span data-en="Costs of Azar 1405">هزینه‌های آذر 1405</span></td><td>1405/10/11</td><td class="num">5,000,000</td><td class="num">4,800,000</td></tr>
+<tr><td><span data-en="Monthly charge, Dey 1405">شارژ ماهانهٔ دی 1405</span></td><td>1405/10/25</td><td class="num">3,500,000</td><td class="num">0</td></tr>
+<tr class="total"><td><span data-en="To debts">به بدهی‌ها</span></td><td></td><td class="num"></td><td class="num">4,800,000</td></tr>
+</tbody></table>
+</div>
+<div data-state="own"><table class="responsive"><caption class="sr-only" data-en="Debts this payment settles">بدهی‌هایی که این پرداخت تسویه می‌کند</caption><thead><tr><th scope="col" data-en="Debt">بدهی</th><th scope="col" data-en="Due">مهلت</th><th scope="col" class="num" data-en="Left (IRR)">مانده (ریال)</th><th scope="col" class="num" data-en="This payment (IRR)">این پرداخت (ریال)</th></tr></thead><tbody><tr><td><span data-en="Costs of Azar 1405">هزینه‌های آذر 1405</span></td><td>1405/10/11</td><td class="num">3,200,000</td><td class="num">3,200,000</td></tr>
+<tr><td><span data-en="Monthly charge, Dey 1405">شارژ ماهانهٔ دی 1405</span></td><td>1405/10/25</td><td class="num">2,000,000</td><td class="num">0</td></tr>
+<tr><td><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم بام</span></td><td>1405/11/05</td><td class="num">2,000,000</td><td class="num">0</td></tr>
+<tr class="total"><td><span data-en="To debts">به بدهی‌ها</span></td><td></td><td class="num"></td><td class="num">3,200,000</td></tr>
+</tbody></table>
+</div>
+<div data-state="cash"><table class="responsive"><caption class="sr-only" data-en="Debts this payment settles">بدهی‌هایی که این پرداخت تسویه می‌کند</caption><thead><tr><th scope="col" data-en="Debt">بدهی</th><th scope="col" data-en="Due">مهلت</th><th scope="col" class="num" data-en="Left (IRR)">مانده (ریال)</th><th scope="col" class="num" data-en="This payment (IRR)">این پرداخت (ریال)</th></tr></thead><tbody><tr><td><span data-en="Monthly charge, Dey 1405">شارژ ماهانهٔ دی 1405</span></td><td>1405/10/25</td><td class="num">3,500,000</td><td class="num">3,500,000</td></tr>
+<tr class="total"><td><span data-en="To debts">به بدهی‌ها</span></td><td></td><td class="num"></td><td class="num">3,500,000</td></tr>
+</tbody></table>
+</div>
+<div data-state="split"><table class="responsive"><caption class="sr-only" data-en="Debts this payment settles">بدهی‌هایی که این پرداخت تسویه می‌کند</caption><thead><tr><th scope="col" data-en="Debt">بدهی</th><th scope="col" data-en="Due">مهلت</th><th scope="col" class="num" data-en="Left (IRR)">مانده (ریال)</th><th scope="col" class="num" data-en="This payment (IRR)">این پرداخت (ریال)</th></tr></thead><tbody><tr><td><span data-en="Costs of Azar 1405">هزینه‌های آذر 1405</span></td><td>1405/10/11</td><td class="num">5,000,000</td><td class="num pay"><label class="sr-only" for="f37" data-en="Costs of Azar 1405, this payment">هزینه‌های آذر 1405، این پرداخت</label><input id="f37" class="ltr" inputmode="numeric" value="3,000,000"></td></tr>
+<tr><td><span data-en="Monthly charge, Dey 1405">شارژ ماهانهٔ دی 1405</span></td><td>1405/10/25</td><td class="num">3,500,000</td><td class="num pay"><label class="sr-only" for="f38" data-en="Monthly charge, Dey 1405, this payment">شارژ ماهانهٔ دی 1405، این پرداخت</label><input id="f38" class="ltr" inputmode="numeric" value="2,000,000"></td></tr>
+<tr class="total"><td><span data-en="To debts">به بدهی‌ها</span></td><td></td><td class="num"></td><td class="num">5,000,000</td></tr>
+</tbody></table>
+</div>
+<div data-state="split-wrong"><table class="responsive"><caption class="sr-only" data-en="Debts this payment settles">بدهی‌هایی که این پرداخت تسویه می‌کند</caption><thead><tr><th scope="col" data-en="Debt">بدهی</th><th scope="col" data-en="Due">مهلت</th><th scope="col" class="num" data-en="Left (IRR)">مانده (ریال)</th><th scope="col" class="num" data-en="This payment (IRR)">این پرداخت (ریال)</th></tr></thead><tbody><tr><td><span data-en="Costs of Azar 1405">هزینه‌های آذر 1405</span></td><td>1405/10/11</td><td class="num">5,000,000</td><td class="num pay"><label class="sr-only" for="f39" data-en="Costs of Azar 1405, this payment">هزینه‌های آذر 1405، این پرداخت</label><input id="f39" class="ltr" inputmode="numeric" value="3,000,000"></td></tr>
+<tr><td><span data-en="Monthly charge, Dey 1405">شارژ ماهانهٔ دی 1405</span></td><td>1405/10/25</td><td class="num">3,500,000</td><td class="num pay"><label class="sr-only" for="f40" data-en="Monthly charge, Dey 1405, this payment">شارژ ماهانهٔ دی 1405، این پرداخت</label><input id="f40" class="ltr" inputmode="numeric" value="2,500,000"></td></tr>
+<tr class="total"><td><span data-en="To debts">به بدهی‌ها</span></td><td></td><td class="num"></td><td class="num">5,500,000</td></tr>
+</tbody></table>
+
+<div class="message error" role="alert"><span data-en="The debts get 5,500,000 IRR, which is 500,000 IRR more than the payment.">به بدهی‌ها 5,500,000 ریال رسیده که 500,000 ریال بیش از پرداخت است.</span></div>
+</div>
+<div data-state="review corrected no-reason duplicate own cash reject"><button type="button" class="link" data-go="split" data-en="Split it myself">خودم تقسیم می‌کنم</button></div>
+<div data-state="split split-wrong"><button type="button" class="link" data-go="review" data-en="Oldest debts first">نخست دیرینه‌ترین بدهی</button></div>
+<div class="actions" data-state="review split duplicate own cash reject"><button type="button" data-go="reject" data-en="Reject…">رد کردن…</button><button type="button" class="primary" data-go="approved" data-en="Approve">تأیید</button></div>
+<div class="actions" data-state="corrected"><button type="button" data-go="reject" data-en="Reject…">رد کردن…</button><button type="button" class="primary" data-go="approved-corrected" data-en="Approve with this amount">تأیید با این مبلغ</button></div>
+<div class="actions" data-state="no-reason"><button type="button" data-go="reject" data-en="Reject…">رد کردن…</button><button type="button" class="primary" data-go="no-reason" data-en="Approve with this amount">تأیید با این مبلغ</button></div>
+<div class="actions" data-state="split-wrong"><button type="button" data-go="reject" data-en="Reject…">رد کردن…</button><button type="button" class="primary" disabled data-en="Approve">تأیید</button></div>
+</div>
+</div></div></div>
+<div data-state="approved reader"><h1><span data-en="Payment of 5,000,000 IRR">پرداخت 5,000,000 ریال</span> <span class="badge ok" data-en="Approved">تأیید شد</span></h1></div>
+<div data-state="approved"><div class="message success" role="status"><span data-en="Approved. The debts went down and the payer sees it.">تأیید شد. بدهی‌ها کم شد و پرداخت‌کننده آن را می‌بیند.</span></div>
+
+<p data-en="&lt;a href=&#x27;claim-review.html?state=cash&#x27;&gt;Next one waiting&lt;/a&gt; · 2 more"><a href='claim-review.html?state=cash'>پرداخت بعدی در انتظار</a> · 2 مورد دیگر</p></div>
+<div data-state="approved-corrected"><h1><span data-en="Payment of 4,800,000 IRR">پرداخت 4,800,000 ریال</span> <span class="badge ok" data-en="Approved">تأیید شد</span> <span class="badge" data-en="Corrected">اصلاح‌شده</span></h1>
+<div class="message success" role="status"><span data-en="Approved with 4,800,000 IRR. The payer sees the amount and your reason.">با 4,800,000 ریال تأیید شد. پرداخت‌کننده مبلغ و دلیل شما را می‌بیند.</span></div>
+</div>
+<div data-state="rejected"><h1><span data-en="Payment of 5,000,000 IRR">پرداخت 5,000,000 ریال</span> <span class="badge off" data-en="Rejected">رد شد</span></h1></div>
+<div data-state="withdrawn"><h1><span data-en="Payment of 3,000,000 IRR">پرداخت 3,000,000 ریال</span> <span class="badge" data-en="Withdrawn">پس گرفته شد</span></h1></div>
+<div data-state="approved reader approved-corrected rejected"><div class="card"><dl class="facts"><dt data-en="Payer">پرداخت‌کننده</dt><dd><a href="tenure.html" data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;1&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;A-1&lt;/span&gt; · Sara Sample"><span data-blocks='one'>1</span><span data-blocks='many'>الف-1</span> · سارا نمونه</a> <span class="muted small" data-en="Resident">ساکن</span></dd><dt data-en="Amount">مبلغ</dt><dd><strong><span data-en="5,000,000 IRR">5,000,000 ریال</span></strong></dd><dt data-en="Day of payment">روز پرداخت</dt><dd>1405/10/19</dd><dt data-en="How">چگونه</dt><dd><span data-en="Bank transfer">انتقال بانکی</span></dd><dt data-en="Reference">شمارهٔ پیگیری</dt><dd><span class="ltr">778102</span></dd><dt data-en="For">برای</dt><dd><span data-en="Oldest debts first">نخست دیرینه‌ترین بدهی</span></dd><dt data-en="Sent">فرستاده در</dt><dd>1405/10/19 19:05</dd></dl>
+<dl class="facts"><dt data-en="Receipt">رسید</dt><dd><a href="#" class="ltr">receipt-1405-10-19.jpg</a></dd><dt data-state="approved reader approved-corrected" data-en="Payment">پرداخت</dt><dd data-state="approved reader approved-corrected"><a href="payment.html" data-en="See the payment and its entry">دیدن پرداخت و سندش</a></dd></dl>
+</div>
+</div>
+<div data-state="withdrawn"><div class="card"><dl class="facts"><dt data-en="Payer">پرداخت‌کننده</dt><dd><span data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;4&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;B-1&lt;/span&gt; · Zahra Sample"><span data-blocks='one'>4</span><span data-blocks='many'>ب-1</span> · زهرا نمونه</span> <span class="muted small"><span data-en="Resident">ساکن</span></span></dd><dt data-en="Amount">مبلغ</dt><dd><span data-en="3,000,000 IRR">3,000,000 ریال</span></dd><dt data-en="Day of payment">روز پرداخت</dt><dd>1405/10/19</dd><dt data-en="How">چگونه</dt><dd><span data-en="Cash">نقد</span></dd></dl>
+</div>
+</div>
+<div data-state="approved reader"><h2 data-en="History">تاریخچه</h2><ol class="thread"><li><div class="meta"><span class="date">1405/10/20 10:14</span> · <span data-en="Maryam Sample">مریم نمونه</span></div><span data-en="Approved">تأیید شد</span></li><li><div class="meta"><span class="date">1405/10/19 19:05</span> · <span data-en="Sara Sample">سارا نمونه</span></div><span data-en="Sent">فرستاده شد</span></li></ol></div>
+<div data-state="approved-corrected"><h2 data-en="History">تاریخچه</h2><ol class="thread"><li><div class="meta"><span class="date">1405/10/20 10:14</span> · <span data-en="Maryam Sample">مریم نمونه</span></div><span data-en="Approved with 4,800,000 IRR instead of 5,000,000 IRR: the bank shows 4,800,000">با 4,800,000 ریال به جای 5,000,000 ریال تأیید شد: در بانک 4,800,000 دیده می‌شود</span></li><li><div class="meta"><span class="date">1405/10/19 19:05</span> · <span data-en="Sara Sample">سارا نمونه</span></div><span data-en="Sent">فرستاده شد</span></li></ol></div>
+<div data-state="rejected"><h2 data-en="History">تاریخچه</h2><ol class="thread"><li><div class="meta"><span class="date">1405/10/20 10:14</span> · <span data-en="Maryam Sample">مریم نمونه</span></div><span data-en="Rejected: it is not in the bank account">رد شد: در حساب بانکی دیده نشد</span></li><li><div class="meta"><span class="date">1405/10/19 19:05</span> · <span data-en="Sara Sample">سارا نمونه</span></div><span data-en="Sent">فرستاده شد</span></li></ol></div>
+<div data-state="withdrawn"><h2 data-en="History">تاریخچه</h2><ol class="thread"><li><div class="meta"><span class="date">1405/10/20</span> · <span data-en="Zahra Sample">زهرا نمونه</span></div><span data-en="Withdrawn">پس گرفته شد</span></li><li><div class="meta"><span class="date">1405/10/19</span> · <span data-en="Zahra Sample">زهرا نمونه</span></div><span data-en="Sent">فرستاده شد</span></li></ol></div>
+<div class="dialog-backdrop" data-state="reject"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="f42"><h2 id="f42" style="margin-block-start: 0" data-en="Reject this payment?">این پرداخت رد شود؟</h2><p data-en="Nothing is recorded in the books and the debts stay. The payer sees your reason and can send it again.">چیزی در دفتر ثبت نمی‌شود و بدهی‌ها می‌ماند. پرداخت‌کننده دلیل شما را می‌بیند و می‌تواند دوباره بفرستد.</p><div class="field"><label for="f41" data-en="Reason (required)">دلیل (لازم)</label><textarea id="f41" rows="2" data-en="It is not in the bank account">در حساب بانکی دیده نشد</textarea></div>
+<div class="actions"><button type="button" data-go="review" data-en="Cancel">انصراف</button><button type="button" class="primary danger" data-go="rejected" data-en="Reject">رد کردن</button></div>
+</div></div>
+</main>
+</body>
+</html>

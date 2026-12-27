@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Payment — BuildingHub (prototype)">پرداخت — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="../m3/m3.css">
+<link rel="stylesheet" href="m4.css">
+<script src="../m2/m2.js"></script>
+<script src="../m3/m3.js"></script>
+<script src="m4.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="payment.html" data-menu="payments.html" data-role="manager">
+<div class="proto-bar" data-states="detail reverse credit-used reversed loading error reader" data-label-detail="یک پرداخت" data-label-reverse="برگشت زدن" data-label-credit-used="رد: پیش‌پرداخت به کار رفته" data-label-reversed="برگشت‌خورده" data-label-loading="بارگیری" data-label-error="خطا" data-label-reader="حسابرس"></div>
+<main>
+<div class="proto-note">R-0010 FR-5، FR-8، AC-1؛ R-0011 FR-2. پرداخت ویرایش نمی‌شود؛ برگشت می‌خورد و دوباره ثبت می‌شود. اگر بخشی از آن پیش‌پرداخت شده و به کار رفته باشد، نخست آن کار پس گرفته می‌شود (<code class="ltr">payments.credit_used</code>).</div>
+<p class="back"><a href="payments.html" data-en="← Payments">→ پرداخت‌ها</a></p>
+<div data-state="loading error"><h1 data-en="Payment">پرداخت</h1></div>
+<div data-state="loading"><p role="status" class="sr-only" data-en="Loading">در حال بارگیری</p>
+<div class="card loading" aria-hidden="true"><span></span><span></span><span></span></div></div>
+<div class="message error" role="alert" data-state="error"><p data-en="The page could not be loaded. Nothing was changed.">صفحه بارگیری نشد. چیزی تغییر نکرده است.</p><button type="button" data-go="detail" data-en="Try again">تلاش دوباره</button></div>
+<div data-state="detail reverse reader"><h1><span data-en="Payment of 4,000,000 IRR">پرداخت 4,000,000 ریال</span></h1>
+<div class="card"><dl class="facts"><dt data-en="Payer">پرداخت‌کننده</dt><dd><a href="tenure.html" data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;1&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;A-1&lt;/span&gt; · Sara Sample"><span data-blocks='one'>1</span><span data-blocks='many'>الف-1</span> · سارا نمونه</a> <span class="muted small" data-en="Resident">ساکن</span></dd><dt data-en="Day of payment">روز پرداخت</dt><dd>1405/10/05</dd><dt data-en="How">چگونه</dt><dd><span data-en="Bank transfer">انتقال بانکی</span> · <span class="ltr">712233</span></dd><dt data-en="Into">به</dt><dd><span data-en="Bank">بانک</span></dd><dt data-en="Claimed">مبلغ اعلام‌شده</dt><dd><span data-en="4,200,000 IRR">4,200,000 ریال</span> · <a href="claim-review.html?state=approved-corrected" data-en="the claim">پرداخت اعلام‌شده</a></dd><dt data-en="Receipt">رسید</dt><dd><a href="#" class="ltr">receipt-1405-10-05.jpg</a></dd><dt data-en="Journal entry">سند</dt><dd><a href="../m2/entry.html?state=record">247</a></dd></dl>
+</div>
+
+<h2 data-en="What it paid">آنچه پرداخت شد</h2>
+<table class="responsive"><caption class="sr-only" data-en="What it paid">آنچه پرداخت شد</caption><thead><tr><th scope="col" data-en="Debt and fund">بدهی و صندوق</th><th scope="col" class="num" data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr><td><span data-en="Costs of Azar 1405 · Monthly charge · Resident operating">هزینه‌های آذر 1405 · شارژ ماهانه · صندوق جاری ساکنان</span></td><td class="num">3,000,000</td></tr>
+<tr><td><span data-en="Costs of Azar 1405 · Reserve contribution · Reserve">هزینه‌های آذر 1405 · واریز به صندوق ذخیره · صندوق ذخیره</span></td><td class="num">500,000</td></tr>
+<tr><td><span data-en="Costs of Azar 1405 · Water · Resident operating">هزینه‌های آذر 1405 · آب · صندوق جاری ساکنان</span></td><td class="num">500,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">4,000,000</td></tr>
+</tbody></table>
+</div>
+<div data-state="detail reverse"><div class="actions start"><button type="button" data-go="reverse" data-en="Reverse payment">برگشت زدن پرداخت</button></div>
+</div>
+<div data-state="credit-used"><h1><span data-en="Payment of 3,200,000 IRR">پرداخت 3,200,000 ریال</span></h1>
+<div class="message error" role="alert"><p data-en="Not reversed: 1,200,000 IRR of this payment became credit and was transferred to apartment &lt;span data-blocks=&#x27;one&#x27;&gt;2&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;A-2&lt;/span&gt;. Take the transfer back first.">برگشت نخورد: 1,200,000 ریال از این پرداخت پیش‌پرداخت شد و به واحد <span data-blocks='one'>2</span><span data-blocks='many'>الف-2</span> انتقال یافت. نخست انتقال را پس بگیرید.</p><a href="tenure.html?state=transferred" data-en="Go to the transfer">رفتن به انتقال</a></div>
+
+<div class="card"><dl class="facts"><dt data-en="Payer">پرداخت‌کننده</dt><dd><span data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;5&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;B-2&lt;/span&gt; · Mina Farzi"><span data-blocks='one'>5</span><span data-blocks='many'>ب-2</span> · مینا فرضی</span> <span class="muted small"><span data-en="Owner">مالک</span></span></dd><dt data-en="Day of payment">روز پرداخت</dt><dd>1405/10/12</dd><dt data-en="How">چگونه</dt><dd><span data-en="Bank transfer">انتقال بانکی</span></dd><dt data-en="Into">به</dt><dd><span data-en="Bank">بانک</span></dd><dt data-en="Journal entry">سند</dt><dd><a href="../m2/entry.html?state=record">252</a></dd></dl>
+</div>
+
+<h2 data-en="What it paid">آنچه پرداخت شد</h2>
+<table class="responsive"><caption class="sr-only" data-en="What it paid">آنچه پرداخت شد</caption><thead><tr><th scope="col" data-en="Debt and fund">بدهی و صندوق</th><th scope="col" class="num" data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr><td><span data-en="Major repairs, second stage of the roof · Owner">تعمیرهای اساسی، مرحلهٔ دوم بام · صندوق مالکان</span></td><td class="num">2,000,000</td></tr>
+<tr><td><span data-en="Credit · Owner">پیش‌پرداخت · صندوق مالکان</span></td><td class="num">1,200,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">3,200,000</td></tr>
+</tbody></table>
+</div>
+<div data-state="reversed"><h1><span data-en="Payment of 5,000,000 IRR">پرداخت 5,000,000 ریال</span> <span class="badge off" data-en="Reversed">برگشت خورده</span></h1>
+<div class="message warning" role="alert"><span data-en="Reversed on 1405/10/06 by Maryam Sample: it belonged to another building. Entry &lt;a href=&#x27;../m2/entry.html?state=reversal&#x27;&gt;248&lt;/a&gt;.">در 1405/10/06 مریم نمونه برگشت زد: از آن ساختمان دیگری بود. سند <a href='../m2/entry.html?state=reversal'>248</a>.</span></div>
+
+<div class="card"><dl class="facts"><dt data-en="Payer">پرداخت‌کننده</dt><dd><span data-en="&lt;span data-blocks=&#x27;one&#x27;&gt;5&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;B-2&lt;/span&gt; · Hassan Farzi"><span data-blocks='one'>5</span><span data-blocks='many'>ب-2</span> · حسن فرضی</span> <span class="muted small"><span data-en="Resident">ساکن</span></span></dd><dt data-en="Day of payment">روز پرداخت</dt><dd>1405/10/04</dd><dt data-en="How">چگونه</dt><dd><span data-en="Bank transfer">انتقال بانکی</span></dd><dt data-en="Into">به</dt><dd><span data-en="Bank">بانک</span></dd><dt data-en="Journal entry">سند</dt><dd><a href="../m2/entry.html?state=reversed">246</a></dd></dl>
+</div>
+
+<p data-en="The debts it had paid are open again.">بدهی‌هایی که پرداخته بود دوباره باز است.</p></div>
+<div class="dialog-backdrop" data-state="reverse"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="f76"><h2 id="f76" style="margin-block-start: 0" data-en="Reverse this payment?">این پرداخت برگشت بخورد؟</h2><p data-en="4,000,000 IRR is taken off the bank, and three debts of apartment &lt;span data-blocks=&#x27;one&#x27;&gt;1&lt;/span&gt;&lt;span data-blocks=&#x27;many&#x27;&gt;A-1&lt;/span&gt; open again. The payment and its claim stay, marked as reversed, and the payer sees your reason.">4,000,000 ریال از بانک کم می‌شود و سه بدهی واحد <span data-blocks='one'>1</span><span data-blocks='many'>الف-1</span> دوباره باز می‌شود. پرداخت با نشان «برگشت خورده» می‌ماند و پرداخت‌کننده دلیل شما را می‌بیند.</p><div class="field"><label for="f74" data-en="Reversal date">تاریخ برگشت</label><input id="f74" value="1405/10/20"></div>
+<div class="field"><label for="f75" data-en="Reason (required)">دلیل (لازم)</label><textarea id="f75" rows="2" data-en=""></textarea></div>
+<div class="actions"><button type="button" data-go="detail" data-en="Cancel">انصراف</button><button type="button" class="primary danger" data-go="reversed" data-en="Reverse">برگشت زدن</button></div>
+</div></div>
+</main>
+</body>
+</html>
