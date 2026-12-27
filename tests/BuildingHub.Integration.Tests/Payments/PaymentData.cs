@@ -13,6 +13,8 @@ internal static class PaymentData
 {
     public const string PaymentsPath = BuildingRoot + "/payments";
     public const string Debts = PaymentsPath + "/debts";
+    public const string Claims = PaymentsPath + "/claims";
+    public const string Own = PaymentsPath + "/own";
 
     public static RecordPaymentRequest Transfer(long tenure, long amount, params PaymentSplit[]? split) =>
         new(tenure, Today, amount, PaymentMethod.BankTransfer, Split: split is { Length: 0 } ? null : split);
@@ -33,6 +35,19 @@ internal static class PaymentData
         var preview = await PreviewAsync(manager, draft);
         Assert.Empty(preview.Problems);
         return await manager.PostOkAsync<ChargeDetails>($"{Batches}/{draft}/issue", new IssueChargeRequest(preview.Fingerprint, to, to.AddDays(10)), Guid.NewGuid());
+    }
+
+    /// <summary>A claim of a bank transfer made today.</summary>
+    public static SendClaimRequest Paid(long tenure, long amount, params ClaimedDebt[] meantFor) =>
+        new(tenure, Today, amount, PaymentMethod.BankTransfer, For: meantFor.Length == 0 ? null : meantFor);
+
+    /// <summary>Gives the record of a person an account and signs it in.</summary>
+    public static async Task<ApiClient> PayerAsync(AppHost host, long party, string phone)
+    {
+        await People.PeopleData.AccountForAsync(host, party, phone, StaffAccounts.Password);
+        var client = host.CreateClient();
+        Assert.Equal(Contracts.Access.LoginOutcome.SignedIn, await client.LoginAsync(phone, StaffAccounts.Password));
+        return client;
     }
 
     /// <summary>The buildings the nightly job finds something wrong with.</summary>

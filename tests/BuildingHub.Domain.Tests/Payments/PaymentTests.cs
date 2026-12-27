@@ -73,6 +73,20 @@ public sealed class PaymentTests
     }
 
     [Fact]
+    public void Debts_a_claim_is_meant_for_are_paid_before_older_ones()
+    {
+        TenureDebt[] debts =
+        [
+            Debt(1, 100, Today.AddDays(-9)), Debt(2, 100, Today.AddDays(-5), charge: 2), Debt(3, 100, Today, charge: 3, position: 1), Debt(4, 50, Today, charge: 3, position: 2),
+        ];
+        var payment = Payment(220);
+
+        Assert.Empty(payment.Settle(TenureKind.Residency, debts, null, [new DebtKey(3, null)]));
+
+        Assert.Equal([(3, 100), (4, 50), (1, 70)], payment.Allocations.Select(a => (a.ObligationId, a.AmountRials)));
+    }
+
+    [Fact]
     public void A_wrong_split_is_told_by_part_and_pays_nothing()
     {
         var debts = new[] { Debt(1, 100, Today), Debt(2, 100, Today, charge: 3) };

@@ -30,6 +30,10 @@ internal static class Policies
     /// administrator see everything; past managers their terms; owners and residents their tenures.</summary>
     public const string ScopedRead = "ScopedRead";
 
+    /// <summary>What owners and residents see and send of their own tenures, also after they left (R-0004 FR-5, R-0010 FR-1).
+    /// The queries find the tenures by the account, never by the request.</summary>
+    public const string OwnTenures = "OwnTenures";
+
     /// <summary>The journal, the accounts and the fiscal years: whoever reads everything, and past managers, for whom the
     /// queries return the entries of their terms (R-0004 FR-4, AC-2). Owners and residents do not read the ledger.
     /// The managers' own payment details follow the same rule (R-0027 FR-9).</summary>
@@ -47,6 +51,7 @@ internal static class Policies
         [Management] = [Role.Manager],
         [ManagementRead] = [Role.Manager, Role.Auditor, Role.Administrator],
         [ScopedRead] = [Role.Manager, Role.Auditor, Role.PastManager, Role.Owner, Role.Resident, Role.Administrator],
+        [OwnTenures] = [Role.Owner, Role.Resident],
         [LedgerRead] = [Role.Manager, Role.Auditor, Role.PastManager, Role.Administrator],
         [AccountSupport] = [Role.Administrator],
     };

@@ -190,6 +190,12 @@ public interface IAppDb
     /// <summary>What each payment paid of which debt. Never changes.</summary>
     DbSet<Domain.Payments.PaymentAllocation> PaymentAllocations { get; }
 
+    /// <summary>What payers say they paid (R-0010); building-owned, like its history.</summary>
+    DbSet<Domain.Payments.PaymentClaim> PaymentClaims { get; }
+
+    /// <summary>How each claim ended. Never changes.</summary>
+    DbSet<Domain.Payments.ClaimReview> ClaimReviews { get; }
+
     /// <summary>Finished financial POSTs by <c>Idempotency-Key</c>; building-owned.</summary>
     DbSet<Domain.Idempotency.IdempotencyRecord> IdempotencyRecords { get; }
 

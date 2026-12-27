@@ -167,7 +167,7 @@ Receipts, photos and documents (R-0017; step 2.3). A file is uploaded first; the
 | --- | --- | --- |
 | `POST files` | every signed-in user | Uploads one file as the form field `file` (`multipart/form-data`, with the `X-CSRF` header) and answers `id`, `name`, `contentType` and `size`. JPEG, PNG, WebP or PDF by content; at most 5 MB are read: 413 `files.too_large`, 415 `files.type_not_allowed`. Images are encoded again, upright and without metadata: 400 `files.image_unreadable`, or `files.image_too_large` over 25 megapixels. 409 `files.too_many_unused` with 20 uploads waiting for a record. Outside any building, so it also works while a subscription is unpaid |
 | `POST platform/buildings/{id}/file-limit` | administrator | Sets the largest file the building's records take: `maxFileKilobytes` 100 to 5120, or null for the default of 512. Files stored before stay. Answers the building's details; audited in its chain |
-| `GET buildings/{route}/files/{id}` | whoever reads the owning record | A file of a building's record: ticket attachments and subscription receipts for the manager and the administrator, files of decisions, expenses, other income and payments also for the auditor |
+| `GET buildings/{route}/files/{id}` | whoever reads the owning record | A file of a building's record: ticket attachments and subscription receipts for the manager and the administrator, files of decisions, expenses, other income, payments and claims also for the auditor, and the receipt of a claim also for the payers of its tenure |
 | `GET files/{id}` | the uploader, the feedback's sender, the administrator | A file outside a building: one's own upload no record took yet and the screenshot of one's own feedback; for the administrator every feedback's, ticket's and claim's |
 
 Images are sent `inline`, PDFs as `attachment`. Without access the answer is the same 404 as for a file that does not exist (AC-3).
@@ -276,7 +276,7 @@ What owners and residents paid, owe and have in advance (R-0011, R-0010 FR-4 and
 | Endpoint | Who | Purpose |
 | --- | --- | --- |
 | `GET payments?from=&to=&apartmentId=&tenureId=&receivedIn=` | readers | Payments by the day they were paid, the latest recorded first, with `totalAmount`, reversed ones not counted; sorts by `date` or `amount`. `for` names the debts paid, `credit` is the part that became credit |
-| `GET payments/{id}` | readers | One payment: what it paid of which cost line, the credit and its fund, `entryDate`, reference, note, receipt, who recorded it, the reversal and who made it |
+| `GET payments/{id}` | readers | One payment: what it paid of which cost line, the credit and its fund, `entryDate`, reference, note, receipt, who recorded it, the reversal and who made it. One approved from a claim has its `claimId` and shows its receipt |
 | `POST payments` | manager, key | Records money received: `tenureId`, `paidOn`, `amount`, `method` (`BankTransfer`, `Card`, `Cash`), and optionally `receivedIn` (without it the cash box for cash and the bank for the rest), `split`, `reference`, `note`, `entryDate` and `receiptFileId` |
 | `POST payments/{id}/reverse` | manager, key | Takes it back with `date` and `reason` and opens the debts it paid; its record and what it had paid stay. 409 `ledger.already_reversed` |
 | `GET payments/debts?show=&blockId=&search=` | readers | Every tenure that owes something or has credit, by apartment, with `owed`, `overdue` and `credit` and their totals; `show` is `All`, `Overdue`, `WithCredit` or `Former`; `search` finds an apartment or a payer; sorts by `apartment`, `owed`, `overdue` or `credit` |
@@ -285,6 +285,32 @@ What owners and residents paid, owe and have in advance (R-0011, R-0010 FR-4 and
 Without `split` a payment settles the oldest debts first: by due date over all funds, on the same day an opening debt first, then charge by charge the lines in their order and the collection buffer last. A `split` is by charge: each part has an `amount` and a `chargeId` or an `openingDebtId`, and what no part names becomes credit, so an empty list makes all of it credit. Field errors: `payments.more_than_open` on `split[n].amount`, `payments.split_exceeds_amount` on `split`, `treasury.bank_account_required` on `receivedIn` for money into the bank of a building without an account.
 
 The entry has the day of payment. When that year is closed, 409 `ledger.period_closed` until the request names a later `entryDate`; the payment keeps its real day. In an open year another `entryDate` is refused with `validation.not_applicable`. A day before the start of the books answers `ledger.no_fiscal_year`.
+
+### Claims
+
+What a payer says they paid, and the manager's review (R-0010; step 4.2), under `payments/claims`. A claim waits as `Submitted` until it is `Approved`, `Rejected` or `Withdrawn`, once: whoever comes second gets 409 `payments.claim_already_reviewed` (AC-4). It is never deleted.
+
+| Endpoint | Who | Purpose |
+| --- | --- | --- |
+| `GET payments/claims?status=&apartmentId=&tenureId=` | readers | Claims, the latest first, with `totalAmount` of what the payers wrote; sorts by `date`, `amount` or `changedAt`. `isOwn` marks a claim of the manager's own tenure |
+| `GET payments/claims/{id}` | readers | One claim: reference, `receipt`, `receiptText`, the debts it is `for`, its `history` with names, and `similar`: claims of the tenure that wait or are in the books, and payments recorded without one, with the same reference or the same amount and day |
+| `POST payments/claims` | manager, key | Keeps money the manager has not seen yet as a claim of its payer (FR-2); the body is that of `payments/own/claims` |
+| `POST payments/claims/{id}/approve` | manager, key | Records the payment in the same transaction. All optional: `amount` when it differs from the payer's, then with a `reason`; `receivedIn`, `split`, `note` and `entryDate` as for `POST payments`. Without `split` it pays the debts the claim is for first and then the oldest. The answer has `claim.paymentId` |
+| `POST payments/claims/{id}/reject` | manager, key | Rejects it with a `reason`, which the payer sees |
+| `POST payments/claims/{id}/withdraw` | manager, key | Takes back one the manager sent or recorded; 403 `payments.claim_not_sender` for others |
+
+### One's own debts, payments and claims
+
+Under `payments/own`, for owners and residents, whatever else they are in the building. Every answer is about the tenures of the user's own account, ended ones included, and the same for all co-owners (R-0004 FR-5). Anything of another tenure answers as if it did not exist.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET payments/own` | Each tenure with its balance, its credit by fund and its debts, as `payments/debts/{tenureId}` gives them |
+| `GET payments/own/payments?tenureId=` | Payments, the latest recorded first: what each paid by debt, its credit, its `claimId`, and `reversedOn` with `reversalReason`. The manager's note, receipt file and name on a payment recorded without a claim are not given |
+| `GET payments/own/claims?tenureId=`, `GET payments/own/claims/{id}` | Claims with their history, in which `by` is `You`, `Payer` or `Manager` and nobody is named; the `payment` they became; and `canWithdraw` |
+| `GET payments/own/claim-form` | The building's bank account to pay into, with its full numbers (R-0029 FR-20), or null; and `warnWithoutReceipt`, the building's setting for missing attachments |
+| `POST payments/own/claims` (key) | Sends a claim: `tenureId`, `paidOn`, `amount`, `method`, and optionally `for` (debts with something left to pay, each a `chargeId` or an `openingDebtId`), `reference`, `receiptText` (up to 2,000 characters) and `receiptFileId`. 409 `ledger.books_not_started`; `ledger.no_fiscal_year` for a day before the start |
+| `POST payments/own/claims/{id}/withdraw` (key) | Takes back a claim the user sent while it waits; 403 `payments.claim_not_sender` for one of another payer |
 
 ## Rules and decisions
 
@@ -331,7 +357,7 @@ A refusal about certain apartments names them in `apartments`, beside `code` or 
 
 ## Idempotency
 
-Financial POSTs (claims, approvals, payments, expenses, transfers, batch issue and reverse, handover accept, import commit) require `Idempotency-Key` (a UUID created by the client before the first attempt); without one they answer 400 `idempotency.key_required`. The server claims the key atomically in `System.IdempotencyRecord`, per building, user and operation, in the transaction that does the work, stores the body of the successful answer and replays it for at least 24 hours; the same key with a different request returns 422 `idempotency.key_reused` (REL-01 to REL-03). A refused request changed nothing and keeps nothing: the same key may be sent again, corrected. A TOTP code is not part of the comparison, and a repeat does not need a valid one. In use since step 2.2 by the ledger's adjusting entries, reversals, year close and reopen, since step 3.3 by every record of the treasury, since step 3.5 to issue and reverse charges, since step 3.5a to confirm and correct opening balances, and since step 4.1 to record and reverse payments.
+Financial POSTs (claims, approvals, payments, expenses, transfers, batch issue and reverse, handover accept, import commit) require `Idempotency-Key` (a UUID created by the client before the first attempt); without one they answer 400 `idempotency.key_required`. The server claims the key atomically in `System.IdempotencyRecord`, per building, user and operation, in the transaction that does the work, stores the body of the successful answer and replays it for at least 24 hours; the same key with a different request returns 422 `idempotency.key_reused` (REL-01 to REL-03). A refused request changed nothing and keeps nothing: the same key may be sent again, corrected. A TOTP code is not part of the comparison, and a repeat does not need a valid one. In use since step 2.2 by the ledger's adjusting entries, reversals, year close and reopen, since step 3.3 by every record of the treasury, since step 3.5 to issue and reverse charges, since step 3.5a to confirm and correct opening balances, since step 4.1 to record and reverse payments, and since step 4.2 for everything done with a claim.
 
 ## Lists
 

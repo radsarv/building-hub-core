@@ -91,6 +91,12 @@ public sealed class LedgerConsistency(IAppDb db)
                 || p.AmountRials != db.JournalLines.Where(l => l.JournalEntryId == p.JournalEntryId).Sum(l => l.DebitRials))
             .Select(p => p.Id).ToListAsync(cancellationToken));
 
+        // An approved claim has one payment of the approved amount, and no other claim has any (R-0010 FR-5).
+        Add("claim_differs", nameof(PaymentClaim), await db.PaymentClaims.AsNoTracking()
+            .Where(c => (c.Status == ClaimStatus.Approved) != db.Payments.Any(p =>
+                p.ClaimId == c.Id && p.TenureId == c.TenureId && db.ClaimReviews.Any(r => r.ClaimId == c.Id && r.ApprovedRials == p.AmountRials)))
+            .Select(c => c.Id).ToListAsync(cancellationToken));
+
         // The advances of a tenure are its opening credit and what payments left over, fund by fund (R-0011 FR-2).
         var advances = await ByTenureAsync(ChartOfAccounts.AdvancesFromResidents, ChartOfAccounts.AdvancesFromOwners);
         var opening = await db.OpeningBalances.AsNoTracking().Where(o => o.ConfirmedAt != null)

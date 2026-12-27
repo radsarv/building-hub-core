@@ -81,21 +81,24 @@ public sealed class TenureDebts(IAppDb db, TreasuryPosting treasury)
     }
 
     /// <summary>The debts and the credit of one tenure, also when it has none.</summary>
-    public async Task<Result<PayerAccount>> GetAsync(long tenureId, CancellationToken cancellationToken)
-    {
-        if ((await PayersAsync([tenureId], cancellationToken)).SingleOrDefault() is not { } payer)
-        {
-            return new DomainError(ErrorCodes.NotFound);
-        }
+    public async Task<Result<PayerAccount>> GetAsync(long tenureId, CancellationToken cancellationToken) =>
+        (await AccountsAsync([tenureId], cancellationToken)).SingleOrDefault() is { } account ? account : new DomainError(ErrorCodes.NotFound);
 
-        var balance = (await BalancesAsync(tenureId, cancellationToken)).GetValueOrDefault(tenureId) ?? new Balance();
-        var rows = await RowsAsync(db.Obligations.AsNoTracking().Where(o => o.TenureId == tenureId && !o.IsCancelled), cancellationToken);
+    /// <summary>The debts and the credit of tenures, by apartment.</summary>
+    internal async Task<IReadOnlyList<PayerAccount>> AccountsAsync(IReadOnlyCollection<long> tenureIds, CancellationToken cancellationToken)
+    {
+        var payers = await PayersAsync(tenureIds, cancellationToken);
+        var balances = await BalancesAsync(tenureIds, cancellationToken);
+        var rows = await RowsAsync(db.Obligations.AsNoTracking().Where(o => tenureIds.Contains(o.TenureId) && !o.IsCancelled), cancellationToken);
         var line = await LinesAsync(rows, cancellationToken);
         var today = await treasury.TodayAsync(cancellationToken);
-        return new PayerAccount(
-            balance.Of(payer.Reference),
+        var byTenure = rows.ToLookup(r => r.Debt.Debt.TenureId);
+        return [.. payers.Select(p => Account(p.Reference, balances.GetValueOrDefault(p.Reference.TenureId) ?? new Balance()))];
+
+        PayerAccount Account(PayerReference payer, Balance balance) => new(
+            balance.Of(payer),
             [.. balance.Credits.OrderBy(c => c.Fund).Select(c => new FundAmount((Contracts.Ledger.FundCode)(int)c.Fund, c.Rials))],
-            [.. rows.GroupBy(r => r.Reference).Select(g =>
+            [.. byTenure[payer.TenureId].GroupBy(r => r.Reference).Select(g =>
             {
                 var (first, amount, paid) = (g.First(), g.Sum(r => r.Debt.Debt.AmountRials), g.Sum(r => r.Debt.Debt.PaidRials));
                 var due = first.Debt.Debt.DueDate;
@@ -177,17 +180,19 @@ public sealed class TenureDebts(IAppDb db, TreasuryPosting treasury)
         ];
     }
 
-    /// <summary>What every tenure, or one, owes and has; tenures without either are left out.</summary>
-    private async Task<Dictionary<long, Balance>> BalancesAsync(long? tenureId, CancellationToken cancellationToken)
+    /// <summary>What every tenure, or some, owe and have; tenures without either are left out.</summary>
+    private async Task<Dictionary<long, Balance>> BalancesAsync(IReadOnlyCollection<long>? tenureIds, CancellationToken cancellationToken)
     {
+        var all = tenureIds is null;
+        var wanted = tenureIds ?? [];
         var today = await treasury.TodayAsync(cancellationToken);
         var owed = await db.Obligations.AsNoTracking()
-            .Where(o => !o.IsCancelled && o.PaidRials < o.AmountRials && (tenureId == null || o.TenureId == tenureId))
+            .Where(o => !o.IsCancelled && o.PaidRials < o.AmountRials && (all || wanted.Contains(o.TenureId)))
             .GroupBy(o => o.TenureId)
             .Select(g => new { g.Key, Owed = g.Sum(o => o.AmountRials - o.PaidRials), Overdue = g.Sum(o => o.DueDate < today ? o.AmountRials - o.PaidRials : 0) })
             .ToListAsync(cancellationToken);
         var credits = await db.JournalLines.AsNoTracking()
-            .Where(l => l.TenureId != null && (tenureId == null || l.TenureId == tenureId)
+            .Where(l => l.TenureId != null && (all || wanted.Contains(l.TenureId.Value))
                 && db.Accounts.Any(a => a.Id == l.AccountId && (a.Code == ChartOfAccounts.AdvancesFromResidents || a.Code == ChartOfAccounts.AdvancesFromOwners)))
             .Join(db.Funds, l => l.FundId, f => f.Id, (l, f) => new { l.TenureId, f.Code, Net = l.CreditRials - l.DebitRials })
             .GroupBy(l => new { l.TenureId, l.Code })

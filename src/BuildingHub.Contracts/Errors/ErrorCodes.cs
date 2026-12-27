@@ -396,6 +396,12 @@ public static class ErrorCodes
     /// <summary>The parts of a payment are more than the payment together; a field error.</summary>
     public const string PaymentSplitExceedsAmount = "payments.split_exceeds_amount";
 
+    /// <summary>The claim was approved, rejected or withdrawn already (R-0010 AC-4).</summary>
+    public const string PaymentClaimAlreadyReviewed = "payments.claim_already_reviewed";
+
+    /// <summary>Only who sent a claim withdraws it (R-0010 FR-7).</summary>
+    public const string PaymentClaimNotSender = "payments.claim_not_sender";
+
     // Field errors, in the errors array of a 400 response
     public const string Required = "validation.required";
     public const string TooLong = "validation.too_long";

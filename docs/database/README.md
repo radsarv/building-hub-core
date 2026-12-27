@@ -73,8 +73,10 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `Charges.ChargeLineApartment` (step 3.5) | ChargeLineId, ApartmentId (unique per line), Amount in a manual list; null: exempt |
 | `Charges.ChargeLineShare` (step 3.5) | ChargeLineId, TenureId (unique per line), ApartmentId, Weight, Basis (the days and values behind it, JSON as text), Share, Rounding, Buffer. Never changes |
 | `Charges.Obligation` (step 3.5) | TenureId, ChargeLineId (null exactly for an opening debt, `CK_Obligation_Opening`), Kind (Charge, Buffer, Opening), Fund, Amount, PaidAmount, DueDate, IsCancelled (its charge was reversed, or a correction took the opening debt back). Deactivated ones join in M4 |
-| `Payments.PaymentClaim` / `ClaimReview` | TenureId, Amount, PaidOn, Method, Reference, ReceiptFileId, ReceiptText, Status / Action, ApprovedAmount, Reason |
-| `Payments.Payment` (step 4.1) | TenureId, PaidOn (the real day), Method (BankTransfer, Card, Cash), ReceivedIn (Bank, CashBox; the bank account is on the journal line), Amount, CreditAmount and CreditFund (set together, `CK_Payment_Credit`), Reference, ReceiptFileId, JournalEntryId. A note is the entry's description; reversed when its entry is. ClaimId joins in step 4.2 |
+| `Payments.PaymentClaim` (step 4.2) | TenureId, Amount, PaidOn, Method, Reference, ReceiptText, ReceiptFileId (unique), Status (Submitted, Withdrawn, Approved, Rejected), SentByUserId, SentAt, IsRecordedByManager |
+| `Payments.ClaimedDebt` (step 4.2) | ClaimId, and ChargeId or OpeningDebtId (exactly one, `CK_ClaimedDebt_One`): the debts a claim is meant for |
+| `Payments.ClaimReview` (step 4.2) | ClaimId (unique: a claim ends once), Action (Approved, Rejected, Withdrawn), ApprovedAmount (exactly for an approval), Reason, ByUserId, IsOwn, At; never changed (trigger) |
+| `Payments.Payment` (step 4.1) | TenureId, PaidOn (the real day), Method (BankTransfer, Card, Cash), ReceivedIn (Bank, CashBox; the bank account is on the journal line), Amount, CreditAmount and CreditFund (set together, `CK_Payment_Credit`), Reference, ReceiptFileId, JournalEntryId. A note is the entry's description; reversed when its entry is. ClaimId (step 4.2; unique, null for one the manager recorded): the claim it was approved from, which keeps the receipt |
 | `Payments.PaymentAllocation` (step 4.1) | PaymentId, ObligationId (unique per payment), Amount. Never changes; stays when the payment is reversed |
 | `Payments.CreditApplication`, `CreditTransfer`, `Refund`, `WriteOff` | amounts, tenures, journal entry |
 | `Treasury.Bank` (central, step 3.3) | NameFa, NameEn, MaxReserve (1,000,000); 29 seeded by the migration from the central bank's list (https://www.cbi.ir/BanksInstitutions/BankInstitute.aspx). Formats join in M8 |
@@ -130,6 +132,7 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | Paid ≤ amount | `CHECK ("PaidAmount" BETWEEN 0 AND "Amount")`; a cancelled debt has nothing paid (`CK_Obligation_Cancelled`) |
 | Issued shares never change | Trigger `TR_ChargeLineShare_NoChange` against update and delete, on PostgreSQL also truncate (R-0008 FR-8) |
 | What a payment paid never changes | Trigger `TR_PaymentAllocation_NoChange`, likewise (R-0010 FR-8) |
+| A claim ends once and becomes one payment | Unique `IX_ClaimReview_ClaimId` and `IX_Payment_ClaimId`; trigger `TR_ClaimReview_NoChange` keeps the review as it was (R-0010 FR-6, AC-4). That an approved claim has its payment with the approved amount is checked by the `LedgerConsistency` job |
 | Credit ≤ payment | `CK_Payment_Credit`; that allocations and credit are the whole payment, and that paid amounts and credit agree with them, is checked by the `LedgerConsistency` job |
 | Bank transaction dedupe | `UNIQUE ("MoneyAccountId", "DedupeHash")` |
 
@@ -140,7 +143,7 @@ With one database user, these triggers are the main protection against direct ta
 - `JournalLine ("TenantId", "AccountId", "FundId") INCLUDE ("Debit", "Credit", "JournalEntryId")`, `JournalLine ("TenantId", "TenureId")`, `JournalEntry ("TenantId", "EntryDate")`
 - `Obligation ("TenantId", "TenureId")`, `Obligation ("TenantId", "DueDate")`, `Obligation ("TenantId", "ChargeLineId", "TenureId", "Kind")` unique; one opening debt in force per tenure and fund (`IX_Obligation_Opening`)
 - `Payment ("TenantId", "TenureId")`, `Payment ("TenantId", "PaidOn")`, `PaymentAllocation ("TenantId", "PaymentId", "ObligationId")` unique, `PaymentAllocation ("TenantId", "ObligationId")`
-- `PaymentClaim ("Status", "CreatedAt")`, `BankTransaction ("Status", "TransactionDate")`
+- `PaymentClaim ("TenantId", "Status")`, `BankTransaction ("Status", "TransactionDate")`
 - `AuditEvent ("EntityType", "EntityId")`, `AuditEvent ("OccurredAt")`
 - `Tenure ("ApartmentId", "Kind", "FromDate")`
 

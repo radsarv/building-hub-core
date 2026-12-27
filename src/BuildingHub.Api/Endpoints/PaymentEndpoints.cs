@@ -1,5 +1,6 @@
 using BuildingHub.Api.Access;
 using BuildingHub.Application.Payments;
+using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.Payments;
 using BuildingHub.Contracts.Treasury;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +10,8 @@ namespace BuildingHub.Api.Endpoints;
 
 /// <summary>Payments of owners and residents and what they owe (R-0011, R-0010 FR-4 and FR-8), under
 /// <c>/buildings/{route}/payments</c>. The active manager records and reverses payments with an <c>Idempotency-Key</c> header
-/// (ADR 0010); the auditor and the administrator read.</summary>
+/// (ADR 0010); the auditor and the administrator read. Claims (R-0010) are under <c>claims</c> for the same people, and what
+/// owners and residents see and send themselves is under <c>own</c>.</summary>
 internal static class PaymentEndpoints
 {
     public static RouteGroupBuilder MapPaymentEndpoints(this RouteGroupBuilder building)
@@ -65,6 +67,102 @@ internal static class PaymentEndpoints
         payments.MapGet("/debts/{tenureId:long}", async (long tenureId, TenureDebts service, CancellationToken cancellationToken) =>
                 Problems.From(await service.GetAsync(tenureId, cancellationToken)))
             .Reads<PayerAccount>("GetPayerAccount");
+        MapClaims(payments.MapGroup("/claims"));
+        MapOwn(payments.MapGroup("/own"));
         return building;
+    }
+
+    private static void MapClaims(RouteGroupBuilder claims)
+    {
+        claims.MapGet("/", async (
+                ClaimStatus? status,
+                long? apartmentId,
+                long? tenureId,
+                string? sort,
+                string? dir,
+                int? page,
+                int? pageSize,
+                PaymentClaims service,
+                CancellationToken cancellationToken) =>
+                Problems.From(await service.ListAsync(new ClaimFilter(status, apartmentId, tenureId), sort, dir, page, pageSize, cancellationToken)))
+            .RequirePolicy(Policies.ManagementRead)
+            .WithName("ListPaymentClaims")
+            .Produces<ClaimList>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+        claims.MapGet("/{id:long}", async (long id, PaymentClaims service, CancellationToken cancellationToken) =>
+                Problems.From(await service.GetAsync(id, cancellationToken)))
+            .Reads<ClaimDetails>("GetPaymentClaim");
+        claims.MapPost("/", (
+                SendClaimRequest request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, PaymentClaims service, CancellationToken cancellationToken) =>
+                WithKeyAsync(idempotencyKey, key => service.RecordAsync(request, key, cancellationToken)))
+            .Posts<ClaimDetails>("RecordPaymentClaim");
+        claims.MapPost("/{id:long}/approve", (
+                long id, ApproveClaimRequest request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, PaymentClaims service, CancellationToken cancellationToken) =>
+                WithKeyAsync(idempotencyKey, key => service.ApproveAsync(id, request, key, cancellationToken)))
+            .Posts<ClaimDetails>("ApprovePaymentClaim");
+        claims.MapPost("/{id:long}/reject", (
+                long id, RejectClaimRequest request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, PaymentClaims service, CancellationToken cancellationToken) =>
+                WithKeyAsync(idempotencyKey, key => service.RejectAsync(id, request, key, cancellationToken)))
+            .Posts<ClaimDetails>("RejectPaymentClaim");
+        claims.MapPost("/{id:long}/withdraw", (
+                long id, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, PaymentClaims service, CancellationToken cancellationToken) =>
+                WithKeyAsync(idempotencyKey, key => service.WithdrawAsync(id, key, cancellationToken)))
+            .Posts<ClaimDetails>("WithdrawPaymentClaim");
+    }
+
+    /// <summary>Every answer is about the user's own tenures only (R-0004 FR-5).</summary>
+    private static void MapOwn(RouteGroupBuilder own)
+    {
+        own.MapGet("/", async (OwnPayments service, CancellationToken cancellationToken) => TypedResults.Ok(await service.AccountsAsync(cancellationToken)))
+            .RequirePolicy(Policies.OwnTenures)
+            .WithName("GetOwnAccounts")
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+        own.MapGet("/payments", async (long? tenureId, int? page, int? pageSize, OwnPayments service, CancellationToken cancellationToken) =>
+                Problems.From(await service.ListPaymentsAsync(tenureId, page, pageSize, cancellationToken)))
+            .RequirePolicy(Policies.OwnTenures)
+            .WithName("ListOwnPayments")
+            .Produces<PagedList<OwnPayment>>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+        own.MapGet("/claims", async (long? tenureId, int? page, int? pageSize, OwnPayments service, CancellationToken cancellationToken) =>
+                Problems.From(await service.ListClaimsAsync(tenureId, page, pageSize, cancellationToken)))
+            .RequirePolicy(Policies.OwnTenures)
+            .WithName("ListOwnClaims")
+            .Produces<PagedList<OwnClaim>>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+        own.MapGet("/claims/{id:long}", async (long id, OwnPayments service, CancellationToken cancellationToken) =>
+                Problems.From(await service.GetClaimAsync(id, cancellationToken)))
+            .RequirePolicy(Policies.OwnTenures)
+            .WithName("GetOwnClaim")
+            .Produces<OwnClaim>()
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        own.MapGet("/claim-form", async (OwnPayments service, CancellationToken cancellationToken) => TypedResults.Ok(await service.FormAsync(cancellationToken)))
+            .RequirePolicy(Policies.OwnTenures)
+            .WithName("GetClaimForm")
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+        own.MapPost("/claims", (
+                SendClaimRequest request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, OwnPayments service, CancellationToken cancellationToken) =>
+                WithKeyAsync(idempotencyKey, key => service.SendAsync(request, key, cancellationToken)))
+            .RequirePolicy(Policies.OwnTenures)
+            .WithName("SendClaim")
+            .Produces<OwnClaim>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+        own.MapPost("/claims/{id:long}/withdraw", (
+                long id, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, OwnPayments service, CancellationToken cancellationToken) =>
+                WithKeyAsync(idempotencyKey, key => service.WithdrawAsync(id, key, cancellationToken)))
+            .RequirePolicy(Policies.OwnTenures)
+            .WithName("WithdrawClaim")
+            .Produces<OwnClaim>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
     }
 }

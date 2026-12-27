@@ -81,7 +81,8 @@ public sealed class TenurePayments(
             .ToDictionaryAsync(e => e.Id, cancellationToken);
         var people = await users.FindManyAsync([.. entries.Values.Select(e => e.PostedByUserId).OfType<long>().Distinct()], cancellationToken);
         var entry = entries[payment.JournalEntryId!.Value];
-        var receipt = await files.ItemsAsync([payment.ReceiptFileId], cancellationToken);
+        var claimed = await db.PaymentClaims.AsNoTracking().Where(c => c.Id == payment.ClaimId).Select(c => c.ReceiptFileId).SingleOrDefaultAsync(cancellationToken);
+        var receipt = await files.ItemsAsync([payment.ReceiptFileId ?? claimed], cancellationToken);
         return new PaymentDetails(
             (await DescribeAsync([payment], settled, reversals, cancellationToken))[0],
             entry.EntryDate,
@@ -97,7 +98,8 @@ public sealed class TenurePayments(
             (Contracts.Ledger.FundCode?)(int?)payment.CreditFund,
             NameOf(entry.PostedByUserId),
             reversal,
-            reversal is null ? null : NameOf(entries[reversal.JournalEntryId].PostedByUserId));
+            reversal is null ? null : NameOf(entries[reversal.JournalEntryId].PostedByUserId),
+            payment.ClaimId);
 
         string? NameOf(long? userId) => userId is { } user ? people.GetValueOrDefault(user)?.DisplayName : null;
     }
@@ -106,14 +108,16 @@ public sealed class TenurePayments(
     {
         ArgumentNullException.ThrowIfNull(input);
         return await AnswerAsync(
-            await idempotency.RunAsync("payments.payment_recorded", key, input, token => RecordAsync(input, token), cancellationToken), cancellationToken);
+            await idempotency.RunAsync("payments.payment_recorded", key, input, token => RecordAsync(input, null, token), cancellationToken), cancellationToken);
     }
 
     /// <summary>Takes a payment back and opens the debts it had paid again (R-0010 FR-8).</summary>
     public async Task<Result<PaymentDetails>> ReverseAsync(long id, ReverseRecordRequest input, Guid key, CancellationToken cancellationToken) => await AnswerAsync(
         await treasury.ReverseAsync(db.Payments, "payments.payment_reversed", id, input, key, cancellationToken, after: ReopenDebtsAsync), cancellationToken);
 
-    private async Task<Result<long>> RecordAsync(RecordPaymentRequest input, CancellationToken token)
+    /// <summary>Records a payment inside the caller's transaction, also the one a <paramref name="claim"/> is approved into,
+    /// which pays the debts the claim is meant for first (R-0010 FR-4, FR-5).</summary>
+    internal async Task<Result<long>> RecordAsync(RecordPaymentRequest input, PaymentClaim? claim, CancellationToken token)
     {
         await treasury.LockLimitsAsync(token);
         var building = await db.Buildings.AsNoTracking().SingleAsync(token);
@@ -153,7 +157,7 @@ public sealed class TenurePayments(
         var payment = created.Value;
         var open = (await debts.RowsAsync(
             db.Obligations.Where(o => o.TenureId == tenure!.Id && !o.IsCancelled && (input.Split != null || o.PaidRials < o.AmountRials)), token)).Select(r => r.Debt).ToList();
-        errors.AddRange(payment.Settle(tenure!.Kind, open, input.Split?.Select(s => new PaymentPart(s?.ChargeId, s?.OpeningDebtId, s?.Amount ?? 0)).ToList()));
+        errors.AddRange(payment.Settle(tenure!.Kind, open, input.Split?.Select(s => new PaymentPart(s?.ChargeId, s?.OpeningDebtId, s?.Amount ?? 0)).ToList(), claim?.Debts.Select(d => d.Key)));
         if (errors.Count > 0)
         {
             return Result.Failure<long>(errors);
@@ -168,6 +172,11 @@ public sealed class TenurePayments(
             }
 
             payment.Attach(receipt);
+        }
+
+        if (claim is not null)
+        {
+            payment.ApprovedFrom(claim.Id);
         }
 
         db.Payments.Add(payment);
@@ -189,6 +198,7 @@ public sealed class TenurePayments(
             Credit = payment.CreditRials,
             CreditFund = payment.CreditFund?.ToString(),
             payment.ReceiptFileId,
+            payment.ClaimId,
             payment.JournalEntryId,
         });
         await db.SaveAsync(token);
