@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using BuildingHub.Application.Access;
 using BuildingHub.Application.Common;
 using BuildingHub.Contracts.Files;
 using BuildingHub.Domain.Access;
@@ -19,7 +20,7 @@ public sealed record FileContent(Stream Content, string Name, FileType Type);
 /// it, and <c>UnusedFilesCleanup</c> deletes it after a day. A linked file is read only by those who may read its
 /// record (FR-4); anyone else gets the same 404 as for a file that does not exist (AC-3).
 /// </summary>
-public sealed class StoredFiles(IAppDb db, IFileStore store, IImageCleaner images, IRequestContext request, ITenantContext tenant, TimeProvider clock)
+public sealed class StoredFiles(IAppDb db, IFileStore store, IImageCleaner images, IRequestContext request, ITenantContext tenant, DataScopes scopes, TimeProvider clock)
 {
     /// <summary>Checks, cleans and stores an upload of the signed-in user.</summary>
     public async Task<Result<FileItem>> UploadAsync(byte[] content, string? name, CancellationToken cancellationToken)
@@ -134,7 +135,8 @@ public sealed class StoredFiles(IAppDb db, IFileStore store, IImageCleaner image
 
     /// <summary>A file of a record of the request's building, for those who read that record: tickets and subscription
     /// claims are the manager's and the administrator's; decisions, expenses, other income and
-    /// receipts of payments also the auditor's (R-0006 FR-1, R-0011, R-0012).</summary>
+    /// receipts of payments and claims also the auditor's (R-0006 FR-1, R-0011, R-0012), and the receipt of a claim also its
+    /// payers' (R-0010, R-0017 AC-3).</summary>
     public async Task<Result<FileContent>> OpenInBuildingAsync(long id, CancellationToken cancellationToken)
     {
         var file = await db.StoredFiles.AsNoTracking().SingleOrDefaultAsync(f => f.Id == id && f.LinkedAt != null, cancellationToken);
@@ -147,7 +149,9 @@ public sealed class StoredFiles(IAppDb db, IFileStore store, IImageCleaner image
                     && (await db.DecisionFiles.AnyAsync(d => d.FileId == id, cancellationToken)
                         || await db.ExpenseFiles.AnyAsync(f => f.FileId == id, cancellationToken)
                         || await db.OtherIncomeFiles.AnyAsync(f => f.FileId == id, cancellationToken)
-                        || await db.Payments.AnyAsync(p => p.ReceiptFileId == id, cancellationToken))));
+                        || await db.Payments.AnyAsync(p => p.ReceiptFileId == id, cancellationToken)
+                        || await db.PaymentClaims.AnyAsync(c => c.ReceiptFileId == id, cancellationToken)))
+                || await IsOnOwnClaimAsync(id, cancellationToken));
         return await OpenAsync(file, allowed, cancellationToken);
     }
 
@@ -165,6 +169,12 @@ public sealed class StoredFiles(IAppDb db, IFileStore store, IImageCleaner image
                     || await db.SubscriptionClaims.IgnoreQueryFilters().AnyAsync(c => c.ReceiptFileId == id, cancellationToken)
                 : await db.Feedback.AnyAsync(f => f.ScreenshotFileId == id && f.UserId == userId, cancellationToken));
         return await OpenAsync(file, allowed, cancellationToken);
+    }
+
+    private async Task<bool> IsOnOwnClaimAsync(long id, CancellationToken cancellationToken)
+    {
+        var claimed = await db.PaymentClaims.AsNoTracking().Where(c => c.ReceiptFileId == id).Select(c => (long?)c.TenureId).SingleOrDefaultAsync(cancellationToken);
+        return claimed is { } tenure && (await scopes.OwnTenuresAsync(cancellationToken)).Any(t => t.TenureId == tenure);
     }
 
     public static FileItem Item(StoredFile file)

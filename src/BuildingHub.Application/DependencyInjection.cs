@@ -80,6 +80,8 @@ public static class DependencyInjection
         services.AddScoped<Treasury.ManagerAccounts>();
         services.AddScoped<Payments.TenureDebts>();
         services.AddScoped<Payments.TenurePayments>();
+        services.AddScoped<Payments.PaymentClaims>();
+        services.AddScoped<Payments.OwnPayments>();
         services.AddScoped<Rules.BuildingRules>();
         services.AddScoped<Idempotency>();
         services.AddScoped<TotpStepUp>();

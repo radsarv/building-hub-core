@@ -6,6 +6,9 @@ namespace BuildingHub.Domain.Payments;
 /// are empty for an opening debt.</summary>
 public sealed record TenureDebt(Obligation Debt, long? ChargeId, int Position, long? BlockId)
 {
+    /// <summary>The debt as its payer knows it.</summary>
+    public DebtKey Key => ChargeId is { } charge ? new DebtKey(charge, null) : new DebtKey(null, Debt.Id);
+
     /// <summary>The order debts are paid in (R-0010 FR-4): by due date over all funds; on one day opening debts first, then
     /// charge by charge its lines in their order and its collection buffer last.</summary>
     public static IReadOnlyList<TenureDebt> InOrder(IEnumerable<TenureDebt> debts) =>
@@ -18,10 +21,13 @@ public sealed record TenureDebt(Obligation Debt, long? ChargeId, int Position, l
     ];
 }
 
+/// <summary>A debt as its payer knows it: a charge, all its lines together, or an opening debt. Exactly one of the two is
+/// set.</summary>
+public sealed record DebtKey(long? ChargeId, long? OpeningDebtId);
+
 /// <summary>What a payment is to pay of one charge, or of one opening debt: exactly one of the two is named. The manager
 /// splits a payment by charge, not by cost line.</summary>
 public sealed record PaymentPart(long? ChargeId, long? OpeningDebtId, long Rials)
 {
-    internal bool IsFor(TenureDebt debt) =>
-        ChargeId is not null ? OpeningDebtId is null && debt.ChargeId == ChargeId : debt.ChargeId is null && debt.Debt.Id == OpeningDebtId;
+    internal bool IsFor(TenureDebt debt) => debt.Key == new DebtKey(ChargeId, OpeningDebtId);
 }

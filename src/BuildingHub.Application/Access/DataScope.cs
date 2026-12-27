@@ -172,11 +172,12 @@ public sealed class DataScopes(IAppDb db, IRequestContext request, TimeProvider 
     /// building has them too.</summary>
     public async Task<IReadOnlyList<TenureWindow>> OwnTenuresAsync(CancellationToken cancellationToken)
     {
-        if (request.UserId is not { } userId)
-        {
-            return [];
-        }
+        return request.UserId is { } userId ? await TenuresOfUserAsync(userId, cancellationToken) : [];
+    }
 
+    /// <summary>The same of any user of the building, such as its manager.</summary>
+    internal async Task<IReadOnlyList<TenureWindow>> TenuresOfUserAsync(long userId, CancellationToken cancellationToken)
+    {
         var building = await db.Buildings.AsNoTracking().SingleAsync(cancellationToken);
         return await TenuresOfAsync(await OwnPartiesAsync(userId, cancellationToken), building.DateOf(clock.GetUtcNow()), cancellationToken);
     }

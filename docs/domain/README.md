@@ -52,7 +52,7 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | Treasury | `Bank`, `MoneyAccount` (bank, cash box), `MoneyAccountNumber`, `Expense`, `OtherIncome`, `Transfer`, `ManagerReimbursement`, `PaidTo` | One active bank account; a replaced one is empty; every record has one journal entry; a reimbursement is not above what is owed; a deposit or move between funds takes no more than the fund has there; payable to manager cleared or carried over at handover. |
 | Bank import | `BankImportProfile`, `BankStatementImport`, `BankTransaction`, `ParsedMessage` | Unique dedupe hash per account; one match per transaction. |
 | Handover | `Handover`, `HandoverSnapshot` | No pending claims (unless forced); immutable after acceptance. |
-| Files | `StoredFile`; owners: `TicketAttachment`, `DecisionFile`, link columns on feedback and subscription claim, later on claim, expense, other income | One owner per file; access through the owner record only; an owned file is never deleted. |
+| Files | `StoredFile`; owners: `TicketAttachment`, `DecisionFile`, link columns on feedback and subscription claim, link columns on payment and claim, `ExpenseFile`, `OtherIncomeFile` | One owner per file; access through the owner record only; an owned file is never deleted. |
 | Import | `ImportBatch`, `ImportSheet`, `ImportRow`, `ImportIssue` | Dated before the go-live date; nothing effective until the manager finishes; finishing is one transaction and changes no balance from the start day on. |
 | Audit and system | `AuditEvent`, `JobLease`, `JobRun`, `IdempotencyRecord`, `DataExport`, `BackupVerification` | Audit is append-only with a hash chain. |
 
@@ -233,6 +233,8 @@ stateDiagram-v2
   Submitted --> Rejected: reject with reason
   Approved --> Reversed: reversing entry with reason
 ```
+
+The review is one row, `ClaimReview`, which never changes; the claim keeps what the payer sent. `Reversed` is not a status: the payment's entry has a reversing entry. Approving, rejecting and withdrawing take the building's lock, so a claim ends once. An approval pays the debts the claim is meant for first and then the oldest, unless the manager splits it. A claim of the manager's own tenure may be approved by them and is marked for the auditor.
 
 ### Handover
 

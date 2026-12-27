@@ -165,6 +165,10 @@ public sealed class BuildingHubDbContext(
 
     public DbSet<Domain.Payments.PaymentAllocation> PaymentAllocations => Set<Domain.Payments.PaymentAllocation>();
 
+    public DbSet<Domain.Payments.PaymentClaim> PaymentClaims => Set<Domain.Payments.PaymentClaim>();
+
+    public DbSet<Domain.Payments.ClaimReview> ClaimReviews => Set<Domain.Payments.ClaimReview>();
+
     public DbSet<Domain.Treasury.Transfer> Transfers => Set<Domain.Treasury.Transfer>();
 
     public DbSet<Domain.Treasury.ManagerReimbursement> ManagerReimbursements => Set<Domain.Treasury.ManagerReimbursement>();
@@ -395,6 +399,7 @@ public sealed class BuildingHubDbContext(
         });
         builder.Entity<Domain.Charges.ChargeLineShare>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.ChargeLineShareNoChangeTrigger));
         builder.Entity<Domain.Payments.PaymentAllocation>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.PaymentAllocationNoChangeTrigger));
+        builder.Entity<Domain.Payments.ClaimReview>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.ClaimReviewNoChangeTrigger));
         SqlServerIndexBuilderExtensions.IncludeProperties(
             JournalLineConfiguration.BalanceIndex(builder.Entity<JournalLine>()), nameof(JournalLine.DebitRials), nameof(JournalLine.CreditRials), nameof(JournalLine.JournalEntryId));
     }

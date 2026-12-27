@@ -112,7 +112,7 @@ public sealed record PaymentList(IReadOnlyList<PaymentItem> Items, int Page, int
 public sealed record PaidLine(DebtReference Debt, DebtKind Kind, CostCategoryReference? Category, FundCode Fund, BlockReference? Block, long Amount);
 
 /// <summary>A payment with what it paid. <c>EntryDate</c> differs from the day of payment when that year was closed.
-/// <c>CreditFund</c> holds the credit.</summary>
+/// <c>CreditFund</c> holds the credit. One approved from a claim names it and shows its receipt.</summary>
 public sealed record PaymentDetails(
     PaymentItem Payment,
     DateOnly EntryDate,
@@ -123,4 +123,5 @@ public sealed record PaymentDetails(
     FundCode? CreditFund,
     string? RecordedBy,
     RecordReversal? Reversal,
-    string? ReversedBy);
+    string? ReversedBy,
+    long? ClaimId);

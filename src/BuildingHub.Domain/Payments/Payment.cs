@@ -54,6 +54,9 @@ public sealed class Payment : TrackedEntity, ITenantOwned, ITreasuryRecord
 
     public long? ReceiptFileId { get; private set; }
 
+    /// <summary>The claim it was approved from, which has the receipt; null for one the manager recorded.</summary>
+    public long? ClaimId { get; private set; }
+
     /// <summary>Its entry; null only while the record is being saved, because the entry names the record.</summary>
     public long? JournalEntryId { get; private set; }
 
@@ -68,18 +71,7 @@ public sealed class Payment : TrackedEntity, ITenantOwned, ITreasuryRecord
     public static Result<Payment> Create(
         long tenureId, DateOnly paidOn, DateOnly today, long rials, PaymentMethod method, MoneyAccountKind? receivedIn, string? reference)
     {
-        var errors = new List<DomainError>();
-        if (paidOn > today)
-        {
-            errors.Add(new DomainError(PeopleErrors.OutOfRange, "paidOn"));
-        }
-
-        TreasuryRules.CheckAmount(rials, "amount", errors);
-        if (!Enum.IsDefined(method))
-        {
-            errors.Add(new DomainError(TextRules.InvalidFormat, "method"));
-        }
-
+        var errors = CheckReceived(paidOn, today, rials, method);
         var into = receivedIn ?? (method == PaymentMethod.Cash ? MoneyAccountKind.CashBox : MoneyAccountKind.Bank);
         if (!Enum.IsDefined(into))
         {
@@ -100,12 +92,30 @@ public sealed class Payment : TrackedEntity, ITenantOwned, ITreasuryRecord
             };
     }
 
+    /// <summary>What a payment and a claim check alike.</summary>
+    internal static List<DomainError> CheckReceived(DateOnly paidOn, DateOnly today, long rials, PaymentMethod method)
+    {
+        var errors = new List<DomainError>();
+        if (paidOn > today)
+        {
+            errors.Add(new DomainError(PeopleErrors.OutOfRange, "paidOn"));
+        }
+
+        TreasuryRules.CheckAmount(rials, "amount", errors);
+        if (!Enum.IsDefined(method))
+        {
+            errors.Add(new DomainError(TextRules.InvalidFormat, "method"));
+        }
+
+        return errors;
+    }
+
     /// <summary>
     /// Pays the tenure's <paramref name="debts"/> (R-0010 FR-4) and keeps the rest as credit. Without
-    /// <paramref name="parts"/> the oldest debts come first; with them each names what it pays, and an empty list makes all
-    /// of it credit. Changes nothing when there are errors.
+    /// <paramref name="parts"/> the debts <paramref name="first"/> names come first and then the oldest; with them each names
+    /// what it pays, and an empty list makes all of it credit. Changes nothing when there are errors.
     /// </summary>
-    public IReadOnlyList<DomainError> Settle(TenureKind payer, IEnumerable<TenureDebt> debts, IReadOnlyList<PaymentPart>? parts)
+    public IReadOnlyList<DomainError> Settle(TenureKind payer, IEnumerable<TenureDebt> debts, IReadOnlyList<PaymentPart>? parts, IEnumerable<DebtKey>? first = null)
     {
         var ordered = TenureDebt.InOrder(debts);
         if (_allocations.Count > 0 || ordered.Any(d => d.Debt.TenureId != TenureId))
@@ -115,7 +125,8 @@ public sealed class Payment : TrackedEntity, ITenantOwned, ITreasuryRecord
 
         if (parts is null)
         {
-            Pay(Amount, ordered);
+            var meant = first?.ToHashSet() ?? [];
+            Pay(Amount, ordered.OrderByDescending(d => meant.Contains(d.Key)));
         }
         else
         {
@@ -171,6 +182,8 @@ public sealed class Payment : TrackedEntity, ITenantOwned, ITreasuryRecord
     }
 
     public void Attach(long receiptFileId) => ReceiptFileId = receiptFileId;
+
+    public void ApprovedFrom(long claimId) => ClaimId = claimId;
 
     public void PostedAs(long journalEntryId) => JournalEntryId = journalEntryId;
 

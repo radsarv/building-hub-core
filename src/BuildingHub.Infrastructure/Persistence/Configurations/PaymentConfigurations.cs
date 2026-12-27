@@ -31,6 +31,11 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         // A file has one owner, and an owned file cannot be deleted (R-0017 FR-5).
         entity.HasOne<StoredFile>().WithMany().HasForeignKey(p => p.ReceiptFileId).OnDelete(DeleteBehavior.Restrict);
         entity.HasIndex(p => p.ReceiptFileId).IsUnique();
+
+        // One claim makes one payment, whatever happens at once (R-0010 AC-4, AC-5).
+        entity.HasOne<PaymentClaim>().WithMany()
+            .HasForeignKey(p => new { p.TenantId, p.ClaimId }).HasPrincipalKey(c => new { c.TenantId, c.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasIndex(p => new { p.TenantId, p.ClaimId }).IsUnique().HasFilter("\"ClaimId\" IS NOT NULL").HasDatabaseName("IX_Payment_ClaimId");
         entity.HasIndex(p => new { p.TenantId, p.TenureId });
         entity.HasIndex(p => new { p.TenantId, p.PaidOn });
         entity.ToTable(t =>
@@ -58,5 +63,73 @@ internal sealed class PaymentAllocationConfiguration : IEntityTypeConfiguration<
         entity.ToTable(t => t.HasCheckConstraint("CK_PaymentAllocation_Amount", "\"Amount\" > 0"));
 
         // Allocations never change: the migration adds TR_PaymentAllocation_NoChange.
+    }
+}
+
+internal sealed class PaymentClaimConfiguration : IEntityTypeConfiguration<PaymentClaim>
+{
+    public void Configure(EntityTypeBuilder<PaymentClaim> entity)
+    {
+        entity.ToTable("PaymentClaim", "Payments");
+        entity.MapTenantOwned();
+        entity.MapEnumAsText(c => c.Method, nameof(PaymentClaim.Method));
+        entity.MapEnumAsText(c => c.Status, nameof(PaymentClaim.Status));
+        entity.Property(c => c.AmountRials).HasColumnName("Amount");
+        entity.Ignore(c => c.Amount);
+        entity.Property(c => c.Reference).HasMaxLength(Payment.ReferenceMaxLength);
+        entity.Property(c => c.ReceiptText).HasMaxLength(PaymentClaim.ReceiptTextMaxLength);
+        entity.HasOne<Tenure>().WithMany()
+            .HasForeignKey(c => new { c.TenantId, c.TenureId }).HasPrincipalKey(t => new { t.TenantId, t.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasMany(c => c.Debts).WithOne()
+            .HasForeignKey(d => new { d.TenantId, d.ClaimId }).HasPrincipalKey(c => new { c.TenantId, c.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.Navigation(c => c.Debts).HasField("_debts");
+        entity.HasOne<StoredFile>().WithMany().HasForeignKey(c => c.ReceiptFileId).OnDelete(DeleteBehavior.Restrict);
+        entity.HasIndex(c => c.ReceiptFileId).IsUnique();
+        entity.HasIndex(c => new { c.TenantId, c.TenureId });
+        entity.HasIndex(c => new { c.TenantId, c.Status });
+        entity.ToTable(t => t.HasCheckConstraint("CK_PaymentClaim_Amount", "\"Amount\" > 0"));
+    }
+}
+
+internal sealed class ClaimedDebtConfiguration : IEntityTypeConfiguration<ClaimedDebt>
+{
+    public void Configure(EntityTypeBuilder<ClaimedDebt> entity)
+    {
+        entity.ToTable("ClaimedDebt", "Payments");
+        entity.MapTenantOwned();
+        entity.Ignore(d => d.Key);
+        entity.HasOne<ChargeBatch>().WithMany()
+            .HasForeignKey(d => new { d.TenantId, d.ChargeId }).HasPrincipalKey(b => new { b.TenantId, b.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne<Obligation>().WithMany()
+            .HasForeignKey(d => new { d.TenantId, d.OpeningDebtId }).HasPrincipalKey(o => new { o.TenantId, o.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasIndex(d => new { d.TenantId, d.ClaimId });
+        entity.ToTable(t => t.HasCheckConstraint(
+            "CK_ClaimedDebt_One", "(\"ChargeId\" IS NULL AND \"OpeningDebtId\" IS NOT NULL) OR (\"ChargeId\" IS NOT NULL AND \"OpeningDebtId\" IS NULL)"));
+    }
+}
+
+internal sealed class ClaimReviewConfiguration : IEntityTypeConfiguration<ClaimReview>
+{
+    public void Configure(EntityTypeBuilder<ClaimReview> entity)
+    {
+        entity.ToTable("ClaimReview", "Payments");
+        entity.MapTenantOwned();
+        entity.MapEnumAsText(r => r.Action, nameof(ClaimReview.Action));
+        entity.Property(r => r.ApprovedRials).HasColumnName("ApprovedAmount");
+        entity.Property(r => r.Reason).HasMaxLength(ClaimReview.ReasonMaxLength);
+        entity.HasOne<PaymentClaim>().WithMany()
+            .HasForeignKey(r => new { r.TenantId, r.ClaimId }).HasPrincipalKey(c => new { c.TenantId, c.Id }).OnDelete(DeleteBehavior.Restrict);
+
+        // One outcome for each claim.
+        entity.HasIndex(r => new { r.TenantId, r.ClaimId }).IsUnique().HasDatabaseName("IX_ClaimReview_ClaimId");
+        entity.ToTable(t =>
+        {
+            t.HasCheckConstraint(
+                "CK_ClaimReview_ApprovedAmount",
+                "(\"Action\" = 'Approved' AND \"ApprovedAmount\" IS NOT NULL AND \"ApprovedAmount\" > 0) OR (\"Action\" <> 'Approved' AND \"ApprovedAmount\" IS NULL)");
+            t.HasCheckConstraint("CK_ClaimReview_Reason", "\"Action\" <> 'Rejected' OR \"Reason\" IS NOT NULL");
+        });
+
+        // Reviews never change: the migration adds TR_ClaimReview_NoChange.
     }
 }

@@ -65,8 +65,8 @@ internal static class LedgerData
     public static async Task<long> YearIdAsync(ApiClient manager, string label) =>
         (await manager.GetOkAsync<FiscalYearsResponse>(Root + "/fiscal-years")).Items.Single(y => y.Label == label).Id!.Value;
 
-    public static Task<bool> AuditedAsync(AppHost host, string action) =>
-        host.WithDbAsync(db => db.AuditEvents.AnyAsync(e => e.Action == action && e.ActingRole == "Manager"));
+    public static Task<bool> AuditedAsync(AppHost host, string action, string role = "Manager") =>
+        host.WithDbAsync(db => db.AuditEvents.AnyAsync(e => e.Action == action && e.ActingRole == role));
 
     /// <summary>Checks that the answer is a 400 with these field errors, each <c>field: code</c>.</summary>
     public static async Task AssertFieldsAsync(HttpResponseMessage response, params string[] errors)
