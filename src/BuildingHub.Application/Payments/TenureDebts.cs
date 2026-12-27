@@ -1,0 +1,220 @@
+using BuildingHub.Application.Buildings;
+using BuildingHub.Application.Common;
+using BuildingHub.Application.People;
+using BuildingHub.Application.Treasury;
+using BuildingHub.Contracts.Building;
+using BuildingHub.Contracts.Errors;
+using BuildingHub.Contracts.Payments;
+using BuildingHub.Contracts.Treasury;
+using BuildingHub.Domain.Charges;
+using BuildingHub.Domain.Common;
+using BuildingHub.Domain.Ledger;
+using BuildingHub.Domain.Payments;
+using Microsoft.EntityFrameworkCore;
+
+namespace BuildingHub.Application.Payments;
+
+/// <summary>A debt with the charge, line and category behind it, which are empty for an opening debt.</summary>
+internal sealed record DebtRow(TenureDebt Debt, string? ChargeName, DateOnly? From, DateOnly? To, long? CategoryId)
+{
+    public DebtReference Reference => new(Debt.ChargeId, Debt.ChargeId is null ? Debt.Debt.Id : null, ChargeName);
+}
+
+/// <summary>What tenures owe and have (R-0011 FR-2, FR-11). Debts are the records behind the receivables of the ledger; credit
+/// is what the ledger's advances hold.</summary>
+public sealed class TenureDebts(IAppDb db, TreasuryPosting treasury)
+{
+    /// <summary>The tenures that owe something or have credit, by apartment, or sorted by <c>owed</c>, <c>overdue</c> or
+    /// <c>credit</c>.</summary>
+    public async Task<Result<PayerBalanceList>> ListAsync(
+        PayersShown show, long? blockId, string? search, string? sort, string? dir, int? page, int? pageSize, CancellationToken cancellationToken)
+    {
+        // A balance has no time of its own, so the list is by apartment and not by the newest change.
+        const string Apartment = "apartment";
+        var parsed = ListQuery.Parse(sort ?? Apartment, dir, page, pageSize, Apartment, "owed", "overdue", "credit");
+        if (!parsed.IsSuccess)
+        {
+            return Result.Failure<PayerBalanceList>(parsed.Errors);
+        }
+
+        var query = parsed.Value;
+        var balances = await BalancesAsync(null, cancellationToken);
+        var payers = await PayersAsync(balances.Keys, cancellationToken);
+        var today = await treasury.TodayAsync(cancellationToken);
+        var key = PersianText.SearchKey(search);
+        var found = payers
+            .Where(p => (blockId is null || p.BlockId == blockId)
+                && (key.Length == 0 || p.Reference.Payers.Append(p.Reference.Apartment).Any(text => PersianText.SearchKey(text).Contains(key, StringComparison.Ordinal))))
+            .Select(p => balances[p.Reference.TenureId].Of(p.Reference))
+            .Where(b => show switch
+            {
+                PayersShown.Overdue => b.Overdue > 0,
+                PayersShown.WithCredit => b.Credit > 0,
+                PayersShown.Former => b.Payer.To < today,
+                _ => true,
+            })
+            .ToList();
+
+        // The payers come by apartment, and sorting keeps that order among equals.
+        Func<PayerBalance, long>? amount = query.Sort switch
+        {
+            "owed" => b => b.Owed,
+            "overdue" => b => b.Overdue,
+            "credit" => b => b.Credit,
+            _ => null,
+        };
+        IEnumerable<PayerBalance> sorted = (amount, query.Descending) switch
+        {
+            (null, false) => found,
+            (null, true) => found.AsEnumerable().Reverse(),
+            ({ } by, false) => found.OrderBy(by),
+            ({ } by, true) => found.OrderByDescending(by),
+        };
+        return new PayerBalanceList(
+            [.. sorted.Skip(query.Skip).Take(query.PageSize)],
+            query.Page,
+            query.PageSize,
+            found.Count,
+            found.Sum(b => b.Owed),
+            found.Sum(b => b.Overdue),
+            found.Sum(b => b.Credit));
+    }
+
+    /// <summary>The debts and the credit of one tenure, also when it has none.</summary>
+    public async Task<Result<PayerAccount>> GetAsync(long tenureId, CancellationToken cancellationToken)
+    {
+        if ((await PayersAsync([tenureId], cancellationToken)).SingleOrDefault() is not { } payer)
+        {
+            return new DomainError(ErrorCodes.NotFound);
+        }
+
+        var balance = (await BalancesAsync(tenureId, cancellationToken)).GetValueOrDefault(tenureId) ?? new Balance();
+        var rows = await RowsAsync(db.Obligations.AsNoTracking().Where(o => o.TenureId == tenureId && !o.IsCancelled), cancellationToken);
+        var line = await LinesAsync(rows, cancellationToken);
+        var today = await treasury.TodayAsync(cancellationToken);
+        return new PayerAccount(
+            balance.Of(payer.Reference),
+            [.. balance.Credits.OrderBy(c => c.Fund).Select(c => new FundAmount((Contracts.Ledger.FundCode)(int)c.Fund, c.Rials))],
+            [.. rows.GroupBy(r => r.Reference).Select(g =>
+            {
+                var (first, amount, paid) = (g.First(), g.Sum(r => r.Debt.Debt.AmountRials), g.Sum(r => r.Debt.Debt.PaidRials));
+                var due = first.Debt.Debt.DueDate;
+                return new DebtItem(g.Key, first.From, first.To, due, amount, paid, due < today && paid < amount, [.. g.Select(r =>
+                {
+                    var (category, block) = line(r);
+                    var debt = r.Debt.Debt;
+                    return new DebtLine((DebtKind)(int)debt.Kind, category, (Contracts.Ledger.FundCode)(int)debt.Fund, block, debt.AmountRials, debt.PaidRials);
+                })]);
+            })]);
+    }
+
+    /// <summary>Debts with what is behind them, in the order they are paid; tracked when the query is.</summary>
+    internal async Task<IReadOnlyList<DebtRow>> RowsAsync(IQueryable<Obligation> debts, CancellationToken cancellationToken)
+    {
+        var rows = await (
+            from debt in debts
+            join l in db.ChargeLines on debt.ChargeLineId equals (long?)l.Id into itsLine
+            from line in itsLine.DefaultIfEmpty()
+            join b in db.ChargeBatches on line!.BatchId equals (long?)b.Id into itsCharge
+            from charge in itsCharge.DefaultIfEmpty()
+            select new
+            {
+                Debt = debt,
+                line!.BatchId,
+                Position = (int?)line.Position,
+                line.BlockId,
+                CategoryId = (long?)line.CategoryId,
+                Name = (string?)charge!.Name,
+                From = (DateOnly?)charge.PeriodFrom,
+                To = (DateOnly?)charge.PeriodTo,
+            }).ToListAsync(cancellationToken);
+        var byId = rows.ToDictionary(r => r.Debt.Id);
+        return
+        [
+            .. TenureDebt.InOrder(rows.Select(r => new TenureDebt(r.Debt, r.BatchId, r.Position ?? 0, r.BlockId))).Select(d =>
+            {
+                var row = byId[d.Debt.Id];
+                return new DebtRow(d, row.Name, row.From, row.To, row.CategoryId);
+            }),
+        ];
+    }
+
+    /// <summary>Names the cost category and the block of each debt.</summary>
+    internal async Task<Func<DebtRow, (CostCategoryReference? Category, BlockReference? Block)>> LinesAsync(IEnumerable<DebtRow> rows, CancellationToken cancellationToken)
+    {
+        var ids = rows.Select(r => r.CategoryId).OfType<long>().Distinct().ToList();
+        var categories = await db.CostCategories.AsNoTracking().Where(c => ids.Contains(c.Id))
+            .ToDictionaryAsync(c => c.Id, c => new CostCategoryReference(c.Id, c.NameFa, c.NameEn), cancellationToken);
+        var blocks = await ShownBlocks.ByIdAsync(db, cancellationToken);
+        return row => (row.CategoryId is { } id ? categories[id] : null, blocks.Find(row.Debt.BlockId));
+    }
+
+    /// <summary>Tenures with their apartments, by block and apartment, the resident before the owner.</summary>
+    internal async Task<IReadOnlyList<PlacedPayer>> PayersAsync(IEnumerable<long> tenureIds, CancellationToken cancellationToken)
+    {
+        var tenures = await PayingTenure.FindAsync(db, tenureIds, cancellationToken);
+        var apartmentIds = tenures.Values.Select(t => t.ApartmentId).Distinct().ToList();
+        var apartments = await db.Apartments.AsNoTracking().Where(a => apartmentIds.Contains(a.Id))
+            .Join(db.Blocks, a => a.BlockId, b => b.Id, (a, b) => new { a.Id, a.Number, a.BlockId, b.SortOrder })
+            .ToDictionaryAsync(a => a.Id, cancellationToken);
+        var blocks = await ShownBlocks.ByIdAsync(db, cancellationToken);
+        return
+        [
+            .. tenures.Values.Select(t => (Tenure: t, Apartment: apartments[t.ApartmentId]))
+                .OrderBy(t => t.Apartment.SortOrder).ThenBy(t => t.Apartment.BlockId)
+                .ThenBy(t => t.Apartment.Number.Length).ThenBy(t => t.Apartment.Number, StringComparer.Ordinal)
+                .ThenByDescending(t => t.Tenure.Kind).ThenBy(t => t.Tenure.From).ThenBy(t => t.Tenure.Id)
+                .Select(t => new PlacedPayer(
+                    t.Apartment.BlockId,
+                    new PayerReference(
+                        t.Tenure.Id,
+                        t.Apartment.Id,
+                        ApartmentLabel.Of(blocks.Find(t.Apartment.BlockId)?.Name, t.Apartment.Number),
+                        (Contracts.People.TenureKind)(int)t.Tenure.Kind,
+                        t.Tenure.Payers,
+                        t.Tenure.From,
+                        t.Tenure.To))),
+        ];
+    }
+
+    /// <summary>What every tenure, or one, owes and has; tenures without either are left out.</summary>
+    private async Task<Dictionary<long, Balance>> BalancesAsync(long? tenureId, CancellationToken cancellationToken)
+    {
+        var today = await treasury.TodayAsync(cancellationToken);
+        var owed = await db.Obligations.AsNoTracking()
+            .Where(o => !o.IsCancelled && o.PaidRials < o.AmountRials && (tenureId == null || o.TenureId == tenureId))
+            .GroupBy(o => o.TenureId)
+            .Select(g => new { g.Key, Owed = g.Sum(o => o.AmountRials - o.PaidRials), Overdue = g.Sum(o => o.DueDate < today ? o.AmountRials - o.PaidRials : 0) })
+            .ToListAsync(cancellationToken);
+        var credits = await db.JournalLines.AsNoTracking()
+            .Where(l => l.TenureId != null && (tenureId == null || l.TenureId == tenureId)
+                && db.Accounts.Any(a => a.Id == l.AccountId && (a.Code == ChartOfAccounts.AdvancesFromResidents || a.Code == ChartOfAccounts.AdvancesFromOwners)))
+            .Join(db.Funds, l => l.FundId, f => f.Id, (l, f) => new { l.TenureId, f.Code, Net = l.CreditRials - l.DebitRials })
+            .GroupBy(l => new { l.TenureId, l.Code })
+            .Select(g => new { TenureId = g.Key.TenureId!.Value, g.Key.Code, Rials = g.Sum(l => l.Net) })
+            .Where(c => c.Rials != 0)
+            .ToListAsync(cancellationToken);
+
+        var balances = owed.ToDictionary(o => o.Key, o => new Balance { Owed = o.Owed, Overdue = o.Overdue });
+        foreach (var tenure in credits.GroupBy(c => c.TenureId))
+        {
+            balances[tenure.Key] = (balances.GetValueOrDefault(tenure.Key) ?? new Balance()) with { Credits = [.. tenure.Select(c => (c.Code, c.Rials))] };
+        }
+
+        return balances;
+    }
+
+    /// <summary>A payer and the block they are listed under.</summary>
+    internal sealed record PlacedPayer(long BlockId, PayerReference Reference);
+
+    private sealed record Balance
+    {
+        public long Owed { get; init; }
+
+        public long Overdue { get; init; }
+
+        public IReadOnlyList<(FundCode Fund, long Rials)> Credits { get; init; } = [];
+
+        public PayerBalance Of(PayerReference payer) => new(payer, Owed, Overdue, Credits.Sum(c => c.Rials));
+    }
+}

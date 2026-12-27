@@ -1,0 +1,27 @@
+using BuildingHub.Domain.Charges;
+
+namespace BuildingHub.Domain.Payments;
+
+/// <summary>A debt of a tenure with what gives it its place among the others: the charge and the line it comes from. All three
+/// are empty for an opening debt.</summary>
+public sealed record TenureDebt(Obligation Debt, long? ChargeId, int Position, long? BlockId)
+{
+    /// <summary>The order debts are paid in (R-0010 FR-4): by due date over all funds; on one day opening debts first, then
+    /// charge by charge its lines in their order and its collection buffer last.</summary>
+    public static IReadOnlyList<TenureDebt> InOrder(IEnumerable<TenureDebt> debts) =>
+    [
+        .. debts.OrderBy(d => d.Debt.DueDate)
+            .ThenBy(d => d.ChargeId ?? 0)
+            .ThenBy(d => d.Debt.Kind == ObligationKind.Buffer)
+            .ThenBy(d => d.Position)
+            .ThenBy(d => d.Debt.Id),
+    ];
+}
+
+/// <summary>What a payment is to pay of one charge, or of one opening debt: exactly one of the two is named. The manager
+/// splits a payment by charge, not by cost line.</summary>
+public sealed record PaymentPart(long? ChargeId, long? OpeningDebtId, long Rials)
+{
+    internal bool IsFor(TenureDebt debt) =>
+        ChargeId is not null ? OpeningDebtId is null && debt.ChargeId == ChargeId : debt.ChargeId is null && debt.Debt.Id == OpeningDebtId;
+}

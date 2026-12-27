@@ -22,7 +22,7 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | Split method | Equal, area, residents, custom ratio, fixed per apartment, manual list. |
 | Collection buffer | Optional 0–10% extra on a charge line, credited to the shortfall coverage reserve. |
 | Claim | A payer's statement that they paid; reviewed by the manager. |
-| Payment | An approved receipt of money, allocated to obligations; remainder is credit. |
+| Payment | Money received from a tenure, recorded by the manager or approved from a claim, allocated to obligations; remainder is credit. |
 | Credit | Money held for a tenure in an advances account. |
 | Decision | A recorded building-meeting or manager decision with attachments. |
 | Rule version | A dated version of a building rule enacted by a decision. |
@@ -174,7 +174,7 @@ The first period starts on the go-live date, the start day of the books. The nex
 | Money moved between funds (with a decision) | each fund | giving fund: 3x00; receiving fund: 1100 or 1110 | giving fund: 1100 or 1110; receiving fund: 3x00 |
 | Collection buffer | Shortfall reserve | 1200 (tenure) | 4500 |
 | Owner contribution | Owner | 1210 (tenure) | 4300 |
-| Payment settling obligations | obligation's fund | 1100 or 1110 | 1200/1210 (tenure) |
+| Payment settling obligations | obligation's fund and block | 1100 or 1110 | 1200/1210 (tenure) |
 | Overpayment | payer's fund | 1100 or 1110 | 2100/2110 (tenure) |
 | Credit applied | same fund | 2100/2110 (tenure) | 1200/1210 (tenure) |
 | Refund | same fund | 2100/2110 (tenure) | 1100 or 1110 |
@@ -218,6 +218,10 @@ sequenceDiagram
   LP-->>API: entry number
   API-->>UI: issued
 ```
+
+### Payment
+
+One payment is one entry: a line pair for each fund and block of the debts it paid, and one for the credit, which has no block. It pays by due date over all funds, debts not yet due included; on one day an opening debt first, then charge by charge the cost lines in their order and the collection buffer last (`TenureDebt.InOrder`). The manager may split it by charge instead (R-0010 FR-4). What is left is credit, in the owner fund for an ownership and in the resident operating fund for a residency. It is recorded under the building's lock, so two at once never pay the same rial of a debt; reversing it opens the debts again, in the transaction of the reversing entry.
 
 ### Claim review
 

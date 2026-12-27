@@ -184,6 +184,12 @@ public interface IAppDb
     /// <summary>The payment details expenses and reimbursements were paid to, as they were (R-0027 FR-5).</summary>
     DbSet<Domain.Treasury.PaidTo> PaidTo { get; }
 
+    /// <summary>What owners and residents paid (R-0011); building-owned, like the next one.</summary>
+    DbSet<Domain.Payments.Payment> Payments { get; }
+
+    /// <summary>What each payment paid of which debt. Never changes.</summary>
+    DbSet<Domain.Payments.PaymentAllocation> PaymentAllocations { get; }
+
     /// <summary>Finished financial POSTs by <c>Idempotency-Key</c>; building-owned.</summary>
     DbSet<Domain.Idempotency.IdempotencyRecord> IdempotencyRecords { get; }
 

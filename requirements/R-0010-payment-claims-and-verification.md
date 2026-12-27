@@ -59,3 +59,6 @@ Every payment claim is reviewed once, with a recorded outcome, and an approved c
 | 2026-12-11 | Created | Planning interview | Project owner |
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
 | 2026-12-27 | FR-4: a payment is split by charge | Review of the M4 prototypes (`prototypes/m4/index.html`, question 6) | Project owner, 2026-12-27 |
+| 2026-12-27 | FR-4: debts are paid by due date over all funds, debts not yet due included; on the same day an opening debt first, then the charge, then its buffer. The rest is credit in the payer's own fund | Question 5 of the steps of M4, built in step 4.1 | Project owner, 2026-12-27 (merge of PR #54) |
+| 2026-12-27 | FR-4: a charge is shown as one debt with its cost lines and funds under it; inside a charge the lines are paid in their order and the collection buffer last | Questions 1 and 6 of the M4 prototypes (`prototypes/m4/index.html`), built in step 4.1 | Project owner, 2026-12-27 (question 1 with the merge of PR #55) |
+| 2026-12-27 | Choices of step 4.1 for the owner's review: several charges due on one day are paid in the order they were made; when a payment is split by hand, what is not named becomes credit and is not spread over other debts; a reversed payment stays in the list with what it had paid | Implementation | Owner's review of the pull request |

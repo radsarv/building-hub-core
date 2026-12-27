@@ -11,6 +11,7 @@ using BuildingHub.Integration.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using static BuildingHub.Integration.Tests.Charges.ChargeData;
 using static BuildingHub.Integration.Tests.Ledger.LedgerData;
+using static BuildingHub.Integration.Tests.Payments.PaymentData;
 using static BuildingHub.Integration.Tests.People.PeopleData;
 using static BuildingHub.Integration.Tests.Treasury.TreasuryData;
 using LoginOutcome = BuildingHub.Contracts.Access.LoginOutcome;
@@ -268,8 +269,8 @@ public sealed class OpeningBalancesTests(DatabaseFixture database) : IAsyncLifet
             await CorrectRawAsync(started, figures with { OwedToManagers = [new(FundCode.ResidentOperating, 399)] }), "figures.owedToManagers[0].amount: treasury.more_than_owed");
         await AssertFieldsAsync(await CorrectRawAsync(started, figures with { OwedToManagers = null }), "figures.owedToManagers: treasury.more_than_owed");
 
-        // Payments come in M4.
-        await PayAsync(200);
+        var payment = await PayAsync(_manager, Transfer(home.Resident, 200) with { ReceivedIn = MoneyAccountKind.CashBox });
+        Assert.Equal(started.Debts[0].Amount - 200, (await AccountOfAsync(_manager, home.Resident)).Balance.Owed);
         await AssertFieldsAsync(await CorrectRawAsync(started, figures with { Debts = [new(home.Resident, 199)] }), "figures.debts[0].amount: ledger.opening_debt_paid");
         using (var refused = await CorrectRawAsync(started, figures with { Debts = null }))
         {
@@ -277,11 +278,9 @@ public sealed class OpeningBalancesTests(DatabaseFixture database) : IAsyncLifet
             Assert.Equal(("figures.debts", "ledger.opening_debt_paid", "1"), (error.GetProperty("field").GetString(), error.GetProperty("code").GetString(), error.GetProperty("apartments")[0].GetString()));
         }
 
-        await PayAsync(0);
+        await TakeBackAsync(_manager, payment);
         var after = await CorrectAsync(started, figures with { Debts = [new(home.Resident, 200)], OwedToManagers = [new(FundCode.ResidentOperating, 400)] });
         Assert.Equal((200L, 400L), (after.Debts[0].Amount, after.OwedToManagers[0].Amount));
-
-        Task<int> PayAsync(long rials) => _host.WithDbAsync(db => db.Database.ExecuteSqlAsync($"""UPDATE "Charges"."Obligation" SET "PaidAmount" = {rials}""", _token));
     }
 
     [Fact]

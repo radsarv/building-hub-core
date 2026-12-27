@@ -198,7 +198,7 @@ public sealed class ChargeBatch : TrackedEntity, ITenantOwned, ITreasuryRecord
             .Where(d => d.Amount.IsPositive)
             .GroupBy(d => (d.Share.TenureId, d.Share.TenureKind, d.Fund, d.BlockId))
             .Select(g => JournalLineDraft.Debit(
-                g.Key.TenureKind == TenureKind.Ownership ? ChartOfAccounts.ReceivableFromOwners : ChartOfAccounts.ReceivableFromResidents,
+                ChartOfAccounts.ReceivableFrom(g.Key.TenureKind),
                 g.Key.Fund,
                 Money.Sum(g.Select(d => d.Amount)),
                 g.Key.TenureId,

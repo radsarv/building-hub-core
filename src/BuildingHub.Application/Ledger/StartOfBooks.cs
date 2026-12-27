@@ -415,7 +415,7 @@ public sealed class StartOfBooks(
                 errors.Add(new DomainError(PeopleErrors.OutOfRange, field + ".tenureId"));
             }
 
-            if (Fund(wanted ?? ToContract(tenure.Kind == TenureKind.Ownership ? FundCode.Owner : FundCode.ResidentOperating), field) is { } fund)
+            if (Fund(wanted ?? ToContract(ChartOfAccounts.FundOf(tenure.Kind)), field) is { } fund)
             {
                 figures.Add(new OpeningFigureInput(new OpeningFigureKey(kind, fund, tenure.Id), amount ?? 0, owedSince, field));
             }
