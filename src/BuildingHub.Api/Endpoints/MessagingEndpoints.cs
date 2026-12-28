@@ -56,6 +56,12 @@ internal static class MessagingEndpoints
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status502BadGateway);
 
+        bot.MapGet("/outbox", async (OutboxReport report, CancellationToken cancellationToken) => TypedResults.Ok(await report.GetAsync(cancellationToken)))
+            .RequirePolicy(Policies.Administration)
+            .WithName("GetBotOutbox")
+            .Produces<BotOutboxResponse>()
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+
         var links = api.MapGroup("/access/links").WithTags("Access");
         links.MapPost("/sign-in", SignInWithLinkAsync)
             .AllowAnonymous()

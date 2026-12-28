@@ -18,6 +18,8 @@ public sealed class FakeMessenger : IMessengerChannel
 
     public Messenger Messenger => Messenger.Bale;
 
+    public ChannelCapabilities Capabilities { get; set; } = new(ContactSharing: true, Buttons: true, Editing: true);
+
     public ConcurrentQueue<OutgoingMessage> Sent { get; } = new();
 
     /// <summary>What the next sends answer; success by default.</summary>
@@ -29,6 +31,8 @@ public sealed class FakeMessenger : IMessengerChannel
 
     public Task<ChannelResult<bool>> SendAsync(OutgoingMessage message, CancellationToken cancellationToken)
     {
+        // The real mapping refuses button data that is too long.
+        BotApiUpdates.Markup(message.Keyboard);
         var result = SendResult(message);
         if (result.Ok)
         {
@@ -36,6 +40,27 @@ public sealed class FakeMessenger : IMessengerChannel
         }
 
         return Task.FromResult(result);
+    }
+
+    /// <summary>The messages the bot edited, with their IDs.</summary>
+    public ConcurrentQueue<(long MessageId, OutgoingMessage Message)> Edited { get; } = new();
+
+    public Task<ChannelResult<bool>> EditAsync(long messageId, OutgoingMessage message, CancellationToken cancellationToken)
+    {
+        BotApiUpdates.Markup(message.Keyboard);
+        Edited.Enqueue((messageId, message));
+        return Task.FromResult(ChannelResult.Success(true));
+    }
+
+    /// <summary>The content of files people sent, by file ID.</summary>
+    public ConcurrentDictionary<string, byte[]> Files { get; } = new(StringComparer.Ordinal);
+
+    public Task<ChannelResult<byte[]>> DownloadFileAsync(IncomingFile file, int maxBytes, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        return Task.FromResult(!Files.TryGetValue(file.FileId, out var content) ? ChannelResult.Failure<byte[]>("getFile: 400", permanent: true)
+            : content.Length > maxBytes ? ChannelResult.Failure<byte[]>(ChannelResult.FileTooLarge, permanent: true)
+            : ChannelResult.Success(content));
     }
 
     public Task AnswerCallbackAsync(string callbackId, CancellationToken cancellationToken) => Task.CompletedTask;

@@ -36,6 +36,10 @@ public static class DependencyInjection
         services.AddScoped<IMessengerChannel, BaleChannel>();
         services.AddHostedService<OutboxWorker>();
         services.AddHostedService<PollingWorker>();
+        services.AddSingleton<Alerting.AlertingOptions>();
+        services.AddScoped<Application.Alerting.IAlertSink, Alerting.EmailAlertSink>();
+        services.AddScoped<Application.Alerting.IAlertSink, Alerting.MessengerAlertSink>();
+        services.AddScoped<Alerting.JobAlerts>();
         services.AddSingleton<Jobs.JobsOptions>();
         services.AddSingleton<Jobs.StartupState>();
         services.AddSingleton<Jobs.JobRunner>();
@@ -45,6 +49,7 @@ public static class DependencyInjection
         services.AddHostedService<Jobs.JobCatchUpAtStart>();
         services.AddScoped<Application.Jobs.IJob, Application.Jobs.SubscriptionCheckJob>();
         services.AddScoped<Application.Jobs.IJob, Application.Jobs.ReceivedUpdatesCleanupJob>();
+        services.AddScoped<Application.Jobs.IJob, Application.Jobs.OutboxCleanupJob>();
         services.AddScoped<Application.Jobs.IJob, Application.Jobs.LedgerConsistencyJob>();
         services.AddScoped<Application.Jobs.IJob, Application.Jobs.IdempotencyCleanupJob>();
         services.AddScoped<Application.Jobs.IJob, Application.Files.UnusedFilesCleanupJob>();

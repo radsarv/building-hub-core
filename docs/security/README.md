@@ -108,7 +108,7 @@ An ASVS 5.0 level 2 checklist in this folder is walked through for each minor re
 - Administrator, manager, incoming manager and auditor links also need a TOTP code; bot financial actions ask again when the last TOTP is older than the step-up period, set by the administrator in the building settings (0 = every action, at most 60 minutes, default 15; changes audited). The bot deletes the message with the code where the provider allows it. TOTP enrolment stays on the site.
 - A phone number change suspends links verified with the old number. Links and unlinks are audited and listed for the user on the site, where they can revoke them.
 - Webhook updates are accepted only with the provider's secret; unknown or disabled providers return 404; updates are de-duplicated and rate limited per chat.
-- Bots answer only in private chats with linked accounts; group messages are ignored except the alerts channel. Phone numbers and full bank identifiers are never sent to chats.
+- Bots answer only in private chats with linked accounts; group messages are ignored except the alerts channel. Phone numbers and full bank identifiers are never sent to chats. Alerts name a job and a correlation ID, never the error text or a person. Files from a chat are limited by size while they are downloaded, and their type is read from the content, never from what the messenger says.
 - Every bot action uses the API's use cases, policies, data scopes and idempotency; audit events record the channel.
 
 ## Shared hosting (R-0022, ADR 0017)

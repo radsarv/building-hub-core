@@ -121,6 +121,7 @@ The platform bot (R-0021 FR-15; ADR 0018, ADR 0021; step T.3b):
 | `GET platform/bot` | administrator | Whether a token and proxy are set (never their values), the bot's user name and link, when it was connected, `Webhook` or `Polling` |
 | `POST platform/bot` | administrator | Sets (`token`, `proxy`), keeps (null) or removes (empty) them; a new token renews the webhook secret |
 | `POST platform/bot/connect` | administrator | Checks the token with the messenger, takes the bot's user name, and sets the webhook to `{App:PublicBaseUrl}/api/buildinghub/v1/messengers/{provider}/updates/{secret}` (HTTPS), or removes it when polling; 502 `messaging.bot_unreachable` |
+| `GET platform/bot/outbox` | administrator | The bot's notices of the last 30 days: how many were sent, wait (and since when) or were given up, and the messenger's reasons with their counts, at most 20; never the chats or texts |
 
 ## Tickets and feedback
 

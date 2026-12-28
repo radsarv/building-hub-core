@@ -23,6 +23,19 @@ public sealed record BotSettingsResponse(
 /// token renews the webhook secret, and the bot must be connected again.</summary>
 public sealed record UpdateBotSettingsRequest(string? Token, string? Proxy);
 
+/// <summary>The bot's notices of the last <see cref="Days"/> days: how many were sent, still wait (and since when), or
+/// were given up, with the messenger's reasons, most frequent first. Never the chats or texts.</summary>
+public sealed record BotOutboxResponse(
+    int Days,
+    int Sent,
+    int Waiting,
+    DateTimeOffset? WaitingSince,
+    int Failed,
+    IReadOnlyList<BotOutboxFailure> Failures);
+
+/// <summary>One reason why notices were given up, as the messenger said it.</summary>
+public sealed record BotOutboxFailure(string Reason, int Count, DateTimeOffset LastAt);
+
 /// <summary>Redeems a one-time sign-in link from the bot (R-0021 FR-15).</summary>
 public sealed record SignInLinkRequest(string? Token);
 

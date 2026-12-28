@@ -680,6 +680,16 @@
   <data name="BotSettingsSaved" xml:space="preserve"><value>تنظیمات ربات ذخیره شد. برای به کار افتادن توکن تازه، ربات را وصل کنید.</value></data>
   <data name="BotProxyRemoved" xml:space="preserve"><value>پراکسی برداشته شد.</value></data>
   <data name="BotConnectedMessage" xml:space="preserve"><value>ربات {0} وصل شد.</value></data>
+  <data name="BotOutbox" xml:space="preserve"><value>اطلاع‌رسانی‌های ربات</value></data>
+  <data name="BotOutboxNote" xml:space="preserve"><value>در {0} روز گذشته. پیوندهای ورود و پاسخ‌های داخل گفتگو شمرده نمی‌شوند.</value></data>
+  <data name="BotOutboxSent" xml:space="preserve"><value>فرستاده‌شده</value></data>
+  <data name="BotOutboxWaiting" xml:space="preserve"><value>در انتظار</value></data>
+  <data name="BotOutboxWaitingSince" xml:space="preserve"><value>(قدیمی‌ترین از {0})</value></data>
+  <data name="BotOutboxFailed" xml:space="preserve"><value>نرسیده</value></data>
+  <data name="BotOutboxReasons" xml:space="preserve"><value>دلیل نرسیدن اطلاع‌رسانی‌ها</value></data>
+  <data name="BotOutboxReason" xml:space="preserve"><value>دلیل پیام‌رسان</value></data>
+  <data name="BotOutboxCount" xml:space="preserve"><value>تعداد</value></data>
+  <data name="BotOutboxLast" xml:space="preserve"><value>آخرین بار</value></data>
   <data name="SetRouteTitle" xml:space="preserve"><value>تعیین نشانی ساختمان</value></data>
   <data name="SetRouteNotNeeded" xml:space="preserve"><value>این ساختمان پیش‌تر نشانی دارد، یا شما مدیر آن نیستید.</value></data>
   <data name="SetRouteIntro" xml:space="preserve"><value>اعضا با این نشانی به {0} می‌رسند و آن را برای دیگران می‌فرستند.</value></data>

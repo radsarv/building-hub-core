@@ -36,7 +36,7 @@ public sealed class JobRunnerTests(DatabaseFixture database) : IAsyncLifetime
     {
         _host = await AppHost.StartAsync(
             database,
-            new Dictionary<string, string?> { ["Jobs:TriggerToken"] = TriggerToken },
+            new Dictionary<string, string?> { ["Jobs:TriggerToken"] = TriggerToken, ["Alerting:Messenger:Provider"] = "Bale", ["Alerting:Messenger:ChatId"] = "-4500000001" },
             services =>
             {
                 services.AddSingleton(_log);
@@ -72,7 +72,7 @@ public sealed class JobRunnerTests(DatabaseFixture database) : IAsyncLifetime
 
         // Every enabled job is due when first seen; the failing test job fails and is recorded too.
         Assert.Equal(
-            ["ChunkedTest", "FailingTest", "IdempotencyCleanup", "JobRunsCleanup", "LedgerConsistency", "ReceivedUpdatesCleanup", "SubscriptionCheck", "UnusedFilesCleanup"],
+            ["ChunkedTest", "FailingTest", "IdempotencyCleanup", "JobRunsCleanup", "LedgerConsistency", "OutboxCleanup", "ReceivedUpdatesCleanup", "SubscriptionCheck", "UnusedFilesCleanup"],
             ran.Runs.Select(r => r.Job).Order(StringComparer.Ordinal));
         Assert.All(ran.Runs, r => Assert.Equal(JobTrigger.Triggered, r.Trigger));
 
@@ -174,6 +174,34 @@ public sealed class JobRunnerTests(DatabaseFixture database) : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Requirement", "R-0021.FR-13")]
+    [Trait("Requirement", "R-0019.FR-3")]
+    public async Task The_operators_are_told_once_when_a_job_breaks_and_once_when_it_recovers()
+    {
+        for (var i = 0; i < 2; i++)
+        {
+            await _admin.PostOkAsync<JobRunItem>("system/jobs/FailingTest/run", null);
+        }
+
+        var broke = Assert.Single(await AlertsAsync());
+        Assert.Equal((Messenger.Bale, -4_500_000_001L), (broke.Messenger, broke.ChatId));
+        Assert.Contains("FailingTest", broke.Text, StringComparison.Ordinal);
+        // The exception's text stays in the log and the run history.
+        Assert.DoesNotContain("The test job failed.", broke.Text, StringComparison.Ordinal);
+        Assert.Contains((await _host.WithDbAsync(db => db.JobRuns.OrderBy(r => r.Id).FirstAsync())).CorrelationId!, broke.Text, StringComparison.Ordinal);
+
+        _log.FailingJobWorks = true;
+        for (var i = 0; i < 2; i++)
+        {
+            await _admin.PostOkAsync<JobRunItem>("system/jobs/FailingTest/run", null);
+        }
+
+        Assert.Equal(2, (await AlertsAsync()).Count);
+
+        Task<List<OutboundMessage>> AlertsAsync() => _host.WithDbAsync(db => db.OutboundMessages.AsNoTracking().OrderBy(m => m.Id).ToListAsync());
+    }
+
+    [Fact]
     public async Task Old_runs_and_handled_updates_are_cleaned_up()
     {
         var now = _host.Clock.GetUtcNow();
@@ -265,6 +293,8 @@ public sealed class JobRunnerTests(DatabaseFixture database) : IAsyncLifetime
     public sealed class ChunkLog
     {
         public List<string?> Checkpoints { get; } = [];
+
+        public bool FailingJobWorks { get; set; }
     }
 
     /// <summary>Does five items per chunk out of ten.</summary>
@@ -281,12 +311,13 @@ public sealed class JobRunnerTests(DatabaseFixture database) : IAsyncLifetime
         }
     }
 
-    private sealed class FailingJob : IJob
+    private sealed class FailingJob(ChunkLog log) : IJob
     {
         public string Name => "FailingTest";
 
         public TimeSpan DefaultPeriod => TimeSpan.FromMinutes(30);
 
-        public Task<JobChunkResult> RunChunkAsync(JobContext context) => throw new InvalidOperationException("The test job failed.");
+        public Task<JobChunkResult> RunChunkAsync(JobContext context) =>
+            log.FailingJobWorks ? Task.FromResult(new JobChunkResult(1)) : throw new InvalidOperationException("The test job failed.");
     }
 }

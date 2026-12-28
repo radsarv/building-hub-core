@@ -44,6 +44,9 @@ public sealed partial class ApiClient
     public Task<ApiResult<BotSettingsResponse>> GetBotSettingsAsync(CancellationToken cancellationToken = default) =>
         GetAsync<BotSettingsResponse>("platform/bot", cancellationToken);
 
+    public Task<ApiResult<BotOutboxResponse>> GetBotOutboxAsync(CancellationToken cancellationToken = default) =>
+        GetAsync<BotOutboxResponse>("platform/bot/outbox", cancellationToken);
+
     public Task<ApiResult<BotSettingsResponse>> UpdateBotSettingsAsync(UpdateBotSettingsRequest request) =>
         PostAsync<BotSettingsResponse>("platform/bot", request);
 

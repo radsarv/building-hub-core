@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using BuildingHub.Application.Jobs;
 using BuildingHub.Domain.Jobs;
+using BuildingHub.Infrastructure.Alerting;
 using BuildingHub.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -204,7 +205,23 @@ public sealed partial class JobRunner(IServiceScopeFactory scopes, JobsOptions o
         await SaveRecordAsync(db, CancellationToken.None);
         var durationMs = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
         LogEnded(logger, name, outcome, durationMs, run.Processed, run.Failed, run.Skipped);
+        await AlertAsync(run);
         return run;
+    }
+
+    /// <summary>Tells the operators when the run broke the job or ended its problem. A failure to tell them never fails
+    /// the job; it is logged.</summary>
+    private async Task AlertAsync(JobRun run)
+    {
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<JobAlerts>().RunEndedAsync(run, CancellationToken.None);
+        }
+        catch (Exception e)
+        {
+            LogAlertFailed(logger, e, run.JobName);
+        }
     }
 
     /// <summary>A failure to write the run history never fails the job; it is logged (JOB-09).</summary>
@@ -228,6 +245,9 @@ public sealed partial class JobRunner(IServiceScopeFactory scopes, JobsOptions o
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Job {Job} failed.")]
     private static partial void LogFailed(ILogger logger, Exception exception, string job);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The operators could not be told about job {Job}.")]
+    private static partial void LogAlertFailed(ILogger logger, Exception exception, string job);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The job run history could not be written.")]
     private static partial void LogRecordFailed(ILogger logger, Exception exception);
