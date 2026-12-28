@@ -95,3 +95,4 @@ After release 1.0:
 | 2026-12-23 | FR-2: 29 banks from the central bank's list; Persian names as listed, English names partly from Wikipedia. FR-4: the code also for adding the account (question 12 of the M3 prototypes). FR-6: opening balances are kept with the account and not posted to the ledger | Step 3.3 | Project owner, 2026-12-23 (merge of PR #43) |
 | 2026-12-24 | FR-6: the opening balance and the funds' opening money agree | R-0032 | Project owner, 2026-12-24 |
 | 2026-12-27 | FR-20: the account's details on the claim form, in release 1.0; the account page of FR-15 stays after it | Review of the M4 prototypes (`prototypes/m4/index.html`, question 4) | Project owner, 2026-12-27 |
+| 2026-12-28 | Choices of step 4.7 for the owner's review: FR-20: the account to pay into is folded on the claim form, and opens with one press | Implementation | Owner's review of the pull request |

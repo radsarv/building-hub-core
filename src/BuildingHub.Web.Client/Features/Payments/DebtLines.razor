@@ -1,0 +1,28 @@
+@inject IStringLocalizer<Strings> L
+
+@* The cost lines behind a debt, each with its fund and what became of it (R-0010 FR-4), from prototypes/m4/tenure.html. *@
+<details>
+  <summary>@L["LinesN", Lines.Count]</summary>
+  <ul class="how">
+    @foreach (var line in Lines)
+    {
+      <li>
+        <span>@PaymentsText.Line(line.Kind, line.Category, L) <BlockBadge Block="line.Block" /></span>
+        <span class="num">@MoneyText.Format(line.Amount)</span>
+        <span class="why">@L["Fund." + line.Fund] · @State(line)</span>
+      </li>
+    }
+  </ul>
+</details>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<DebtLine> Lines { get; set; } = [];
+
+    private string State(DebtLine line)
+    {
+        var left = line.Amount - line.Paid - line.WrittenOff - line.Moved;
+        return left == 0 ? L[line.Paid == line.Amount ? "LinePaid" : "LineSettled"]
+            : line.Paid == 0 && left == line.Amount ? L["LineUnpaid"]
+            : L["LineLeft", MoneyText.Format(line.Paid), MoneyText.Format(left)];
+    }
+}

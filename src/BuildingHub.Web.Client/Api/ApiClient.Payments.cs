@@ -11,7 +11,7 @@ public sealed record ClaimQuery(ClaimStatus? Status = null, long? ApartmentId = 
 public sealed record PaymentQuery(DateOnly? From = null, DateOnly? To = null, long? ApartmentId = null, long? TenureId = null, MoneyAccountKind? ReceivedIn = null);
 
 /// <summary>Claims, payments, debts and credit of the building entered, as the manager works with them and the auditor and the
-/// administrator read them (R-0010, R-0011).</summary>
+/// administrator read them, and as owners and residents see their own (R-0010, R-0011).</summary>
 public sealed partial class ApiClient
 {
     public Task<ApiResult<ClaimList>> ListPaymentClaimsAsync(ClaimQuery filter, int page, int pageSize, CancellationToken cancellationToken = default)
@@ -138,6 +138,40 @@ public sealed partial class ApiClient
 
     public Task<ApiResult<DebtMoveDetails>> ReverseMoveAsync(long id, ReverseRecordRequest request, Guid key) =>
         PostOnceAsync<DebtMoveDetails>(InBuilding($"payments/moves/{id}/reverse"), request, key);
+
+    /// <summary>The debts and credit of each of the user's own tenures, ended ones included.</summary>
+    public Task<ApiResult<IReadOnlyList<PayerAccount>>> GetOwnAccountsAsync(CancellationToken cancellationToken = default) =>
+        GetAsync<IReadOnlyList<PayerAccount>>(InBuilding("payments/own"), cancellationToken);
+
+    public Task<ApiResult<PagedList<OwnPayment>>> ListOwnPaymentsAsync(int page, int pageSize, CancellationToken cancellationToken = default) =>
+        GetAsync<PagedList<OwnPayment>>(InBuilding("payments/own/payments") + Query(("page", page), ("pageSize", pageSize)), cancellationToken);
+
+    public Task<ApiResult<PagedList<OwnClaim>>> ListOwnClaimsAsync(int page, int pageSize, CancellationToken cancellationToken = default) =>
+        GetAsync<PagedList<OwnClaim>>(InBuilding("payments/own/claims") + Query(("page", page), ("pageSize", pageSize)), cancellationToken);
+
+    public Task<ApiResult<OwnClaim>> GetOwnClaimAsync(long id, CancellationToken cancellationToken = default) =>
+        GetAsync<OwnClaim>(InBuilding($"payments/own/claims/{id}"), cancellationToken);
+
+    /// <summary>The account to pay into, and whether a missing receipt gives a warning.</summary>
+    public Task<ApiResult<ClaimForm>> GetClaimFormAsync(CancellationToken cancellationToken = default) =>
+        GetAsync<ClaimForm>(InBuilding("payments/own/claim-form"), cancellationToken);
+
+    public Task<ApiResult<OwnClaim>> SendOwnClaimAsync(SendClaimRequest request, Guid key) =>
+        PostOnceAsync<OwnClaim>(InBuilding("payments/own/claims"), request, key);
+
+    public Task<ApiResult<OwnClaim>> WithdrawOwnClaimAsync(long id, Guid key) =>
+        PostOnceAsync<OwnClaim>(InBuilding($"payments/own/claims/{id}/withdraw"), new { }, key);
+
+    /// <summary>Debts of a former resident that the user is asked to take over.</summary>
+    public Task<ApiResult<IReadOnlyList<OwnDebtOffer>>> ListOwnDebtOffersAsync(CancellationToken cancellationToken = default) =>
+        GetAsync<IReadOnlyList<OwnDebtOffer>>(InBuilding("payments/own/offers"), cancellationToken);
+
+    public Task<ApiResult<OwnDebtOfferAnswer>> AnswerDebtOfferAsync(long id, AnswerDebtOfferRequest request, Guid key) =>
+        PostOnceAsync<OwnDebtOfferAnswer>(InBuilding($"payments/own/offers/{id}/answer"), request, key);
+
+    /// <summary>What the other side of each running tenure of the user owes.</summary>
+    public Task<ApiResult<IReadOnlyList<OtherSide>>> GetOtherSidesAsync(CancellationToken cancellationToken = default) =>
+        GetAsync<IReadOnlyList<OtherSide>>(InBuilding("payments/own/other-side"), cancellationToken);
 
     private static string PathOf(CreditUseKind kind) => kind switch
     {

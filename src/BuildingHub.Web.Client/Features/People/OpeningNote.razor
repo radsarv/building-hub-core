@@ -1,0 +1,24 @@
+@using BuildingHub.Contracts.Ledger
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* Where an opening figure comes from, and what a correction changed (R-0032 FR-9, AC-5). *@
+@if (Item.Correction is { } correction)
+{
+  <div class="message-block" role="note">
+    <FluentMessageBar Intent="MessageBarIntent.Info" AllowDismiss="false">
+      @(correction.Before == 0 ? L["OpeningAddedOn", DateText.Format(correction.Date)] : L["OpeningCorrectedOn", DateText.Format(correction.Date), L["AmountInRials", "\u2066" + MoneyText.Format(correction.Before) + "\u2069"]])
+    </FluentMessageBar>
+  </div>
+}
+@if (Item.Amount > 0)
+{
+  <p class="muted small">@L["OwnOpeningNote." + Item.Kind, DateText.Format(StartDate)]</p>
+}
+
+@code {
+    [Parameter, EditorRequired] public OwnOpeningItem Item { get; set; } = null!;
+
+    [Parameter, EditorRequired] public DateOnly StartDate { get; set; }
+}

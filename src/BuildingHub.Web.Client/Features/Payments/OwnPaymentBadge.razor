@@ -1,0 +1,19 @@
+@inject IStringLocalizer<Strings> L
+
+@* What became of one's own payment (R-0010 FR-6), from prototypes/m4/my-home.html. *@
+<span>
+  <span class="@Class">@L["OwnPaymentState." + Row.State]</span>
+  @if (Row.IsCorrected) { @(" ")<span class="badge">@L["ClaimCorrected"]</span> }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public OwnPaymentRow Row { get; set; } = null!;
+
+    private string Class => Row.State switch
+    {
+        OwnPaymentState.Waiting => "badge brand",
+        OwnPaymentState.InBooks => "badge ok",
+        OwnPaymentState.Withdrawn => "badge",
+        _ => "badge off",
+    };
+}
