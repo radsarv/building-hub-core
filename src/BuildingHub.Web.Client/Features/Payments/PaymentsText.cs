@@ -79,6 +79,13 @@ public static class PaymentsText
         return payer.To < today;
     }
 
+    /// <summary>The tenures of the user that a payment can be told for: the running ones, and the ended ones that still owe.</summary>
+    public static IReadOnlyList<PayerAccount> Payable(IEnumerable<PayerAccount> own, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(own);
+        return [.. own.Where(a => !HasLeft(a.Balance.Payer, today) || a.Balance.Owed > 0)];
+    }
+
     /// <summary>Whether two references are to the same debt; the name says nothing about it.</summary>
     public static bool IsSame(DebtReference one, DebtReference other)
     {

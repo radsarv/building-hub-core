@@ -1,8 +1,10 @@
 @page "/{Building}/my-home"
 @using BuildingHub.Contracts.Access
 @using BuildingHub.Contracts.Ledger
+@using BuildingHub.Contracts.Payments
 @using BuildingHub.Contracts.People
 @using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Features.Payments
 @using BuildingHub.Web.Client.Formatting
 @using BuildingHub.Web.Client.Resources
 @using BuildingHub.Web.Client.Session
@@ -11,30 +13,65 @@
 @inject SessionState Session
 
 @* An owner's or resident's own apartments, each only within the days of their own tenures (R-0004 FR-5, AC-3), from
-   prototypes/m1/my-home.html. The server limits what is returned; this page groups it. Opening debts are there since M3 (R-0032 AC-5);
-   statements and payments come in M4 and M5. *@
+   prototypes/m4/my-home.html: what they owe, have in advance and paid, and what the other side of the apartment owes. The
+   server limits what is returned; this page groups it. *@
 <PageTitle>@L["NavMyHome"]</PageTitle>
 <RequireRole Roles="[Role.Owner, Role.Resident]">
   <h1>@L["NavMyHome"]</h1>
   <LoadView Loading="_loading" Problem="_problem" OnRetry="LoadAsync" IsEmpty="@(_homes.Count == 0 && _me is null)">
     <Empty><div class="card"><p>@L["NoHomes"]</p></div></Empty>
     <ChildContent>
-      <div class="row">
-        @foreach (var home in _homes)
+      @foreach (var offer in _offers)
+      {
+        <div class="message-block" role="note">
+          <FluentMessageBar Intent="MessageBarIntent.Info" AllowDismiss="false">
+            @L["OfferedToYou", MoneyText.Format(offer.Amount), ApartmentOf(offer.TenureId)]
+            <a href="@Session.Href($"my-home/offers/{offer.Id}")">@L["SeeAndAnswer"]</a>
+          </FluentMessageBar>
+        </div>
+      }
+      @if (_homes.Count > 0 && Session.BooksStarted)
+      {
+        <div class="sum">
+          <div>
+            <span class="muted">@L["YouOwe"]</span><strong>@L["AmountInRials", MoneyText.Format(_accounts.Sum(a => a.Balance.Owed))]</strong>
+            @if (Overdue == 0 && NearestDue is { } due) { <span class="muted">@L["NearestDue", DateText.Format(due)]</span> }
+          </div>
+          <div>
+            <span class="muted">@L["Overdue"]</span><strong>@L["AmountInRials", MoneyText.Format(Overdue)]</strong>
+            @if (Overdue > 0 && NearestDue is { } since) { <span class="muted">@L["OverdueSince", DateText.Format(since)]</span> }
+          </div>
+          <div><span class="muted">@L["YourCredit"]</span><strong>@L["AmountInRials", MoneyText.Format(_accounts.Sum(a => a.Balance.Credit))]</strong></div>
+        </div>
+        @if (CanPay && Payable is [{ } only])
         {
-          var current = home.Tenures.Any(t => t.FromDate <= Today && (t.ToDate is null || t.ToDate >= Today));
-          var headingId = $"apartment-{home.ApartmentId}";
-          <section class="card" aria-labelledby="@headingId">
-            <h2 id="@headingId" class="dialog-title">
-              @L["ApartmentTitle", home.ApartmentNumber]
-              <span class="badge @(current ? "ok" : null)">@(current ? L["Now"] : L["Past"])</span>
-            </h2>
-            @foreach (var tenure in home.Tenures)
+          <div class="pay-row"><FluentAnchorButton Href="@PayHref(only)" Appearance="ButtonAppearance.Primary">@L["IHavePaid"]</FluentAnchorButton></div>
+        }
+      }
+      @foreach (var home in _homes)
+      {
+        var headingId = $"apartment-{home.ApartmentId}";
+        <section class="card" aria-labelledby="@headingId">
+          <h2 id="@headingId" class="dialog-title">
+            @L["ApartmentTitle", home.Apartment]
+            <span class="badge @(home.IsCurrent(Today) ? "ok" : null)">@(home.IsCurrent(Today) ? L["Now"] : L["Past"])</span>
+          </h2>
+          @foreach (var account in home.Accounts)
+          {
+            var tenure = account.Balance.Payer;
+            <h3 class="tenure-line">@TenureLine(tenure)</h3>
+            @if (Session.BooksStarted)
             {
-              <p>@TenureLine(tenure)</p>
+              <OwnTenureMoney @key="tenure.TenureId" Account="account" Title="@TitleOf(tenure)" Today="Today" StartDate="_openings!.StartDate"
+                              Openings="[.. _openings.Items.Where(o => o.TenureId == tenure.TenureId)]"
+                              Claims="[.. _claims.Where(c => c.TenureId == tenure.TenureId)]" Payments="[.. _payments.Where(p => p.TenureId == tenure.TenureId)]"
+                              Others="OthersOf(account, home)" PayHref="@(CanPay && Payable.Count > 1 && Payable.Contains(account) ? PayHref(account) : null)" />
             }
-            @if (home.Headcounts.Count > 0)
-            {
+          }
+          @if (home.Headcounts.Count > 0)
+          {
+            <details class="headcounts">
+              <summary>@L["Headcount"]</summary>
               <table class="data">
                 <caption class="sr-only">@L["Headcount"]</caption>
                 <thead>
@@ -55,18 +92,14 @@
                   }
                 </tbody>
               </table>
-            }
-            @if (_openings is { } openings)
-            {
-              <OwnOpenings Items="@openings.Items.Where(i => i.ApartmentId == home.ApartmentId)" StartDate="openings.StartDate" />
-            }
-            @if (!current && home.Tenures.Max(t => t.ToDate) is { } last)
-            {
-              <p class="small muted">@L["NothingShownAfter", DateText.Format(last)]</p>
-            }
-          </section>
-        }
-      </div>
+            </details>
+          }
+          @if (!home.IsCurrent(Today) && home.Accounts.Max(a => a.Balance.Payer.To) is { } last)
+          {
+            <p class="small muted">@L["NothingShownAfter", DateText.Format(last)]</p>
+          }
+        </section>
+      }
       @if (_me is { } me)
       {
         <section class="card" aria-labelledby="me-title">
@@ -84,12 +117,23 @@
 </RequireRole>
 
 @code {
+    private const int PageSize = 200;
+
     /// <summary>The route of the building, entered by the layout.</summary>
     [Parameter] public string Building { get; set; } = string.Empty;
 
-    private sealed record Home(long ApartmentId, string ApartmentNumber, IReadOnlyList<TenureSummary> Tenures, IReadOnlyList<HeadcountItem> Headcounts);
+    private sealed record Home(long ApartmentId, string Apartment, IReadOnlyList<PayerAccount> Accounts, IReadOnlyList<HeadcountItem> Headcounts)
+    {
+        public bool IsCurrent(DateOnly today) => Accounts.Any(a => a.Balance.Payer.From <= today && !PaymentsText.HasLeft(a.Balance.Payer, today));
+    }
 
     private IReadOnlyList<Home> _homes = [];
+    private IReadOnlyList<PayerAccount> _accounts = [];
+    private IReadOnlyList<OwnClaim> _claims = [];
+    private IReadOnlyList<OwnPayment> _payments = [];
+    private IReadOnlyList<OwnDebtOffer> _offers = [];
+    private IReadOnlyList<OtherSide> _sides = [];
+    private IReadOnlyDictionary<long, decimal> _shares = new Dictionary<long, decimal>();
     private OwnOpeningBalances? _openings;
     private PartySummary? _me;
     private bool _loading = true;
@@ -97,46 +141,86 @@
 
     private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
 
-    protected override Task OnInitializedAsync() => LoadAsync();
+    private bool CanPay => Session.BooksStarted && (Session.CanChange(Role.Owner) || Session.CanChange(Role.Resident));
+
+    /// <summary>The tenures a payment can be told for; with one of them the button stands above everything (R-0010 NFR-1).</summary>
+    private IReadOnlyList<PayerAccount> Payable { get; set; } = [];
+
+    private long Overdue => _accounts.Sum(a => a.Balance.Overdue);
+
+    private DateOnly? NearestDue => _accounts.SelectMany(a => a.Debts).Where(d => PaymentsText.Left(d) > 0).Min(d => (DateOnly?)d.DueDate);
+
+    protected override Task OnInitializedAsync() => Session.HasAny(Role.Owner, Role.Resident) ? LoadAsync() : Task.CompletedTask;
 
     private async Task LoadAsync()
     {
         _loading = true;
-        var persons = await Api.ListPersonsAsync(null, 1, 50);
-        var tenures = await Api.ListTenuresAsync(apartmentId: null, partyId: null);
-        var openings = await Api.GetOwnOpeningBalancesAsync();
-        _openings = openings.Value;
-        _problem = persons.Problem ?? tenures.Problem ?? openings.Problem;
-        _me = persons.Value?.Items.FirstOrDefault(p => p.IsMine);
-        var mine = (tenures.Value?.Items ?? []).Where(t => IsMine(t, _me?.Id)).ToList();
-        var homes = new List<Home>();
-        foreach (var group in mine.GroupBy(t => (t.ApartmentId, t.ApartmentNumber)))
+        var persons = Api.ListPersonsAsync(null, 1, 50);
+        var accounts = Api.GetOwnAccountsAsync();
+        var openings = Api.GetOwnOpeningBalancesAsync();
+        var claims = ApiResult.ReadAllAsync(page => Api.ListOwnClaimsAsync(page, PageSize));
+        var payments = ApiResult.ReadAllAsync(page => Api.ListOwnPaymentsAsync(page, PageSize));
+        var offers = Api.ListOwnDebtOffersAsync();
+        var sides = Api.GetOtherSidesAsync();
+        await Task.WhenAll(persons, accounts, openings, claims, payments, offers, sides);
+        _problem = (await accounts).Problem ?? (await persons).Problem ?? (await openings).Problem ?? (await claims).Problem ?? (await payments).Problem
+            ?? (await offers).Problem ?? (await sides).Problem;
+        if (_problem is null)
         {
-            var headcounts = await Api.ListHeadcountsAsync(group.Key.ApartmentId);
-            _problem ??= headcounts.Problem;
-            homes.Add(new(group.Key.ApartmentId, group.Key.ApartmentNumber, group.OrderBy(t => t.FromDate).ToList(),
-                (headcounts.Value ?? []).OrderBy(h => h.FromDate).ToList()));
+            _me = (await persons).Value!.Items.FirstOrDefault(p => p.IsMine);
+            (_accounts, _openings, _claims, _payments) = ((await accounts).Value!, (await openings).Value, (await claims).Value!, (await payments).Value!);
+            (_offers, _sides) = ((await offers).Value!, (await sides).Value!);
+            Payable = PaymentsText.Payable(_accounts, Today);
+            await LoadHomesAsync();
         }
 
-        // Current homes first, then the most recent past ones.
-        _homes = homes
-            .OrderByDescending(h => h.Tenures.Any(t => t.ToDate is null || t.ToDate >= Today))
-            .ThenByDescending(h => h.Tenures.Max(t => t.FromDate))
-            .ToList();
         _loading = false;
     }
 
-    private static bool IsMine(TenureSummary tenure, long? partyId) =>
-        partyId is { } id && (tenure.ContactPartyId == id || tenure.CoOwners.Any(c => c.PartyId == id));
-
-    private string TenureLine(TenureSummary tenure)
+    private async Task LoadHomesAsync()
     {
-        var share = tenure.CoOwners.FirstOrDefault(c => c.PartyId == _me?.Id)?.SharePercent;
-        var kind = tenure.Kind == TenureKind.Ownership && share is { } s
-            ? L["OwnerWithShare", NumberText.Format(s)].Value
-            : L["TenureKind." + tenure.Kind].Value;
-        return tenure.ToDate is { } to
-            ? L["KindFromTo", kind, DateText.Format(tenure.FromDate), DateText.Format(to)]
-            : L["KindFrom", kind, DateText.Format(tenure.FromDate)];
+        var headcounts = _accounts.Select(a => a.Balance.Payer.ApartmentId).Distinct().ToDictionary(id => id, id => Api.ListHeadcountsAsync(id));
+        if (_me is { } me && _accounts.Any(a => a.Balance.Payer.TenureKind == TenureKind.Ownership))
+        {
+            var tenures = await ApiResult.ReadAllAsync(page => Api.ListTenuresAsync(null, me.Id, null, page, PageSize));
+            _problem = tenures.Problem;
+            _shares = (tenures.Value ?? []).SelectMany(t => t.CoOwners.Where(c => c.PartyId == me.Id).Select(c => (t.Id, c.SharePercent))).ToDictionary(s => s.Id, s => s.SharePercent);
+        }
+
+        await Task.WhenAll(headcounts.Values);
+        var homes = new List<Home>();
+        foreach (var apartment in _accounts.GroupBy(a => a.Balance.Payer.ApartmentId))
+        {
+            var counts = await headcounts[apartment.Key];
+            _problem ??= counts.Problem;
+            homes.Add(new(apartment.Key, apartment.First().Balance.Payer.Apartment, [.. apartment.OrderBy(a => a.Balance.Payer.From)], [.. (counts.Value ?? []).OrderBy(h => h.FromDate)]));
+        }
+
+        // Current homes first, then the most recent past ones.
+        _homes = [.. homes.OrderByDescending(h => h.Accounts.Any(a => !PaymentsText.HasLeft(a.Balance.Payer, Today))).ThenByDescending(h => h.Accounts.Max(a => a.Balance.Payer.From))];
+    }
+
+    /// <summary>What the other side owes, without the tenures that are the user's own too.</summary>
+    private IReadOnlyList<DebtStatus> OthersOf(PayerAccount account, Home home)
+    {
+        var own = home.Accounts.Select(a => a.Balance.Payer).ToList();
+        return [.. (_sides.FirstOrDefault(s => s.TenureId == account.Balance.Payer.TenureId)?.Debts ?? [])
+            .Where(d => !own.Any(o => o.TenureKind == d.Kind && (d.Kind == TenureKind.Ownership ? !PaymentsText.HasLeft(o, Today) : (o.From, o.To) == (d.From, d.To))))];
+    }
+
+    private string ApartmentOf(long tenureId) => _accounts.FirstOrDefault(a => a.Balance.Payer.TenureId == tenureId)?.Balance.Payer.Apartment ?? string.Empty;
+
+    private string PayHref(PayerAccount account) => Session.Href($"my-home/pay?tenure={account.Balance.Payer.TenureId}");
+
+    private string TitleOf(PayerReference tenure) => PaymentsText.Option(tenure.Apartment, [], tenure.TenureKind, L);
+
+    private string TenureLine(PayerReference tenure)
+    {
+        var kind = tenure.TenureKind == TenureKind.Ownership && _shares.TryGetValue(tenure.TenureId, out var share)
+            ? L["OwnerWithShare", NumberText.Format(share)].Value
+            : L["TenureKind." + tenure.TenureKind].Value;
+        return tenure.To is { } to
+            ? L["KindFromTo", kind, DateText.Format(tenure.From), DateText.Format(to)]
+            : L["KindFrom", kind, DateText.Format(tenure.From)];
     }
 }

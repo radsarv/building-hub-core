@@ -1,0 +1,293 @@
+@page "/{Building}/my-home/pay"
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* What a payer says they paid (R-0010 FR-1, NFR-1; R-0017 FR-1; R-0029 FR-20), from prototypes/m4/claim.html: one form
+   with the account to pay into, and the result in its place. *@
+<PageTitle>@L["IHavePaid"]</PageTitle>
+<RequireRole Roles="[Role.Owner, Role.Resident]">
+  <div class="page medium">
+    @if (_sent is { } sent)
+    {
+      <h1>@L["ClaimSent"]</h1>
+      <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@L["ClaimSentText", MoneyText.Format(sent.Amount)]</FluentMessageBar></div>
+      <p>@L["ClaimSentNext"]</p>
+      <div class="actions start">
+        <FluentAnchorButton Href="@Session.Href("my-home")" Appearance="ButtonAppearance.Primary">@L["NavMyHome"]</FluentAnchorButton>
+        <FluentAnchorButton Href="@Session.Href($"my-home/payments/{sent.Id}")">@L["SeePayment"]</FluentAnchorButton>
+      </div>
+    }
+    else
+    {
+      <p><a href="@Session.Href("my-home")">@L["BackToMyHome"]</a></p>
+      <h1>@L["IHavePaid"]</h1>
+      <BooksNotice />
+      <UnsavedChangesGuard Dirty="IsDirty" />
+      <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="_payable.Count == 0">
+        <Empty><div class="card"><p>@L["NoHomes"]</p></div></Empty>
+        <ChildContent>
+          @if (!ProblemText.IsFieldsOnly(_problem))
+          {
+            <ProblemBar Problem="_problem" />
+          }
+          <div class="card">
+            @if (_payable.Count == 1)
+            {
+              <p>@L["PayingFor", TitleOf(_payable[0])]</p>
+            }
+            else
+            {
+              <ChoiceField TValue="long" Label="@L["Apartment"]" Value="_tenure" ValueChanged="Choose" Items="@_payable.Select(a => a.Balance.Payer.TenureId).Prepend(None)"
+                           Text="@(id => id == None ? L["ChooseOne"].Value : TitleOf(_payable.First(a => a.Balance.Payer.TenureId == id)))" Required="true" Id="claim-tenure" Disabled="_busy"
+                           Error="@(_tried && _tenure == None ? L["Field.validation.required"].Value : ProblemText.ForField(_problem, "tenureId", L))" />
+            }
+            @if (_form?.Account is { } account)
+            {
+              <details class="pay-into">
+                <summary>@L["AccountToPayInto"]</summary>
+                <dl class="facts">
+                  @if (account.CardNumber is { } card) { <dt>@L["BankNumberKind.Card"]</dt><dd><BankNumber Number="@card" Last4="" /></dd> }
+                  @if (account.AccountNumber is { } number) { <dt>@L["BankNumberKind.Account"]</dt><dd><span class="iban">@number</span></dd> }
+                  @if (account.Iban is { } iban) { <dt>@L["BankNumberKind.Iban"]</dt><dd><BankNumber Number="@iban" Last4="" /></dd> }
+                  <dt>@L["AccountHolders"]</dt><dd><bdi>@string.Join(L["NameSeparator"], account.HolderNames)</bdi></dd>
+                  <dt>@L["Bank"]</dt><dd>@LocalText.Of(account.BankNameFa, account.BankNameEn)</dd>
+                </dl>
+              </details>
+            }
+            <MoneyInput Label="@L["AmountYouPaid"]" @bind-Value="_amount" Required="true" InputId="claim-amount" Disabled="_busy"
+                        Error="@(ProblemText.Required(_tried, _amount, L) ?? (_tried && _amount <= 0 ? L["Field.validation.must_be_positive"].Value : ProblemText.ForField(_problem, "amount", L)))" />
+            @if (Account?.Balance is { Owed: > 0 } balance)
+            {
+              <div class="quick">
+                @if (balance.Overdue > 0 && balance.Overdue < balance.Owed)
+                {
+                  <button type="button" disabled="@_busy" @onclick="() => _amount = balance.Overdue">@L["PayOverdue", MoneyText.Format(balance.Overdue)]</button>
+                }
+                <button type="button" disabled="@_busy" @onclick="() => _amount = balance.Owed">@L["PayEverything", MoneyText.Format(balance.Owed)]</button>
+              </div>
+            }
+            <div class="row">
+              <DateField Label="@L["DayOfPayment"]" @bind-Value="_paidOn" Required="true" Today="Today" InputId="claim-date" Disabled="_busy"
+                         Error="@(ProblemText.Required(_tried, _paidOn, L) ?? DayError ?? ProblemText.ForField(_problem, "paidOn", L))" />
+              <TextField Label="@L["ReferenceOptional"]" @bind-Value="_reference" MaxLength="100" Id="claim-reference" Disabled="_busy" Error="@ProblemText.ForField(_problem, "reference", L)" />
+            </div>
+            <RadioField TValue="PaymentMethod" Label="@L["PaymentHow"]" Items="Enum.GetValues<PaymentMethod>()" @bind-Value="_method" Text="@(m => L["PaymentMethod." + m])" Disabled="_busy" Error="@ProblemText.ForField(_problem, "method", L)" />
+            <FileField Label="@L["ReceiptOptional"]" Id="claim-receipt" Selection="_files" MaxSize="Session.MaxFileSize" Changed="StateHasChanged" Disabled="_busy" Error="@ProblemText.ForField(_problem, "receiptFileId", L)" />
+            @if (_pasting)
+            {
+              <TextAreaField Label="@L["BankMessage"]" @bind-Value="_text" MaxLength="2000" Id="claim-text" Hint="@L["BankMessageHint"]" Disabled="_busy" Error="@ProblemText.ForField(_problem, "receiptText", L)" />
+            }
+            else
+            {
+              <p><button type="button" class="link-button" disabled="@_busy" @onclick="() => _pasting = true">@L["PasteBankMessage"]</button></p>
+            }
+            @if (Open.Count > 0)
+            {
+              @if (_choosing)
+              {
+                <fieldset class="checks" disabled="@_busy">
+                  <legend>@L["ForWhichDebts"]</legend>
+                  @foreach (var debt in Open)
+                  {
+                    <FluentCheckbox @key="debt.Debt" Value="IsChosen(debt)" ValueChanged="@(on => Mark(debt, on))"
+                                    Label="@(PaymentsText.Debt(debt.Debt, L) + " · " + L["AmountInRials", MoneyText.Format(PaymentsText.Left(debt))].Value)" />
+                  }
+                </fieldset>
+                @if (_debtsChanged)
+                {
+                  <p class="error-text" role="alert">@L["DebtsChanged"]</p>
+                }
+                <p><button type="button" class="link-button" disabled="@_busy" @onclick="OldestFirst">@L["OldestFirst"]</button></p>
+              }
+              else
+              {
+                <p><span class="small">@L["PaysOldestFirst"]</span> <button type="button" class="link-button" disabled="@_busy" @onclick="() => _choosing = true">@L["ChooseDebts"]</button></p>
+              }
+            }
+            <div class="actions">
+              <FluentAnchorButton Href="@Session.Href("my-home")">@L["Cancel"]</FluentAnchorButton>
+              <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SendAsync" Loading="_busy" Disabled="@(_busy || _files.Uploading || !CanSend)">@L["SendToManager"]</FluentButton>
+            </div>
+            @* Under the buttons: these come and go when a field loses focus, and above them they would move "Send" away from
+               under the pointer in the middle of a click, which is then lost. *@
+            <div class="under-actions" aria-live="polite">
+              @if (_form?.WarnWithoutReceipt == true && _amount > 0 && !HasReceipt)
+              {
+                <div class="message-block"><FluentMessageBar Intent="MessageBarIntent.Warning" AllowDismiss="false">@L["NoReceiptWarning"]</FluentMessageBar></div>
+              }
+              @if (AmountNote is { } note)
+              {
+                <p class="small">@note</p>
+              }
+              @if (_chosen.Count > 0 && _amount > ChosenSum)
+              {
+                <p class="small">@L[_amount > Account!.Balance.Owed ? "ChosenLessCredit" : "ChosenLess", MoneyText.Format(ChosenSum), MoneyText.Format(_amount.Value - ChosenSum)]</p>
+              }
+            </div>
+          </div>
+        </ChildContent>
+      </LoadView>
+    }
+  </div>
+</RequireRole>
+
+@code {
+    private const long None = 0;
+
+    private readonly Guid _key = Guid.NewGuid();
+    private readonly FileSelection _files = new();
+    private readonly List<DebtReference> _chosen = [];
+    private IReadOnlyList<PayerAccount> _payable = [];
+    private ClaimForm? _form;
+    private OwnClaim? _sent;
+    private long _tenure;
+    private long? _amount;
+    private DateOnly? _paidOn;
+    private PaymentMethod _method;
+    private string? _reference;
+    private string? _text;
+    private bool _pasting;
+    private bool _choosing;
+    private bool _debtsChanged;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    /// <summary>The tenure to start with.</summary>
+    [SupplyParameterFromQuery(Name = "tenure")] public long? Tenure { get; set; }
+
+    /// <summary>A claim to send again, such as one that was rejected.</summary>
+    [SupplyParameterFromQuery(Name = "again")] public long? Again { get; set; }
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    private bool CanSend => Session.BooksStarted && (Session.CanChange(Role.Owner) || Session.CanChange(Role.Resident));
+
+    private bool HasReceipt => _files.Files.Count > 0 || !string.IsNullOrWhiteSpace(_text);
+
+    private bool IsDirty => _sent is null && (_amount is not null || _reference is not null || HasReceipt);
+
+    private PayerAccount? Account => _payable.FirstOrDefault(a => a.Balance.Payer.TenureId == _tenure);
+
+    private IReadOnlyList<DebtItem> Open => [.. (Account?.Debts ?? []).Where(d => PaymentsText.Left(d) > 0)];
+
+    private long ChosenSum => Open.Where(IsChosen).Sum(PaymentsText.Left);
+
+    private string? AmountNote => Account is { } account && _amount - account.Balance.Owed is { } more and > 0
+        ? L[account.Balance.Owed == 0 ? "NothingOwedCredit" : "MoreThanYouOwe", MoneyText.Format(more)].Value
+        : null;
+
+    /// <summary>What was paid before the books started is in the opening balances (R-0032 FR-6).</summary>
+    private string? DayError => _paidOn is not { } day ? null
+        : day > Today ? L["DayNotCome"].Value
+        : Session.Building is { } building && day < building.GoLiveDate ? L["PaidBeforeBooks", DateText.Format(building.GoLiveDate)].Value
+        : null;
+
+    protected override Task OnInitializedAsync()
+    {
+        _paidOn = Today;
+        return Session.HasAny(Role.Owner, Role.Resident) ? LoadAsync() : Task.CompletedTask;
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var (accounts, form) = (Api.GetOwnAccountsAsync(), Api.GetClaimFormAsync());
+        var again = Again is { } id ? Api.GetOwnClaimAsync(id) : null;
+        await Task.WhenAll(accounts, form, again ?? Task.CompletedTask);
+        (_loading, _loadProblem) = (false, (await accounts).Problem ?? (await form).Problem);
+        if (_loadProblem is not null)
+        {
+            return;
+        }
+
+        (_payable, _form) = (PaymentsText.Payable((await accounts).Value!, Today), (await form).Value);
+        _tenure = _payable.Count == 1 ? _payable[0].Balance.Payer.TenureId : _payable.Any(a => a.Balance.Payer.TenureId == Tenure) ? Tenure!.Value : None;
+        if (again is not null && (await again).Value is { } claim && _payable.Any(a => a.Balance.Payer.TenureId == claim.TenureId))
+        {
+            Repeat(claim);
+        }
+    }
+
+    /// <summary>Fills the form with what was sent before; a receipt file belongs to its claim and is chosen again.</summary>
+    private void Repeat(OwnClaim claim)
+    {
+        (_tenure, _amount, _paidOn, _method, _reference, _text) = (claim.TenureId, claim.Amount, claim.PaidOn, claim.Method, claim.Reference, claim.ReceiptText);
+        _pasting = _text is not null;
+        _chosen.AddRange(claim.For.Where(f => Open.Any(d => PaymentsText.IsSame(d.Debt, f))));
+        _choosing = _chosen.Count > 0;
+    }
+
+    private void Choose(long tenure)
+    {
+        _tenure = tenure;
+        OldestFirst();
+    }
+
+    private bool IsChosen(DebtItem debt) => _chosen.Exists(c => PaymentsText.IsSame(c, debt.Debt));
+
+    private void Mark(DebtItem debt, bool on)
+    {
+        _debtsChanged = false;
+        _chosen.RemoveAll(c => PaymentsText.IsSame(c, debt.Debt));
+        if (on)
+        {
+            _chosen.Add(debt.Debt);
+        }
+    }
+
+    private void OldestFirst()
+    {
+        _chosen.Clear();
+        (_choosing, _debtsChanged) = (false, false);
+    }
+
+    private async Task SendAsync()
+    {
+        _tried = true;
+        if (_busy || _files.Uploading || _tenure == None || _amount is not > 0 || _paidOn is null || DayError is not null)
+        {
+            return;
+        }
+
+        (_busy, _problem, _debtsChanged) = (true, null, false);
+        var result = await Api.SendOwnClaimAsync(
+            new SendClaimRequest(
+                _tenure, _paidOn.Value, _amount.Value, _method, _chosen.Count == 0 ? null : [.. _chosen.Select(d => new ClaimedDebt(d.ChargeId, d.OpeningDebtId, d.MoveId))],
+                _reference, _text, _files.Ids?[0]),
+            _key);
+        (_sent, _problem) = (result.Value, result.Problem);
+        if (_problem?.Errors.Any(e => e.Field.StartsWith("for", StringComparison.OrdinalIgnoreCase)) == true)
+        {
+            await RefreshDebtsAsync();
+        }
+
+        _busy = false;
+    }
+
+    /// <summary>A chosen debt was settled meanwhile: shows what is open now, and the choices that are left.</summary>
+    private async Task RefreshDebtsAsync()
+    {
+        var accounts = await Api.GetOwnAccountsAsync();
+        if (accounts.Value is { } own)
+        {
+            // The chosen tenure stays, also when it owes nothing any more.
+            _payable = [.. own.Where(a => a.Balance.Payer.TenureId == _tenure || _payable.Any(p => p.Balance.Payer.TenureId == a.Balance.Payer.TenureId))];
+            _chosen.RemoveAll(c => !Open.Any(d => PaymentsText.IsSame(d.Debt, c)));
+        }
+
+        _debtsChanged = true;
+    }
+
+    private string TitleOf(PayerAccount account)
+    {
+        var payer = account.Balance.Payer;
+        var name = PaymentsText.Option(payer.Apartment, [], payer.TenureKind, L);
+        return PaymentsText.HasLeft(payer, Today) ? L["LeftOnDate", name, DateText.Format(payer.To)] : name;
+    }
+}

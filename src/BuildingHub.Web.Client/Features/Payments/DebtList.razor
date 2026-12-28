@@ -14,7 +14,7 @@
       <p class="muted small">@L[debt.Debt.OpeningDebtId is null ? "DueOn" : "OwedSinceDate", DateText.Format(debt.DueDate)] · @Settled(debt)</p>
       @if (debt.Origin is { } origin)
       {
-        <p class="muted small">@L["DebtOrigin", DateText.Format(origin.MovedOn), DateText.Format(origin.LeftOn)]</p>
+        <p class="muted small">@L[Own ? "OwnDebtOrigin" : "DebtOrigin", DateText.Format(origin.MovedOn), DateText.Format(origin.LeftOn)]</p>
       }
       @if (OnDeactivate.HasDelegate && IsOld(debt))
       {
@@ -25,19 +25,11 @@
       }
       @if (debt.Lines.Count > 1 || debt.Lines.Any(l => l.Category is not null))
       {
-        <details>
-          <summary>@L["LinesN", debt.Lines.Count]</summary>
-          <ul class="how">
-            @foreach (var line in debt.Lines)
-            {
-              <li>
-                <span>@PaymentsText.Line(line.Kind, line.Category, L) <BlockBadge Block="line.Block" /></span>
-                <span class="num">@MoneyText.Format(line.Amount)</span>
-                <span class="why">@L["Fund." + line.Fund] · @State(line)</span>
-              </li>
-            }
-          </ul>
-        </details>
+        <DebtLines Lines="debt.Lines" />
+      }
+      @if (Note is not null)
+      {
+        @Note(debt)
       }
     </li>
   }
@@ -50,6 +42,12 @@
 
     /// <summary>Set where the reader may deactivate a debt that is old enough (R-0011 FR-10).</summary>
     [Parameter] public EventCallback<DebtItem> OnDeactivate { get; set; }
+
+    /// <summary>Whether the reader is the payer.</summary>
+    [Parameter] public bool Own { get; set; }
+
+    /// <summary>More about a debt, shown under it.</summary>
+    [Parameter] public RenderFragment<DebtItem>? Note { get; set; }
 
     private bool IsOld(DebtItem debt) => PaymentsText.Left(debt) > 0 && Today > SolarHijriCalendar.AddYears(debt.DueDate, PaymentsText.YearsOverdue);
 
@@ -67,13 +65,5 @@
         }
 
         return string.Join(" · ", parts);
-    }
-
-    private string State(DebtLine line)
-    {
-        var left = line.Amount - line.Paid - line.WrittenOff - line.Moved;
-        return left == 0 ? L[line.Paid == line.Amount ? "LinePaid" : "LineSettled"]
-            : line.Paid == 0 && left == line.Amount ? L["LineUnpaid"]
-            : L["LineLeft", MoneyText.Format(line.Paid), MoneyText.Format(left)];
     }
 }

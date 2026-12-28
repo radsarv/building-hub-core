@@ -1,0 +1,153 @@
+@page "/{Building}/my-home/offers/{Id:long}"
+@using BuildingHub.Contracts.Errors
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* Debts of a former resident that the user is asked to take over (R-0011 FR-9, AC-6), from prototypes/m4/offer.html: what
+   they are and what each answer does, without who left, what they paid or why the manager asks. The answer is final. *@
+<PageTitle>@L["OfferTitle"]</PageTitle>
+<RequireRole Roles="[Role.Owner, Role.Resident]">
+  <div class="page medium">
+    <p><a href="@Session.Href("my-home")">@L["BackToMyHome"]</a></p>
+    <h1>@(_apartment is null ? L["OfferTitle"] : L["OfferTitleOf", _apartment])</h1>
+    <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="_offer is null">
+      <Empty><div class="card"><p>@L["OfferGone"]</p></div></Empty>
+      <ChildContent>
+        @if (_offer is { } offer)
+        {
+          <div aria-live="polite">
+            @if (_done is not null)
+            {
+              <div class="message-block"><FluentMessageBar Intent="MessageBarIntent.Success">@_done</FluentMessageBar></div>
+            }
+          </div>
+          @if (_done is null)
+          {
+            <p>@L["OfferIntro"]</p>
+          }
+          <div class="card">
+            <dl class="facts">
+              <dt>@L["Amount"]</dt><dd><strong>@L["AmountInRials", MoneyText.Format(offer.Amount)]</strong></dd>
+              <dt>@L["AskedOn"]</dt><dd>@DateText.Format(offer.AskedOn)</dd>
+              <dt>@L["FormerLeftOn"]</dt><dd>@DateText.Format(offer.LeftOn)</dd>
+            </dl>
+            <ul class="debts">
+              @foreach (var debt in offer.Debts)
+              {
+                <li>
+                  <div class="head">
+                    <span><bdi>@(debt.Name ?? L["OwnOpening.Debt"].Value)</bdi> @if (debt.IsOverdue) { @(" ")<span class="badge off">@L["Overdue"]</span> }</span>
+                    <span>@L["AmountInRials", MoneyText.Format(debt.Amount)]</span>
+                  </div>
+                  <p class="muted small">
+                    @L[debt.Name is null ? "OwedSinceDate" : "DueOn", DateText.Format(debt.DueDate)]
+                    @if (debt is { From: { } from, To: { } to }) { @(" · ")@L["ForTheDays", DateText.Format(from), DateText.Format(to)] }
+                  </p>
+                  @if (debt.Lines.Any(l => l.Category is not null))
+                  {
+                    <DebtLines Lines="[.. debt.Lines.Select(l => new DebtLine(l.Kind, l.Category, l.Fund, l.Block, l.Amount, 0, 0, 0))]" />
+                  }
+                </li>
+              }
+            </ul>
+          </div>
+          @if (_done is not null)
+          {
+            <p><a href="@Session.Href("my-home")">@L["NavMyHome"]</a></p>
+          }
+          else if (CanAnswer)
+          {
+            <div class="pay-row">
+              <FluentButton OnClick="() => Ask(true)">@L["AcceptOffer"]</FluentButton>
+              <FluentButton OnClick="() => Ask(false)">@L["DenyOffer"]</FluentButton>
+            </div>
+          }
+          <ConfirmDialog Open="_asking" Title="@L[_accept ? "AcceptOfferTitle" : "DenyOfferTitle"]" ActionText="@L[_accept ? "AcceptOfferNow" : "DenyOffer"]"
+                         Send="AnswerAsync" Explain="Explain" OnClose="CloseAsync" OnDone="Answered">
+            @if (_accept)
+            {
+              <p>
+                @L["AcceptOfferText", MoneyText.Format(offer.Amount)]
+                @if (offer.Debts.Where(d => d.IsOverdue).Sum(d => d.Amount) is var overdue and > 0) { @(" ")@L["AcceptOfferOverdue", MoneyText.Format(overdue)] }
+              </p>
+            }
+            else
+            {
+              <p>@L["DenyOfferText"]</p>
+            }
+            <p>@L["AnswerIsFinal"]</p>
+          </ConfirmDialog>
+        }
+      </ChildContent>
+    </LoadView>
+  </div>
+</RequireRole>
+
+@code {
+    private OwnDebtOffer? _offer;
+    private string? _apartment;
+    private bool _accept;
+    private bool _asking;
+    private bool _outdated;
+    private string? _done;
+    private long _loaded;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    [Parameter] public long Id { get; set; }
+
+    private bool CanAnswer => Session.CanChange(Role.Owner) || Session.CanChange(Role.Resident);
+
+    protected override Task OnParametersSetAsync() => Session.HasAny(Role.Owner, Role.Resident) && _loaded != Id ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        var id = _loaded = Id;
+        (_loading, _offer, _apartment, _done, _asking, _outdated) = (true, null, null, null, false, false);
+        var (offers, accounts) = (Api.ListOwnDebtOffersAsync(), Api.GetOwnAccountsAsync());
+        await Task.WhenAll(offers, accounts);
+        if (id != _loaded)
+        {
+            return;
+        }
+
+        (_loading, _loadProblem) = (false, (await offers).Problem ?? (await accounts).Problem);
+        _offer = (await offers).Value?.FirstOrDefault(o => o.Id == id);
+        _apartment = (await accounts).Value?.FirstOrDefault(a => a.Balance.Payer.TenureId == _offer?.TenureId)?.Balance.Payer.Apartment;
+    }
+
+    private void Ask(bool accept) => (_accept, _asking) = (accept, true);
+
+    private async Task<ApiResult<DialogResult>> AnswerAsync(Guid key)
+    {
+        var result = await Api.AnswerDebtOfferAsync(Id, new AnswerDebtOfferRequest(_accept), key);
+        if (result.Value is not { } answer)
+        {
+            // Withdrawn or settled meanwhile: the page then says so once the dialog closes.
+            _outdated = result.Problem!.Code is ErrorCodes.DebtMoveAnswered or ErrorCodes.DebtSettled;
+            return ApiResult.Failure<DialogResult>(result.Problem!);
+        }
+
+        return ApiResult.Success(new DialogResult(answer.IsAccepted ? L["OfferAccepted", MoneyText.Format(answer.Amount)] : L["OfferDenied"]));
+    }
+
+    private void Answered(DialogResult result) => (_asking, _done) = (false, result.Text);
+
+    private Task CloseAsync()
+    {
+        _asking = false;
+        return _outdated ? LoadAsync() : Task.CompletedTask;
+    }
+
+    /// <summary>The usual texts tell the manager what to do.</summary>
+    private string? Explain(ApiProblem problem) => problem.Code switch
+    {
+        ErrorCodes.ClaimPending => L["OfferClaimPending"].Value,
+        ErrorCodes.NoDebtReceiver => L["OfferNoReceiver"].Value,
+        ErrorCodes.DebtMoveAnswered => L["OfferGone"].Value,
+        _ => null,
+    };
+}

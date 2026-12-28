@@ -1,0 +1,191 @@
+@page "/{Building}/my-home/payments/{Id:long}"
+@using BuildingHub.Contracts.Errors
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* One claim as its payers see it (R-0010 FR-3, FR-6 to FR-8), from prototypes/m4/my-claim.html: what became of it and why,
+   and its withdrawal by who sent it while it waits. *@
+<PageTitle>@L["YourPayment"]</PageTitle>
+<RequireRole Roles="[Role.Owner, Role.Resident]">
+  <div class="page medium">
+    <p><a href="@Session.Href("my-home")">@L["BackToMyHome"]</a></p>
+    @if (_claim is null)
+    {
+      <h1>@L["YourPayment"]</h1>
+    }
+    <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+      @if (_claim is { } claim)
+      {
+        var row = new OwnPaymentRow(claim, claim.Payment);
+        <h1>@L["PaymentOf", MoneyText.Format(row.Amount)] <OwnPaymentBadge Row="row" /></h1>
+        <div aria-live="polite">
+          @if (_done is not null)
+          {
+            <div class="message-block"><FluentMessageBar Intent="MessageBarIntent.Success">@_done</FluentMessageBar></div>
+          }
+        </div>
+        @if (row.State == OwnPaymentState.Rejected)
+        {
+          <div class="message-block" role="note">
+            <FluentMessageBar Intent="MessageBarIntent.Warning" AllowDismiss="false">
+              @L["ManagerRejected"] <bdi>@ReasonOf(ClaimEventKind.Rejected)</bdi>
+              <span class="problem-extra">@L["RejectedNext"]</span>
+              @if (CanSend) { @(" ")<a href="@Session.Href($"my-home/pay?tenure={claim.TenureId}&again={claim.Id}")">@L["SendAgain"]</a> }
+            </FluentMessageBar>
+          </div>
+        }
+        else if (claim.Payment is { ReversedOn: { } reversed } taken)
+        {
+          <div class="message-block" role="note">
+            <FluentMessageBar Intent="MessageBarIntent.Warning" AllowDismiss="false">
+              @L["ManagerReversed", DateText.Format(reversed)] <bdi>@taken.ReversalReason</bdi>
+              <span class="problem-extra">@L["DebtsOpenAgain"]</span>
+            </FluentMessageBar>
+          </div>
+        }
+        else if (row.IsCorrected)
+        {
+          <div class="message-block" role="note">
+            <FluentMessageBar Intent="MessageBarIntent.Info" AllowDismiss="false">
+              @L["ManagerCorrected", MoneyText.Format(claim.Amount), MoneyText.Format(row.Amount)] <bdi>@ReasonOf(ClaimEventKind.Approved)</bdi>
+            </FluentMessageBar>
+          </div>
+        }
+        <section class="card" aria-label="@L["YourPayment"]">
+          <dl class="facts">
+            @if (_payer is { } payer) { <dt>@L["Apartment"]</dt><dd>@PaymentsText.Option(payer.Apartment, [], payer.TenureKind, L)</dd> }
+            @if (row.IsCorrected) { <dt>@L["AmountYouWrote"]</dt><dd>@L["AmountInRials", MoneyText.Format(claim.Amount)]</dd> }
+            <dt>@L["Amount"]</dt><dd>@L["AmountInRials", MoneyText.Format(row.Amount)]</dd>
+            <dt>@L["DayOfPayment"]</dt><dd>@DateText.Format(claim.PaidOn)</dd>
+            <dt>@L["PaymentHow"]</dt><dd>@L["PaymentMethod." + claim.Method]</dd>
+            @if (claim.Reference is { } reference) { <dt>@L["PaymentReference"]</dt><dd><bdi>@reference</bdi></dd> }
+            @if (claim.Payment is null) { <dt>@L["ForLabel"]</dt><dd>@row.For(L)</dd> }
+            @if (claim.Receipt is null && claim.ReceiptText is null) { <dt>@L["Receipt"]</dt><dd>@L["NoReceipt"]</dd> }
+          </dl>
+          @if (claim.Receipt is { } receipt)
+          {
+            <h2>@L["Receipt"]</h2>
+            <FileLinks Files="[receipt]" InBuilding="true" />
+          }
+          @if (claim.ReceiptText is { } message)
+          {
+            <h2>@L["BankMessage"]</h2>
+            <blockquote class="pasted" dir="auto">@message</blockquote>
+          }
+        </section>
+        @if (claim.Payment is { ReversedOn: null } payment)
+        {
+          <section class="card" aria-labelledby="claim-paid">
+            <h2 id="claim-paid">@L["WhatItPaid"]</h2>
+            <table class="data responsive">
+              <caption class="sr-only">@L["WhatItPaid"]</caption>
+              <thead><tr><th scope="col">@L["Debt"]</th><th scope="col" class="num">@L["AmountRials"]</th></tr></thead>
+              <tbody>
+                @foreach (var paid in payment.Paid)
+                {
+                  <tr>
+                    <td data-label="@L["Debt"]">@PaymentsText.Debt(paid.Debt, L)</td>
+                    <Amount Label="@L["AmountRials"]" Value="paid.Amount" />
+                  </tr>
+                }
+                @if (payment.Credit > 0)
+                {
+                  <tr>
+                    <td data-label="@L["Debt"]">@L["Prepayment"]</td>
+                    <Amount Label="@L["AmountRials"]" Value="payment.Credit" />
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </section>
+        }
+        <section class="card" aria-labelledby="claim-history">
+          <h2 id="claim-history">@L["ClaimHistory"]</h2>
+          <ol class="thread">
+            @foreach (var item in claim.History)
+            {
+              <li>
+                <p class="small muted">@DateText.Format(item.At, Session.Building?.TimeZone) · @L["ClaimActor." + item.By]</p>
+                <p class="body">@Text(item, claim)@if (item.Reason is not null) { @(": ")<bdi>@item.Reason</bdi> }</p>
+              </li>
+            }
+          </ol>
+          @if (claim.CanWithdraw && CanSend)
+          {
+            <div class="actions start"><FluentButton OnClick="() => _withdrawing = true">@L["WithdrawClaim"]</FluentButton></div>
+          }
+          else if (claim.Status == ClaimStatus.Submitted && !claim.CanWithdraw)
+          {
+            <p class="muted small">@L["OnlySenderWithdraws"]</p>
+          }
+        </section>
+        <ConfirmDialog Open="_withdrawing" Title="@L["WithdrawOwnTitle"]" ActionText="@L["WithdrawNow"]" Send="WithdrawAsync" OnClose="CloseAsync" OnDone="Withdrawn">
+          <p>@L["WithdrawOwnText"]</p>
+        </ConfirmDialog>
+      }
+    </LoadView>
+  </div>
+</RequireRole>
+
+@code {
+    private OwnClaim? _claim;
+    private PayerReference? _payer;
+    private bool _withdrawing;
+    private bool _outdated;
+    private string? _done;
+    private long _loaded;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    [Parameter] public long Id { get; set; }
+
+    private bool CanSend => Session.CanChange(Role.Owner) || Session.CanChange(Role.Resident);
+
+    protected override Task OnParametersSetAsync() => Session.HasAny(Role.Owner, Role.Resident) && _loaded != Id ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        var id = _loaded = Id;
+        (_loading, _claim, _done, _withdrawing, _outdated) = (true, null, null, false, false);
+        var (claim, accounts) = (Api.GetOwnClaimAsync(id), Api.GetOwnAccountsAsync());
+        await Task.WhenAll(claim, accounts);
+        if (id != _loaded)
+        {
+            return;
+        }
+
+        (_loading, _claim, _loadProblem) = (false, (await claim).Value, (await claim).Problem ?? (await accounts).Problem);
+        _payer = (await accounts).Value?.FirstOrDefault(a => a.Balance.Payer.TenureId == _claim?.TenureId)?.Balance.Payer;
+    }
+
+    private async Task<ApiResult<DialogResult>> WithdrawAsync(Guid key)
+    {
+        var result = await Api.WithdrawOwnClaimAsync(Id, key);
+        if (result.Value is not { } withdrawn)
+        {
+            // The manager may have been faster: the page then shows their answer once the dialog closes.
+            _outdated = result.Problem!.Code == ErrorCodes.PaymentClaimAlreadyReviewed;
+            return ApiResult.Failure<DialogResult>(result.Problem!);
+        }
+
+        _claim = withdrawn;
+        return ApiResult.Success(new DialogResult(L["ClaimWithdrawn"]));
+    }
+
+    private void Withdrawn(DialogResult result) => (_withdrawing, _done) = (false, result.Text);
+
+    private Task CloseAsync()
+    {
+        _withdrawing = false;
+        return _outdated ? LoadAsync() : Task.CompletedTask;
+    }
+
+    private string? ReasonOf(ClaimEventKind kind) => _claim?.History.LastOrDefault(h => h.Kind == kind)?.Reason;
+
+    private string Text(ClaimEvent item, OwnClaim claim) => item is { Kind: ClaimEventKind.Approved, Amount: { } amount } && amount != claim.Amount
+        ? L["ClaimEvent.Corrected", MoneyText.Format(amount), MoneyText.Format(claim.Amount)]
+        : L["ClaimEvent." + item.Kind];
+}

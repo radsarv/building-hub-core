@@ -3,40 +3,18 @@
 @using BuildingHub.Web.Client.Resources
 @inject IStringLocalizer<Strings> L
 
-@* The opening debts and prepayments of the user in one apartment (R-0032 FR-8, FR-9, AC-5), from
-   prototypes/m3/opening-debt.html. There is nothing to accept or reject. Without any, nothing is shown. *@
+@* Opening figures of a tenure that are not among its debts (R-0032 FR-8, FR-9, AC-5), from
+   prototypes/m3/opening-debt.html: what was paid in advance, and a debt that a correction took back. There is nothing to
+   accept or reject. Without any, nothing is shown. *@
 @foreach (var item in Items)
 {
   <div class="own-opening" @key="(item.TenureId, item.Kind, item.Fund)">
-    <h3>
-      @L["OwnOpening." + item.Kind]
-      @if (item.Kind == OwnOpeningKind.Debt && item.Amount > 0 && item.Paid + item.WrittenOff >= item.Amount) { @(" ")<span class="badge ok">@L["PaidUp"]</span> }
-    </h3>
+    <h4>@L["OwnOpening." + item.Kind]</h4>
     <dl class="facts">
-      <dt>@L["Amount"]</dt><dd><strong>@Rials(item.Amount)</strong></dd>
-      @if (item.Paid + item.WrittenOff > 0)
-      {
-        <dt>@L["PaidSoFar"]</dt><dd>@Rials(item.Paid)</dd>
-        <dt>@L["LeftToPay"]</dt><dd><strong>@Rials(item.Amount - item.Paid - item.WrittenOff)</strong></dd>
-      }
-      @if (item.OwedSince is { } since)
-      {
-        <dt>@L["OwedSince"]</dt><dd>@DateText.Format(since)</dd>
-      }
+      <dt>@L["Amount"]</dt><dd><strong>@L["AmountInRials", "\u2066" + MoneyText.Format(item.Amount) + "\u2069"]</strong></dd>
       <dt>@L["Fund"]</dt><dd>@L["Fund." + item.Fund]</dd>
     </dl>
-    @if (item.Correction is { } correction)
-    {
-      <div class="message-block" role="note">
-        <FluentMessageBar Intent="MessageBarIntent.Info" AllowDismiss="false">
-          @(correction.Before == 0 ? L["OpeningAddedOn", DateText.Format(correction.Date)] : L["OpeningCorrectedOn", DateText.Format(correction.Date), Rials(correction.Before)])
-        </FluentMessageBar>
-      </div>
-    }
-    @if (item.Amount > 0)
-    {
-      <p class="muted small">@L["OwnOpeningNote." + item.Kind, DateText.Format(StartDate)]</p>
-    }
+    <OpeningNote Item="item" StartDate="StartDate" />
   </div>
 }
 
@@ -44,6 +22,4 @@
     [Parameter, EditorRequired] public IEnumerable<OwnOpeningItem> Items { get; set; } = [];
 
     [Parameter, EditorRequired] public DateOnly StartDate { get; set; }
-
-    private string Rials(long amount) => L["AmountInRials", "\u2066" + MoneyText.Format(amount) + "\u2069"];
 }

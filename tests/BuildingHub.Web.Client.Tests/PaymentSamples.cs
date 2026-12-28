@@ -18,6 +18,8 @@ internal static class PaymentSamples
     public const string WriteOffs = $"{PaymentsPath}/write-offs";
     public const string CreditPath = $"{PaymentsPath}/credit";
 
+    public const string OwnPath = $"{PaymentsPath}/own";
+
     /// <summary>The resident of apartment 1, who owes two charges.</summary>
     public static readonly PayerReference Sara = new(11, 1, "1", TenureKind.Residency, ["Sara Sample"], new(2026, 3, 21), null);
 
@@ -67,6 +69,31 @@ internal static class PaymentSamples
 
     public static readonly RecordReversal Reversal = new(95, Day, "Wrong building");
 
+    public static readonly OwnClaim OwnWaiting = new(
+        61, 11, ClaimStatus.Submitted, 5_000_000, Day, PaymentMethod.BankTransfer, "778102", null, null, [], null, true, [new(ClaimEventKind.Sent, Moment, ClaimActor.You, null, 5_000_000, null)]);
+
+    public static readonly OwnClaim OwnRejected = OwnWaiting with
+    {
+        Status = ClaimStatus.Rejected,
+        CanWithdraw = false,
+        History = [.. OwnWaiting.History, new(ClaimEventKind.Rejected, Moment, ClaimActor.Manager, null, null, "Not in the bank")],
+    };
+
+    public static readonly OwnPayment OwnPaid = new(71, 11, null, Day, PaymentMethod.Cash, null, 6_000_000, 1_000_000, [new(Azar, 5_000_000)], null, null);
+
+    /// <summary>A claim approved with less than was sent.</summary>
+    public static readonly OwnClaim OwnCorrected = OwnWaiting with
+    {
+        Status = ClaimStatus.Approved,
+        CanWithdraw = false,
+        Payment = OwnPaid with { ClaimId = 61, Amount = 4_800_000, Credit = 0, Paid = [new(Azar, 4_800_000)] },
+        History = [.. OwnWaiting.History, new(ClaimEventKind.Approved, Moment, ClaimActor.Manager, null, 4_800_000, "The bank shows 4.8")],
+    };
+
+    public static readonly OwnDebtOffer Offer = new(
+        51, 42, Day, new(2026, 12, 1), 2_000_000,
+        [new("Costs of Azar", new(2026, 11, 22), new(2026, 12, 1), new(2026, 12, 22), true, 2_000_000, [new(DebtKind.Charge, WaterCategory, FundCode.ResidentOperating, null, 2_000_000)])]);
+
     public static DebtItem Debt(DebtReference debt, long amount, DateOnly due) => new(
         debt, null, null, due, amount, 0, 0, 0, false, null, null,
         [new(debt.OpeningDebtId is null ? DebtKind.Charge : DebtKind.Opening, debt.OpeningDebtId is null ? WaterCategory : null, FundCode.ResidentOperating, null, amount, 0, 0, 0)]);
@@ -97,6 +124,30 @@ internal static class PaymentSamples
         .WithPayer(SaraAccount)
         .WithPayer(NimaAccount)
         .Json($"GET {Debts}/41/move-targets", new MoveTargets(3_500_000, Leila, Zahra));
+
+    /// <summary>What the pages of owners and residents read, of their own tenures.</summary>
+    public static FakeApi WithOwn(this FakeApi api, params PayerAccount[] accounts) => api
+        .Json($"GET {InBuilding}people/parties", new PagedList<PartySummary>(
+            [new(6, PartyKind.Real, "Sara", "Sample", null, "Sara Sample", "+989120000106", null, null, true, true)], 1, 50, 1))
+        .Json($"GET {InBuilding}people/tenures", new PagedList<TenureSummary>([], 1, 200, 0))
+        .Json($"GET {InBuilding}people/headcounts", Array.Empty<HeadcountItem>())
+        .Json($"GET {InBuilding}ledger/opening-balances/own", new OwnOpeningBalances(new(2026, 3, 21), []))
+        .Json($"GET {OwnPath}", accounts)
+        .WithOwnClaims()
+        .Json($"GET {OwnPath}/payments", new PagedList<OwnPayment>([], 1, 200, 0))
+        .Json($"GET {OwnPath}/offers", Array.Empty<OwnDebtOffer>())
+        .Json($"GET {OwnPath}/other-side", Array.Empty<OtherSide>())
+        .Json($"GET {OwnPath}/claim-form", new ClaimForm(null, false));
+
+    public static FakeApi WithOwnClaims(this FakeApi api, params OwnClaim[] claims)
+    {
+        foreach (var claim in claims)
+        {
+            api.Json($"GET {OwnPath}/claims/{claim.Id}", claim);
+        }
+
+        return api.Json($"GET {OwnPath}/claims", new PagedList<OwnClaim>(claims, 1, 200, claims.Length));
+    }
 
     public static FakeApi WithPayer(this FakeApi api, PayerAccount account, params CreditChange[] changes) => api
         .Json($"GET {Debts}/{account.Balance.Payer.TenureId}", account)

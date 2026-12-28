@@ -488,7 +488,7 @@
   <data name="NoHomes" xml:space="preserve"><value>No apartment is linked to your account yet. Ask the building manager.</value></data>
   <data name="Now" xml:space="preserve"><value>Now</value></data>
   <data name="Past" xml:space="preserve"><value>Past</value></data>
-  <data name="NothingShownAfter" xml:space="preserve"><value>Nothing of this apartment is shown after {0}.</value></data>
+  <data name="NothingShownAfter" xml:space="preserve"><value>Nothing after {0} is shown, except your own debts, payments and claims.</value></data>
   <data name="MyDetails" xml:space="preserve"><value>My details</value></data>
   <data name="AskManagerToChange" xml:space="preserve"><value>To change your name or phone, ask the building manager.</value></data>
   <data name="OwnerWithShare" xml:space="preserve"><value>Owner ({0}%)</value></data>
@@ -1957,10 +1957,7 @@
   <data name="OwnOpening.Debt" xml:space="preserve"><value>Opening debt</value></data>
   <data name="OwnOpening.Credit" xml:space="preserve"><value>Opening prepayment</value></data>
   <data name="OwnOpeningNote.Debt" xml:space="preserve"><value>This is what was left from before {0}, when the building began to use BuildingHub, as the manager recorded it. It is paid like any other debt. If it is not right, talk to the building’s manager.</value></data>
-  <data name="OwnOpeningNote.Credit" xml:space="preserve"><value>This was paid before {0}. It is taken off the next charges.</value></data>
-  <data name="PaidUp" xml:space="preserve"><value>Paid</value></data>
-  <data name="PaidSoFar" xml:space="preserve"><value>Paid</value></data>
-  <data name="LeftToPay" xml:space="preserve"><value>Left</value></data>
+  <data name="OwnOpeningNote.Credit" xml:space="preserve"><value>This was paid before {0}. It is part of your credit, which pays your debts when the manager uses it.</value></data>
   <data name="OpeningCorrectedOn" xml:space="preserve"><value>The manager corrected this amount on {0}. Before, it was {1}.</value></data>
   <data name="OpeningAddedOn" xml:space="preserve"><value>The manager added this on {0}, as a correction.</value></data>
   <data name="NavClaims" xml:space="preserve"><value>Claims</value></data>
@@ -2259,4 +2256,89 @@
   <data name="PayerColumn" xml:space="preserve"><value>Apartment and payer</value></data>
   <data name="DeactivateAsk" xml:space="preserve"><value>Deactivate…</value></data>
   <data name="ReactivateAsk" xml:space="preserve"><value>Make effective again</value></data>
+  <data name="IHavePaid" xml:space="preserve"><value>I have paid</value></data>
+  <data name="IHavePaidFor" xml:space="preserve"><value>I have paid · {0}</value></data>
+  <data name="YouOwe" xml:space="preserve"><value>You owe</value></data>
+  <data name="YourCredit" xml:space="preserve"><value>Your credit</value></data>
+  <data name="NearestDue" xml:space="preserve"><value>nearest due date {0}</value></data>
+  <data name="OverdueSince" xml:space="preserve"><value>since {0}</value></data>
+  <data name="YouOweNothing" xml:space="preserve"><value>You owe nothing.</value></data>
+  <data name="YourCreditNote" xml:space="preserve"><value>Your credit is {0} rials. It pays your debts when the manager uses it.</value></data>
+  <data name="OwnPaymentWaits" xml:space="preserve"><value>{0} rials is waiting for the manager. It is taken off once approved.</value></data>
+  <data name="OwnClaimRejected" xml:space="preserve"><value>Your payment of {0} rials on {1} was rejected:</value></data>
+  <data name="OwnDebtOrigin" xml:space="preserve"><value>Moved to you on {0} from the resident who left on {1}. The due date stayed the same.</value></data>
+  <data name="OwnPaymentState.Waiting" xml:space="preserve"><value>Waiting for the manager</value></data>
+  <data name="OwnPaymentState.InBooks" xml:space="preserve"><value>In the books</value></data>
+  <data name="OwnPaymentState.Rejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="OwnPaymentState.Withdrawn" xml:space="preserve"><value>Withdrawn</value></data>
+  <data name="OwnPaymentState.Reversed" xml:space="preserve"><value>Reversed</value></data>
+  <data name="PaymentsOfTenure" xml:space="preserve"><value>Payments, {0}</value></data>
+  <data name="ReversedOnFor" xml:space="preserve"><value>Reversed on {0}:</value></data>
+  <data name="ShowAllN" xml:space="preserve"><value>Show all ({0})</value></data>
+  <data name="OwnersSide" xml:space="preserve"><value>The owner’s side</value></data>
+  <data name="ResidentsSide" xml:space="preserve"><value>The residents’ side</value></data>
+  <data name="OwnerOwes" xml:space="preserve"><value>What the owner of apartment {0} owes</value></data>
+  <data name="ResidentsOwe" xml:space="preserve"><value>What the residents of apartment {0} owe</value></data>
+  <data name="OwnersSideNote" xml:space="preserve"><value>This debt is not yours. You see it because you live in the apartment; payments and contact details are not shown.</value></data>
+  <data name="ResidentsSideNote" xml:space="preserve"><value>Their debts are not yours. You see them because the apartment is yours; payments and contact details are not shown.</value></data>
+  <data name="WhoOwes" xml:space="preserve"><value>Who</value></data>
+  <data name="EarliestDue" xml:space="preserve"><value>Earliest due date</value></data>
+  <data name="ResidentSince" xml:space="preserve"><value>Resident since {0}</value></data>
+  <data name="ResidentUntil" xml:space="preserve"><value>Resident until {0}</value></data>
+  <data name="OfferedToYou" xml:space="preserve"><value>You are asked to take over a debt of {0} rials from the former resident of apartment {1}. It is not yours unless you accept it.</value></data>
+  <data name="SeeAndAnswer" xml:space="preserve"><value>See and answer</value></data>
+  <data name="BackToMyHome" xml:space="preserve"><value>← My apartments</value></data>
+  <data name="ClaimSent" xml:space="preserve"><value>Sent to the manager</value></data>
+  <data name="ClaimSentText" xml:space="preserve"><value>Your payment of {0} rials is waiting for the manager.</value></data>
+  <data name="ClaimSentNext" xml:space="preserve"><value>Your debt goes down once the manager approves it. You see the answer under “My apartments”. Until then you can withdraw it.</value></data>
+  <data name="PayingFor" xml:space="preserve"><value>For apartment {0}. The manager checks it against the bank and records it.</value></data>
+  <data name="AccountToPayInto" xml:space="preserve"><value>The building’s account to pay into</value></data>
+  <data name="AmountYouPaid" xml:space="preserve"><value>Amount you paid (rials)</value></data>
+  <data name="PayOverdue" xml:space="preserve"><value>Overdue: {0} rials</value></data>
+  <data name="PayEverything" xml:space="preserve"><value>Everything: {0} rials</value></data>
+  <data name="MoreThanYouOwe" xml:space="preserve"><value>{0} rials more than you owe. It is kept as your credit.</value></data>
+  <data name="NothingOwedCredit" xml:space="preserve"><value>You owe nothing, so {0} rials is kept as your credit.</value></data>
+  <data name="PasteBankMessage" xml:space="preserve"><value>Paste the bank’s message</value></data>
+  <data name="BankMessageHint" xml:space="preserve"><value>The manager sees this text. Fill in the amount and day above yourself.</value></data>
+  <data name="NoReceiptWarning" xml:space="preserve"><value>There is no receipt. You can send it like this, but checking may take longer.</value></data>
+  <data name="PaysOldestFirst" xml:space="preserve"><value>It pays your oldest debts first.</value></data>
+  <data name="ChooseDebts" xml:space="preserve"><value>Choose the debts</value></data>
+  <data name="ForWhichDebts" xml:space="preserve"><value>For which debts</value></data>
+  <data name="ChosenLess" xml:space="preserve"><value>You chose {0} rials of debts. The other {1} rials pays your oldest debts.</value></data>
+  <data name="ChosenLessCredit" xml:space="preserve"><value>You chose {0} rials of debts. The other {1} rials pays your other debts, and the rest is kept as your credit.</value></data>
+  <data name="DebtsChanged" xml:space="preserve"><value>One of these debts was settled meanwhile. The list is up to date now; check it and send again.</value></data>
+  <data name="SendToManager" xml:space="preserve"><value>Send to the manager</value></data>
+  <data name="YourPayment" xml:space="preserve"><value>Your payment</value></data>
+  <data name="AmountYouWrote" xml:space="preserve"><value>Amount you wrote</value></data>
+  <data name="ManagerRejected" xml:space="preserve"><value>The manager rejected this payment:</value></data>
+  <data name="RejectedNext" xml:space="preserve"><value>If you have paid, send it again with its receipt, or talk to the manager.</value></data>
+  <data name="SendAgain" xml:space="preserve"><value>Send again</value></data>
+  <data name="ManagerReversed" xml:space="preserve"><value>The manager reversed this payment on {0}:</value></data>
+  <data name="ManagerCorrected" xml:space="preserve"><value>{0} rials was sent; the manager approved {1} rials:</value></data>
+  <data name="ClaimActor.You" xml:space="preserve"><value>You</value></data>
+  <data name="ClaimActor.Payer" xml:space="preserve"><value>Another payer of this apartment</value></data>
+  <data name="ClaimActor.Manager" xml:space="preserve"><value>Manager</value></data>
+  <data name="OnlySenderWithdraws" xml:space="preserve"><value>Only the person who sent it can withdraw it.</value></data>
+  <data name="WithdrawOwnTitle" xml:space="preserve"><value>Withdraw this payment?</value></data>
+  <data name="WithdrawOwnText" xml:space="preserve"><value>The manager no longer has to check it, and your debt stays as it is. It remains in the history. You can send another one.</value></data>
+  <data name="OfferTitle" xml:space="preserve"><value>Debt of the former resident</value></data>
+  <data name="OfferTitleOf" xml:space="preserve"><value>Debt of the former resident of apartment {0}</value></data>
+  <data name="OfferIntro" xml:space="preserve"><value>The manager asks whether you take over this debt, as you agreed with them or with the former resident. You do not have to. Until you answer, it is not your debt.</value></data>
+  <data name="OfferGone" xml:space="preserve"><value>This request is no longer waiting for an answer: it was answered or withdrawn, or the debt was settled.</value></data>
+  <data name="AskedOn" xml:space="preserve"><value>Asked on</value></data>
+  <data name="FormerLeftOn" xml:space="preserve"><value>The former resident left on</value></data>
+  <data name="ForTheDays" xml:space="preserve"><value>for the days {0} to {1}</value></data>
+  <data name="AcceptOffer" xml:space="preserve"><value>I accept this debt</value></data>
+  <data name="DenyOffer" xml:space="preserve"><value>I do not accept it</value></data>
+  <data name="AcceptOfferTitle" xml:space="preserve"><value>Take over this debt?</value></data>
+  <data name="DenyOfferTitle" xml:space="preserve"><value>Not accept this debt?</value></data>
+  <data name="AcceptOfferNow" xml:space="preserve"><value>Yes, I accept</value></data>
+  <data name="AcceptOfferText" xml:space="preserve"><value>You will owe {0} rials to the building.</value></data>
+  <data name="AcceptOfferOverdue" xml:space="preserve"><value>{0} rials of it is overdue already, since due dates stay the same.</value></data>
+  <data name="DenyOfferText" xml:space="preserve"><value>Nothing is added to your debts. The apartment’s owner will owe it.</value></data>
+  <data name="AnswerIsFinal" xml:space="preserve"><value>You cannot take this answer back.</value></data>
+  <data name="OfferAccepted" xml:space="preserve"><value>You accepted. {0} rials was added to your debts, with its first due date.</value></data>
+  <data name="OfferDenied" xml:space="preserve"><value>You did not accept. Nothing was added to your debts.</value></data>
+  <data name="OfferClaimPending" xml:space="preserve"><value>The manager is still checking a payment that could pay this debt. Answer again once that is done.</value></data>
+  <data name="OfferNoReceiver" xml:space="preserve"><value>This answer cannot be recorded now, because nobody can take the debt over. Talk to the manager.</value></data>
 </root>

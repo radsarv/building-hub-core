@@ -1,0 +1,177 @@
+@using BuildingHub.Contracts.Ledger
+@using BuildingHub.Web.Client.Features.People
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* What one tenure of the user owes and paid, and what the other side of the apartment owes (R-0010 FR-1, R-0011 FR-8,
+   R-0004 FR-10), from prototypes/m4/my-home.html. An opening debt is one of the debts; what is special about it stands
+   under it (R-0032 FR-8, FR-9). *@
+@if (Open.Count > 0 && Claims.FirstOrDefault() is { Status: ClaimStatus.Rejected } rejected)
+{
+  <div class="message-block" role="note">
+    <FluentMessageBar Intent="MessageBarIntent.Warning" AllowDismiss="false">
+      @L["OwnClaimRejected", MoneyText.Format(rejected.Amount), DateText.Format(rejected.PaidOn)] <bdi>@rejected.History.LastOrDefault(h => h.Kind == ClaimEventKind.Rejected)?.Reason</bdi>
+      <a href="@Session.Href($"my-home/payments/{rejected.Id}")">@L["SeePayment"]</a>
+    </FluentMessageBar>
+  </div>
+}
+<h4>@L["Debts"]</h4>
+@if (Open.Count > 0)
+{
+  <DebtList Debts="Open" Today="Today" Own="true" Note="Opening" />
+}
+else
+{
+  <p>@L["YouOweNothing"]</p>
+}
+@if (WaitingAmount > 0)
+{
+  <p class="small">@L["OwnPaymentWaits", MoneyText.Format(WaitingAmount)]</p>
+}
+@if (Account.Balance.Credit > 0)
+{
+  <p>@L["YourCreditNote", MoneyText.Format(Account.Balance.Credit)]</p>
+}
+@if (Settled.Count > 0)
+{
+  <details><summary>@L["SettledDebtsN", Settled.Count]</summary><DebtList Debts="Settled" Today="Today" Own="true" Note="Opening" /></details>
+}
+<OwnOpenings Items="Openings.Where(o => !Account.Debts.Any(d => IsOpening(d, o)))" StartDate="StartDate" />
+@if (PayHref is not null)
+{
+  <div class="pay-row"><FluentAnchorButton Href="@PayHref" Appearance="ButtonAppearance.Primary" aria-label="@L["IHavePaidFor", Title]">@L["IHavePaid"]</FluentAnchorButton></div>
+}
+@if (Rows.Count > 0)
+{
+  <h4>@L["NavPayments"]</h4>
+  <table class="data responsive">
+    <caption class="sr-only">@L["PaymentsOfTenure", Title]</caption>
+    <thead>
+      <tr>
+        <th scope="col">@L["DayOfPayment"]</th>
+        <th scope="col">@L["ForLabel"]</th>
+        <th scope="col">@L["Status"]</th>
+        <th scope="col" class="num">@L["AmountRials"]</th>
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var row in _all ? Rows : Rows.Take(Few))
+      {
+        <tr @key="(row.Claim?.Id, row.Payment?.Id)">
+          <td data-label="@L["DayOfPayment"]">@DateText.Format(row.PaidOn)</td>
+          <td data-label="@L["ForLabel"]">
+            @if (row.Claim is { } claim)
+            {
+              <a href="@Session.Href($"my-home/payments/{claim.Id}")">@row.For(L)</a>
+            }
+            else
+            {
+              <span>
+                @row.For(L)
+                @if (row.Payment is { ReversedOn: { } reversed } payment)
+                {
+                  <span class="small muted">@L["ReversedOnFor", DateText.Format(reversed)] <bdi>@payment.ReversalReason</bdi></span>
+                }
+              </span>
+            }
+          </td>
+          <td data-label="@L["Status"]"><OwnPaymentBadge Row="row" /></td>
+          <Amount Label="@L["AmountRials"]" Value="row.Amount" />
+        </tr>
+      }
+    </tbody>
+  </table>
+  @if (!_all && Rows.Count > Few)
+  {
+    <p><button type="button" class="link-button" @onclick="() => _all = true">@L["ShowAllN", Rows.Count]</button></p>
+  }
+}
+@if (Others.Count > 0)
+{
+  var owner = Account.Balance.Payer.TenureKind == TenureKind.Ownership;
+  <h4>@L[owner ? "ResidentsSide" : "OwnersSide"]</h4>
+  <table class="data responsive">
+    <caption class="sr-only">@L[owner ? "ResidentsOwe" : "OwnerOwes", Account.Balance.Payer.Apartment]</caption>
+    <thead>
+      <tr>
+        <th scope="col">@L["WhoOwes"]</th>
+        <th scope="col" class="num">@L["OwesRials"]</th>
+        <th scope="col" class="num">@L["OverdueRials"]</th>
+        <th scope="col">@L["EarliestDue"]</th>
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var other in Others)
+      {
+        <tr>
+          <td data-label="@L["WhoOwes"]">@Who(other)</td>
+          <Amount Label="@L["OwesRials"]" Value="other.Owed" />
+          <Amount Label="@L["OverdueRials"]" Value="other.Overdue" />
+          <td data-label="@L["EarliestDue"]">@(other.OldestDueDate is { } due ? DateText.Format(due) : "—")</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <p class="muted small">@L[owner ? "ResidentsSideNote" : "OwnersSideNote"]</p>
+}
+
+@code {
+    /// <summary>How many payments are shown before the user asks for all.</summary>
+    private const int Few = 5;
+
+    private bool _all;
+
+    [Parameter, EditorRequired] public PayerAccount Account { get; set; } = null!;
+
+    /// <summary>The tenure in words, which tells apart what a user with several sees twice.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+
+    [Parameter] public IReadOnlyList<OwnOpeningItem> Openings { get; set; } = [];
+
+    [Parameter] public DateOnly StartDate { get; set; }
+
+    /// <summary>The claims of the tenure, the latest sent first.</summary>
+    [Parameter] public IReadOnlyList<OwnClaim> Claims { get; set; } = [];
+
+    [Parameter] public IReadOnlyList<OwnPayment> Payments { get; set; } = [];
+
+    [Parameter] public IReadOnlyList<DebtStatus> Others { get; set; } = [];
+
+    /// <summary>Where a payment of this tenure is told; null when the page has the button elsewhere.</summary>
+    [Parameter] public string? PayHref { get; set; }
+
+    [Parameter] public DateOnly Today { get; set; }
+
+    private IReadOnlyList<DebtItem> Open { get; set; } = [];
+
+    private IReadOnlyList<DebtItem> Settled { get; set; } = [];
+
+    private IReadOnlyList<OwnPaymentRow> Rows { get; set; } = [];
+
+    private long WaitingAmount => Claims.Where(c => c.Status == ClaimStatus.Submitted).Sum(c => c.Amount);
+
+    protected override void OnParametersSet()
+    {
+        Open = [.. Account.Debts.Where(d => PaymentsText.Left(d) > 0)];
+        Settled = [.. Account.Debts.Where(d => PaymentsText.Left(d) == 0)];
+        Rows = OwnPaymentRow.Of(Claims, Payments);
+    }
+
+    private RenderFragment Opening(DebtItem debt) => @<text>
+        @if (Openings.FirstOrDefault(o => IsOpening(debt, o)) is { } item)
+        {
+          <OpeningNote Item="item" StartDate="StartDate" />
+        }
+      </text>;
+
+    // A tenure has one opening debt in each fund; one that was moved here is not in its own opening balances.
+    private static bool IsOpening(DebtItem debt, OwnOpeningItem item) =>
+        item.Kind == OwnOpeningKind.Debt && debt.Debt.OpeningDebtId is not null && debt.Origin is null && debt.Lines.Any(l => l.Fund == item.Fund);
+
+    private string Who(DebtStatus other) => (other.From, other.To) switch
+    {
+        ({ } from, null) => L["ResidentSince", DateText.Format(from)],
+        (_, { } to) => L["ResidentUntil", DateText.Format(to)],
+        _ => L["PayerRole.Owner"],
+    };
+}

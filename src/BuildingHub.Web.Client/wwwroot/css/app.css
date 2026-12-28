@@ -482,3 +482,22 @@ blockquote.pasted, [dir="rtl"] blockquote.pasted { margin: 0 0 0.75rem; border: 
   table.data.responsive td.zero { display: none; }
   .payer-actions > :first-child { flex: 1 1 100%; }
 }
+
+/* The pages of owners and residents (M4), from prototypes/m4/m4.css. */
+:root h4 { font-size: 13px; line-height: 1.4; margin: 1rem 0 0.25rem; font-weight: 600; }
+:root h3.tenure-line { font-weight: 400; margin: 0 0 0.25rem; }
+section > * ~ h3.tenure-line { margin-block-start: 1.5rem; }
+h2 + h3.tenure-line { margin-block-start: 0; }
+details.headcounts { margin-block-start: 1rem; }
+.pay-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 0.75rem; }
+.quick { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-block: 0.35rem 0.75rem; }
+.quick button { padding: 0.2rem 0.75rem; border: 1px solid var(--colorNeutralStroke1); border-radius: 1rem; background: var(--colorNeutralBackground1); color: var(--colorNeutralForeground1); font: inherit; font-size: 12px; cursor: pointer; }
+.quick button:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: 2px; }
+.quick button:disabled { color: var(--colorNeutralForegroundDisabled); cursor: default; }
+details.pay-into { margin-block-end: 0.75rem; }
+details.pay-into > dl { margin-block-start: 0.5rem; }
+@media (max-width: 720px) {
+  /* The main action of a payer is as wide as the phone. */
+  .pay-row > * { flex: 1 1 100%; }
+}
+.under-actions { margin-top: 16px; }
