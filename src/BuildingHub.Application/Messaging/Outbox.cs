@@ -10,7 +10,8 @@ namespace BuildingHub.Application.Messaging;
 /// Sends the notices waiting in <c>Messaging.OutboundMessage</c> (ADR 0018): oldest first, a few at a time, each
 /// attempt saved before the next so a crash never sends one twice in a row. A refusal for good (a chat that never
 /// started the bot, or blocked it: 403) gives up; a rate limit holds back every message to that messenger for its
-/// <c>retry_after</c>, because the limit is the bot's and not the chat's; other failures retry with growing delays (<see cref="OutboundMessage.MarkFailed"/>). Run by a worker, and by tests.
+/// <c>retry_after</c>, because the limit is the bot's and not the chat's; other failures retry with growing delays
+/// (<see cref="OutboundMessage.MarkFailed"/>). Run by a worker, and by tests.
 /// </summary>
 public sealed class Outbox(IAppDb db, MessengerChannels channels, TimeProvider clock)
 {
