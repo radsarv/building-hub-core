@@ -2351,4 +2351,40 @@
   <data name="OfferDenied" xml:space="preserve"><value>نپذیرفتید. چیزی به بدهی‌های شما افزوده نشد.</value></data>
   <data name="OfferClaimPending" xml:space="preserve"><value>مدیر هنوز پرداختی را بررسی می‌کند که شاید این بدهی را بپردازد. پس از آن دوباره پاسخ دهید.</value></data>
   <data name="OfferNoReceiver" xml:space="preserve"><value>این پاسخ اکنون ثبت نمی‌شود، چون کسی نیست که بدهی به او برسد. با مدیر گفت‌وگو کنید.</value></data>
+  <data name="MyName" xml:space="preserve"><value>نام من</value></data>
+  <data name="MyNameNote" xml:space="preserve"><value>همهٔ ساختمان‌های شما این نام را به کار می‌برند و تغییر آن را تا ۳۰ روز می‌بینند.</value></data>
+  <data name="SaveName" xml:space="preserve"><value>ذخیرهٔ نام</value></data>
+  <data name="NameSaved" xml:space="preserve"><value>نام شما ذخیره شد.</value></data>
+  <data name="MyMessengers" xml:space="preserve"><value>پیام‌رسان‌های من</value></data>
+  <data name="NoMessengers" xml:space="preserve"><value>هیچ پیام‌رسانی پیوند ندارد. برای پیوند، ربات را باز کنید و شمارهٔ خود را به اشتراک بگذارید.</value></data>
+  <data name="MessengerColumn" xml:space="preserve"><value>پیام‌رسان</value></data>
+  <data name="LinkedSince" xml:space="preserve"><value>تاریخ پیوند</value></data>
+  <data name="MessengerActive" xml:space="preserve"><value>پیوند دارد</value></data>
+  <data name="MessengerSuspended" xml:space="preserve"><value>در انتظار شمارهٔ تازهٔ شما</value></data>
+  <data name="MessengerSuspendedNote" xml:space="preserve"><value>شماره همراه شما پس از پیوند این گفتگو تغییر کرده است. تا شمارهٔ تازه را در آن به اشتراک نگذارید، چیزی نشان نمی‌دهد.</value></data>
+  <data name="Disconnect" xml:space="preserve"><value>قطع پیوند</value></data>
+  <data name="DisconnectNow" xml:space="preserve"><value>پیوند قطع شود</value></data>
+  <data name="DisconnectTitle" xml:space="preserve"><value>پیوند این پیام‌رسان قطع شود؟</value></data>
+  <data name="DisconnectText" xml:space="preserve"><value>ربات دیگر آنجا به شما پیام نمی‌دهد، چیزی از حساب شما نشان نمی‌دهد، و پیوندهای ورود آن از کار می‌افتند. برای پیوند دوباره، شمارهٔ خود را در ربات به اشتراک بگذارید.</value></data>
+  <data name="MessengerDisconnected" xml:space="preserve"><value>پیوند پیام‌رسان قطع شد.</value></data>
+  <data name="LinkCodeIntro" xml:space="preserve"><value>این پیام‌رسان نمی‌تواند شمارهٔ شما را به اشتراک بگذارد. برای پیوند دادن گفتگو، اینجا کد بگیرید و برای ربات بفرستید.</value></data>
+  <data name="GetLinkCode" xml:space="preserve"><value>گرفتن کد</value></data>
+  <data name="LinkCodeTitle" xml:space="preserve"><value>کد پیوند گفتگو</value></data>
+  <data name="LinkCodeText" xml:space="preserve"><value>این کد را تا ۱۵ دقیقه برای ربات بفرستید. یک بار کار می‌کند و فقط همین حالا نشان داده می‌شود. آن را به کسی ندهید.</value></data>
+  <data name="AskForName" xml:space="preserve"><value>درخواست اصلاح نام</value></data>
+  <data name="NameAsked" xml:space="preserve"><value>ربات از شخص خواست نام خود را بررسی کند.</value></data>
+  <data name="NameAskedAt" xml:space="preserve"><value>درخواست بررسی نام: {0}</value></data>
+  <data name="LinkedOn" xml:space="preserve"><value>پیوند از {0}</value></data>
+  <data name="PersonHasNoChat" xml:space="preserve"><value>ربات با این شخص گفتگویی ندارد؛ پس پیام‌هایش به او نمی‌رسد.</value></data>
+  <data name="NameChangedNotice" xml:space="preserve"><value>این شخص در {1} نام خود را تغییر داد. نام پیشین: {0}.</value></data>
+  <data name="FormerName" xml:space="preserve"><value>(پیش‌تر {0})</value></data>
+  <data name="StepUpMinutes" xml:space="preserve"><value>مدت اعتبار کد دومرحله‌ای در ربات (دقیقه)</value></data>
+  <data name="StepUpMinutesHint" xml:space="preserve"><value>۰ تا ۶۰. پس از این مدت، ربات پیش از کار مالی کد تازه می‌خواهد؛ ۰ یعنی پیش از هر کار مالی.</value></data>
+  <data name="Error.messaging.link_code_expired" xml:space="preserve"><value>مهلت این کد گذشته است. کد تازه‌ای بگیرید.</value></data>
+  <data name="Error.messaging.link_code_invalid" xml:space="preserve"><value>این کد درست نیست. کد تازه‌ای بگیرید.</value></data>
+  <data name="Error.messaging.link_code_not_needed" xml:space="preserve"><value>پیام‌رسان ربات شمارهٔ شما را به اشتراک می‌گذارد؛ پس کد لازم نیست. ربات را باز کنید و شمارهٔ خود را بفرستید.</value></data>
+  <data name="Error.messaging.step_up_period_out_of_range" xml:space="preserve"><value>عددی از ۰ تا ۶۰ دقیقه وارد کنید.</value></data>
+  <data name="Error.messaging.no_linked_chat" xml:space="preserve"><value>این شخص گفتگویی با ربات ندارد؛ پس ربات نمی‌تواند از او بخواهد.</value></data>
+  <data name="Error.identity.not_verified" xml:space="preserve"><value>این حساب هنوز شماره همراه تأییدشده ندارد.</value></data>
+  <data name="Error.parties.name_requested_recently" xml:space="preserve"><value>در یک روز گذشته از این شخص درخواست شده است.</value></data>
 </root>

@@ -182,6 +182,7 @@ public sealed class PlatformPagesTests() : ClientTestContext("en")
         var body = Api.Posts("platform/settings").Single().Body!;
         Assert.Contains("\"lookupLimitPerDay\":100", body, StringComparison.Ordinal);
         Assert.Contains("\"maxBuildingsPerUser\":5", body, StringComparison.Ordinal);
+        Assert.Contains("\"stepUpMinutes\":15", body, StringComparison.Ordinal);
         Assert.Empty(Api.Posts("platform/bot"));
         page.WaitForAssertion(() => Assert.Contains("The settings are saved.", page.Markup, StringComparison.Ordinal));
     }

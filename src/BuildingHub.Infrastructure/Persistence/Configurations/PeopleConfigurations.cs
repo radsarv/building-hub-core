@@ -18,6 +18,7 @@ internal sealed class BuildingPartyConfiguration : IEntityTypeConfiguration<Buil
         entity.Property(p => p.LastName).HasMaxLength(BuildingParty.NameMaxLength);
         entity.Property(p => p.LegalName).HasMaxLength(BuildingParty.LegalNameMaxLength);
         entity.Property(p => p.DisplayName).HasMaxLength(BuildingParty.LegalNameMaxLength + 1).IsRequired();
+        entity.Property(p => p.PreviousName).HasMaxLength(BuildingParty.LegalNameMaxLength + 1);
         entity.Property(p => p.SearchName).HasMaxLength(BuildingParty.LegalNameMaxLength + 1).IsRequired();
         entity.Property(p => p.Phone).HasMaxLength(20);
         entity.Property(p => p.Address).HasMaxLength(BuildingParty.AddressMaxLength);

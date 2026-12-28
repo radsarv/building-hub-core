@@ -57,7 +57,9 @@
           @foreach (var person in _list!.Items)
           {
             <tr>
-              <td data-label="@L["Name"]"><a href="@Session.Href($"people/{person.Id}")">@person.DisplayName</a></td>
+              <td data-label="@L["Name"]"><a href="@Session.Href($"people/{person.Id}")">@person.DisplayName</a>
+                @if (person.PreviousName is { } previous) { @(" ")<span class="small muted">@L["FormerName", previous]</span> }
+              </td>
               <td data-label="@L["Mobile"]">@if (person.Mobile is { } phone) { <span class="ltr">@phone</span> } else { @DateText.Missing }</td>
               <td data-label="@L["Email"]">@if (person.Email is { } email) { <span class="ltr">@email</span> } else { @DateText.Missing }</td>
               <td data-label="@L["Status"]">

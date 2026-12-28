@@ -30,6 +30,9 @@ public interface IUserAccounts
     /// sessions (ADR 0021 points 2 and 11). Errors are field errors on <c>phone</c> and <c>displayName</c>.</summary>
     Task<Result<bool>> MarkVerifiedAsync(long userId, string phone, string displayName, CancellationToken cancellationToken);
 
+    /// <summary>The verified person changed their name; the account shows it, and its sessions go on.</summary>
+    Task RenameAsync(long userId, string displayName, CancellationToken cancellationToken);
+
     /// <summary>The account's mobile moved to another messenger account (ADR 0021 point 7): the phone stays on the
     /// account but is no longer confirmed, so another account may verify it, and the account's sessions end.</summary>
     Task ReleasePhoneAsync(long userId, CancellationToken cancellationToken);

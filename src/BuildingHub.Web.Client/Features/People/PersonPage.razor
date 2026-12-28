@@ -27,6 +27,10 @@
       {
         <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_message</FluentMessageBar></div>
       }
+      @if (person is { PreviousName: { } previous, NameChangedAt: { } changed })
+      {
+        <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Info">@L["NameChangedNotice", previous, DateText.Format(changed, null)]</FluentMessageBar></div>
+      }
       <div class="row">
         <section class="card" aria-labelledby="details-title">
           <h2 id="details-title" class="dialog-title">@L["Details"]</h2>

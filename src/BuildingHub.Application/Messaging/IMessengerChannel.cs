@@ -98,7 +98,7 @@ public static class ChannelResult
 /// <see cref="SenderId"/> identifies a person (never a handle; ADR 0018). <see cref="Forwarded"/> is true for a
 /// message forwarded from elsewhere, which can never prove a contact. <see cref="MessageId"/> is the message itself, or
 /// for a pressed button the message that holds it. <see cref="MediaGroupId"/> is shared by files sent together, which
-/// arrive as one update each.
+/// arrive as one update each. <see cref="SenderHandle"/> is the sender's user name, when they have one: kept as a hint only.
 /// </summary>
 public sealed record IncomingUpdate(
     long UpdateId,
@@ -115,7 +115,8 @@ public sealed record IncomingUpdate(
     long? MessageId = null,
     IncomingFile? File = null,
     string? Caption = null,
-    string? MediaGroupId = null);
+    string? MediaGroupId = null,
+    string? SenderHandle = null);
 
 /// <summary>A photo or document a person sent. The messenger's claim about its type is left out, because it is useless
 /// (Bale sends <c>?/?</c> for a PDF): the type is read from the content, as for an upload on the site (R-0017 FR-1).

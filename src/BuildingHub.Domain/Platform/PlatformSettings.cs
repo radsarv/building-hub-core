@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using BuildingHub.Domain.Common;
+using BuildingHub.Domain.Messaging;
 
 namespace BuildingHub.Domain.Platform;
 
@@ -23,6 +24,8 @@ public sealed partial class PlatformSettings : TrackedEntity
     public const int BotUserNameMaxLength = 64;
     public const int DefaultMaxBuildingsPerUser = 3;
     public const int MaxBuildingsLimit = 1000;
+    public const int DefaultStepUpMinutes = 15;
+    public const int MaxStepUpMinutes = 60;
 
     private PlatformSettings()
     {
@@ -38,6 +41,10 @@ public sealed partial class PlatformSettings : TrackedEntity
     /// <summary>How many buildings one user may create (R-0023 FR-2), unless their account has its own limit
     /// (owner's decision at the start of step T.3c).</summary>
     public int MaxBuildingsPerUser { get; private set; } = DefaultMaxBuildingsPerUser;
+
+    /// <summary>For how many minutes a TOTP code typed in the bot covers financial actions there; 0 asks for a code
+    /// before each one (R-0021 FR-5).</summary>
+    public int StepUpMinutes { get; private set; } = DefaultStepUpMinutes;
 
     public Messenger BotMessenger { get; private set; }
 
@@ -90,12 +97,17 @@ public sealed partial class PlatformSettings : TrackedEntity
         BotConnectedAt = now;
     }
 
-    public Result<PlatformSettings> Update(int lookupLimitPerDay, Messenger botMessenger, string? botUserName, int? maxBuildingsPerUser = null)
+    public Result<PlatformSettings> Update(int lookupLimitPerDay, Messenger botMessenger, string? botUserName, int? maxBuildingsPerUser = null, int? stepUpMinutes = null)
     {
         var errors = new List<DomainError>();
         if (maxBuildingsPerUser is < 0 or > MaxBuildingsLimit)
         {
             errors.Add(new DomainError(TextRules.InvalidFormat, "maxBuildingsPerUser"));
+        }
+
+        if (stepUpMinutes is < 0 or > MaxStepUpMinutes)
+        {
+            errors.Add(new DomainError(MessagingErrors.StepUpPeriodOutOfRange, "stepUpMinutes"));
         }
 
         if (lookupLimitPerDay is < 1 or > MaxLookupLimit)
@@ -125,6 +137,7 @@ public sealed partial class PlatformSettings : TrackedEntity
 
         LookupLimitPerDay = lookupLimitPerDay;
         MaxBuildingsPerUser = maxBuildingsPerUser ?? MaxBuildingsPerUser;
+        StepUpMinutes = stepUpMinutes ?? StepUpMinutes;
         BotMessenger = botMessenger;
         BotUserName = userName;
         return this;

@@ -1,5 +1,6 @@
 using BuildingHub.Application.Audit;
 using BuildingHub.Application.Common;
+using BuildingHub.Application.Messaging;
 using BuildingHub.Application.Tenancy;
 using BuildingHub.Contracts.Tenancy;
 using BuildingHub.Domain.Access;
@@ -136,7 +137,17 @@ public sealed class PartyInvitations(IAppDb db, Memberships memberships, AuditLo
     {
         if (party.PersonId is not null)
         {
-            return new PartyInvitationResponse(party.Id, PartyInvitationStatus.Linked, null, null, null);
+            // The person's chats, without their user names: whether the bot reaches them (R-0021 FR-6).
+            var chats = await db.ActiveLinks().AsNoTracking().Where(a => a.PersonId == party.PersonId).OrderBy(a => a.LinkedAt)
+                .Select(a => new { a.Messenger, a.LinkedAt }).ToListAsync(token);
+            return new PartyInvitationResponse(
+                party.Id,
+                PartyInvitationStatus.Linked,
+                null,
+                null,
+                null,
+                [.. chats.Select(a => new LinkedChat((Messenger)(int)a.Messenger, a.LinkedAt))],
+                party.NameRequestedAt);
         }
 
         if (!party.IsInvitable || !(await memberships.RolesOfAsync([party.Id], token)).ContainsKey(party.Id))

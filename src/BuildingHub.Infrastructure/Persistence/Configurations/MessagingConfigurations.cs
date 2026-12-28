@@ -16,6 +16,7 @@ internal sealed class MessengerAccountConfiguration : IEntityTypeConfiguration<M
         entity.MapTracked();
         entity.MapEnumAsText(a => a.Messenger, nameof(MessengerAccount.Messenger));
         entity.Property(a => a.VerifiedMobile).HasMaxLength(20).IsRequired();
+        entity.Property(a => a.Handle).HasMaxLength(MessengerAccount.HandleMaxLength);
         entity.Ignore(a => a.IsOpen);
         entity.HasOne<VerifiedPerson>().WithMany().HasForeignKey(a => a.PersonId).OnDelete(DeleteBehavior.Restrict);
         // A messenger user acts for one person, and a person has one open link per messenger (ADR 0018).
@@ -45,6 +46,8 @@ internal sealed class ConversationConfiguration : IEntityTypeConfiguration<Conve
         entity.MapEnumAsText(c => c.Step, nameof(Conversation.Step));
         entity.Property(c => c.ProvedMobile).HasMaxLength(20);
         entity.Property(c => c.FirstName).HasMaxLength(Domain.People.BuildingParty.NameMaxLength);
+        entity.Property(c => c.LastName).HasMaxLength(Domain.People.BuildingParty.NameMaxLength);
+        entity.Property(c => c.PendingData).HasMaxLength(Conversation.PendingDataMaxLength);
     }
 }
 

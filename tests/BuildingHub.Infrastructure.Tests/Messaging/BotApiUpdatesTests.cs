@@ -168,4 +168,15 @@ public sealed class BotApiUpdatesTests
     [InlineData("", null)]
     public void Shared_numbers_are_read_in_the_accounts_form(string shared, string? normalized) =>
         Assert.Equal(normalized, PlatformBot.NormalizeShared(shared));
+
+    [Fact]
+    public void The_senders_user_name_is_read_when_there_is_one()
+    {
+        const string from = "\"from\":{\"id\":5550001,";
+        const string named = "\"from\":{\"username\":\"sample_person\",\"id\":5550001,";
+
+        Assert.Null(BotApiUpdates.Parse(Start)!.SenderHandle);
+        Assert.Equal("sample_person", BotApiUpdates.Parse(Start.Replace(from, named, StringComparison.Ordinal))!.SenderHandle);
+        Assert.Equal("sample_person", BotApiUpdates.Parse(Callback.Replace(from, named, StringComparison.Ordinal))!.SenderHandle);
+    }
 }

@@ -80,14 +80,14 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
             (_, true) => query.OrderByDescending(p => p.ModifiedAt ?? p.CreatedAt).ThenByDescending(p => p.Id),
         };
         var parties = await ordered.Skip(list.Skip).Take(list.PageSize).ToListAsync(cancellationToken);
-        return new PagedList<PartySummary>([.. parties.Select(p => Summarize(p, scope))], list.Page, list.PageSize, total);
+        return new PagedList<PartySummary>([.. parties.Select(p => Summarize(p, scope, clock.GetUtcNow()))], list.Page, list.PageSize, total);
     }
 
     public async Task<Result<PartySummary>> GetAsync(long id, CancellationToken cancellationToken)
     {
         var scope = await scopes.GetAsync(cancellationToken);
         return await Visible(scope).SingleOrDefaultAsync(p => p.Id == id, cancellationToken) is { } party
-            ? Summarize(party, scope)
+            ? Summarize(party, scope, clock.GetUtcNow())
             : PeopleResults.NotFound;
     }
 
@@ -296,7 +296,7 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
                 await db.SaveAsync(token);
                 audit.Record("parties.merged", nameof(BuildingParty), survivor.Id, new { From = duplicate.Id, Tenures = tenures.Count, Assignments = assignments.Count });
                 await db.SaveAsync(token);
-                return Summarize(survivor, DataScope.Everything);
+                return Summarize(survivor, DataScope.Everything, clock.GetUtcNow());
             },
             cancellationToken);
     }
@@ -334,7 +334,7 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
     }
 
     private async Task<SavePartyResponse> RespondAsync(BuildingParty party, CancellationToken cancellationToken) =>
-        new(Summarize(party, DataScope.Everything), await SameNationalCodeAsync(db, party, cancellationToken));
+        new(Summarize(party, DataScope.Everything, clock.GetUtcNow()), await SameNationalCodeAsync(db, party, cancellationToken));
 
     /// <summary>The building's other records of the same kind with the same national code, as a warning.</summary>
     internal static async Task<IReadOnlyList<PartyReference>> SameNationalCodeAsync(IAppDb db, BuildingParty party, CancellationToken cancellationToken) =>
@@ -368,8 +368,9 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
         input.NationalCode,
         input.Email);
 
-    internal static PartySummary Summarize(BuildingParty party, DataScope scope)
+    internal static PartySummary Summarize(BuildingParty party, DataScope scope, DateTimeOffset now)
     {
+        var notice = party.HasNameNotice(now);
         var contacts = scope.SeesContactsOf(party.Id);
         return new(
             party.Id,
@@ -383,7 +384,9 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
             contacts ? party.Email : null,
             party.IsLinked,
             scope.OwnPartyIds.Contains(party.Id),
-            scope.All && party.PendingPersonId is not null);
+            scope.All && party.PendingPersonId is not null,
+            scope.All && notice ? party.PreviousName : null,
+            scope.All && notice ? party.NameChangedAt : null);
     }
 
     /// <summary>The records the scope shows: everyone, or the user's own records and the records of visible tenures.</summary>

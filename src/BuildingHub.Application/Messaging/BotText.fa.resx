@@ -105,4 +105,24 @@
 شناسه در گزارش رویدادها: {3}
 
 کار لازم در بخش کارهای زمان‌بندی‌شدهٔ راهنمای استقرار آمده است.</value></data>
+  <data name="MenuApartments" xml:space="preserve"><value>واحدهای من</value></data>
+  <data name="MenuName" xml:space="preserve"><value>تغییر نام من</value></data>
+  <data name="MyApartments" xml:space="preserve"><value>واحدهای شما:</value></data>
+  <data name="ApartmentLine" xml:space="preserve"><value>• {0}، واحد {1} ({2})</value></data>
+  <data name="NoApartments" xml:space="preserve"><value>هنوز واحدی اینجا ندارید. اگر ساختمانی شما را دعوت کرده است، نخست به دعوت پاسخ دهید.</value></data>
+  <data name="AskNewFirstName" xml:space="preserve"><value>نام شما اینجا {0} است. نام کوچک شما چیست؟</value></data>
+  <data name="AskNewLastName" xml:space="preserve"><value>و نام خانوادگی شما؟</value></data>
+  <data name="ConfirmName" xml:space="preserve"><value>نام شما از {0} به {1} تغییر کند؟ ساختمان‌های شما این تغییر را تا ۳۰ روز می‌بینند.</value></data>
+  <data name="NameYes" xml:space="preserve"><value>بله، تغییر کند</value></data>
+  <data name="NameNo" xml:space="preserve"><value>خیر</value></data>
+  <data name="NameChanged" xml:space="preserve"><value>نام شما اکنون {0} است.</value></data>
+  <data name="NameKept" xml:space="preserve"><value>نام شما همان {0} ماند.</value></data>
+  <data name="NameRequestedByBuilding" xml:space="preserve"><value>مدیر {0} از شما می‌خواهد نام خود را بررسی کنید. نام شما اکنون {1} است. برای اصلاح آن /name را بفرستید؛ اگر درست است، کاری لازم نیست.</value></data>
+  <data name="NameRequestedByPlatform" xml:space="preserve"><value>مدیر سامانه از شما می‌خواهد نام خود را بررسی کنید. نام شما اکنون {0} است. برای اصلاح آن /name را بفرستید؛ اگر درست است، کاری لازم نیست.</value></data>
+  <data name="ShareNewNumber" xml:space="preserve"><value>شماره همراه شما تغییر کرده است. برای استفادهٔ دوباره از این گفتگو، شمارهٔ تازهٔ خود را با دکمهٔ پایین به اشتراک بگذارید.</value></data>
+  <data name="NotTheNewNumber" xml:space="preserve"><value>این شماره‌ای نیست که حساب شما اکنون دارد. این گفتگو فقط با همان شماره دوباره باز می‌شود؛ می‌توانید پیوند آن را در سایت، در حساب خود، نیز قطع کنید.</value></data>
+  <data name="LinkEnded" xml:space="preserve"><value>پیوند این گفتگو با حساب شما در سایت قطع شد. برای استفادهٔ دوباره /start را بفرستید.</value></data>
+  <data name="AskLinkCode" xml:space="preserve"><value>برای پیوند دادن این گفتگو، در سایت وارد شوید، در حساب خود یک کد بگیرید و آن را اینجا بفرستید. کد ۱۵ دقیقه اعتبار دارد.</value></data>
+  <data name="LinkCodeExpired" xml:space="preserve"><value>مهلت این کد گذشته است. کد تازه‌ای در سایت، در حساب خود، بگیرید.</value></data>
+  <data name="LinkCodeInvalid" xml:space="preserve"><value>این کد درست نیست. کد تازه‌ای در سایت، در حساب خود، بگیرید.</value></data>
 </root>

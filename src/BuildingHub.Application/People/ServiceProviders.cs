@@ -14,7 +14,7 @@ namespace BuildingHub.Application.People;
 
 /// <summary>The people and companies a building pays for services (R-0027 FR-1 to FR-3): the building's records with at
 /// least one service category. Nothing here looks outside the building.</summary>
-public sealed class ServiceProviders(IAppDb db, AuditLog audit, PaymentDetails payments)
+public sealed class ServiceProviders(IAppDb db, AuditLog audit, PaymentDetails payments, TimeProvider clock)
 {
     public const string PartyCategoryIndex = "IX_PartyServiceCategory_PartyId_CategoryId";
 
@@ -277,7 +277,7 @@ public sealed class ServiceProviders(IAppDb db, AuditLog audit, PaymentDetails p
             .Select(c => new ProviderContact(c.Name, c.Role, c.Phone))
             .ToListAsync(cancellationToken);
         return new ProviderDetails(
-            Parties.Summarize(party, DataScope.Everything),
+            Parties.Summarize(party, DataScope.Everything, clock.GetUtcNow()),
             party.Phone,
             party.Address,
             [.. (await CategoriesAsync([party.Id], cancellationToken))[party.Id]],

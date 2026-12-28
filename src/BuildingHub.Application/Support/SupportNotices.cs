@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Resources;
 using BuildingHub.Application.Access;
 using BuildingHub.Application.Common;
+using BuildingHub.Application.Messaging;
 using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Messaging;
 using Microsoft.EntityFrameworkCore;
@@ -62,9 +63,9 @@ public sealed class SupportNotices(IAppDb db, IEmailNotices email, TimeProvider 
 
         // The bot speaks Persian, as the platform bot does (Bale sends no language).
         var now = clock.GetUtcNow();
-        var chats = await (from a in db.MessengerAccounts
+        var chats = await (from a in db.ActiveLinks()
                            join p in db.VerifiedPersons on a.PersonId equals p.Id
-                           where a.EndedAt == null && p.UserAccountId != null && userIds.Contains(p.UserAccountId.Value)
+                           where p.UserAccountId != null && userIds.Contains(p.UserAccountId.Value)
                            select new { a.Messenger, a.ChatId }).ToListAsync(cancellationToken);
         foreach (var chat in chats)
         {

@@ -8,19 +8,27 @@ public enum AccessCodePurpose
 {
     /// <summary>Lets a user who forgot the password, or whose account has none yet, set one (R-0003 FR-5, FR-10).</summary>
     PasswordReset,
+
+    /// <summary>Links a chat to the account on a messenger that cannot share contacts (R-0021 FR-4): the signed-in user
+    /// gets it on the site and types it in the chat.</summary>
+    MessengerLink,
 }
 
 /// <summary>
-/// A one-time code the administrator issues and gives to the person out of band (R-0003 FR-5, revised: managers issue
-/// no codes, and invitation codes are gone, ADR 0021 point 8). It is shown once; only its
+/// A one-time code: one the administrator issues and gives to the person out of band to set a password (R-0003 FR-5,
+/// revised: managers issue no codes, and invitation codes are gone, ADR 0021 point 8), or one the signed-in user gets on
+/// the site to link a chat (R-0021 FR-4). It is shown once; only its
 /// SHA-256 hash is stored, which is enough because the code is 60 random bits, not something a person chose. Issuing a
-/// new code revokes the account's earlier unused ones. <see cref="TrackedEntity.CreatedAt"/> and
+/// new code revokes the account's earlier unused ones of the same purpose. <see cref="TrackedEntity.CreatedAt"/> and
 /// <see cref="TrackedEntity.CreatedBy"/> say when and by whom it was issued.
 /// </summary>
 public sealed class AccessCode : TrackedEntity
 {
     /// <summary>A reset code lasts 24 hours (R-0003 AC-3).</summary>
     public static readonly TimeSpan ResetLifetime = TimeSpan.FromHours(24);
+
+    /// <summary>A code that links a chat lasts 15 minutes (R-0021 AC-7).</summary>
+    public static readonly TimeSpan LinkLifetime = TimeSpan.FromMinutes(15);
 
     /// <summary>Crockford's base 32: no I, L, O or U, so the code survives being read aloud or copied by hand.</summary>
     private const string Alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -54,9 +62,17 @@ public sealed class AccessCode : TrackedEntity
             UserId = userId,
             Purpose = purpose,
             CodeHash = Hash(raw),
-            ExpiresAt = now + ResetLifetime,
+            ExpiresAt = now + (purpose == AccessCodePurpose.MessengerLink ? LinkLifetime : ResetLifetime),
         };
         return (code, string.Join('-', raw.Chunk(4).Select(group => new string(group))));
+    }
+
+    /// <summary>The stored hash of <paramref name="text"/>, or null when it does not read as a code. A link code is found by
+    /// it, because the chat that sends one has no account yet.</summary>
+    public static string? HashOf(string? text)
+    {
+        var normalized = Normalize(text);
+        return normalized.Length == Length && normalized.All(c => Alphabet.Contains(c, StringComparison.Ordinal)) ? Hash(normalized) : null;
     }
 
     public bool IsOpen => UsedAt is null && RevokedAt is null;

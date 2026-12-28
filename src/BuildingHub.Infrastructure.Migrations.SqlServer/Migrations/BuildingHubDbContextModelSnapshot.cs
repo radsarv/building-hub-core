@@ -80,7 +80,7 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
 
                     b.ToTable("AccessCode", "Access", t =>
                         {
-                            t.HasCheckConstraint("CK_AccessCode_Purpose", "\"Purpose\" IN ('PasswordReset')");
+                            t.HasCheckConstraint("CK_AccessCode_Purpose", "\"Purpose\" IN ('PasswordReset', 'MessengerLink')");
                         });
                 });
 
@@ -2696,6 +2696,14 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("LastName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("PendingData")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<string>("ProvedMobile")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
@@ -2717,7 +2725,7 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         {
                             t.HasCheckConstraint("CK_Conversation_Messenger", "\"Messenger\" IN ('Bale', 'Telegram')");
 
-                            t.HasCheckConstraint("CK_Conversation_Step", "\"Step\" IN ('Idle', 'AwaitingFirstName', 'AwaitingLastName', 'AwaitingTotp', 'AwaitingMergeConfirmation')");
+                            t.HasCheckConstraint("CK_Conversation_Step", "\"Step\" IN ('Idle', 'AwaitingFirstName', 'AwaitingLastName', 'AwaitingTotp', 'AwaitingMergeConfirmation', 'AwaitingNewFirstName', 'AwaitingNewLastName', 'AwaitingNameConfirmation', 'AwaitingStepUp')");
                         });
                 });
 
@@ -2742,6 +2750,10 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                     b.Property<DateTimeOffset?>("EndedAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<string>("Handle")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<DateTimeOffset>("LinkedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -2761,6 +2773,9 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
 
                     b.Property<long>("ProviderUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("TotpAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("VerifiedMobile")
                         .IsRequired()
@@ -3982,6 +3997,12 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                     b.Property<long?>("ModifiedBy")
                         .HasColumnType("bigint");
 
+                    b.Property<DateTimeOffset?>("NameChangedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("NameRequestedAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("NationalCode")
                         .HasMaxLength(11)
                         .HasColumnType("nvarchar(11)");
@@ -3995,6 +4016,10 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                     b.Property<string>("Phone")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("PreviousName")
+                        .HasMaxLength(101)
+                        .HasColumnType("nvarchar(101)");
 
                     b.Property<string>("SearchName")
                         .IsRequired()
@@ -4581,6 +4606,11 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                     b.Property<long?>("ModifiedBy")
                         .HasColumnType("bigint");
 
+                    b.Property<int>("StepUpMinutes")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(15);
+
                     b.Property<byte[]>("Version")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
@@ -4597,6 +4627,8 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                             t.HasCheckConstraint("CK_PlatformSettings_MaxBuildingsPerUser", "\"MaxBuildingsPerUser\" BETWEEN 0 AND 1000");
 
                             t.HasCheckConstraint("CK_PlatformSettings_Single", "\"Id\" = 1");
+
+                            t.HasCheckConstraint("CK_PlatformSettings_StepUpMinutes", "\"StepUpMinutes\" BETWEEN 0 AND 60");
                         });
                 });
 

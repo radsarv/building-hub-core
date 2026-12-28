@@ -45,6 +45,7 @@ The client reads `GET access/session` first: it says whether the user is signed 
 | `POST access/persons/verify` | administrator | Manual verification of a mobile after checking it outside the system (ADR 0021 point 2): verifies the named account, or the account holding the number, or creates one without a password; 409 `identity.mobile_already_verified`, `identity.account_already_verified` |
 | `GET`/`POST access/role-assignments`, `POST access/role-assignments/{id}/end` | administrator | Administrator roles, to accounts (R-0004 FR-3) |
 | `POST access/users/{id}/building-limit` | administrator | The account's own limit on buildings it may create (`maxBuildings` 0 to 1000, or null to follow `platform/settings`' `maxBuildingsPerUser`, default 3) |
+| `POST access/users/{id}/ask-name` | administrator | The bot asks the person to correct their name; 409 `messaging.no_linked_chat` |
 | `GET access/person-merges?status=Pending` | administrator | Merges the person confirmed in the bot: the kept (old) and merged (new) person with mobile, account and number of buildings |
 | `POST access/person-merges/{id}/approve`, `.../refuse` | administrator | Approve: the old account keeps its credentials and roles and takes the new mobile; the new person's records, memberships, management terms, role assignments and messenger links move to it (a record of a building where the old person is linked already is unlinked for the manager to merge); the new person and account are kept, locked. Refuse changes nothing. Both tell the person in the bot; 409 `identity.merge_not_open` |
 | `GET access/buildings/allowance` | signed in with TOTP done | Whether the user verified their mobile, how many buildings they created and may create |
@@ -54,6 +55,10 @@ The client reads `GET access/session` first: it says whether the user is signed 
 
 | `POST access/account/connect-link` | signed in, unverified | A one-time link (15 minutes) that opens the platform bot for this account, so the contact shared there verifies it; 409 `messaging.bot_not_configured`, `identity.account_already_verified` |
 | `POST access/account/merge-link` | signed in with TOTP done, verified | A one-time link (15 minutes) that opens the platform bot for a merge: opened in the chat verified as the person's new verified person, the person confirms there that both are them (ADR 0021 point 9); 409 `messaging.bot_not_configured`, `identity.nothing_to_merge` |
+| `GET access/account/messengers` | signed in with TOTP done | The account's verified name and linked messengers: `handle` (the messenger's user name, a hint), `linkedAt`, `suspended` while the chat waits for the person's new number; `linkCodes` when the bot's messenger needs codes (R-0021 FR-7) |
+| `POST access/account/messengers/{id}/disconnect` | the link's owner | Ends the link, tells the chat, and ends the sign-in and reset links the bot sent; 404 for a link of someone else |
+| `POST access/account/link-code` | signed in with TOTP done, verified | A code to type in the chat, 15 minutes, once, in place of the earlier one (R-0021 FR-4); 409 `messaging.link_code_not_needed` while the messenger shares contacts, `messaging.bot_not_configured`, `identity.not_verified` |
+| `POST access/account/name` | signed in with TOTP done, verified | The person's own first and last name (R-0021 FR-14); linked buildings see the former name for 30 days; 409 `identity.not_verified` |
 | `POST access/links/sign-in` | anyone | Signs in with a one-time link from the bot (`token` from the link's fragment); `SignedIn`, `TotpEnrolmentRequired`, or `TotpRequired` for an account with TOTP, which then finishes with `POST access/session/totp` (the link replaces the password only); 400 `access.link_invalid` |
 | `POST access/links/reset` | anyone | New password with a one-time reset link from the bot; 400 `access.link_invalid` |
 
@@ -87,6 +92,7 @@ A building's people and companies (ADR 0021), under `buildings/{route}/people/pa
 | `POST parties/lookup` | manager | Whether a verified person holds one exact mobile, with their name only; daily limit, 429 `tenancy.lookup_limit` |
 | `GET parties/{id}/invitation` | manager, auditor, administrator | The record as an invitation: `NotInvitable`, `Open`, `AwaitingConfirmation` (with the verified names), `Declined`, `Removed` or `Linked`, and the platform bot's link with the route as its start parameter. `Open` does not say whether anyone verified the number (ADR 0021 fault 4) |
 | `POST parties/{id}/invite-again` | manager | Shows the building's invitations again after a decline or removal; 409 `tenancy.not_invitable` |
+| `POST parties/{id}/ask-name` | manager | The bot asks the linked person to correct their name, at most once a day per record; 409 `messaging.no_linked_chat`, `parties.name_requested_recently` |
 | `POST parties/{id}/confirm-link` | manager | Confirms an acceptance made under another name: links the record and activates the membership; 409 `tenancy.nothing_to_confirm` |
 | `POST parties/{id}/release-number` | manager | "This number no longer belongs to this person": ends the link and the membership at once, keeps the record and its tenures, records `newMobile` (optional) |
 

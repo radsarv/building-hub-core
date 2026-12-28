@@ -277,4 +277,32 @@ public sealed class InvitationPagesTests() : ClientTestContext("en")
         Assert.Single(Api.Posts("access/invitations/21/decline"));
         page.WaitForAssertion(() => Assert.Contains("You declined the invitation of Sample Tower.", page.Markup, StringComparison.Ordinal));
     }
+
+    [Fact]
+    public async Task A_linked_person_shows_their_messenger_and_former_name_and_is_asked_to_correct_it()
+    {
+        await SignInAsync(2, Role.Manager);
+        var linked = new PartyInvitationResponse(21, PartyInvitationStatus.Linked, null, null, null, [new LinkedChat(Messenger.Bale, DateTimeOffset.UnixEpoch)]);
+        Person(Reza with { Linked = true, PreviousName = "Reza Ghadimi", NameChangedAt = DateTimeOffset.UnixEpoch }, linked);
+        Api.Json($"POST {Parties}/21/ask-name", linked with { NameRequestedAt = DateTimeOffset.UnixEpoch });
+        var page = Render<PersonPage>(p => p.Add(x => x.Id, 21L));
+        page.WaitForAssertion(() => Assert.Contains("It was Reza Ghadimi.", page.Markup, StringComparison.Ordinal));
+        Assert.Contains("linked on", page.Markup, StringComparison.Ordinal);
+
+        await ClickAsync(page, "Ask to correct the name");
+
+        Assert.Single(Api.Posts($"{Parties}/21/ask-name"));
+        page.WaitForAssertion(() => Assert.Contains("The bot asked the person to check their name.", page.Markup, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task A_linked_person_without_a_chat_cannot_be_asked()
+    {
+        await SignInAsync(2, Role.Manager);
+        Person(Reza with { Linked = true }, new PartyInvitationResponse(21, PartyInvitationStatus.Linked, null, null, null, []));
+        var page = Render<PersonPage>(p => p.Add(x => x.Id, 21L));
+
+        page.WaitForAssertion(() => Assert.Contains("The bot has no chat with this person", page.Markup, StringComparison.Ordinal));
+        Assert.DoesNotContain("Ask to correct the name", page.Markup, StringComparison.Ordinal);
+    }
 }

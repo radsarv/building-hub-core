@@ -137,4 +137,29 @@ public sealed class BuildingPartyTests
         linked.Link(41, "Sample", "Owner", "+989120000003");
         Assert.False(linked.IsInvitable);
     }
+
+    [Fact]
+    [Trait("Requirement", "R-0023.FR-9b")]
+    public void A_linked_record_shows_the_name_it_knew_for_30_days()
+    {
+        var start = new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero);
+        var party = BuildingParty.Create(Real(mobile: "0912 000 0003")).Value;
+        Assert.Throws<InvalidOperationException>(() => party.TakeName("Sample", "Second", start));
+        party.Link(5, "Sample", "First", "+989120000003");
+
+        party.TakeName("Sample", "Second", start);
+        party.TakeName("Sample", "Third", start.AddDays(10));
+
+        // The name before the first change, counted from the last one.
+        Assert.Equal(("Sample Third", "Sample First"), (party.DisplayName, party.PreviousName));
+        Assert.True(party.HasNameNotice(start.AddDays(39)));
+        Assert.False(party.HasNameNotice(start.AddDays(40)));
+
+        party.TakeName("Sample", "First", start.AddDays(11));
+        Assert.Equal((null, null), (party.PreviousName, party.NameChangedAt));
+
+        party.TakeName("Sample", "Second", start.AddDays(12));
+        party.Unlink();
+        Assert.False(party.HasNameNotice(start.AddDays(12)));
+    }
 }

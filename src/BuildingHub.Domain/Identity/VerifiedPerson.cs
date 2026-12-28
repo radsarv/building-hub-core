@@ -83,6 +83,21 @@ public sealed class VerifiedPerson : TrackedEntity
 
     public void AttachAccount(long userAccountId) => UserAccountId = userAccountId;
 
+    /// <summary>The person changes their own name, in the bot or on the site (R-0021 FR-14, R-0023 FR-9b).</summary>
+    public IReadOnlyList<DomainError> Rename(string? firstName, string? lastName)
+    {
+        var errors = new List<DomainError>();
+        var first = TextRules.RequiredText(firstName, BuildingParty.NameMaxLength, "firstName", errors);
+        var last = TextRules.RequiredText(lastName, BuildingParty.NameMaxLength, "lastName", errors);
+        if (errors.Count == 0)
+        {
+            FirstName = first;
+            LastName = last;
+        }
+
+        return errors;
+    }
+
     /// <summary>The number moved to another messenger account: this person keeps their account, links and
     /// memberships, but no longer holds a verified mobile (ADR 0021 point 7).</summary>
     public void ReleaseMobile(DateTimeOffset now)
@@ -118,6 +133,9 @@ public static class IdentityErrors
 
     /// <summary>The account already belongs to a verified person.</summary>
     public const string AccountAlreadyVerified = "identity.account_already_verified";
+
+    /// <summary>The account belongs to no verified person, so it has no name of a person to change and no chat to link.</summary>
+    public const string NotVerified = "identity.not_verified";
 
     /// <summary>The merge is not open any more: approved, refused, or one of the persons changed meanwhile.</summary>
     public const string MergeNotOpen = "identity.merge_not_open";

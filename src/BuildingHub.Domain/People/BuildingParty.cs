@@ -35,6 +35,12 @@ public sealed class BuildingParty : TrackedEntity, ITenantOwned
 
     public const int AddressMaxLength = 500;
 
+    /// <summary>How long the building sees that the linked person changed their name (R-0023 FR-9b).</summary>
+    public static readonly TimeSpan NameNoticePeriod = TimeSpan.FromDays(30);
+
+    /// <summary>The manager asks a person to correct their name at most once in this time.</summary>
+    public static readonly TimeSpan NameRequestInterval = TimeSpan.FromDays(1);
+
     private BuildingParty()
     {
         DisplayName = "";
@@ -83,6 +89,16 @@ public sealed class BuildingParty : TrackedEntity, ITenantOwned
     /// <summary>The verified person who accepted the record's invitation under a different name, waiting for the
     /// manager's confirmation (ADR 0021 point 4, fault 3); null otherwise.</summary>
     public long? PendingPersonId { get; private set; }
+
+    /// <summary>The name the building knew before the linked person changed it (R-0023 FR-9b); shown as a notice while
+    /// <see cref="HasNameNotice"/>.</summary>
+    public string? PreviousName { get; private set; }
+
+    /// <summary>When the linked person last changed their name.</summary>
+    public DateTimeOffset? NameChangedAt { get; private set; }
+
+    /// <summary>When the manager last asked the person, in the bot, to correct their name (R-0021 FR-14).</summary>
+    public DateTimeOffset? NameRequestedAt { get; private set; }
 
     /// <summary>True when the record can be an invitation, given that it has a role in the building: an unlinked Real
     /// record with a mobile (ADR 0021 point 4).</summary>
@@ -204,7 +220,45 @@ public sealed class BuildingParty : TrackedEntity, ITenantOwned
     }
 
     /// <summary>Ends the link; the record keeps the last copy of the name (ADR 0021 point 5).</summary>
-    public void Unlink() => PersonId = null;
+    public void Unlink()
+    {
+        PersonId = null;
+        ForgetNameNotice();
+    }
+
+    public bool HasNameNotice(DateTimeOffset now) => NameChangedAt is { } at && now - at < NameNoticePeriod;
+
+    /// <summary>The linked person changed their name: the record takes it and shows the building the name it knew for
+    /// 30 days. After several changes that is the name before the first of them, and none when the name is back.</summary>
+    public void TakeName(string firstName, string lastName, DateTimeOffset now)
+    {
+        if (PersonId is null)
+        {
+            throw new InvalidOperationException("Only a linked record follows a person's name.");
+        }
+
+        var known = HasNameNotice(now) ? PreviousName : DisplayName;
+        FirstName = firstName;
+        LastName = lastName;
+        DisplayName = $"{firstName} {lastName}";
+        SearchName = PersianText.SearchKey(DisplayName);
+        PreviousName = known;
+        NameChangedAt = now;
+        if (known == DisplayName)
+        {
+            ForgetNameNotice();
+        }
+    }
+
+    public bool CanAskForName(DateTimeOffset now) => NameRequestedAt is not { } at || now - at >= NameRequestInterval;
+
+    public void AskForName(DateTimeOffset now) => NameRequestedAt = now;
+
+    private void ForgetNameNotice()
+    {
+        PreviousName = null;
+        NameChangedAt = null;
+    }
 
     /// <summary>"This number no longer belongs to this person" (ADR 0021 point 6): ends the link and any acceptance
     /// waiting for confirmation, and records <paramref name="newMobile"/>, which may be empty. The record keeps its
@@ -231,8 +285,9 @@ public sealed class BuildingParty : TrackedEntity, ITenantOwned
             return [new DomainError(PeopleErrors.NotApplicable, "newMobile")];
         }
 
-        PersonId = null;
+        Unlink();
         PendingPersonId = null;
+        NameRequestedAt = null;
         Mobile = mobile;
         return [];
     }
@@ -312,6 +367,9 @@ public static class PartyErrors
 
     /// <summary>The record is linked to a verified person: its kind and mobile cannot change (ADR 0021 point 5).</summary>
     public const string LinkedChangeNotAllowed = "parties.linked_change_not_allowed";
+
+    /// <summary>The manager asked the person to correct their name less than a day ago.</summary>
+    public const string NameRequestedRecently = "parties.name_requested_recently";
 
     /// <summary>The manager reached the day's limit of mobile lookups (R-0023 AC-5).</summary>
     public const string LookupLimit = "tenancy.lookup_limit";

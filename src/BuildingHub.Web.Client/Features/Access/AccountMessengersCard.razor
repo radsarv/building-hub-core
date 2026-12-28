@@ -1,0 +1,187 @@
+@using BuildingHub.Contracts.Messaging
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject NavigationManager Navigation
+
+@* The person's own name and linked messengers (R-0021 FR-4, FR-7, FR-14; R-0023 FR-9b). An account that belongs to no
+   verified person has neither, so nothing is shown. A chat is disconnected only after a question that says what follows;
+   the link code is offered only where the bot's messenger cannot share contacts. *@
+<ProblemBar Problem="_loadProblem" />
+@if (_account is { FirstName: not null } account)
+{
+  <section class="card" aria-labelledby="name-title">
+    <h2 id="name-title" class="dialog-title">@L["MyName"]</h2>
+    @if (Named)
+    {
+      <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@L["NameSaved"]</FluentMessageBar></div>
+    }
+    <ProblemBar Problem="@(ProblemText.IsFieldsOnly(_nameProblem) ? null : _nameProblem)" />
+    <form @onsubmit="SaveNameAsync" @onsubmit:preventDefault>
+      <div class="row">
+        <TextField Label="@L["FirstName"]" @bind-Value="_firstName" Required="true" Id="own-first-name" AutoComplete="given-name"
+                   Error="@(ProblemText.Required(_nameTried, _firstName, L) ?? ProblemText.ForField(_nameProblem, "firstName", L))" />
+        <TextField Label="@L["LastName"]" @bind-Value="_lastName" Required="true" Id="own-last-name" AutoComplete="family-name"
+                   Error="@(ProblemText.Required(_nameTried, _lastName, L) ?? ProblemText.ForField(_nameProblem, "lastName", L))" />
+      </div>
+      <p class="small muted">@L["MyNameNote"]</p>
+      <div class="actions">
+        <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="_busy">@L["SaveName"]</FluentButton>
+      </div>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="messengers-title">
+    <h2 id="messengers-title" class="dialog-title">@L["MyMessengers"]</h2>
+    @if (_disconnected)
+    {
+      <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@L["MessengerDisconnected"]</FluentMessageBar></div>
+    }
+    <ProblemBar Problem="_codeProblem" />
+    @if (account.Messengers.Count == 0)
+    {
+      <p class="muted">@L["NoMessengers"]</p>
+    }
+    else
+    {
+      <table class="data responsive" aria-labelledby="messengers-title">
+        <thead>
+          <tr><th scope="col">@L["MessengerColumn"]</th><th scope="col">@L["LinkedSince"]</th><th scope="col">@L["Status"]</th><th scope="col"><span class="sr-only">@L["Actions"]</span></th></tr>
+        </thead>
+        <tbody>
+          @foreach (var messenger in account.Messengers)
+          {
+            <tr>
+              <td data-label="@L["MessengerColumn"]">@L["Messenger." + messenger.Messenger] @if (messenger.Handle is { } handle) { @(" ")<bdi class="muted" dir="ltr">@("@" + handle)</bdi> }</td>
+              <td data-label="@L["LinkedSince"]">@DateText.Format(messenger.LinkedAt, null)</td>
+              <td data-label="@L["Status"]">
+                @if (messenger.Suspended)
+                {
+                  <span class="badge off">@L["MessengerSuspended"]</span>
+                }
+                else
+                {
+                  <span class="badge ok">@L["MessengerActive"]</span>
+                }
+              </td>
+              <td><FluentButton OnClick="() => Ask(messenger)" Disabled="_busy">@L["Disconnect"]</FluentButton></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (account.Messengers.Any(m => m.Suspended))
+      {
+        <p class="small muted">@L["MessengerSuspendedNote"]</p>
+      }
+    }
+    @if (account.LinkCodes)
+    {
+      <p>@L["LinkCodeIntro"]</p>
+      <div class="actions">
+        <FluentButton OnClick="IssueCodeAsync" Loading="_busy" Disabled="_busy">@L["GetLinkCode"]</FluentButton>
+      </div>
+    }
+  </section>
+
+  <ModalDialog Open="@(_ending is not null)" Title="@L["DisconnectTitle"]" OnClose="() => _ending = null" Busy="_busy">
+    <ChildContent>
+      <p>@L["DisconnectText"]</p>
+      <ProblemBar Problem="_endProblem" />
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="() => _ending = null" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="DisconnectAsync" Loading="_busy" Disabled="_busy">@L["DisconnectNow"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+
+  <ModalDialog Open="@(_code is not null)" Title="@L["LinkCodeTitle"]" OnClose="() => _code = null">
+    <ChildContent>
+      <p>@L["LinkCodeText"]</p>
+      <p class="code-box ltr" id="link-code">@_code!.Code</p>
+    </ChildContent>
+    <Actions><FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => _code = null">@L["Close"]</FluentButton></Actions>
+  </ModalDialog>
+}
+
+@code {
+    private AccountMessengersResponse? _account;
+    private AccountMessenger? _ending;
+    private LinkCodeResponse? _code;
+    private string? _firstName;
+    private string? _lastName;
+    private bool _busy;
+    private bool _nameTried;
+    private bool _disconnected;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _nameProblem;
+    private ApiProblem? _endProblem;
+    private ApiProblem? _codeProblem;
+
+    [SupplyParameterFromQuery(Name = "named")] public bool Named { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await Api.GetAccountMessengersAsync();
+        _loadProblem = result.Problem;
+        Show(result.Value);
+    }
+
+    private void Show(AccountMessengersResponse? account)
+    {
+        _account = account ?? _account;
+        (_firstName, _lastName) = (_account?.FirstName, _account?.LastName);
+    }
+
+    private async Task SaveNameAsync()
+    {
+        _nameTried = true;
+        if (_busy || string.IsNullOrWhiteSpace(_firstName) || string.IsNullOrWhiteSpace(_lastName))
+        {
+            return;
+        }
+
+        _busy = true;
+        var result = await Api.ChangeOwnNameAsync(new ChangeNameRequest(_firstName.Trim(), _lastName.Trim()));
+        _nameProblem = result.Problem;
+        _busy = false;
+        if (result.IsSuccess)
+        {
+            // The header shows the name too, so the page loads again, as it does after saving the preferences.
+            Navigation.NavigateTo("account?named=true", forceLoad: true);
+        }
+    }
+
+    private void Ask(AccountMessenger messenger) => (_ending, _endProblem, _disconnected) = (messenger, null, false);
+
+    private async Task DisconnectAsync()
+    {
+        if (_busy || _ending is not { } ending)
+        {
+            return;
+        }
+
+        _busy = true;
+        var result = await Api.DisconnectMessengerAsync(ending.Id);
+        _busy = false;
+        _endProblem = result.Problem;
+        if (result.Value is { } account)
+        {
+            (_account, _ending, _disconnected) = (account, null, true);
+        }
+    }
+
+    private async Task IssueCodeAsync()
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        var result = await Api.CreateLinkCodeAsync();
+        _busy = false;
+        (_code, _codeProblem) = (result.Value, result.Problem);
+    }
+}

@@ -74,6 +74,18 @@ public sealed partial class ApiClient
     public Task<ApiResult<ConnectLinkResponse>> CreateMergeLinkAsync() =>
         PostAsync<ConnectLinkResponse>("access/account/merge-link");
 
+    public Task<ApiResult<AccountMessengersResponse>> GetAccountMessengersAsync(CancellationToken cancellationToken = default) =>
+        GetAsync<AccountMessengersResponse>("access/account/messengers", cancellationToken);
+
+    public Task<ApiResult<AccountMessengersResponse>> DisconnectMessengerAsync(long id) =>
+        PostAsync<AccountMessengersResponse>($"access/account/messengers/{id}/disconnect");
+
+    public Task<ApiResult<LinkCodeResponse>> CreateLinkCodeAsync() =>
+        PostAsync<LinkCodeResponse>("access/account/link-code");
+
+    public Task<ApiResult<AccountMessengersResponse>> ChangeOwnNameAsync(ChangeNameRequest request) =>
+        PostAsync<AccountMessengersResponse>("access/account/name", request);
+
     public Task<ApiResult<BuildingAllowanceResponse>> GetBuildingAllowanceAsync(CancellationToken cancellationToken = default) =>
         GetAsync<BuildingAllowanceResponse>("access/buildings/allowance", cancellationToken);
 
@@ -112,6 +124,9 @@ public sealed partial class ApiClient
 
     public Task<ApiResult<IssuedCodeResponse>> IssueResetCodeAsync(long userId) =>
         PostAsync<IssuedCodeResponse>($"access/users/{userId}/reset-code");
+
+    public Task<ApiResult<NoContent>> AskUserForNameAsync(long userId) =>
+        PostAsync<NoContent>($"access/users/{userId}/ask-name");
 
     public Task<ApiResult<IReadOnlyList<RoleAssignmentItem>>> ListRoleAssignmentsAsync(long? userId, CancellationToken cancellationToken = default) =>
         GetAsync<IReadOnlyList<RoleAssignmentItem>>("access/role-assignments" + Query(("userId", userId)), cancellationToken);

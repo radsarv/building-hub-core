@@ -91,6 +91,13 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
         return true;
     }
 
+    public async Task RenameAsync(long userId, string displayName, CancellationToken cancellationToken)
+    {
+        var user = await users.Users.SingleAsync(u => u.Id == userId, cancellationToken);
+        user.DisplayName = displayName;
+        Succeeded(await users.UpdateAsync(user));
+    }
+
     public async Task ReleasePhoneAsync(long userId, CancellationToken cancellationToken)
     {
         var user = await users.Users.SingleAsync(u => u.Id == userId, cancellationToken);

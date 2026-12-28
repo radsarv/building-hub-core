@@ -143,6 +143,15 @@ internal static class AccountEndpoints
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
+
+        users.MapPost("/{id:long}/ask-name", async (long id, PersonNameChanges names, CancellationToken cancellationToken) =>
+                NoContent(await names.AskForUserAsync(id, cancellationToken)))
+            .RequirePolicy(Policies.Administration)
+            .WithName("AskUserForName")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
     }
 
     /// <summary>Merges of verified persons, confirmed by the person in the bot, decided by the administrator (ADR 0021

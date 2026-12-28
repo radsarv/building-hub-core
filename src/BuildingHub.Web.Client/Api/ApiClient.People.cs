@@ -33,6 +33,9 @@ public sealed partial class ApiClient
     public Task<ApiResult<PartyInvitationResponse>> InviteAgainAsync(long id) =>
         PostAsync<PartyInvitationResponse>(InBuilding($"people/parties/{id}/invite-again"));
 
+    public Task<ApiResult<PartyInvitationResponse>> AskPartyForNameAsync(long id) =>
+        PostAsync<PartyInvitationResponse>(InBuilding($"people/parties/{id}/ask-name"));
+
     public Task<ApiResult<PartyInvitationResponse>> ConfirmLinkAsync(long id) =>
         PostAsync<PartyInvitationResponse>(InBuilding($"people/parties/{id}/confirm-link"));
 

@@ -12,7 +12,8 @@
 @* A person record's access to the building (R-0023 FR-7, AC-6, AC-8, AC-9; ADR 0021 point 4), from
    prototypes/m1t/parties.html: the invitation's status; the platform bot's link for the manager to send, the same
    for everyone and naming no one; confirming an acceptance under another name; inviting again after a decline or a
-   released number; and recording that the mobile no longer belongs to the person, which ends a link at once and keeps
+   released number; for a linked person, the messengers the bot reaches them in and asking them to correct their name
+   (R-0021 FR-6, FR-14); and recording that the mobile no longer belongs to the person, which ends a link at once and keeps
    the record and its tenures. *@
 <section class="card" aria-labelledby="access-title">
   <h2 id="access-title" class="dialog-title">@L["Access"]</h2>
@@ -71,11 +72,32 @@
           break;
         case PartyInvitationStatus.Linked:
           <p>@L["AccessLinked"]</p>
+          @if (invitation.Messengers is { Count: > 0 } chats)
+          {
+            <dl class="facts">
+              @foreach (var chat in chats)
+              {
+                <dt>@L["Messenger." + chat.Messenger]</dt><dd>@L["LinkedOn", DateText.Format(chat.LinkedAt, null)]</dd>
+              }
+            </dl>
+          }
+          else
+          {
+            <p class="small muted">@L["PersonHasNoChat"]</p>
+          }
+          @if (invitation.NameRequestedAt is { } asked)
+          {
+            <p class="small muted">@L["NameAskedAt", DateText.Format(asked, null)]</p>
+          }
           break;
       }
       @if (CanEdit && invitation.Status is PartyInvitationStatus.Open or PartyInvitationStatus.Linked)
       {
-        <div class="actions" style="justify-content: start">
+        <div class="actions" style="justify-content: start; flex-wrap: wrap">
+          @if (invitation.Messengers is { Count: > 0 })
+          {
+            <FluentButton Disabled="_busy" OnClick="AskForNameAsync">@L["AskForName"]</FluentButton>
+          }
           <FluentButton Disabled="_busy" OnClick="OpenRelease">@L["ReleaseNumber"]</FluentButton>
         </div>
       }
@@ -175,6 +197,8 @@
     private void OpenRelease() => (_newMobile, _dialogProblem, _message, _releaseOpen) = (null, null, null, true);
 
     private Task ConfirmAsync() => RunAsync(() => Api.ConfirmLinkAsync(Person.Id), L["LinkConfirmed"]);
+
+    private Task AskForNameAsync() => RunAsync(() => Api.AskPartyForNameAsync(Person.Id), L["NameAsked"]);
 
     private Task InviteAgainAsync() => RunAsync(() => Api.InviteAgainAsync(Person.Id), L["InvitedAgain"]);
 

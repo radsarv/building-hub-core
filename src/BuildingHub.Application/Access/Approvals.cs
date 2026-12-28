@@ -142,7 +142,7 @@ public sealed class Approvals(
 
         var approval = await db.ApprovalRequests.SingleOrDefaultAsync(r => r.Id == id && r.UserId == binding.UserId, cancellationToken);
         if (approval is null || !account.TotpEnabled || !approval.CanBeUsedFor(binding, clock.GetUtcNow())
-            || !await db.MessengerAccounts.AnyAsync(a => a.Id == approval.MessengerAccountId && a.EndedAt == null, cancellationToken))
+            || !await db.ActiveLinks().AnyAsync(a => a.Id == approval.MessengerAccountId, cancellationToken))
         {
             audit.Record("access.approval_refused", nameof(ApprovalRequest), approval?.Id, new { Purpose = binding.Purpose.ToString() }, binding.UserId);
             await db.SaveAsync(cancellationToken);
@@ -313,13 +313,13 @@ public sealed class Approvals(
         return approval.Id;
     }
 
-    /// <summary>The user's open link to the platform bot, on the messenger the bot runs on now.</summary>
+    /// <summary>The user's working link to the platform bot, on the messenger the bot runs on now.</summary>
     private async Task<MessengerAccount?> FindChatAsync(long userId, CancellationToken cancellationToken)
     {
         var settings = await db.PlatformSettings.AsNoTracking().SingleAsync(cancellationToken);
         return settings.BotConfigured
-            ? await db.MessengerAccounts.AsNoTracking()
-                .Where(a => a.Messenger == settings.BotMessenger && a.EndedAt == null
+            ? await db.ActiveLinks().AsNoTracking()
+                .Where(a => a.Messenger == settings.BotMessenger
                     && db.VerifiedPersons.Any(p => p.Id == a.PersonId && p.UserAccountId == userId))
                 .SingleOrDefaultAsync(cancellationToken)
             : null;

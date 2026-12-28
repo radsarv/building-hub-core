@@ -88,7 +88,7 @@ public sealed class Accounts(
         var account = await users.FindByLoginAsync(input.Login, cancellationToken);
         var codes = account is null
             ? []
-            : await db.AccessCodes.AsNoTracking().Where(c => c.UserId == account.Id && c.UsedAt == null && c.RevokedAt == null).ToListAsync(cancellationToken);
+            : await db.AccessCodes.AsNoTracking().Where(c => c.UserId == account.Id && c.Purpose == AccessCodePurpose.PasswordReset && c.UsedAt == null && c.RevokedAt == null).ToListAsync(cancellationToken);
         var match = codes.FirstOrDefault(c => c.Matches(input.Code));
         if (match is null)
         {
@@ -132,7 +132,7 @@ public sealed class Accounts(
     private async Task<Result<IssuedCodeResponse>> IssueAsync(long userId, AccessCodePurpose purpose, CancellationToken token)
     {
         var now = clock.GetUtcNow();
-        foreach (var open in await db.AccessCodes.Where(c => c.UserId == userId && c.UsedAt == null && c.RevokedAt == null).ToListAsync(token))
+        foreach (var open in await db.AccessCodes.Where(c => c.UserId == userId && c.Purpose == purpose && c.UsedAt == null && c.RevokedAt == null).ToListAsync(token))
         {
             open.Revoke(now);
         }
