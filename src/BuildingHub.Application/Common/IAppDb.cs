@@ -190,6 +190,18 @@ public interface IAppDb
     /// <summary>What each payment paid of which debt. Never changes.</summary>
     DbSet<Domain.Payments.PaymentAllocation> PaymentAllocations { get; }
 
+    /// <summary>Credit used for debts (R-0011 FR-3); building-owned, like the next three.</summary>
+    DbSet<Domain.Payments.CreditApplication> CreditApplications { get; }
+
+    /// <summary>What credit of which fund paid of which debt. Never changes.</summary>
+    DbSet<Domain.Payments.CreditApplicationPart> CreditApplicationParts { get; }
+
+    /// <summary>Credit paid back (R-0011 FR-4).</summary>
+    DbSet<Domain.Payments.Refund> Refunds { get; }
+
+    /// <summary>Credit moved to another tenure of the same people (R-0011 FR-5).</summary>
+    DbSet<Domain.Payments.CreditTransfer> CreditTransfers { get; }
+
     /// <summary>What payers say they paid (R-0010); building-owned, like its history.</summary>
     DbSet<Domain.Payments.PaymentClaim> PaymentClaims { get; }
 

@@ -23,7 +23,7 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | Collection buffer | Optional 0–10% extra on a charge line, credited to the shortfall coverage reserve. |
 | Claim | A payer's statement that they paid; reviewed by the manager. |
 | Payment | Money received from a tenure, recorded by the manager or approved from a claim, allocated to obligations; remainder is credit. |
-| Credit | Money held for a tenure in an advances account. |
+| Credit | Money held for a tenure in an advances account. It pays debts of the tenure, is paid back, or moves to another tenure of the same people. |
 | Decision | A recorded building-meeting or manager decision with attachments. |
 | Rule version | A dated version of a building rule enacted by a decision. |
 | Reserve | What the bank keeps from the opening of the account; it belongs to the account's holder (R-0029). |
@@ -48,7 +48,7 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | Rules | `Decision`, `DecisionFile`, `Rule`, `RuleVersion` | Versions of a rule do not overlap: each ends at its own decided end or the day before the next one, whichever comes first; versions used by issued charges are immutable, and so are their decisions except for added files. |
 | Ledger | `Account`, `Fund`, `FiscalYear`, `JournalEntry`, `JournalLine`, `EntryNumberCounter` | Per-fund balance; immutable after posting; gap-free numbers per year; no posting into closed years; fiscal years without overlap or hole. |
 | Charges | `CostCategory`, `ChargeBatch`, `ChargeLine`, `ChargeLineApartment`, `ChargeLineShare`, `Obligation`, `RecurringCharge`, `ChargeEstimate` (after release 1.0) | A used category keeps its payer, fund and accounts; shares add up to the line total; batch issue and reversal are atomic; an issued line keeps its settings and what its shares were worked out from. |
-| Payments | `PaymentClaim`, `ClaimReview`, `Payment`, `PaymentAllocation`, `CreditApplication`, `CreditTransfer`, `Refund`, `WriteOff` | Allocations ≤ payment; paid ≤ obligation amount; one review outcome per claim. |
+| Payments | `PaymentClaim`, `ClaimReview`, `Payment`, `PaymentAllocation`, `CreditApplication`, `CreditTransfer`, `Refund`, `WriteOff` | Allocations ≤ payment; paid ≤ obligation amount; credit of a tenure never below zero in any fund; one review outcome per claim. |
 | Treasury | `Bank`, `MoneyAccount` (bank, cash box), `MoneyAccountNumber`, `Expense`, `OtherIncome`, `Transfer`, `ManagerReimbursement`, `PaidTo` | One active bank account; a replaced one is empty; every record has one journal entry; a reimbursement is not above what is owed; a deposit or move between funds takes no more than the fund has there; payable to manager cleared or carried over at handover. |
 | Bank import | `BankImportProfile`, `BankStatementImport`, `BankTransaction`, `ParsedMessage` | Unique dedupe hash per account; one match per transaction. |
 | Handover | `Handover`, `HandoverSnapshot` | No pending claims (unless forced); immutable after acceptance. |
@@ -177,6 +177,9 @@ The first period starts on the go-live date, the start day of the books. The nex
 | Payment settling obligations | obligation's fund and block | 1100 or 1110 | 1200/1210 (tenure) |
 | Overpayment | payer's fund | 1100 or 1110 | 2100/2110 (tenure) |
 | Credit applied | same fund | 2100/2110 (tenure) | 1200/1210 (tenure) |
+| Credit applied to a debt of another fund | each fund | credit's fund: 2100/2110 (tenure); debt's fund: 1100 or 1110 | credit's fund: 1100 or 1110; debt's fund: 1200/1210 (tenure) |
+| Credit transferred between tenures of one kind | same fund | 2100/2110 (giving tenure) | 2100/2110 (receiving tenure) |
+| Credit transferred between owner and resident | each fund | giving fund: 2100/2110 (giving tenure); receiving fund: 1100 or 1110 | giving fund: 1100 or 1110; receiving fund: 2100/2110 (receiving tenure) |
 | Refund | same fund | 2100/2110 (tenure) | 1100 or 1110 |
 | Expense from bank or cash | expense's fund | 5xxx/6xxx | 1100 or 1110 |
 | Expense paid by manager | expense's fund | 5xxx/6xxx | 2200 (term) |
@@ -222,6 +225,10 @@ sequenceDiagram
 ### Payment
 
 One payment is one entry: a line pair for each fund and block of the debts it paid, and one for the credit, which has no block. It pays by due date over all funds, debts not yet due included; on one day an opening debt first, then charge by charge the cost lines in their order and the collection buffer last (`TenureDebt.InOrder`). The manager may split it by charge instead (R-0010 FR-4). What is left is credit, in the owner fund for an ownership and in the resident operating fund for a residency. It is recorded under the building's lock, so two at once never pay the same rial of a debt; reversing it opens the debts again, in the transaction of the reversing entry.
+
+### Credit
+
+The manager uses credit for open debts, pays it back or transfers it (`CreditApplication`, `Refund`, `CreditTransfer`), one entry each; it is never used by itself. Credit is one sum per tenure and fund, whichever payment it came from. It pays the debts of its fund first and then those of other funds, the oldest first each time. When it leaves its fund, its money goes along without a decision, because it is the payer's: from the bank first and then from the cash box, and no more than the fund has there. A transfer needs exactly the same known people on both sides. Every use, and every reversal that takes credit away (of a payment, a transfer or an opening credit), runs under the building's lock and is refused when it would leave the credit below zero; the uses are taken back first. Reversing a use does not check the money of the funds, like the reversals of the treasury.
 
 ### Claim review
 

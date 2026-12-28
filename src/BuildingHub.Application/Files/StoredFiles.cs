@@ -134,7 +134,7 @@ public sealed class StoredFiles(IAppDb db, IFileStore store, IImageCleaner image
     }
 
     /// <summary>A file of a record of the request's building, for those who read that record: tickets and subscription
-    /// claims are the manager's and the administrator's; decisions, expenses, other income and
+    /// claims are the manager's and the administrator's; decisions, expenses, other income, refunds and
     /// receipts of payments and claims also the auditor's (R-0006 FR-1, R-0011, R-0012), and the receipt of a claim also its
     /// payers' (R-0010, R-0017 AC-3).</summary>
     public async Task<Result<FileContent>> OpenInBuildingAsync(long id, CancellationToken cancellationToken)
@@ -150,6 +150,7 @@ public sealed class StoredFiles(IAppDb db, IFileStore store, IImageCleaner image
                         || await db.ExpenseFiles.AnyAsync(f => f.FileId == id, cancellationToken)
                         || await db.OtherIncomeFiles.AnyAsync(f => f.FileId == id, cancellationToken)
                         || await db.Payments.AnyAsync(p => p.ReceiptFileId == id, cancellationToken)
+                        || await db.Refunds.AnyAsync(r => r.FileId == id, cancellationToken)
                         || await db.PaymentClaims.AnyAsync(c => c.ReceiptFileId == id, cancellationToken)))
                 || await IsOnOwnClaimAsync(id, cancellationToken));
         return await OpenAsync(file, allowed, cancellationToken);

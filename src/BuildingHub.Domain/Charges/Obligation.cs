@@ -39,7 +39,7 @@ public sealed class Obligation : TrackedEntity, ITenantOwned
     /// <summary>Stored as a plain number so the database can sum it; use <see cref="Amount"/> in code.</summary>
     public long AmountRials { get; private set; }
 
-    /// <summary>What payments settled; see <see cref="AmountRials"/>.</summary>
+    /// <summary>What payments and credit settled; see <see cref="AmountRials"/>.</summary>
     public long PaidRials { get; private set; }
 
     public DateOnly DueDate { get; private set; }

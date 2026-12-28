@@ -111,7 +111,8 @@ public sealed class TenurePayments(
             await idempotency.RunAsync("payments.payment_recorded", key, input, token => RecordAsync(input, null, token), cancellationToken), cancellationToken);
     }
 
-    /// <summary>Takes a payment back and opens the debts it had paid again (R-0010 FR-8).</summary>
+    /// <summary>Takes a payment back and opens the debts it had paid again (R-0010 FR-8), unless its credit was used
+    /// since.</summary>
     public async Task<Result<PaymentDetails>> ReverseAsync(long id, ReverseRecordRequest input, Guid key, CancellationToken cancellationToken) => await AnswerAsync(
         await treasury.ReverseAsync(db.Payments, "payments.payment_reversed", id, input, key, cancellationToken, after: ReopenDebtsAsync), cancellationToken);
 
@@ -227,7 +228,7 @@ public sealed class TenurePayments(
     {
         var payment = await db.Payments.AsNoTracking().Include(p => p.Allocations).SingleAsync(p => p.Id == record.Id, token);
         payment.ReopenDebts(await db.Obligations.Where(o => db.PaymentAllocations.Any(a => a.PaymentId == record.Id && a.ObligationId == o.Id)).ToListAsync(token));
-        return null;
+        return payment.CreditFund is { } fund ? await debts.CheckCreditLeftAsync(payment.TenureId, fund, token) : null;
     }
 
     private async Task<Result<PaymentDetails>> AnswerAsync(Result<long> saved, CancellationToken cancellationToken) =>

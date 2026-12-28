@@ -247,6 +247,9 @@ public static class ErrorCodes
     /// <summary>More of the opening debt was paid already (R-0032 FR-9).</summary>
     public const string OpeningDebtPaid = "ledger.opening_debt_paid";
 
+    /// <summary>More of the opening credit was used already (R-0032 FR-9).</summary>
+    public const string OpeningCreditUsed = "ledger.opening_credit_used";
+
     // Files (R-0017)
 
     /// <summary>The upload is over 5 MB (FR-1; 413), or, as a field error, the stored file is over the building's limit.</summary>
@@ -376,7 +379,7 @@ public static class ErrorCodes
     /// <summary>Only an issued charge is reversed.</summary>
     public const string ChargeNotIssued = "charges.batch_not_issued";
 
-    /// <summary>Payments were allocated to debts of the charge; <c>apartments</c> names whose.</summary>
+    /// <summary>Payments or credit paid debts of the charge; <c>apartments</c> names whose.</summary>
     public const string ChargeHasPayments = "charges.batch_has_payments";
 
     /// <summary>The shares changed after the preview: look at a new one.</summary>
@@ -395,6 +398,21 @@ public static class ErrorCodes
 
     /// <summary>The parts of a payment are more than the payment together; a field error.</summary>
     public const string PaymentSplitExceedsAmount = "payments.split_exceeds_amount";
+
+    /// <summary>More is paid back than the credit there is (R-0011 AC-2); a field error.</summary>
+    public const string RefundExceedsCredit = "payments.refund_exceeds_credit";
+
+    /// <summary>More is used or transferred than the credit there is; a field error.</summary>
+    public const string MoreThanCredit = "payments.more_than_credit";
+
+    /// <summary>There is no credit, no open debt, or no money in the credit's fund for debts of another.</summary>
+    public const string NoUsableCredit = "payments.no_usable_credit";
+
+    /// <summary>The credit goes to a tenure of other people (R-0011 FR-5); a field error.</summary>
+    public const string CreditOfOtherPeople = "payments.other_people";
+
+    /// <summary>Credit from the payment or transfer was used since: take those uses back first.</summary>
+    public const string CreditUsed = "payments.credit_used";
 
     /// <summary>The claim was approved, rejected or withdrawn already (R-0010 AC-4).</summary>
     public const string PaymentClaimAlreadyReviewed = "payments.claim_already_reviewed";

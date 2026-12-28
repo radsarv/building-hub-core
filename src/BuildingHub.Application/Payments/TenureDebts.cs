@@ -180,6 +180,30 @@ public sealed class TenureDebts(IAppDb db, TreasuryPosting treasury)
         ];
     }
 
+    /// <summary>The credit of every tenure, or of some, by fund; tenures without any are left out.</summary>
+    internal async Task<Dictionary<long, IReadOnlyDictionary<FundCode, Money>>> CreditsAsync(IReadOnlyCollection<long>? tenureIds, CancellationToken cancellationToken)
+    {
+        var all = tenureIds is null;
+        var wanted = tenureIds ?? [];
+        var credits = await db.JournalLines.AsNoTracking()
+            .Where(l => l.TenureId != null && (all || wanted.Contains(l.TenureId.Value))
+                && db.Accounts.Any(a => a.Id == l.AccountId && (a.Code == ChartOfAccounts.AdvancesFromResidents || a.Code == ChartOfAccounts.AdvancesFromOwners)))
+            .Join(db.Funds, l => l.FundId, f => f.Id, (l, f) => new { l.TenureId, f.Code, Net = l.CreditRials - l.DebitRials })
+            .GroupBy(l => new { l.TenureId, l.Code })
+            .Select(g => new { TenureId = g.Key.TenureId!.Value, g.Key.Code, Rials = g.Sum(l => l.Net) })
+            .Where(c => c.Rials != 0)
+            .ToListAsync(cancellationToken);
+        return credits.GroupBy(c => c.TenureId)
+            .ToDictionary(g => g.Key, g => (IReadOnlyDictionary<FundCode, Money>)g.ToDictionary(c => c.Code, c => Money.FromRials(c.Rials)));
+    }
+
+    /// <summary>Refuses a reversal that took back more credit than the tenure still had. Called after the reversing entry was
+    /// posted, under the building's lock.</summary>
+    internal async Task<DomainError?> CheckCreditLeftAsync(long tenureId, FundCode fund, CancellationToken cancellationToken) =>
+        (await CreditsAsync([tenureId], cancellationToken)).TryGetValue(tenureId, out var credit) && credit.GetValueOrDefault(fund).IsNegative
+            ? new DomainError(PaymentErrors.CreditUsed)
+            : null;
+
     /// <summary>What every tenure, or some, owe and have; tenures without either are left out.</summary>
     private async Task<Dictionary<long, Balance>> BalancesAsync(IReadOnlyCollection<long>? tenureIds, CancellationToken cancellationToken)
     {
@@ -191,19 +215,10 @@ public sealed class TenureDebts(IAppDb db, TreasuryPosting treasury)
             .GroupBy(o => o.TenureId)
             .Select(g => new { g.Key, Owed = g.Sum(o => o.AmountRials - o.PaidRials), Overdue = g.Sum(o => o.DueDate < today ? o.AmountRials - o.PaidRials : 0) })
             .ToListAsync(cancellationToken);
-        var credits = await db.JournalLines.AsNoTracking()
-            .Where(l => l.TenureId != null && (all || wanted.Contains(l.TenureId.Value))
-                && db.Accounts.Any(a => a.Id == l.AccountId && (a.Code == ChartOfAccounts.AdvancesFromResidents || a.Code == ChartOfAccounts.AdvancesFromOwners)))
-            .Join(db.Funds, l => l.FundId, f => f.Id, (l, f) => new { l.TenureId, f.Code, Net = l.CreditRials - l.DebitRials })
-            .GroupBy(l => new { l.TenureId, l.Code })
-            .Select(g => new { TenureId = g.Key.TenureId!.Value, g.Key.Code, Rials = g.Sum(l => l.Net) })
-            .Where(c => c.Rials != 0)
-            .ToListAsync(cancellationToken);
-
         var balances = owed.ToDictionary(o => o.Key, o => new Balance { Owed = o.Owed, Overdue = o.Overdue });
-        foreach (var tenure in credits.GroupBy(c => c.TenureId))
+        foreach (var (tenure, credits) in await CreditsAsync(tenureIds, cancellationToken))
         {
-            balances[tenure.Key] = (balances.GetValueOrDefault(tenure.Key) ?? new Balance()) with { Credits = [.. tenure.Select(c => (c.Code, c.Rials))] };
+            balances[tenure] = (balances.GetValueOrDefault(tenure) ?? new Balance()) with { Credits = [.. credits.Select(c => (c.Key, c.Value.Rials))] };
         }
 
         return balances;
