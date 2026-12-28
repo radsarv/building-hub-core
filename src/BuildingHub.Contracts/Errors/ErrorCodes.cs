@@ -244,7 +244,7 @@ public static class ErrorCodes
     /// <summary>The opening balances changed after they were shown (R-0032 FR-5).</summary>
     public const string OpeningBalancesChanged = "ledger.opening_balances_changed";
 
-    /// <summary>More of the opening debt was paid or written off already (R-0032 FR-9).</summary>
+    /// <summary>More of the opening debt was paid, written off or moved already (R-0032 FR-9).</summary>
     public const string OpeningDebtPaid = "ledger.opening_debt_paid";
 
     /// <summary>More of the opening credit was used already (R-0032 FR-9).</summary>
@@ -385,6 +385,9 @@ public static class ErrorCodes
     /// <summary>Debts of the charge were written off (R-0011 FR-7); <c>apartments</c> names whose.</summary>
     public const string ChargeHasWriteOffs = "charges.batch_has_write_offs";
 
+    /// <summary>Debts of the charge were moved to another tenure (R-0011 FR-8); <c>apartments</c> names whose.</summary>
+    public const string ChargeHasMovedDebts = "charges.batch_has_moved_debts";
+
     /// <summary>The shares changed after the preview: look at a new one.</summary>
     public const string ChargePreviewOutdated = "charges.preview_outdated";
 
@@ -420,7 +423,25 @@ public static class ErrorCodes
     /// <summary>Only debts of a tenure that has ended are written off (R-0011 FR-7).</summary>
     public const string TenureNotEnded = "payments.tenure_not_ended";
 
-    /// <summary>A claim that waits could pay the debt: review it first (R-0011 FR-10).</summary>
+    /// <summary>Only the debts of a residency that has ended are moved (R-0011 AC-5).</summary>
+    public const string ResidencyNotEnded = "payments.residency_not_ended";
+
+    /// <summary>The apartment has no owner, or no other resident, who could owe the debts now (R-0011 FR-8).</summary>
+    public const string NoDebtReceiver = "payments.no_receiver";
+
+    /// <summary>The new resident was asked about these debts and has not answered: withdraw the offer first (R-0011 FR-9).</summary>
+    public const string DebtMoveWaiting = "payments.move_waiting";
+
+    /// <summary>The offer was answered or withdrawn already.</summary>
+    public const string DebtMoveAnswered = "payments.move_answered";
+
+    /// <summary>No debt was moved, so there is nothing to take back.</summary>
+    public const string DebtMoveNotMade = "payments.move_not_made";
+
+    /// <summary>Something of the moved debts was paid, written off or moved on (R-0011 FR-8).</summary>
+    public const string MovedDebtSettled = "payments.moved_debt_settled";
+
+    /// <summary>A claim that waits could pay the debt: review it first (R-0011 FR-8, FR-10).</summary>
     public const string ClaimPending = "payments.claim_pending";
 
     /// <summary>The due date of the debt is not more than two years past (R-0011 AC-8).</summary>

@@ -45,6 +45,9 @@ public enum JournalEntryKind
 
     /// <summary>The shortfall coverage reserve bears debts of an ended tenure (R-0011 FR-7).</summary>
     WriteOff,
+
+    /// <summary>Debts of a residency that ended are owed by the owner or the new resident instead (R-0011 FR-8).</summary>
+    DebtMove,
 }
 
 /// <summary>A posted journal entry (<c>Ledger.JournalEntry</c>, R-0007 FR-3, FR-4). It never changes and is never

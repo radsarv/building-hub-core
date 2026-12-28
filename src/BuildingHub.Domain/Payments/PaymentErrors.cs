@@ -26,7 +26,25 @@ public static class PaymentErrors
     /// <summary>Only debts of a tenure that has ended are written off (R-0011 FR-7).</summary>
     public const string TenureNotEnded = "payments.tenure_not_ended";
 
-    /// <summary>A claim that waits could pay the debt (R-0011 FR-10).</summary>
+    /// <summary>Only the debts of a residency that has ended are moved (R-0011 AC-5).</summary>
+    public const string ResidencyNotEnded = "payments.residency_not_ended";
+
+    /// <summary>The apartment has no owner, or no other resident, who could owe the debts now (R-0011 FR-8).</summary>
+    public const string NoReceiver = "payments.no_receiver";
+
+    /// <summary>The new resident was asked about these debts and has not answered (R-0011 FR-9).</summary>
+    public const string MoveWaiting = "payments.move_waiting";
+
+    /// <summary>The offer was answered or withdrawn already.</summary>
+    public const string MoveAnswered = "payments.move_answered";
+
+    /// <summary>No debt was moved, so there is nothing to take back.</summary>
+    public const string MoveNotMade = "payments.move_not_made";
+
+    /// <summary>Something of the moved debts was paid, written off or moved on (R-0011 FR-8).</summary>
+    public const string MovedDebtSettled = "payments.moved_debt_settled";
+
+    /// <summary>A claim that waits could pay the debt (R-0011 FR-8, FR-10).</summary>
     public const string ClaimPending = "payments.claim_pending";
 
     /// <summary>The due date of the debt is not more than two years past (R-0011 AC-8).</summary>

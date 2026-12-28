@@ -83,6 +83,8 @@ public static class DependencyInjection
         services.AddScoped<Payments.TenureCredits>();
         services.AddScoped<Payments.DebtWriteOffs>();
         services.AddScoped<Payments.DebtStatuses>();
+        services.AddScoped<Payments.DebtMoves>();
+        services.AddScoped<Payments.OtherSides>();
         services.AddScoped<Payments.PaymentClaims>();
         services.AddScoped<Payments.OwnPayments>();
         services.AddScoped<Rules.BuildingRules>();

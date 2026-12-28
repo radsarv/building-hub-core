@@ -226,7 +226,7 @@ public sealed class PaymentClaims(
     {
         var ids = claims.SelectMany(c => c.Debts).Select(d => d.ChargeId).OfType<long>().Distinct().ToList();
         var names = await db.ChargeBatches.AsNoTracking().Where(b => ids.Contains(b.Id)).ToDictionaryAsync(b => b.Id, b => b.Name, cancellationToken);
-        return claim => [.. claim.Debts.OrderBy(d => d.Id).Select(d => new DebtReference(d.ChargeId, d.OpeningDebtId, d.ChargeId is { } charge ? names[charge] : null))];
+        return claim => [.. claim.Debts.OrderBy(d => d.Id).Select(d => new DebtReference(d.ChargeId, d.OpeningDebtId, d.ChargeId is { } charge ? names[charge] : null, d.MoveId))];
     }
 
     private async Task<Result<long>> SendAsync(SendClaimRequest input, IReadOnlyCollection<long>? own, CancellationToken token)
@@ -265,7 +265,7 @@ public sealed class PaymentClaims(
         {
             var open = await debts.RowsAsync(
                 db.Obligations.AsNoTracking().Where(o => o.TenureId == claim.TenureId).Where(Obligation.HasOpen), token);
-            errors.AddRange(claim.MeantFor([.. named.Select(d => new DebtKey(d?.ChargeId, d?.OpeningDebtId))], open.Select(r => r.Debt)));
+            errors.AddRange(claim.MeantFor([.. named.Select(d => new DebtKey(d?.ChargeId, d?.OpeningDebtId, d?.MoveId))], open.Select(r => r.Debt)));
             if (errors.Count > 0)
             {
                 return Result.Failure<long>(errors);
@@ -291,7 +291,7 @@ public sealed class PaymentClaims(
             claim.PaidOn,
             Amount = claim.AmountRials,
             Method = claim.Method.ToString(),
-            For = claim.Debts.Select(d => new { d.ChargeId, d.OpeningDebtId }).ToList(),
+            For = claim.Debts.Select(d => new { d.ChargeId, d.OpeningDebtId, d.MoveId }).ToList(),
             claim.ReceiptFileId,
             HasReceiptText = claim.ReceiptText is not null,
             claim.IsRecordedByManager,

@@ -53,7 +53,7 @@ public sealed class StartOfBooks(
         var bank = await BankAccountAsync(db.MoneyAccounts.AsNoTracking(), opening, cancellationToken);
         var tenures = await PayingTenure.FindAsync(db, opening.Figures.Select(f => f.TenureId).OfType<long>(), cancellationToken);
         var apartments = await ApartmentsAsync(tenures.Values.Select(t => t.ApartmentId), cancellationToken);
-        var paid = await db.Obligations.AsNoTracking().Where(o => o.Kind == ObligationKind.Opening && !o.IsCancelled)
+        var paid = await db.Obligations.AsNoTracking().Where(o => o.Kind == ObligationKind.Opening && o.MoveId == null && !o.IsCancelled)
             .ToDictionaryAsync(o => (o.TenureId, o.Fund), o => o.PaidRials, cancellationToken);
         var entries = await EntriesAsync(cancellationToken);
         var terms = await TermUsersAsync(opening, cancellationToken);
@@ -298,7 +298,7 @@ public sealed class StartOfBooks(
             opening.HeldIn(bank!.Id);
         }
 
-        var owed = await db.Obligations.Where(o => o.Kind == ObligationKind.Opening && !o.IsCancelled).ToListAsync(token);
+        var owed = await db.Obligations.Where(o => o.Kind == ObligationKind.Opening && o.MoveId == null && !o.IsCancelled).ToListAsync(token);
         var added = opening.CorrectDebts(owed, startDay, out var paid);
         if (paid.Count > 0)
         {

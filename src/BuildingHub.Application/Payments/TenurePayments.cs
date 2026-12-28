@@ -159,7 +159,7 @@ public sealed class TenurePayments(
         var payment = created.Value;
         var owed = db.Obligations.Where(o => o.TenureId == tenure!.Id && !o.IsCancelled);
         var open = (await debts.RowsAsync(input.Split is null ? owed.Where(Obligation.HasOpen) : owed, token)).Select(r => r.Debt).ToList();
-        errors.AddRange(payment.Settle(tenure!.Kind, open, input.Split?.Select(s => new PaymentPart(s?.ChargeId, s?.OpeningDebtId, s?.Amount ?? 0)).ToList(), claim?.Debts.Select(d => d.Key)));
+        errors.AddRange(payment.Settle(tenure!.Kind, open, input.Split?.Select(s => new PaymentPart(new DebtKey(s?.ChargeId, s?.OpeningDebtId, s?.MoveId), s?.Amount ?? 0)).ToList(), claim?.Debts.Select(d => d.Key)));
         if (errors.Count > 0)
         {
             return Result.Failure<long>(errors);

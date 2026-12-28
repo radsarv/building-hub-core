@@ -96,6 +96,51 @@ public sealed class PaymentAccessTests(DatabaseFixture database)
     }
 
     [Fact]
+    public async Task Only_the_manager_moves_debts_and_only_who_is_asked_answers()
+    {
+        await using var host = await StartAsync(database);
+        using var manager = await ManagerAsync(host);
+        var person = await PersonAsync(manager, "Sample Resident", "09120000801");
+        var tenure = await TenureAsync(manager, Residency(await ApartmentAsync(host, "1"), First1403, null, person));
+        await StaffAccounts.CreateAsync(host, "auditor", Role.Auditor);
+        using var auditor = await StaffAccounts.SignInAsync(host, "auditor", StaffAccounts.Password);
+        using var admin = await StaffAccounts.SignInAsync(host, "admin", SetupData.AdminPassword);
+        using var payer = await PayerAsync(host, person, "09120000801");
+        using var anonymous = host.CreateClient();
+        const HttpStatusCode Ok = HttpStatusCode.OK, Forbidden = HttpStatusCode.Forbidden, NotFound = HttpStatusCode.NotFound;
+
+        // The auditor and the administrator have no tenures of their own.
+        foreach (var (path, reader, auditors, own) in new[]
+        {
+            (Moves, Ok, Ok, Forbidden), (Moves + "/1", NotFound, NotFound, Forbidden), ($"{Debts}/{tenure}/move-targets", Ok, Ok, Forbidden),
+            (Own + "/offers", Forbidden, Forbidden, Ok), (Own + "/other-side", Forbidden, Forbidden, Ok),
+        })
+        {
+            foreach (var (client, status) in new[] { (manager, reader), (auditor, auditors), (admin, auditors), (payer, own), (anonymous, HttpStatusCode.Unauthorized) })
+            {
+                using var response = await client.GetAsync(path);
+                Assert.True(status == response.StatusCode, $"{path}: {(int)response.StatusCode}");
+            }
+        }
+
+        foreach (var (path, body) in new (string, object)[]
+        {
+            (Moves, new MoveDebtsRequest(tenure, MoveReceiver.Owner, "Wrong")), (Moves + "/1/answer", new RecordMoveAnswerRequest(true, "Yes")),
+            (Moves + "/1/withdraw", new WithdrawMoveRequest("Wrong")), (Moves + "/1/reverse", new ReverseRecordRequest(Today, "Wrong")),
+        })
+        {
+            await AssertRefusedAsync(await auditor.PostAsync(path, body, idempotencyKey: Guid.NewGuid()), Forbidden, "access.forbidden_role");
+            await AssertRefusedAsync(await admin.PostAsync(path, body, idempotencyKey: Guid.NewGuid()), Forbidden, "tenancy.building_read_only");
+            await AssertRefusedAsync(await payer.PostAsync(path, body, idempotencyKey: Guid.NewGuid()), Forbidden, "access.forbidden_role");
+        }
+
+        await AssertRefusedAsync(
+            await payer.PostAsync(Own + "/offers/1/answer", new AnswerDebtOfferRequest(true), idempotencyKey: Guid.NewGuid()), NotFound, "http.not_found");
+        await AssertRefusedAsync(
+            await auditor.PostAsync(Own + "/offers/1/answer", new AnswerDebtOfferRequest(true), idempotencyKey: Guid.NewGuid()), Forbidden, "access.forbidden_role");
+    }
+
+    [Fact]
     public async Task Only_the_manager_uses_credit_and_the_file_of_a_refund_is_for_the_readers()
     {
         await using var host = await StartAsync(database);

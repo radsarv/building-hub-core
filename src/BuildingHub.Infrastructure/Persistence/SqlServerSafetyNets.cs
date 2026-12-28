@@ -36,5 +36,6 @@ public static class SqlServerSafetyNets
     public const string CreditApplicationPartNoChangeTrigger = "TR_CreditApplicationPart_NoChange";
     public const string WriteOffPartNoChangeTrigger = "TR_WriteOffPart_NoChange";
     public const string DebtStatusChangeNoChangeTrigger = "TR_DebtStatusChange_NoChange";
+    public const string DebtMovePartNoChangeTrigger = "TR_DebtMovePart_NoChange";
     public const string ClaimReviewNoChangeTrigger = "TR_ClaimReview_NoChange";
 }

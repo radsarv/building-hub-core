@@ -20,5 +20,5 @@ public sealed record WriteOffDetails(
     string? ReversedBy);
 
 /// <summary>Deactivates a debt or makes it effective again (R-0011 FR-10), with a reason: a charge or an opening debt, exactly
-/// one of the ids.</summary>
-public sealed record ChangeDebtStatusRequest(string? Reason, long? ChargeId = null, long? OpeningDebtId = null);
+/// one of the two ids, and <c>MoveId</c> as the debt has it.</summary>
+public sealed record ChangeDebtStatusRequest(string? Reason, long? ChargeId = null, long? OpeningDebtId = null, long? MoveId = null);

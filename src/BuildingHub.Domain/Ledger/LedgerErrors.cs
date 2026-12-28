@@ -59,7 +59,7 @@ public static class LedgerErrors
     /// <summary>The opening balances are not the ones that were shown.</summary>
     public const string OpeningBalancesChanged = "ledger.opening_balances_changed";
 
-    /// <summary>More of the opening debt was paid or written off already (R-0032 FR-9).</summary>
+    /// <summary>More of the opening debt was paid, written off or moved already (R-0032 FR-9).</summary>
     public const string OpeningDebtPaid = "ledger.opening_debt_paid";
 
     /// <summary>More of the opening credit was used already (R-0032 FR-9).</summary>

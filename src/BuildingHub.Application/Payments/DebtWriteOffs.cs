@@ -77,7 +77,7 @@ public sealed class DebtWriteOffs(IAppDb db, TenureDebts debts, TreasuryPosting 
         var open = (await debts.RowsAsync(db.Obligations.Where(o => o.TenureId == tenure.Id).Where(Obligation.HasOpen), token)).Select(r => r.Debt).ToList();
         if (input.For is { Count: > 0 } named)
         {
-            var keys = named.Select(d => new DebtKey(d?.ChargeId, d?.OpeningDebtId)).ToList();
+            var keys = named.Select(d => new DebtKey(d?.ChargeId, d?.OpeningDebtId, d?.MoveId)).ToList();
             errors.AddRange(DebtKey.Check(keys, open));
             if (errors.Count > 0)
             {

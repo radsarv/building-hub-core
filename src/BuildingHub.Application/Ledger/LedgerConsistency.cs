@@ -71,12 +71,12 @@ public sealed class LedgerConsistency(IAppDb db)
             .Select(g => g.Key.MoneyAccountId!.Value).Distinct().ToListAsync(cancellationToken);
         Add("replaced_account_not_empty", nameof(MoneyAccount), replaced);
 
-        // What each tenure owes in the ledger is what is left of its debts, fund by fund, deactivated ones included (ADR 0005,
-        // R-0008 FR-9, R-0011 FR-10).
+        // What each tenure owes in the ledger is what is left of its debts, fund by fund, deactivated ones included and moved ones
+        // where they are now (ADR 0005, R-0008 FR-9, R-0011 FR-8, FR-10).
         var owed = await ByTenureAsync(ChartOfAccounts.ReceivableFromResidents, ChartOfAccounts.ReceivableFromOwners);
         var debts = await db.Obligations.AsNoTracking().Where(o => !o.IsCancelled)
             .GroupBy(o => new { o.TenureId, o.Fund })
-            .Select(g => new TenureSum(g.Key.TenureId, g.Key.Fund, g.Sum(o => o.AmountRials - o.PaidRials - o.WrittenOffRials)))
+            .Select(g => new TenureSum(g.Key.TenureId, g.Key.Fund, g.Sum(o => o.AmountRials - o.PaidRials - o.WrittenOffRials - o.MovedRials)))
             .ToListAsync(cancellationToken);
         Add("debts_differ", nameof(Tenure), Differing(owed, debts));
 
@@ -98,6 +98,17 @@ public sealed class LedgerConsistency(IAppDb db)
                 != db.JournalLines.Where(l => l.JournalEntryId == w.JournalEntryId && db.Accounts.Any(a => a.Id == l.AccountId && a.Code == ChartOfAccounts.WriteOffs))
                     .Sum(l => l.DebitRials))
             .Select(w => w.Id).ToListAsync(cancellationToken));
+
+        // What is moved of a debt is what another tenure owes instead, by moves in force; the entry of each move has the same
+        // amount (FR-8).
+        Add("moved_differs", nameof(Obligation), await db.Obligations.AsNoTracking()
+            .Where(o => o.MovedRials != db.Obligations.Where(r => r.MovedFromId == o.Id && !r.IsCancelled).Sum(r => r.AmountRials))
+            .Select(o => o.Id).ToListAsync(cancellationToken));
+        Add("move_differs", nameof(DebtMove), await db.DebtMoves.AsNoTracking()
+            .Where(m => db.Obligations.Where(o => o.MoveId == m.Id).Sum(o => o.AmountRials)
+                    != db.JournalLines.Where(l => l.JournalEntryId == m.JournalEntryId && l.TenureId == m.ToTenureId).Sum(l => l.DebitRials)
+                || db.Obligations.Any(o => o.MoveId == m.Id && o.IsCancelled != db.JournalEntries.Any(r => r.ReversesEntryId == m.JournalEntryId)))
+            .Select(m => m.Id).ToListAsync(cancellationToken));
 
         // Every rial of a payment settled a debt or became credit, and its entry has the same amount (R-0011).
         Add("payment_differs", nameof(Payment), await db.Payments.AsNoTracking()

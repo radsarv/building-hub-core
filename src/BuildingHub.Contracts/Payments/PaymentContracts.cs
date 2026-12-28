@@ -63,28 +63,33 @@ public sealed record PayerBalanceList(
     IReadOnlyList<PayerBalance> Items, int Page, int PageSize, int Total, long TotalOwed, long TotalOverdue, long TotalCredit, long TotalDeactivated);
 
 /// <summary>A debt as its payer knows it: a charge, all its lines together, or an opening debt, which has no name. Exactly one
-/// of the ids is set.</summary>
-public sealed record DebtReference(long? ChargeId, long? OpeningDebtId, string? Name);
+/// of the two ids is set. <c>MoveId</c> is set too for debts of a charge that were moved to the payer (R-0011 FR-8), because they
+/// may owe a share of their own of the same charge.</summary>
+public sealed record DebtReference(long? ChargeId, long? OpeningDebtId, string? Name, long? MoveId = null);
 
 /// <summary>A cost line of a debt, in the order they are paid. <c>Category</c> is null for an opening debt.</summary>
 public sealed record DebtLine(
-    DebtKind Kind, CostCategoryReference? Category, FundCode Fund, BlockReference? Block, long Amount, long Paid, long WrittenOff);
+    DebtKind Kind, CostCategoryReference? Category, FundCode Fund, BlockReference? Block, long Amount, long Paid, long WrittenOff, long Moved);
 
 /// <summary>When, by whom and why a debt was deactivated.</summary>
 public sealed record DebtDeactivation(DateTimeOffset At, string? By, string Reason);
 
-/// <summary>A debt with what was paid and written off of it; the rest is owed, unless it is deactivated. <c>From</c> and
-/// <c>To</c> are the period of the charge.</summary>
+/// <summary>Where a moved debt came from (R-0011 FR-8): when it moved, the days of the charge the resident who left lived there,
+/// both null for an opening debt, and their last day. It does not say who they are, nor what they paid.</summary>
+public sealed record DebtOrigin(DateOnly MovedOn, DateOnly? From, DateOnly? To, DateOnly LeftOn);
+
+/// <summary>A debt with what was paid of it, written off and moved to another tenure; the rest is owed, unless it is deactivated.
+/// <c>From</c> and <c>To</c> are the period of the charge. <c>Origin</c> is set for one that was moved here.</summary>
 public sealed record DebtItem(
-    DebtReference Debt, DateOnly? From, DateOnly? To, DateOnly DueDate, long Amount, long Paid, long WrittenOff, bool IsOverdue, DebtDeactivation? Deactivation,
-    IReadOnlyList<DebtLine> Lines);
+    DebtReference Debt, DateOnly? From, DateOnly? To, DateOnly DueDate, long Amount, long Paid, long WrittenOff, long Moved, bool IsOverdue,
+    DebtDeactivation? Deactivation, DebtOrigin? Origin, IReadOnlyList<DebtLine> Lines);
 
 /// <summary>The debts of a tenure, paid ones included, in the order a payment settles them, and its credit by
 /// fund.</summary>
 public sealed record PayerAccount(PayerBalance Balance, IReadOnlyList<FundAmount> CreditByFund, IReadOnlyList<DebtItem> Debts);
 
-/// <summary>What a payment is to pay of one charge or one opening debt.</summary>
-public sealed record PaymentSplit(long Amount, long? ChargeId = null, long? OpeningDebtId = null);
+/// <summary>What a payment is to pay of one charge or one opening debt; <c>MoveId</c> as the debt has it.</summary>
+public sealed record PaymentSplit(long Amount, long? ChargeId = null, long? OpeningDebtId = null, long? MoveId = null);
 
 /// <summary>
 /// Money received from a tenure (R-0011 FR-1). Without <c>Split</c> it pays the oldest debts first; with it exactly what it
