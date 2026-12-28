@@ -43,5 +43,5 @@ One phone with a current client, long polling.
 
 - **The real rate limit.** No refusal was seen, so the shape of one (`429`, `retry_after`) is known from the reference only. The quota depends on how much people use the bot; this chat was active, while notifications go to people who may not have written for weeks. Refused messages in the outbox should be visible to the administrator (B.2), and the business API is the way out if they become common.
 - **Messages older than 48 hours:** no old message was at hand, so editing or deleting one, and pressing its button, was not tried. A flow falls back to a new message.
-- **A file over 20 MB sent by a person:** no update arrived within the five minutes the probe waited; the reason is unknown. Refusing by `file_size` covers it if one does arrive.
+- **A file over 20 MB sent by a person:** no update arrived within the five minutes the probe waited. The owner reported that uploading was very slow, so the upload had probably not finished; this was not tried again. Refusing by `file_size` covers such a file if it does arrive. For the flows: an update comes only after the upload, which can take minutes, so a claim that waits for its receipt must not expire quickly. A photo of about 100 KB is the easy way, and the bot's text should suggest it.
 - **Older clients** without callback answers were not at hand.
