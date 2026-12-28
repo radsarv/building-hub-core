@@ -97,7 +97,8 @@ public abstract class BotApiChannel(IAppDb db, IBotSecrets secrets, BotHttpClien
         try
         {
             var client = clients.For(connection.Value.Proxy);
-            using var response = await client.PostAsJsonAsync(new Uri(BaseUrl, $"bot{connection.Value.Token}/{method}"), body, Json, cancellationToken);
+            // Not new Uri(BaseUrl, relative): the token's colon would make "bot<id>:" the scheme of another address.
+            using var response = await client.PostAsJsonAsync(new Uri($"{BaseUrl}bot{connection.Value.Token}/{method}"), body, Json, cancellationToken);
             var answer = JsonNode.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
             if (answer?["ok"]?.GetValue<bool>() == true)
             {
