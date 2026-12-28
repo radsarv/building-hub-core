@@ -398,7 +398,7 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                 principalColumns: new[] { "TenantId", "Id" },
                 onDelete: ReferentialAction.Restrict);
 
-            migrationBuilder.Sql(DebtMovesSql.Up);
+            migrationBuilder.SqlInBatches(DebtMovesSql.Up);
         }
 
         /// <inheritdoc />
