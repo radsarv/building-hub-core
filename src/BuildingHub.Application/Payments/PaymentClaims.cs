@@ -5,6 +5,7 @@ using BuildingHub.Application.Files;
 using BuildingHub.Application.Treasury;
 using BuildingHub.Contracts.Errors;
 using BuildingHub.Contracts.Payments;
+using BuildingHub.Domain.Charges;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.Ledger;
 using BuildingHub.Domain.Payments;
@@ -263,7 +264,7 @@ public sealed class PaymentClaims(
         if (input.For is { Count: > 0 } named)
         {
             var open = await debts.RowsAsync(
-                db.Obligations.AsNoTracking().Where(o => o.TenureId == claim.TenureId && !o.IsCancelled && o.PaidRials < o.AmountRials), token);
+                db.Obligations.AsNoTracking().Where(o => o.TenureId == claim.TenureId).Where(Obligation.HasOpen), token);
             errors.AddRange(claim.MeantFor([.. named.Select(d => new DebtKey(d?.ChargeId, d?.OpeningDebtId))], open.Select(r => r.Debt)));
             if (errors.Count > 0)
             {

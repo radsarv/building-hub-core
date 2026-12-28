@@ -5,8 +5,9 @@ using BuildingHub.Domain.Treasury;
 
 namespace BuildingHub.Domain.Payments;
 
-/// <summary>What the funds have in the bank and in the cash box. Credit that leaves its fund takes its money along, from the
-/// bank first and then from the cash box, and no more than the fund has there.</summary>
+/// <summary>What the funds have in the bank and in the cash box. Credit that leaves its fund takes its money along, and the
+/// shortfall coverage reserve pays debts it bears: from the bank first and then from the cash box, and no more than the fund has
+/// there.</summary>
 public sealed class MoneyAtHand
 {
     private static readonly string[] Accounts = [ChartOfAccounts.Bank, ChartOfAccounts.CashBox];
@@ -119,7 +120,7 @@ public sealed class CreditApplication : TrackedEntity, ITenantOwned, ITreasuryRe
 
         return application._parts.Count == 0
             ? null
-            : (application, new JournalEntryDraft(date, JournalEntryKind.CreditApplication, "", Merge(lines)));
+            : (application, new JournalEntryDraft(date, JournalEntryKind.CreditApplication, "", JournalLineDraft.Merge(lines)));
 
         void Pay(TenureDebt owed, FundCode fund)
         {
@@ -156,14 +157,6 @@ public sealed class CreditApplication : TrackedEntity, ITenantOwned, ITreasuryRe
     }
 
     public void PostedAs(long journalEntryId) => JournalEntryId = journalEntryId;
-
-    /// <summary>One line for each account, fund and block on each side, debits first.</summary>
-    private static List<JournalLineDraft> Merge(List<JournalLineDraft> lines) =>
-    [
-        .. lines.GroupBy(l => l with { Amount = Money.Zero })
-            .Select(g => g.Key with { Amount = Money.Sum(g.Select(l => l.Amount)) })
-            .OrderByDescending(l => l.IsDebit).ThenBy(l => l.AccountCode, StringComparer.Ordinal).ThenBy(l => l.Fund).ThenBy(l => l.BlockId),
-    ];
 }
 
 /// <summary>What credit of one fund paid of one debt (<c>Payments.CreditApplicationPart</c>). It never changes.</summary>

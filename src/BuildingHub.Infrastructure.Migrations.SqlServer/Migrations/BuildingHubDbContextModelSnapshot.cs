@@ -1597,6 +1597,9 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                     b.Property<bool>("IsCancelled")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsDeactivated")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Kind")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -1623,6 +1626,10 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
+                    b.Property<long>("WrittenOffRials")
+                        .HasColumnType("bigint")
+                        .HasColumnName("WrittenOffAmount");
+
                     b.HasKey("Id");
 
                     b.HasAlternateKey("TenantId", "Id")
@@ -1646,7 +1653,7 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         {
                             t.HasCheckConstraint("CK_Obligation_Amount", "\"Amount\" > 0");
 
-                            t.HasCheckConstraint("CK_Obligation_Cancelled", "\"IsCancelled\" = 'false' OR \"PaidAmount\" = 0");
+                            t.HasCheckConstraint("CK_Obligation_Cancelled", "\"IsCancelled\" = 'false' OR (\"PaidAmount\" = 0 AND \"WrittenOffAmount\" = 0)");
 
                             t.HasCheckConstraint("CK_Obligation_Fund", "\"Fund\" IN ('Owner', 'ResidentOperating', 'Reserve', 'ShortfallCoverage')");
 
@@ -1655,6 +1662,8 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                             t.HasCheckConstraint("CK_Obligation_Opening", "(\"Kind\" = 'Opening' AND \"ChargeLineId\" IS NULL) OR (\"Kind\" <> 'Opening' AND \"ChargeLineId\" IS NOT NULL)");
 
                             t.HasCheckConstraint("CK_Obligation_PaidAmount", "\"PaidAmount\" BETWEEN 0 AND \"Amount\"");
+
+                            t.HasCheckConstraint("CK_Obligation_WrittenOffAmount", "\"WrittenOffAmount\" >= 0 AND \"PaidAmount\" + \"WrittenOffAmount\" <= \"Amount\"");
                         });
                 });
 
@@ -2410,7 +2419,7 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
 
                             t.HasTrigger("TR_JournalEntry_OpenYear");
 
-                            t.HasCheckConstraint("CK_JournalEntry_Kind", "\"Kind\" IN ('Charge', 'Payment', 'Expense', 'CashDeposit', 'Adjusting', 'Reversal', 'YearClose', 'OtherIncome', 'Reimbursement', 'FundTransfer', 'AccountTransfer', 'Opening', 'CreditApplication', 'Refund', 'CreditTransfer')");
+                            t.HasCheckConstraint("CK_JournalEntry_Kind", "\"Kind\" IN ('Charge', 'Payment', 'Expense', 'CashDeposit', 'Adjusting', 'Reversal', 'YearClose', 'OtherIncome', 'Reimbursement', 'FundTransfer', 'AccountTransfer', 'Opening', 'CreditApplication', 'Refund', 'CreditTransfer', 'WriteOff')");
 
                             t.HasCheckConstraint("CK_JournalEntry_Number", "\"Number\" >= 1");
 
@@ -3179,6 +3188,83 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BuildingHub.Domain.Payments.DebtStatusChange", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long>("ByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("ChargeId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("OpeningDebtId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TenureId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("AK_DebtStatusChange_TenantId_Id");
+
+                    b.HasIndex("TenantId", "ChargeId");
+
+                    b.HasIndex("TenantId", "OpeningDebtId");
+
+                    b.HasIndex("TenantId", "TenureId");
+
+                    b.ToTable("DebtStatusChange", "Payments", t =>
+                        {
+                            t.HasTrigger("TR_DebtStatusChange_NoChange");
+
+                            t.HasCheckConstraint("CK_DebtStatusChange_Action", "\"Action\" IN ('Deactivated', 'Reactivated')");
+
+                            t.HasCheckConstraint("CK_DebtStatusChange_One", "(\"ChargeId\" IS NULL AND \"OpeningDebtId\" IS NOT NULL) OR (\"ChargeId\" IS NOT NULL AND \"OpeningDebtId\" IS NULL)");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("BuildingHub.Domain.Payments.Payment", b =>
                 {
                     b.Property<long>("Id")
@@ -3517,6 +3603,119 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
 
                             t.HasCheckConstraint("CK_Refund_PaidFrom", "\"PaidFrom\" IN ('Bank', 'CashBox')");
                         });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Payments.WriteOff", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<long?>("JournalEntryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TenureId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("AK_WriteOff_TenantId_Id");
+
+                    b.HasIndex("TenantId", "JournalEntryId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_WriteOff_JournalEntryId")
+                        .HasFilter("\"JournalEntryId\" IS NOT NULL");
+
+                    b.HasIndex("TenantId", "TenureId");
+
+                    b.ToTable("WriteOff", "Payments");
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Payments.WriteOffPart", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AmountRials")
+                        .HasColumnType("bigint")
+                        .HasColumnName("Amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ObligationId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<long>("WriteOffId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("AK_WriteOffPart_TenantId_Id");
+
+                    b.HasIndex("TenantId", "ObligationId");
+
+                    b.HasIndex("TenantId", "WriteOffId", "ObligationId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_WriteOffPart_Obligation");
+
+                    b.ToTable("WriteOffPart", "Payments", t =>
+                        {
+                            t.HasTrigger("TR_WriteOffPart_NoChange");
+
+                            t.HasCheckConstraint("CK_WriteOffPart_Amount", "\"Amount\" > 0");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("BuildingHub.Domain.People.BuildingParty", b =>
@@ -6640,6 +6839,34 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("BuildingHub.Domain.Payments.DebtStatusChange", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Charges.ChargeBatch", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ChargeId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Domain.Charges.Obligation", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "OpeningDebtId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Domain.People.Tenure", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "TenureId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("BuildingHub.Domain.Payments.Payment", b =>
                 {
                     b.HasOne("BuildingHub.Domain.Files.StoredFile", null)
@@ -6739,6 +6966,51 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                     b.HasOne("BuildingHub.Domain.People.Tenure", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "TenureId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Payments.WriteOff", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Ledger.JournalEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "JournalEntryId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Domain.People.Tenure", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "TenureId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Payments.WriteOffPart", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Charges.Obligation", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ObligationId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Payments.WriteOff", null)
+                        .WithMany("Parts")
+                        .HasForeignKey("TenantId", "WriteOffId")
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -7365,6 +7637,11 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
             modelBuilder.Entity("BuildingHub.Domain.Payments.PaymentClaim", b =>
                 {
                     b.Navigation("Debts");
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Payments.WriteOff", b =>
+                {
+                    b.Navigation("Parts");
                 });
 
             modelBuilder.Entity("BuildingHub.Domain.People.Tenure", b =>

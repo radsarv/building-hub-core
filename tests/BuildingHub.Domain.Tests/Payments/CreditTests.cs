@@ -10,7 +10,7 @@ namespace BuildingHub.Domain.Tests.Payments;
 /// <summary>What credit pays, and the entries of its uses, without the database (R-0011 FR-3 to FR-5).</summary>
 public sealed class CreditTests
 {
-    private const long Holder = 5;
+    internal const long Holder = 5;
     private const FundCode Operating = FundCode.ResidentOperating;
     private const FundCode Buffer = FundCode.ShortfallCoverage;
 
@@ -151,9 +151,9 @@ public sealed class CreditTests
     private static MoneyAtHand Money(long bank = 0, long cash = 0) =>
         new(new Dictionary<FundCode, long> { [Operating] = bank }, new Dictionary<FundCode, long> { [Operating] = cash });
 
-    private static Money Rials(long rials) => BuildingHub.Domain.Common.Money.FromRials(rials);
+    internal static Money Rials(long rials) => BuildingHub.Domain.Common.Money.FromRials(rials);
 
-    private static string Text(JournalLineDraft line) =>
+    internal static string Text(JournalLineDraft line) =>
         $"{(line.IsDebit ? 'D' : 'C')} {line.AccountCode} {line.Fund} {line.Amount.Rials}{(line.TenureId is { } t ? $" t{t}" : "")}{(line.BlockId is { } b ? $" b{b}" : "")}";
 
     private static Tenure Ownership(long id, params long[] people) =>
@@ -161,7 +161,7 @@ public sealed class CreditTests
 
     private static Tenure Residency(long id, long? contact) => WithId(Tenure.CreateResidency(id, Today, null, contact).Value, id);
 
-    private static TenureDebt Debt(long id, long rials, DateOnly due, FundCode fund = Operating, long? block = null)
+    internal static TenureDebt Debt(long id, long rials, DateOnly due, FundCode fund = Operating, long? block = null)
     {
         var debt = WithId((Obligation)Activator.CreateInstance(typeof(Obligation), nonPublic: true)!, id);
         Set(debt, nameof(Obligation.TenureId), Holder);

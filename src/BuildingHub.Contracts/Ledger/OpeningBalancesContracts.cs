@@ -91,9 +91,9 @@ public enum OwnOpeningKind
 public sealed record OpeningCorrection(DateOnly Date, long Before);
 
 /// <summary>An opening debt or credit of one of the user's own tenures (R-0032 FR-8). <c>OwedSince</c> is set on debts,
-/// <c>Paid</c> is what was paid of one, and an <c>Amount</c> of 0 is a figure that a correction took back.</summary>
+/// <c>Paid</c> is what was paid of one, <c>WrittenOff</c> what the payer no longer owes without having paid it, and an <c>Amount</c> of 0 is a figure that a correction took back.</summary>
 public sealed record OwnOpeningItem(
-    long TenureId, long ApartmentId, OwnOpeningKind Kind, FundCode Fund, long Amount, long Paid, DateOnly? OwedSince, OpeningCorrection? Correction);
+    long TenureId, long ApartmentId, OwnOpeningKind Kind, FundCode Fund, long Amount, long Paid, DateOnly? OwedSince, OpeningCorrection? Correction, long WrittenOff = 0);
 
 /// <summary>The user's own part of the opening balances, empty until the books started on <c>StartDate</c>.</summary>
 public sealed record OwnOpeningBalances(DateOnly StartDate, IReadOnlyList<OwnOpeningItem> Items);

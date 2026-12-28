@@ -188,6 +188,13 @@
   <data name="Field.payments.split_exceeds_amount" xml:space="preserve"><value>جمع بخش‌ها بیش از مبلغ پرداخت است.</value></data>
   <data name="Error.payments.no_usable_credit" xml:space="preserve"><value>پیش‌پرداختی به کار نمی‌آید: یا پیش‌پرداختی نیست، یا بدهی بازی نیست، یا صندوق آن برای بدهی صندوق دیگر پول کافی ندارد.</value></data>
   <data name="Error.payments.credit_used" xml:space="preserve"><value>پیش‌پرداختی که از اینجا آمده به کار رفته است. نخست آن کاربردها را پس بگیرید.</value></data>
+  <data name="Error.charges.batch_has_write_offs" xml:space="preserve"><value>بخشی از بدهی‌های این شارژ بخشیده شده است. نخست بخشش‌ها را برگردانید و سپس شارژ را.</value></data>
+  <data name="Error.payments.tenure_not_ended" xml:space="preserve"><value>فقط بدهی کسی که رفته است بخشیده می‌شود.</value></data>
+  <data name="Error.payments.claim_pending" xml:space="preserve"><value>پرداختی از همین شخص در انتظار است و شاید همین بدهی را بپردازد. نخست آن را بررسی کنید.</value></data>
+  <data name="Error.payments.debt_too_recent" xml:space="preserve"><value>فقط بدهی‌ای که بیش از دو سال از مهلتش گذشته باشد غیرفعال می‌شود.</value></data>
+  <data name="Error.payments.debt_settled" xml:space="preserve"><value>چیزی از این بدهی نمانده است.</value></data>
+  <data name="Error.payments.debt_deactivated" xml:space="preserve"><value>این بدهی پیش‌تر غیرفعال شده است.</value></data>
+  <data name="Error.payments.debt_not_deactivated" xml:space="preserve"><value>این بدهی غیرفعال نیست.</value></data>
   <data name="Field.payments.refund_exceeds_credit" xml:space="preserve"><value>بیش از پیش‌پرداخت است.</value></data>
   <data name="Field.payments.more_than_credit" xml:space="preserve"><value>بیش از پیش‌پرداخت است.</value></data>
   <data name="Field.payments.other_people" xml:space="preserve"><value>پیش‌پرداخت فقط به واحدی از همین شخص یا همین شریکان می‌رود.</value></data>
@@ -710,7 +717,7 @@
   <data name="Error.ledger.books_started" xml:space="preserve"><value>دفترها پیش‌تر آغاز شده است. ماندهٔ آغازین فقط با اصلاح و نوشتن دلیل عوض می‌شود.</value></data>
   <data name="Error.ledger.opening_bank_differs" xml:space="preserve"><value>پول صندوق‌ها در بانک با سهم ساختمان از حساب بانکی برابر نیست.</value></data>
   <data name="Error.ledger.opening_balances_changed" xml:space="preserve"><value>مانده‌های آغازین پس از نمایش تغییر کرده است. دوباره آن‌ها را ببینید و سپس ادامه دهید.</value></data>
-  <data name="Field.ledger.opening_debt_paid" xml:space="preserve"><value>از این بدهی آغازین بیش از این مبلغ پرداخت شده است.</value></data>
+  <data name="Field.ledger.opening_debt_paid" xml:space="preserve"><value>از این بدهی آغازین بیش از این مبلغ پرداخت یا بخشیده شده است.</value></data>
   <data name="Field.ledger.opening_credit_used" xml:space="preserve"><value>از این پیش‌پرداخت آغازین بیش از این مبلغ به کار رفته است.</value></data>
   <data name="Error.idempotency.key_required" xml:space="preserve"><value>درخواست کامل نبود. صفحه را دوباره بار کنید و دوباره تلاش کنید.</value></data>
   <data name="Error.idempotency.key_reused" xml:space="preserve"><value>این درخواست پیش‌تر با اطلاعات دیگری فرستاده شده است. صفحه را دوباره بار کنید و دوباره تلاش کنید.</value></data>
@@ -1175,6 +1182,7 @@
   <data name="EntryKind.CreditApplication" xml:space="preserve"><value>به کار بردن پیش‌پرداخت</value></data>
   <data name="EntryKind.Refund" xml:space="preserve"><value>پس دادن پیش‌پرداخت</value></data>
   <data name="EntryKind.CreditTransfer" xml:space="preserve"><value>انتقال پیش‌پرداخت</value></data>
+  <data name="EntryKind.WriteOff" xml:space="preserve"><value>بخشیدن بدهی</value></data>
   <data name="EntryKind.Opening" xml:space="preserve"><value>ماندهٔ آغازین</value></data>
   <data name="Reversed" xml:space="preserve"><value>برگشت خورده</value></data>
   <data name="JournalSearchHint" xml:space="preserve"><value>شماره یا شرح</value></data>

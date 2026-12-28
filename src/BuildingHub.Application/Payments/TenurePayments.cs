@@ -6,6 +6,7 @@ using BuildingHub.Application.Treasury;
 using BuildingHub.Contracts.Errors;
 using BuildingHub.Contracts.Payments;
 using BuildingHub.Contracts.Treasury;
+using BuildingHub.Domain.Charges;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.Ledger;
 using BuildingHub.Domain.Payments;
@@ -154,10 +155,10 @@ public sealed class TenurePayments(
             return Result.Failure<long>(errors);
         }
 
-        // Paid debts are looked at only to say of a named one that nothing is open.
+        // Paid and deactivated debts are looked at only to say of a named one that nothing is open.
         var payment = created.Value;
-        var open = (await debts.RowsAsync(
-            db.Obligations.Where(o => o.TenureId == tenure!.Id && !o.IsCancelled && (input.Split != null || o.PaidRials < o.AmountRials)), token)).Select(r => r.Debt).ToList();
+        var owed = db.Obligations.Where(o => o.TenureId == tenure!.Id && !o.IsCancelled);
+        var open = (await debts.RowsAsync(input.Split is null ? owed.Where(Obligation.HasOpen) : owed, token)).Select(r => r.Debt).ToList();
         errors.AddRange(payment.Settle(tenure!.Kind, open, input.Split?.Select(s => new PaymentPart(s?.ChargeId, s?.OpeningDebtId, s?.Amount ?? 0)).ToList(), claim?.Debts.Select(d => d.Key)));
         if (errors.Count > 0)
         {

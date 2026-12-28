@@ -6,6 +6,7 @@ using BuildingHub.Application.Treasury;
 using BuildingHub.Contracts.Errors;
 using BuildingHub.Contracts.Payments;
 using BuildingHub.Contracts.Treasury;
+using BuildingHub.Domain.Charges;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.Ledger;
 using BuildingHub.Domain.Payments;
@@ -304,7 +305,7 @@ public sealed class TenureCredits(
                 return Result.Failure<long>(errors);
             }
 
-            var moved = CreditTransfer.Move(from!, to!, fund, Money.FromRials(input.Amount), await MoneyAsync(token), await treasury.TodayAsync(token), reason);
+            var moved = CreditTransfer.Move(from!, to!, fund, Money.FromRials(input.Amount), await treasury.MoneyAtHandAsync(token), await treasury.TodayAsync(token), reason);
             if (!moved.IsSuccess)
             {
                 return Result.Failure<long>(moved.Errors);
@@ -361,10 +362,10 @@ public sealed class TenureCredits(
     {
         var credits = await debts.CreditsAsync(tenureId is { } id ? [id] : null, token);
         var ids = credits.Keys.ToList();
-        var open = db.Obligations.Where(o => ids.Contains(o.TenureId) && !o.IsCancelled && o.PaidRials < o.AmountRials);
+        var open = db.Obligations.Where(o => ids.Contains(o.TenureId)).Where(Obligation.HasOpen);
         var rows = (await debts.RowsAsync(tracked ? open : open.AsNoTracking(), token)).ToLookup(r => r.Debt.Debt.TenureId);
         var payers = await debts.PayersAsync(ids.Where(rows.Contains), token);
-        var money = await MoneyAsync(token);
+        var money = await treasury.MoneyAtHandAsync(token);
         var today = await treasury.TodayAsync(token);
         var planned = new List<PlannedUse>();
         foreach (var payer in payers.Select(p => p.Reference))
@@ -453,9 +454,6 @@ public sealed class TenureCredits(
 
     private Task<Tenure?> FindTenureAsync(long id, CancellationToken token) =>
         db.Tenures.AsNoTracking().Include(t => t.CoOwners).SingleOrDefaultAsync(t => t.Id == id, token);
-
-    private async Task<MoneyAtHand> MoneyAsync(CancellationToken token) =>
-        new(await treasury.BalancesAsync(ChartOfAccounts.Bank, null, token), await treasury.BalancesAsync(ChartOfAccounts.CashBox, null, token));
 
     private async Task<DomainError?> ReopenDebtsAsync(CreditApplication record, CancellationToken token)
     {

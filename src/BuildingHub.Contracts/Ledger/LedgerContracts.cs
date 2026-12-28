@@ -44,6 +44,7 @@ public enum JournalEntryKind
     CreditApplication,
     Refund,
     CreditTransfer,
+    WriteOff,
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<FiscalYearStatus>))]

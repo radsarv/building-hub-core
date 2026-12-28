@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using BuildingHub.Domain.Charges.Allocation;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.Ledger;
@@ -17,9 +18,13 @@ public enum ObligationKind
 }
 
 /// <summary>A debt of one tenure (<c>Charges.Obligation</c>, ADR 0005). What is open on the receivables of the ledger is the
-/// sum of the debts that are not cancelled, less what was paid.</summary>
+/// sum of the debts that are not cancelled, less what was paid and written off; deactivated debts stay in it.</summary>
 public sealed class Obligation : TrackedEntity, ITenantOwned
 {
+    /// <summary>The debts with something open, for queries; see <see cref="Open"/>.</summary>
+    public static readonly Expression<Func<Obligation, bool>> HasOpen =
+        o => !o.IsCancelled && !o.IsDeactivated && o.PaidRials + o.WrittenOffRials < o.AmountRials;
+
     private Obligation()
     {
     }
@@ -42,17 +47,29 @@ public sealed class Obligation : TrackedEntity, ITenantOwned
     /// <summary>What payments and credit settled; see <see cref="AmountRials"/>.</summary>
     public long PaidRials { get; private set; }
 
+    /// <summary>What the shortfall coverage reserve bore instead of the tenure (R-0011 FR-7), kept apart from what was paid;
+    /// see <see cref="AmountRials"/>.</summary>
+    public long WrittenOffRials { get; private set; }
+
     public DateOnly DueDate { get; private set; }
 
     /// <summary>True when its charge was reversed, or a correction took the opening debt back.</summary>
     public bool IsCancelled { get; private set; }
 
+    /// <summary>True while the manager does not count it as owed (R-0011 FR-10).</summary>
+    public bool IsDeactivated { get; private set; }
+
     public Money Amount => Money.FromRials(AmountRials);
 
     public Money Paid => Money.FromRials(PaidRials);
 
-    /// <summary>What is still to be paid; nothing of a cancelled debt.</summary>
-    public Money Open => IsCancelled ? Money.Zero : Amount - Paid;
+    public Money WrittenOff => Money.FromRials(WrittenOffRials);
+
+    /// <summary>What the ledger still has as owed, deactivated or not; nothing of a cancelled debt.</summary>
+    public Money Unsettled => IsCancelled ? Money.Zero : Amount - Paid - WrittenOff;
+
+    /// <summary>What is still to be paid; nothing of a deactivated debt.</summary>
+    public Money Open => IsDeactivated ? Money.Zero : Unsettled;
 
     internal static IEnumerable<Obligation> Of(AllocatedLine line, TenureShare share, DateOnly dueDate)
     {
@@ -89,12 +106,12 @@ public sealed class Obligation : TrackedEntity, ITenantOwned
     };
 
     /// <summary>Corrects an opening debt (R-0032 FR-9). The caller checked that no more than <paramref name="debt"/> was
-    /// paid.</summary>
+    /// paid and written off.</summary>
     internal void Correct(OpeningFigure debt, DateOnly startDay)
     {
-        if (Kind != ObligationKind.Opening || debt.AmountRials < PaidRials)
+        if (Kind != ObligationKind.Opening || debt.AmountRials < PaidRials + WrittenOffRials)
         {
-            throw new InvalidOperationException("Only an opening debt is corrected, down to what was paid.");
+            throw new InvalidOperationException("Only an opening debt is corrected, down to what was paid and written off.");
         }
 
         (AmountRials, DueDate) = (debt.AmountRials, debt.OwedSince ?? startDay);
@@ -121,11 +138,36 @@ public sealed class Obligation : TrackedEntity, ITenantOwned
         PaidRials -= amount.Rials;
     }
 
+    internal void WriteOff(Money amount)
+    {
+        if (!amount.IsPositive || amount > Open)
+        {
+            throw new InvalidOperationException("A debt is written off up to what is open of it.");
+        }
+
+        WrittenOffRials += amount.Rials;
+    }
+
+    /// <summary>Takes a write-off of the debt back.</summary>
+    internal void TakeBackWriteOff(Money amount)
+    {
+        if (!amount.IsPositive || amount > WrittenOff)
+        {
+            throw new InvalidOperationException("No more is taken back than was written off.");
+        }
+
+        WrittenOffRials -= amount.Rials;
+    }
+
+    internal void Deactivate() => IsDeactivated = true;
+
+    internal void Reactivate() => IsDeactivated = false;
+
     internal void Cancel()
     {
-        if (PaidRials != 0)
+        if (PaidRials != 0 || WrittenOffRials != 0)
         {
-            throw new InvalidOperationException("Payments are allocated to the debt.");
+            throw new InvalidOperationException("Something of the debt was paid or written off.");
         }
 
         IsCancelled = true;

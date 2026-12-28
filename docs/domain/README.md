@@ -17,7 +17,7 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | Headcount | Number of residents of an apartment for a date range. |
 | Vacancy | A day on which an apartment has no active residency, or an explicit vacancy period. |
 | Fund | Owner, Resident operating, Reserve, Shortfall coverage reserve. Every journal line has one; entries balance per fund. |
-| Obligation | A debt of one tenure: amount, due date, paid amount. One more than two years overdue can be deactivated: it stays in the ledger but is not counted as owed (R-0011 FR-10). |
+| Obligation | A debt of one tenure: amount, due date, what was paid and what was written off. One more than two years overdue can be deactivated: it stays in the ledger but is not counted as owed (R-0011 FR-10). |
 | Charge batch | A set of charge lines for a period that, when issued, creates obligations and one journal entry. |
 | Split method | Equal, area, residents, custom ratio, fixed per apartment, manual list. |
 | Collection buffer | Optional 0–10% extra on a charge line, credited to the shortfall coverage reserve. |
@@ -48,7 +48,7 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | Rules | `Decision`, `DecisionFile`, `Rule`, `RuleVersion` | Versions of a rule do not overlap: each ends at its own decided end or the day before the next one, whichever comes first; versions used by issued charges are immutable, and so are their decisions except for added files. |
 | Ledger | `Account`, `Fund`, `FiscalYear`, `JournalEntry`, `JournalLine`, `EntryNumberCounter` | Per-fund balance; immutable after posting; gap-free numbers per year; no posting into closed years; fiscal years without overlap or hole. |
 | Charges | `CostCategory`, `ChargeBatch`, `ChargeLine`, `ChargeLineApartment`, `ChargeLineShare`, `Obligation`, `RecurringCharge`, `ChargeEstimate` (after release 1.0) | A used category keeps its payer, fund and accounts; shares add up to the line total; batch issue and reversal are atomic; an issued line keeps its settings and what its shares were worked out from. |
-| Payments | `PaymentClaim`, `ClaimReview`, `Payment`, `PaymentAllocation`, `CreditApplication`, `CreditTransfer`, `Refund`, `WriteOff` | Allocations ≤ payment; paid ≤ obligation amount; credit of a tenure never below zero in any fund; one review outcome per claim. |
+| Payments | `PaymentClaim`, `ClaimReview`, `Payment`, `PaymentAllocation`, `CreditApplication`, `CreditTransfer`, `Refund`, `WriteOff`, `WriteOffPart`, `DebtStatusChange` | Allocations ≤ payment; paid and written off ≤ obligation amount; credit of a tenure never below zero in any fund; one review outcome per claim. |
 | Treasury | `Bank`, `MoneyAccount` (bank, cash box), `MoneyAccountNumber`, `Expense`, `OtherIncome`, `Transfer`, `ManagerReimbursement`, `PaidTo` | One active bank account; a replaced one is empty; every record has one journal entry; a reimbursement is not above what is owed; a deposit or move between funds takes no more than the fund has there; payable to manager cleared or carried over at handover. |
 | Bank import | `BankImportProfile`, `BankStatementImport`, `BankTransaction`, `ParsedMessage` | Unique dedupe hash per account; one match per transaction. |
 | Handover | `Handover`, `HandoverSnapshot` | No pending claims (unless forced); immutable after acceptance. |
@@ -187,11 +187,12 @@ The first period starts on the go-live date, the start day of the books. The nex
 | Cash deposited to bank | same fund | 1100 | 1110 |
 | Other income (R-0012 FR-3) | income's fund | 1100 or 1110 | 46xx |
 | Bank account replaced | each fund | 1100 (new account) | 1100 (old account); a fund below zero the other way round |
-| Write-off | Shortfall reserve and obligation's fund | 6900 / 1200 per fund rules | see below |
+| Write-off | each fund | debt's fund: 1100 or 1110; shortfall reserve: 6900 | debt's fund: 1200/1210 (tenure); shortfall reserve: 1100 or 1110 |
+| Write-off of a debt to the shortfall reserve (collection buffer) | Shortfall reserve | 6900 | 1200/1210 (tenure) |
 | Start of the books (R-0032) | each fund | 1100, 1110, 1200/1210 (tenure) | 2100/2110 (tenure), 2200 (term), 3900 for the rest |
 | Fiscal-year close | each fund | income accounts / fund balance | fund balance / expense accounts |
 
-A write-off is two balanced fund parts in one entry: in the obligation's fund, debit 3200 transfer-in, credit 1200 (tenure); in the shortfall fund, debit 6900, credit 3400 transfer-out. The exact transfer accounts are finalised in milestone 2 with tests.
+In a write-off the shortfall coverage reserve pays the debt: its money goes to the debt's fund, which loses nothing, and the reserve is lower by the expense 6900. What the reserve is owed itself needs no money.
 
 Lines carry the block of the record behind them, or none for the whole building; a block's balance is its labelled income less its labelled expenses, without closing entries (ADR 0023).
 
@@ -229,6 +230,14 @@ One payment is one entry: a line pair for each fund and block of the debts it pa
 ### Credit
 
 The manager uses credit for open debts, pays it back or transfers it (`CreditApplication`, `Refund`, `CreditTransfer`), one entry each; it is never used by itself. Credit is one sum per tenure and fund, whichever payment it came from. It pays the debts of its fund first and then those of other funds, the oldest first each time. When it leaves its fund, its money goes along without a decision, because it is the payer's: from the bank first and then from the cash box, and no more than the fund has there. A transfer needs exactly the same known people on both sides. Every use, and every reversal that takes credit away (of a payment, a transfer or an opening credit), runs under the building's lock and is refused when it would leave the credit below zero; the uses are taken back first. Reversing a use does not check the money of the funds, like the reversals of the treasury.
+
+### Balances left behind
+
+The tenures to settle are worked out, not stored: ended tenures that still owe something or have credit (R-0002 FR-7). Their debts can be written off (`WriteOff`, R-0011 FR-7), the oldest first or only named ones, with a reason and one entry. The reserve's money goes from the bank first and then from the cash box, and never more than it has there. What was written off is kept apart from what was paid, so the "collected" of a block does not count it. A charge is reversed only after its write-offs were taken back.
+
+A debt more than two years overdue, counted in Solar Hijri years, can be deactivated and made effective again (`DebtStatusChange`, R-0011 FR-10), a charge with all its cost lines at once. Nothing is posted: the ledger still has the debt, but it is not counted as owed, takes no payment, credit or write-off, and its debtor does not see it. A deactivated debt alone does not keep a tenure among those to settle.
+
+Both run under the building's lock, like payments, and are refused while a claim waits that could pay the debt: one for that debt, or one that names no debts.
 
 ### Claim review
 

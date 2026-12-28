@@ -310,7 +310,7 @@ public sealed class OpeningBalancesPageTests : FormTestContext
         await ClickAsync(page, "Post the correction");
 
         Assert.Empty(page.FindAll("[role=dialog]"));
-        Assert.Contains("More than this was paid of the opening debt already.", page.Markup, StringComparison.Ordinal);
+        Assert.Contains("More than this was paid or written off of the opening debt already.", page.Markup, StringComparison.Ordinal);
     }
 
     [Theory]

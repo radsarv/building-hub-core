@@ -148,6 +148,8 @@ internal sealed class ObligationConfiguration : IEntityTypeConfiguration<Obligat
         entity.Property(o => o.PaidRials).HasColumnName("PaidAmount");
         entity.Ignore(o => o.Amount);
         entity.Ignore(o => o.Paid);
+        entity.Property(o => o.WrittenOffRials).HasColumnName("WrittenOffAmount");
+        entity.Ignore(o => o.WrittenOff);
         entity.HasOne<Tenure>().WithMany()
             .HasForeignKey(o => new { o.TenantId, o.TenureId }).HasPrincipalKey(t => new { t.TenantId, t.Id }).OnDelete(DeleteBehavior.Restrict);
         entity.HasOne<ChargeLine>().WithMany()
@@ -166,7 +168,8 @@ internal sealed class ObligationConfiguration : IEntityTypeConfiguration<Obligat
                 "CK_Obligation_Opening", "(\"Kind\" = 'Opening' AND \"ChargeLineId\" IS NULL) OR (\"Kind\" <> 'Opening' AND \"ChargeLineId\" IS NOT NULL)");
             t.HasCheckConstraint("CK_Obligation_Amount", "\"Amount\" > 0");
             t.HasCheckConstraint("CK_Obligation_PaidAmount", "\"PaidAmount\" BETWEEN 0 AND \"Amount\"");
-            t.HasCheckConstraint("CK_Obligation_Cancelled", "\"IsCancelled\" = 'false' OR \"PaidAmount\" = 0");
+            t.HasCheckConstraint("CK_Obligation_WrittenOffAmount", "\"WrittenOffAmount\" >= 0 AND \"PaidAmount\" + \"WrittenOffAmount\" <= \"Amount\"");
+            t.HasCheckConstraint("CK_Obligation_Cancelled", "\"IsCancelled\" = 'false' OR (\"PaidAmount\" = 0 AND \"WrittenOffAmount\" = 0)");
         });
     }
 }

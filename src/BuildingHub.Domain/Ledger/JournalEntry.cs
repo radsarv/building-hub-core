@@ -42,6 +42,9 @@ public enum JournalEntryKind
 
     /// <summary>Moves credit to another tenure of the same people (R-0011 FR-5).</summary>
     CreditTransfer,
+
+    /// <summary>The shortfall coverage reserve bears debts of an ended tenure (R-0011 FR-7).</summary>
+    WriteOff,
 }
 
 /// <summary>A posted journal entry (<c>Ledger.JournalEntry</c>, R-0007 FR-3, FR-4). It never changes and is never

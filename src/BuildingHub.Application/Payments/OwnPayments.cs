@@ -23,7 +23,7 @@ public sealed class OwnPayments(IAppDb db, DataScopes scopes, TenureDebts debts,
 {
     /// <summary>The debts and the credit of each tenure, also when it has none.</summary>
     public async Task<IReadOnlyList<PayerAccount>> AccountsAsync(CancellationToken cancellationToken) =>
-        await debts.AccountsAsync(await TenuresAsync(cancellationToken), cancellationToken);
+        await debts.AccountsAsync(await TenuresAsync(cancellationToken), cancellationToken, forPayers: true);
 
     /// <summary>Payments, the latest recorded first.</summary>
     public async Task<Result<PagedList<OwnPayment>>> ListPaymentsAsync(long? tenureId, int? page, int? pageSize, CancellationToken cancellationToken)

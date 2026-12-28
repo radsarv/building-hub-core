@@ -27,13 +27,20 @@ public sealed class OwnOpenings(IAppDb db, DataScopes scopes)
         var ids = own.Keys.ToList();
         var since = await db.Obligations.AsNoTracking()
             .Where(o => o.Kind == ObligationKind.Opening && !o.IsCancelled && ids.Contains(o.TenureId))
-            .ToDictionaryAsync(o => (o.TenureId, o.Fund), o => new { o.DueDate, o.PaidRials }, cancellationToken);
+            .ToDictionaryAsync(o => (o.TenureId, o.Fund), o => new { o.DueDate, o.PaidRials, o.WrittenOffRials, o.IsDeactivated }, cancellationToken);
         var items = new List<OwnOpeningItem>();
         foreach (var (key, amounts) in await HistoriesAsync(ids, cancellationToken))
         {
             var last = amounts[^1].Rials;
             var changed = amounts.FindLastIndex(a => a.Rials != last) + 1;
             var debt = key.Kind == OwnOpeningKind.Debt ? since.GetValueOrDefault((key.TenureId, key.Fund)) : null;
+
+            // The debtor does not see a deactivated debt (R-0011 FR-10).
+            if (debt is { IsDeactivated: true })
+            {
+                continue;
+            }
+
             items.Add(new OwnOpeningItem(
                 key.TenureId,
                 own[key.TenureId],
@@ -42,7 +49,8 @@ public sealed class OwnOpenings(IAppDb db, DataScopes scopes)
                 last,
                 debt?.PaidRials ?? 0,
                 debt?.DueDate,
-                changed == 0 ? null : new OpeningCorrection(building.DateOf(amounts[changed].At), amounts[changed - 1].Rials)));
+                changed == 0 ? null : new OpeningCorrection(building.DateOf(amounts[changed].At), amounts[changed - 1].Rials),
+                debt?.WrittenOffRials ?? 0));
         }
 
         return new OwnOpeningBalances(building.GoLiveDate, [.. items.OrderBy(i => i.TenureId).ThenBy(i => i.Kind).ThenBy(i => i.Fund)]);

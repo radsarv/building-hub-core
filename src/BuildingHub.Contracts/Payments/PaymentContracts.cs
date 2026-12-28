@@ -41,8 +41,12 @@ public enum PayersShown
     Overdue,
     WithCredit,
 
-    /// <summary>Owners and residents whose tenure has ended.</summary>
+    /// <summary>Owners and residents whose tenure has ended and who still owe something or have credit: the tenures to settle
+    /// (R-0002 FR-7).</summary>
     Former,
+
+    /// <summary>Who has deactivated debts (R-0011 FR-10), also when they owe nothing else.</summary>
+    Deactivated,
 }
 
 /// <summary>An owner's or resident's tenure as the money side names it. <c>Payers</c> are the owners, the largest share first,
@@ -50,23 +54,30 @@ public enum PayersShown
 public sealed record PayerReference(
     long TenureId, long ApartmentId, string Apartment, TenureKind TenureKind, IReadOnlyList<string> Payers, DateOnly From, DateOnly? To);
 
-/// <summary>What a tenure owes and has, in rials. <c>Overdue</c> is the part of <c>Owed</c> whose due date has passed.</summary>
-public sealed record PayerBalance(PayerReference Payer, long Owed, long Overdue, long Credit);
+/// <summary>What a tenure owes and has, in rials. <c>Overdue</c> is the part of <c>Owed</c> whose due date has passed.
+/// <c>Deactivated</c> is not in <c>Owed</c>; it is 0 when payers ask for their own (R-0011 FR-10).</summary>
+public sealed record PayerBalance(PayerReference Payer, long Owed, long Overdue, long Credit, long Deactivated);
 
 /// <summary>A page of balances, and the sums of all that match.</summary>
 public sealed record PayerBalanceList(
-    IReadOnlyList<PayerBalance> Items, int Page, int PageSize, int Total, long TotalOwed, long TotalOverdue, long TotalCredit);
+    IReadOnlyList<PayerBalance> Items, int Page, int PageSize, int Total, long TotalOwed, long TotalOverdue, long TotalCredit, long TotalDeactivated);
 
 /// <summary>A debt as its payer knows it: a charge, all its lines together, or an opening debt, which has no name. Exactly one
 /// of the ids is set.</summary>
 public sealed record DebtReference(long? ChargeId, long? OpeningDebtId, string? Name);
 
 /// <summary>A cost line of a debt, in the order they are paid. <c>Category</c> is null for an opening debt.</summary>
-public sealed record DebtLine(DebtKind Kind, CostCategoryReference? Category, FundCode Fund, BlockReference? Block, long Amount, long Paid);
+public sealed record DebtLine(
+    DebtKind Kind, CostCategoryReference? Category, FundCode Fund, BlockReference? Block, long Amount, long Paid, long WrittenOff);
 
-/// <summary>A debt with what was paid of it. <c>From</c> and <c>To</c> are the period of the charge.</summary>
+/// <summary>When, by whom and why a debt was deactivated.</summary>
+public sealed record DebtDeactivation(DateTimeOffset At, string? By, string Reason);
+
+/// <summary>A debt with what was paid and written off of it; the rest is owed, unless it is deactivated. <c>From</c> and
+/// <c>To</c> are the period of the charge.</summary>
 public sealed record DebtItem(
-    DebtReference Debt, DateOnly? From, DateOnly? To, DateOnly DueDate, long Amount, long Paid, bool IsOverdue, IReadOnlyList<DebtLine> Lines);
+    DebtReference Debt, DateOnly? From, DateOnly? To, DateOnly DueDate, long Amount, long Paid, long WrittenOff, bool IsOverdue, DebtDeactivation? Deactivation,
+    IReadOnlyList<DebtLine> Lines);
 
 /// <summary>The debts of a tenure, paid ones included, in the order a payment settles them, and its credit by
 /// fund.</summary>

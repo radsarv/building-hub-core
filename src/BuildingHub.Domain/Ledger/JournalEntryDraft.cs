@@ -108,6 +108,14 @@ public sealed record JournalLineDraft(
     public static JournalLineDraft Credit(
         string accountCode, FundCode fund, Money amount, long? tenureId = null, long? managementTermId = null, long? blockId = null) =>
         new(accountCode, fund, false, amount, tenureId, managementTermId, blockId);
+
+    /// <summary>One line for each account, fund and block on each side, debits first.</summary>
+    internal static IReadOnlyList<JournalLineDraft> Merge(IEnumerable<JournalLineDraft> lines) =>
+    [
+        .. lines.GroupBy(l => l with { Amount = Money.Zero })
+            .Select(g => g.Key with { Amount = Money.Sum(g.Select(l => l.Amount)) })
+            .OrderByDescending(l => l.IsDebit).ThenBy(l => l.AccountCode, StringComparer.Ordinal).ThenBy(l => l.Fund).ThenBy(l => l.BlockId),
+    ];
 }
 
 /// <summary>The record behind an entry: its type name and id.</summary>
