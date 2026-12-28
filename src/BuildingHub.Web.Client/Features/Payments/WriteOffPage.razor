@@ -1,0 +1,53 @@
+@page "/{Building}/write-offs/{Id:long}"
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* Debts that were written off (R-0011 FR-7), where their journal entry leads. It is reversed from the page of the payer. *@
+<PageTitle>@L["EntryKind.WriteOff"]</PageTitle>
+<RequireRole Roles="TreasuryText.Readers">
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_details is { } details)
+    {
+      <p><a href="@Session.Href($"debts/{details.Payer.TenureId}")">@L["BackToPayer"]</a></p>
+      <h1>@L["EntryKind.WriteOff"]@(" ")@if (details.Reversal is not null) { <span class="badge off">@L["Reversed"]</span> }</h1>
+      @if (details.Reversal is { } reversal) { <ReversalNote Reversal="reversal" /> }
+      <div class="card">
+        <dl class="facts">
+          <dt>@L["Payer"]</dt><dd><PayerName Payer="details.Payer" Link="true" /></dd>
+          <dt>@L["Date"]</dt><dd>@DateText.Format(details.Date)</dd>
+          <dt>@L["Amount"]</dt><dd>@L["AmountInRials", MoneyText.Format(details.Amount)]</dd>
+          <dt>@L["Reason"]</dt><dd><bdi>@details.Reason</bdi></dd>
+          @if (details.RecordedBy is { } by) { <dt>@L["RecordedBy"]</dt><dd><bdi>@by</bdi></dd> }
+          <dt>@L["JournalEntry"]</dt><dd><a href="@Session.Href($"journal/{details.JournalEntryId}")">@L["OpenEntry"]</a></dd>
+        </dl>
+      </div>
+      <h2>@L["WrittenOffDebts"]</h2>
+      <PaidLinesTable Caption="@L["WrittenOffDebts"]" Lines="details.Lines" />
+    }
+  </LoadView>
+</RequireRole>
+
+@code {
+    private WriteOffDetails? _details;
+    private long _loaded;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    [Parameter] public long Id { get; set; }
+
+    protected override Task OnParametersSetAsync() => Session.HasAny(TreasuryText.Readers) && _loaded != Id ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        var id = _loaded = Id;
+        (_loading, _details) = (true, null);
+        var result = await Api.GetWriteOffAsync(id);
+        if (id == _loaded)
+        {
+            (_loading, _loadProblem, _details) = (false, result.Problem, result.Value);
+        }
+    }
+}

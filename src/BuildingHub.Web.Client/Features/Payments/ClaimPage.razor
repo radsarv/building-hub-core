@@ -1,0 +1,255 @@
+@page "/{Building}/claims/{Id:long}"
+@using BuildingHub.Contracts.Errors
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject WaitingClaims Waiting
+
+@* One claim (R-0010 FR-3 to FR-6), from prototypes/m4/claim-review.html: the receipt beside the decision while it waits, and
+   what became of it afterwards. *@
+<PageTitle>@L["CheckPayment"]</PageTitle>
+<RequireRole Roles="TreasuryText.Readers">
+  <p><a href="@Session.Href("claims")">@L["BackToClaims"]</a></p>
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_details is { Claim: var claim } details)
+    {
+      <h1>@(IsWaiting ? L["CheckPayment"] : L["PaymentOf", MoneyText.Format(claim.ApprovedAmount ?? claim.Amount)]) <ClaimBadges Claim="claim" /></h1>
+      <div aria-live="polite">
+        @if (_done is not null)
+        {
+          <div class="message-block"><FluentMessageBar Intent="MessageBarIntent.Success">@_done</FluentMessageBar></div>
+          @if (_next is { } next)
+          {
+            <p><a href="@Session.Href($"claims/{next.Id}")">@L["NextWaiting"]</a> @if (_left > 0) { @(" · ")@L["MoreWaiting", _left] }</p>
+          }
+        }
+      </div>
+      @foreach (var similar in IsWaiting ? details.Similar : [])
+      {
+        <div class="message-block">
+          <FluentMessageBar Intent="MessageBarIntent.Warning">
+            @L[similar.Reference is null ? "SimilarPayment" : "SimilarPaymentWithReference", MoneyText.Format(similar.Amount), DateText.Format(similar.PaidOn), "\u2068" + similar.Reference + "\u2069"]
+            <a href="@Session.Href(similar.ClaimId is { } other ? $"claims/{other}" : $"payments/{similar.PaymentId}")">@L["SeeOther"]</a>
+          </FluentMessageBar>
+        </div>
+      }
+      @if (IsWaiting && claim.IsOwn && CanReview)
+      {
+        <div class="message-block"><FluentMessageBar Intent="MessageBarIntent.Info">@L["OwnClaimNote"]</FluentMessageBar></div>
+      }
+      <div class="@(IsWaiting && CanReview ? "review" : null)">
+        <div>
+          <section class="card" aria-labelledby="claim-receipt">
+            <h2 id="claim-receipt">@L["Receipt"]</h2>
+            @if (details.Receipt is { } receipt)
+            {
+              @if (receipt.ContentType.StartsWith("image/", StringComparison.Ordinal))
+              {
+                <a href="@Api.FileAddress(receipt.Id, true)" target="_blank" rel="noopener"><img class="receipt" src="@Api.FileAddress(receipt.Id, true)" alt="@L["ReceiptPicture"]" /></a>
+              }
+              <FileLinks Files="[receipt]" InBuilding="true" />
+            }
+            @if (details.ReceiptText is { } message)
+            {
+              <h3>@L["BankMessage"]</h3>
+              <blockquote class="pasted" dir="auto">@message</blockquote>
+            }
+            @if (details.Receipt is null && details.ReceiptText is null)
+            {
+              <p class="muted">@L["NoReceipt"]</p>
+            }
+            <dl class="facts">
+              <dt>@L["Payer"]</dt><dd><PayerName Payer="claim.Payer" Link="true" /></dd>
+              <dt>@L["Amount"]</dt><dd>@L["AmountInRials", MoneyText.Format(claim.Amount)]</dd>
+              <dt>@L["DayOfPayment"]</dt><dd>@DateText.Format(claim.PaidOn)</dd>
+              <dt>@L["PaymentHow"]</dt><dd>@L["PaymentMethod." + claim.Method]</dd>
+              @if (details.Reference is { } reference) { <dt>@L["PaymentReference"]</dt><dd><bdi>@reference</bdi></dd> }
+              <dt>@L["ForLabel"]</dt><dd>@(details.For.Count == 0 ? L["OldestFirst"] : PaymentsText.Debts(details.For, L))</dd>
+              @if (claim.PaymentId is { } payment) { <dt>@L["Payment"]</dt><dd><a href="@Session.Href($"payments/{payment}")">@L["SeePaymentAndEntry"]</a></dd> }
+            </dl>
+          </section>
+          <section class="card" aria-labelledby="claim-history">
+            <h2 id="claim-history">@L["ClaimHistory"]</h2>
+            <ol class="thread">
+              @foreach (var item in details.History)
+              {
+                <li>
+                  <p class="small muted">@DateText.Format(item.At, Session.Building?.TimeZone) @if (item.Name is not null) { @(" · ")<bdi>@item.Name</bdi> }</p>
+                  <p class="body">@Text(item, claim)@if (item.Reason is not null) { @(": ")<bdi>@item.Reason</bdi> }</p>
+                </li>
+              }
+            </ol>
+          </section>
+        </div>
+        @if (IsWaiting && CanReview && _split is { } split)
+        {
+          <section class="card" aria-labelledby="claim-decision">
+            <h2 id="claim-decision">@L["YourDecision"]</h2>
+            @if (!ProblemText.IsFieldsOnly(_problem))
+            {
+              <ProblemBar Problem="_problem">
+                @if (_problem?.Code == ErrorCodes.PaymentClaimAlreadyReviewed)
+                {
+                  <button type="button" class="link-button" @onclick="LoadAsync">@L["SeeResult"]</button>
+                }
+              </ProblemBar>
+            }
+            <MoneyInput Label="@L["AmountReceivedRials"]" @bind-Value="_amount" Required="true" InputId="claim-amount" Disabled="_busy"
+                        Hint="@L["PayerWrote", MoneyText.Format(claim.Amount)]"
+                        Error="@(ProblemText.Required(_tried, _amount, L) ?? (_tried && _amount <= 0 ? L["Field.validation.must_be_positive"].Value : ProblemText.ForField(_problem, "amount", L)))" />
+            @if (IsCorrected)
+            {
+              <TextField Label="@L["Reason"]" @bind-Value="_reason" Required="true" MaxLength="500" Id="claim-reason" Hint="@L["PayerSeesIt"]" Disabled="_busy"
+                         Error="@(_tried && string.IsNullOrWhiteSpace(_reason) ? L["AmountDiffers"].Value : ProblemText.ForField(_problem, "reason", L))" />
+            }
+            <RadioField TValue="MoneyAccountKind" Label="@L["Into"]" Items="Enum.GetValues<MoneyAccountKind>()" @bind-Value="_receivedIn" Text="@(k => L["MoneyIn." + k])" Disabled="_busy" Error="@ProblemText.ForField(_problem, "receivedIn", L)" />
+            @if (_askEntryDate)
+            {
+              <EntryDateField @bind-Value="_entryDate" Error="@(ProblemText.Required(_tried, _entryDate, L) ?? ProblemText.ForField(_problem, "entryDate", L))" />
+            }
+            <DebtSplitFields Split="split" Amount="@(_amount ?? 0)" Changed="StateHasChanged" Disabled="_busy" />
+            <div class="actions">
+              @if (details.CanWithdraw)
+              {
+                <FluentButton OnClick="WithdrawAsync" Disabled="_busy">@L["WithdrawClaim"]</FluentButton>
+              }
+              <FluentButton OnClick="() => _rejecting = true" Disabled="_busy">@L["RejectClaimAsk"]</FluentButton>
+              <FluentButton Appearance="ButtonAppearance.Primary" OnClick="ApproveAsync" Loading="_busy" Disabled="_busy">@L[IsCorrected ? "ApproveWithAmount" : "ApproveClaim"]</FluentButton>
+            </div>
+          </section>
+        }
+      </div>
+      <ReasonDialog Open="_rejecting" Title="@L["RejectClaimTitle"]" ActionText="@L["RejectClaimNow"]" Hint="@L["PayerSeesIt"]" Send="RejectAsync" OnClose="() => _rejecting = false" OnDone="RejectedAsync">
+        <p>@L["RejectClaimText"]</p>
+      </ReasonDialog>
+    }
+  </LoadView>
+</RequireRole>
+
+@code {
+    private ClaimDetails? _details;
+    private DebtSplit? _split;
+    private ClaimItem? _next;
+    private int _left;
+    private long? _amount;
+    private string? _reason;
+    private MoneyAccountKind _receivedIn;
+    private DateOnly? _entryDate;
+    private bool _askEntryDate;
+    private bool _rejecting;
+    private bool _busy;
+    private bool _tried;
+    private string? _done;
+    private Guid _key;
+    private long _loaded;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    [Parameter] public long Id { get; set; }
+
+    private bool IsWaiting => _details?.Claim.Status == ClaimStatus.Submitted;
+
+    private bool CanReview => Session.CanChange(Role.Manager);
+
+    /// <summary>Whether the manager wrote another amount than the payer, which needs a reason (R-0010 FR-4).</summary>
+    private bool IsCorrected => _amount is { } amount && amount != _details?.Claim.Amount;
+
+    protected override Task OnParametersSetAsync() => Session.HasAny(TreasuryText.Readers) && _loaded != Id ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        var id = _loaded = Id;
+        (_loading, _details, _split, _done, _next, _problem, _rejecting, _tried, _busy) = (true, null, null, null, null, null, false, false, false);
+        var result = await Api.GetPaymentClaimAsync(id);
+        ApiProblem? problem = result.Problem;
+        DebtSplit? split = null;
+        if (result.Value is { Claim: { Status: ClaimStatus.Submitted } claim } details && CanReview)
+        {
+            var account = await Api.GetPayerAccountAsync(claim.Payer.TenureId);
+            (problem, split) = (account.Problem, account.Value is { } owes ? new DebtSplit(owes.Debts, details.For) : null);
+        }
+
+        if (id != _loaded)
+        {
+            return;
+        }
+
+        (_loading, _loadProblem, _details, _split) = (false, problem, result.Value, split);
+        (_amount, _reason, _entryDate, _askEntryDate, _key) = (_details?.Claim.Amount, null, null, false, Guid.NewGuid());
+        _receivedIn = _details?.Claim.Method == PaymentMethod.Cash ? MoneyAccountKind.CashBox : MoneyAccountKind.Bank;
+    }
+
+    private async Task ApproveAsync()
+    {
+        _tried = true;
+        if (_busy || _amount is not > 0 || (IsCorrected && string.IsNullOrWhiteSpace(_reason)) || (_askEntryDate && _entryDate is null) || !_split!.IsValid(_amount.Value))
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var (id, corrected) = (Id, IsCorrected);
+        var result = await Api.ApprovePaymentClaimAsync(
+            id,
+            new ApproveClaimRequest(corrected ? _amount : null, corrected ? _reason!.Trim() : null, _receivedIn, _split.ToRequest(), EntryDate: _askEntryDate ? _entryDate : null),
+            _key);
+        _busy = false;
+        if (result.Problem is { Code: ErrorCodes.PeriodClosed } && !_askEntryDate)
+        {
+            // The year of the payment is closed: only now is the day of the entry asked (R-0011 FR-1).
+            (_askEntryDate, _tried) = (true, false);
+            return;
+        }
+
+        _problem = result.Problem;
+        if (result.Value is { } approved && id == _loaded)
+        {
+            await ReviewedAsync(approved, corrected ? L["ClaimApprovedWith", MoneyText.Format(approved.Claim.ApprovedAmount ?? 0)] : L["ClaimApproved"]);
+        }
+    }
+
+    private async Task WithdrawAsync()
+    {
+        (_busy, _problem) = (true, null);
+        var result = await Api.WithdrawPaymentClaimAsync(Id, _key);
+        (_busy, _problem) = (false, result.Problem);
+        if (result.Value is { } withdrawn)
+        {
+            await ReviewedAsync(withdrawn, L["ClaimWithdrawn"]);
+        }
+    }
+
+    private async Task<ApiResult<DialogResult>> RejectAsync(string reason, Guid key)
+    {
+        var result = await Api.RejectPaymentClaimAsync(Id, new RejectClaimRequest(reason), key);
+        if (result.Value is not { } rejected)
+        {
+            return ApiResult.Failure<DialogResult>(result.Problem!);
+        }
+
+        _details = rejected;
+        return ApiResult.Success(new DialogResult(L["ClaimRejected"]));
+    }
+
+    private Task RejectedAsync(DialogResult result)
+    {
+        _rejecting = false;
+        return ReviewedAsync(_details!, result.Text);
+    }
+
+    /// <summary>Shows the result and leads to the next claim that waits, the oldest first.</summary>
+    private async Task ReviewedAsync(ClaimDetails details, string done)
+    {
+        (_details, _done) = (details, done);
+        await Waiting.RefreshAsync(force: true);
+        var waiting = await Api.ListPaymentClaimsAsync(new ClaimQuery(ClaimStatus.Submitted, OldestFirst: true), 1, 1);
+        (_next, _left) = (waiting.Value?.Items.FirstOrDefault(), Math.Max(0, (waiting.Value?.Total ?? 0) - 1));
+    }
+
+    private string Text(ClaimEvent item, ClaimItem claim) => item is { Kind: ClaimEventKind.Approved, Amount: { } amount } && amount != claim.Amount
+        ? L["ClaimEvent.Corrected", MoneyText.Format(amount), MoneyText.Format(claim.Amount)]
+        : L["ClaimEvent." + item.Kind];
+}

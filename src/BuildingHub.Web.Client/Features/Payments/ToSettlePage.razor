@@ -1,0 +1,93 @@
+@page "/{Building}/to-settle"
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* Owners and residents who left and still owe something or have credit (R-0002 FR-7), from prototypes/m4/to-settle.html. *@
+<PageTitle>@L["NavToSettle"]</PageTitle>
+<RequireRole Roles="TreasuryText.Readers">
+  <h1>@L["NavToSettle"]</h1>
+  <p class="muted">@L["ToSettleIntro"]</p>
+  <BooksNotice />
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_list?.Items.Count == 0)">
+    <Empty>
+      <div class="card"><p><strong>@L["EverybodySettled"]</strong></p></div>
+    </Empty>
+    <ChildContent>
+      <table class="data responsive">
+        <caption class="sr-only">@L["NavToSettle"]</caption>
+        <thead>
+          <tr>
+            <th scope="col">@L["ApartmentAndPerson"]</th>
+            <th scope="col">@L["LeftOn"]</th>
+            <th scope="col">@L["Status"]</th>
+            <th scope="col" class="num">@L["OwesRials"]</th>
+            <th scope="col" class="num">@L["PrepaymentRials"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var item in _list!.Items)
+          {
+            <tr @key="item.Payer.TenureId">
+              <td data-label="@L["Payer"]"><PayerName Payer="item.Payer" Link="true" /></td>
+              <td data-label="@L["LeftOn"]">@DateText.Format(item.Payer.To)</td>
+              <td data-label="@L["Status"]">
+                <span>
+                  @if (_offered.Contains(item.Payer.TenureId))
+                  {
+                    <span class="badge brand">@L["OfferedWaiting"]</span>
+                  }
+                  else
+                  {
+                    @if (item.Owed > 0) { <span class="badge off">@L["OwesBadge"]</span>@(" ") }
+                    @if (item.Credit > 0) { <span class="badge">@L["HasCredit"]</span> }
+                  }
+                </span>
+              </td>
+              <Amount Label="@L["OwesRials"]" Value="item.Owed" />
+              <Amount Label="@L["PrepaymentRials"]" Value="item.Credit" />
+            </tr>
+          }
+          <tr class="total">
+            <td colspan="3">@L["Total"]</td>
+            <td class="num" data-label="@L["OwesRials"]">@MoneyText.Format(_list.TotalOwed)</td>
+            <td class="num" data-label="@L["PrepaymentRials"]">@MoneyText.Format(_list.TotalCredit)</td>
+          </tr>
+        </tbody>
+      </table>
+      <Pager Page="_page" PageSize="PageSize" Total="_list.Total" PageChanged="PageChangedAsync" />
+    </ChildContent>
+  </LoadView>
+</RequireRole>
+
+@code {
+    private const int PageSize = 50;
+    private const int LatestMoves = 200;
+
+    private PayerBalanceList? _list;
+    private HashSet<long> _offered = [];
+    private int _page = 1;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    protected override Task OnInitializedAsync() => Session.HasAny(TreasuryText.Readers) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var (list, moves) = (Api.ListPayerBalancesAsync(PayersShown.Former, null, null, _page, PageSize), Api.ListDebtMovesAsync(null, 1, LatestMoves));
+        await Task.WhenAll(list, moves);
+        (_loading, _loadProblem, _list) = (false, (await list).Problem, (await list).Value);
+
+        // An offer nobody answered is among the latest moves; without them the list still says who owes.
+        _offered = [.. ((await moves).Value?.Items ?? []).Where(m => m.Status == DebtMoveStatus.Offered).Select(m => m.From.TenureId)];
+    }
+
+    private Task PageChangedAsync(int page)
+    {
+        _page = page;
+        return LoadAsync();
+    }
+}

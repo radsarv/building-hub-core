@@ -459,7 +459,7 @@
   <data name="EndOwnershipTitle" xml:space="preserve"><value>پایان مالکیت «{0}»</value></data>
   <data name="EndResidencyTitle" xml:space="preserve"><value>پایان سکونت «{0}»</value></data>
   <data name="LastDayIncluded" xml:space="preserve"><value>روز پایان هم جزو دوره است.</value></data>
-  <data name="EndTenureNote" xml:space="preserve"><value>اگر بدهی یا بستانکاری بماند، در فهرست «سکونت‌های تسویه‌نشده» می‌آید (با مانده‌ها در M4).</value></data>
+  <data name="EndTenureNote" xml:space="preserve"><value>بدهی یا پیش‌پرداختی که بماند به همین نام می‌ماند و در «تسویه‌نشده‌ها» می‌آید.</value></data>
   <data name="EmptyMeansOpen" xml:space="preserve"><value>خالی: بی پایان.</value></data>
   <data name="OwnersAndShares" xml:space="preserve"><value>مالکان و سهم‌ها</value></data>
   <data name="SharePercent" xml:space="preserve"><value>سهم (٪)</value></data>
@@ -1963,4 +1963,300 @@
   <data name="LeftToPay" xml:space="preserve"><value>مانده</value></data>
   <data name="OpeningCorrectedOn" xml:space="preserve"><value>مدیر این مبلغ را در {0} اصلاح کرد. پیش از آن {1} بود.</value></data>
   <data name="OpeningAddedOn" xml:space="preserve"><value>مدیر این را در {0} با اصلاح افزود.</value></data>
+  <data name="NavClaims" xml:space="preserve"><value>پرداخت‌های اعلام‌شده</value></data>
+  <data name="NavPayments" xml:space="preserve"><value>پرداخت‌ها</value></data>
+  <data name="NavDebts" xml:space="preserve"><value>بدهی و پیش‌پرداخت</value></data>
+  <data name="NavToSettle" xml:space="preserve"><value>تسویه‌نشده‌ها</value></data>
+  <data name="MenuPayments" xml:space="preserve"><value>پرداخت و بدهی</value></data>
+  <data name="WaitingCount" xml:space="preserve"><value>{0} در انتظار</value></data>
+  <data name="WaitingN" xml:space="preserve"><value>در انتظار ({0})</value></data>
+  <data name="AmountDiffers" xml:space="preserve"><value>مبلغ با نوشتهٔ پرداخت‌کننده فرق دارد. دلیلش را بنویسید.</value></data>
+  <data name="AmountReceivedRials" xml:space="preserve"><value>مبلغ دریافت‌شده (ریال)</value></data>
+  <data name="AndCredit" xml:space="preserve"><value>و پیش‌پرداخت</value></data>
+  <data name="Answer" xml:space="preserve"><value>پاسخ</value></data>
+  <data name="AnswerRecordedByManager" xml:space="preserve"><value>ثبت‌شده به دست مدیر</value></data>
+  <data name="AcceptsDebt" xml:space="preserve"><value>می‌پذیرد</value></data>
+  <data name="DeniesDebt" xml:space="preserve"><value>نمی‌پذیرد؛ به مالک منتقل می‌شود</value></data>
+  <data name="ApartmentAndPerson" xml:space="preserve"><value>واحد و شخص</value></data>
+  <data name="BackToClaims" xml:space="preserve"><value>→ پرداخت‌های اعلام‌شده</value></data>
+  <data name="BackToPayments" xml:space="preserve"><value>→ پرداخت‌ها</value></data>
+  <data name="BackToDebts" xml:space="preserve"><value>→ بدهی و پیش‌پرداخت</value></data>
+  <data name="BackToSettle" xml:space="preserve"><value>→ تسویه‌نشده‌ها</value></data>
+  <data name="BackToPayer" xml:space="preserve"><value>→ بدهی و پیش‌پرداخت این پرداخت‌کننده</value></data>
+  <data name="BankMessage" xml:space="preserve"><value>پیامک بانک</value></data>
+  <data name="ChangeRials" xml:space="preserve"><value>تغییر (ریال)</value></data>
+  <data name="CheckPayment" xml:space="preserve"><value>بررسی پرداخت</value></data>
+  <data name="ClaimApproved" xml:space="preserve"><value>تأیید شد. پرداخت‌کننده آن را می‌بیند.</value></data>
+  <data name="ClaimApprovedWith" xml:space="preserve"><value>با {0} ریال تأیید شد. پرداخت‌کننده مبلغ و دلیل شما را می‌بیند.</value></data>
+  <data name="ClaimRejected" xml:space="preserve"><value>رد شد. پرداخت‌کننده دلیل شما را می‌بیند.</value></data>
+  <data name="ClaimWithdrawn" xml:space="preserve"><value>پس گرفته شد.</value></data>
+  <data name="ClaimCorrected" xml:space="preserve"><value>اصلاح‌شده</value></data>
+  <data name="ClaimEvent.Sent" xml:space="preserve"><value>فرستاده شد</value></data>
+  <data name="ClaimEvent.Approved" xml:space="preserve"><value>تأیید شد</value></data>
+  <data name="ClaimEvent.Rejected" xml:space="preserve"><value>رد شد</value></data>
+  <data name="ClaimEvent.Withdrawn" xml:space="preserve"><value>پس گرفته شد</value></data>
+  <data name="ClaimEvent.Reversed" xml:space="preserve"><value>پرداخت برگشت خورد</value></data>
+  <data name="ClaimEvent.Corrected" xml:space="preserve"><value>با {0} ریال به جای {1} ریال تأیید شد</value></data>
+  <data name="ClaimHistory" xml:space="preserve"><value>تاریخچه</value></data>
+  <data name="ClaimOfPayerWaits" xml:space="preserve"><value>پرداختی به مبلغ {0} ریال از همین پرداخت‌کننده در انتظار است.</value></data>
+  <data name="CreditChange.Opening" xml:space="preserve"><value>پیش از آغاز دفترها پرداخت شده</value></data>
+  <data name="CreditChange.Payment" xml:space="preserve"><value>از پرداخت {0} ریال</value></data>
+  <data name="CreditChange.Application" xml:space="preserve"><value>برای {0} به کار رفت</value></data>
+  <data name="CreditChange.Refund.Bank" xml:space="preserve"><value>از بانک پس داده شد</value></data>
+  <data name="CreditChange.Refund.CashBox" xml:space="preserve"><value>از صندوق نقدی پس داده شد</value></data>
+  <data name="CreditChange.TransferOut" xml:space="preserve"><value>به واحد {0} انتقال یافت</value></data>
+  <data name="CreditChange.TransferIn" xml:space="preserve"><value>از واحد {0} انتقال یافت</value></data>
+  <data name="CreditCouldPay" xml:space="preserve"><value>{0} پرداخت‌کننده هم پیش‌پرداخت دارند و هم بدهی: {1} ریال می‌تواند بدهی‌ها را بپردازد.</value></data>
+  <data name="CreditIs" xml:space="preserve"><value>پیش‌پرداخت: {0} ریال</value></data>
+  <data name="CreditOfAllUsed" xml:space="preserve"><value>{0} ریال پیش‌پرداخت برای بدهی {1} پرداخت‌کننده به کار رفت.</value></data>
+  <data name="CreditRefunded.Bank" xml:space="preserve"><value>{0} ریال از بانک پس داده شد.</value></data>
+  <data name="CreditRefunded.CashBox" xml:space="preserve"><value>{0} ریال از صندوق نقدی پس داده شد.</value></data>
+  <data name="CreditToUse" xml:space="preserve"><value>پیش‌پرداخت‌های به‌کاررفتنی</value></data>
+  <data name="CreditTransferred" xml:space="preserve"><value>{0} ریال اکنون پیش‌پرداخت واحد {1} است.</value></data>
+  <data name="CreditUsed" xml:space="preserve"><value>{0} ریال پیش‌پرداخت به کار رفت.</value></data>
+  <data name="CreditUsedRials" xml:space="preserve"><value>پیش‌پرداخت به‌کاررفته (ریال)</value></data>
+  <data name="CreditUseTitle.Application" xml:space="preserve"><value>به کار بردن پیش‌پرداخت</value></data>
+  <data name="CreditUseTitle.Refund" xml:space="preserve"><value>پس دادن پیش‌پرداخت</value></data>
+  <data name="CreditUseTitle.Transfer" xml:space="preserve"><value>انتقال پیش‌پرداخت</value></data>
+  <data name="DayNotCome" xml:space="preserve"><value>این روز هنوز نرسیده است.</value></data>
+  <data name="DayOfEntry" xml:space="preserve"><value>روز سند</value></data>
+  <data name="DayOfEntryHint" xml:space="preserve"><value>روزی در یک سال مالی باز، پس از روز پرداخت.</value></data>
+  <data name="DayOfPayment" xml:space="preserve"><value>روز پرداخت</value></data>
+  <data name="PaymentYearClosed" xml:space="preserve"><value>سال مالیِ روز پرداخت بسته است. پرداخت روز خودش را نگه می‌دارد؛ روز سند را انتخاب کنید.</value></data>
+  <data name="Deactivated" xml:space="preserve"><value>غیرفعال</value></data>
+  <data name="DeactivatedDebts" xml:space="preserve"><value>بدهی‌های غیرفعال</value></data>
+  <data name="DeactivatedDebtsHint" xml:space="preserve"><value>در دفتر می‌ماند، ولی بدهی شمرده نمی‌شود و تا دوباره فعال نشود پرداختنی نیست.</value></data>
+  <data name="DeactivatedOn" xml:space="preserve"><value>غیرفعال‌شده در {0}:</value></data>
+  <data name="DeactivatedRials" xml:space="preserve"><value>غیرفعال (ریال)</value></data>
+  <data name="DeactivateN" xml:space="preserve"><value>غیرفعال کردن {0}</value></data>
+  <data name="DeactivateNow" xml:space="preserve"><value>غیرفعال کردن</value></data>
+  <data name="DeactivateTitle" xml:space="preserve"><value>این بدهی غیرفعال شود؟</value></data>
+  <data name="DeactivateText" xml:space="preserve"><value>{0}: {1} ریال با مهلت {2}. دیگر بدهی شمرده نمی‌شود، پرداختی نمی‌گیرد و منتقل نمی‌شود. بخشیده نمی‌شود: در دفتر می‌ماند و می‌توانید دوباره فعالش کنید.</value></data>
+  <data name="DebtDeactivated" xml:space="preserve"><value>بدهی غیرفعال شد.</value></data>
+  <data name="ReactivateN" xml:space="preserve"><value>دوباره فعال کردن {0}</value></data>
+  <data name="ReactivateNow" xml:space="preserve"><value>فعال کردن</value></data>
+  <data name="ReactivateTitle" xml:space="preserve"><value>این بدهی دوباره فعال شود؟</value></data>
+  <data name="ReactivateText" xml:space="preserve"><value>{0}: {1} ریال دوباره بدهی می‌شود، با سررسیدی که از {2} گذشته است.</value></data>
+  <data name="DebtReactivated" xml:space="preserve"><value>بدهی دوباره فعال شد.</value></data>
+  <data name="Debt" xml:space="preserve"><value>بدهی</value></data>
+  <data name="Debts" xml:space="preserve"><value>بدهی‌ها</value></data>
+  <data name="DebtAndFund" xml:space="preserve"><value>بدهی و صندوق</value></data>
+  <data name="DebtMovedTo" xml:space="preserve"><value>{0} ریال با همان مهلت به {1} منتقل شد.</value></data>
+  <data name="DebtOffered" xml:space="preserve"><value>{0} ریال به {1} پیشنهاد شد. تا پاسخ ندهد چیزی منتقل نمی‌شود.</value></data>
+  <data name="DebtOrigin" xml:space="preserve"><value>در {0} از ساکنی که در {1} رفته به اینجا منتقل شده است.</value></data>
+  <data name="DebtsComeFromCharges" xml:space="preserve"><value>بدهی‌ها از شارژهای صادرشده می‌آید.</value></data>
+  <data name="DebtsCreditSettles" xml:space="preserve"><value>بدهی‌هایی که پیش‌پرداخت تسویه می‌کند</value></data>
+  <data name="DebtsOfOne" xml:space="preserve"><value>بدهی و پیش‌پرداخت یک نفر</value></data>
+  <data name="DebtsOpenAgain" xml:space="preserve"><value>بدهی‌هایی که پرداخته بود دوباره باز است.</value></data>
+  <data name="DebtsThisPaymentSettles" xml:space="preserve"><value>بدهی‌هایی که این پرداخت تسویه می‌کند</value></data>
+  <data name="DebtWrittenOff" xml:space="preserve"><value>{0} ریال بخشیده شد. ذخیرهٔ پوشش کسری آن را به صندوق‌ها پرداخت.</value></data>
+  <data name="DueOn" xml:space="preserve"><value>مهلت {0}</value></data>
+  <data name="OwedSinceDate" xml:space="preserve"><value>بدهکار از {0}</value></data>
+  <data name="EverybodySettled" xml:space="preserve"><value>حساب همهٔ کسانی که رفته‌اند تسویه است.</value></data>
+  <data name="FileOptional" xml:space="preserve"><value>پرونده (اختیاری)</value></data>
+  <data name="Former" xml:space="preserve"><value>پیشین</value></data>
+  <data name="FormerPayer.Ownership" xml:space="preserve"><value>مالک پیشین</value></data>
+  <data name="FormerPayer.Residency" xml:space="preserve"><value>ساکن پیشین</value></data>
+  <data name="PayerKind.Ownership" xml:space="preserve"><value>مالک</value></data>
+  <data name="PayerKind.Residency" xml:space="preserve"><value>ساکن</value></data>
+  <data name="GoToCredit" xml:space="preserve"><value>رفتن به پیش‌پرداخت این پرداخت‌کننده</value></data>
+  <data name="HasCredit" xml:space="preserve"><value>پیش‌پرداخت دارد</value></data>
+  <data name="Into" xml:space="preserve"><value>به</value></data>
+  <data name="KeepForChecking" xml:space="preserve"><value>نگه داشتن برای بررسی</value></data>
+  <data name="KeptForChecking" xml:space="preserve"><value>برای بررسی ماند</value></data>
+  <data name="KeptForCheckingText" xml:space="preserve"><value>پرداخت {0} ریال در پرداخت‌های اعلام‌شده در انتظار است. بدهی‌ها عوض نشده است.</value></data>
+  <data name="LeftOn" xml:space="preserve"><value>پایان</value></data>
+  <data name="LeftOnDate" xml:space="preserve"><value>{0} · رفته در {1}</value></data>
+  <data name="LinePaid" xml:space="preserve"><value>پرداخت‌شده</value></data>
+  <data name="LineSettled" xml:space="preserve"><value>چیزی نمانده</value></data>
+  <data name="LineLeft" xml:space="preserve"><value>{0} پرداخت‌شده، {1} مانده</value></data>
+  <data name="LineUnpaid" xml:space="preserve"><value>پرداخت‌نشده</value></data>
+  <data name="MoneySeen" xml:space="preserve"><value>این پول را دیده‌اید؟</value></data>
+  <data name="MoneySeen.Yes" xml:space="preserve"><value>بله، پرداخت ثبت شود</value></data>
+  <data name="MoneySeen.No" xml:space="preserve"><value>نه، بعداً بررسی می‌کنم</value></data>
+  <data name="MoneySeen.NoHint" xml:space="preserve"><value>در پرداخت‌های اعلام‌شده می‌ماند و تا تأیید شما بدهی‌ها کم نمی‌شود.</value></data>
+  <data name="MoreThanCreditOf" xml:space="preserve"><value>بیش از پیش‌پرداخت {0} ریال است.</value></data>
+  <data name="MoreThanOwes" xml:space="preserve"><value>بیش از بدهی {0} ریال است.</value></data>
+  <data name="MoreThanUsable" xml:space="preserve"><value>فقط {0} ریال به‌کاررفتنی است.</value></data>
+  <data name="NextWaiting" xml:space="preserve"><value>پرداخت بعدی در انتظار</value></data>
+  <data name="MoreWaiting" xml:space="preserve"><value>{0} مورد دیگر</value></data>
+  <data name="MoveAction.Owner" xml:space="preserve"><value>انتقال به مالک</value></data>
+  <data name="MoveAction.Resident" xml:space="preserve"><value>پرسیدن از ساکن تازه</value></data>
+  <data name="MovedDebts" xml:space="preserve"><value>بدهی‌های منتقل‌شده</value></data>
+  <data name="MoveDebtText" xml:space="preserve"><value>همهٔ {0} ریال پرداخت‌نشده با همان مهلت منتقل می‌شود. بدهی‌های غیرفعال می‌ماند.</value></data>
+  <data name="MoveDebtTitle" xml:space="preserve"><value>انتقال بدهی</value></data>
+  <data name="MovedFrom" xml:space="preserve"><value>از</value></data>
+  <data name="MovedFromTo" xml:space="preserve"><value>از یا به</value></data>
+  <data name="MovedTo" xml:space="preserve"><value>به</value></data>
+  <data name="MovedHere" xml:space="preserve"><value>{0} (منتقل‌شده به اینجا)</value></data>
+  <data name="MovedPart" xml:space="preserve"><value>{0} منتقل‌شده</value></data>
+  <data name="MoveStatus.Offered" xml:space="preserve"><value>پیشنهادشده، در انتظار</value></data>
+  <data name="MoveStatus.Accepted" xml:space="preserve"><value>ساکن تازه پذیرفت</value></data>
+  <data name="MoveStatus.Denied" xml:space="preserve"><value>پذیرفته نشد؛ به مالک منتقل شد</value></data>
+  <data name="MoveStatus.Withdrawn" xml:space="preserve"><value>پیشنهاد پس گرفته شد</value></data>
+  <data name="MoveStatus.ToOwner" xml:space="preserve"><value>به مالک منتقل شد</value></data>
+  <data name="MoveTheDebt" xml:space="preserve"><value>انتقال بدهی…</value></data>
+  <data name="MoveTo.Owner" xml:space="preserve"><value>مالک، {0}</value></data>
+  <data name="MoveTo.Resident" xml:space="preserve"><value>ساکن تازه، {0}، اگر بپذیرد</value></data>
+  <data name="MoveToHint.Owner" xml:space="preserve"><value>مالک همان دم بدهکار می‌شود و می‌بیند از کجا آمده است.</value></data>
+  <data name="MoveToHint.Resident" xml:space="preserve"><value>نخست از او پرسیده می‌شود. اگر نپذیرد، بدهی به مالک منتقل می‌شود.</value></data>
+  <data name="NobodyOwes" xml:space="preserve"><value>هیچ‌کس بدهی یا پیش‌پرداخت ندارد.</value></data>
+  <data name="NoClaimMatches" xml:space="preserve"><value>هیچ پرداخت اعلام‌شده‌ای با این فیلترها نیست.</value></data>
+  <data name="NoClaimsYet" xml:space="preserve"><value>هنوز پرداختی اعلام نشده است.</value></data>
+  <data name="NoClaimWaiting" xml:space="preserve"><value>هیچ پرداختی در انتظار نیست.</value></data>
+  <data name="NoClaimWaitingHint" xml:space="preserve"><value>وقتی مالک یا ساکنی بگوید پرداخته است، برای بررسی اینجا می‌آید.</value></data>
+  <data name="NoPayerMatches" xml:space="preserve"><value>هیچ پرداخت‌کننده‌ای با این فیلترها نیست.</value></data>
+  <data name="NoPaymentMatches" xml:space="preserve"><value>هیچ پرداختی با این فیلترها نیست.</value></data>
+  <data name="NoPayments" xml:space="preserve"><value>هنوز پرداختی ثبت نشده است.</value></data>
+  <data name="NoPaymentsHint" xml:space="preserve"><value>پرداخت‌ها با تأیید یا ثبت مدیر به اینجا می‌آید.</value></data>
+  <data name="NoReceipt" xml:space="preserve"><value>بی رسید</value></data>
+  <data name="NoteOrFile" xml:space="preserve"><value>یادداشت یا پروندهٔ امضاشده لازم است.</value></data>
+  <data name="NothingMoved" xml:space="preserve"><value>پاسخ ثبت شد. چیزی برای انتقال نمانده بود.</value></data>
+  <data name="NothingPaidOf" xml:space="preserve"><value>{0} ریال، هنوز پرداختی ندارد</value></data>
+  <data name="PaidOf" xml:space="preserve"><value>{0} از {1} ریال پرداخت‌شده</value></data>
+  <data name="NoTransferTarget" xml:space="preserve"><value>جایی برای انتقال نیست: {0} واحد دیگری در این ساختمان ندارد. به جای آن پیش‌پرداخت را پس بدهید.</value></data>
+  <data name="OfferedTo" xml:space="preserve"><value>پیشنهادشده به</value></data>
+  <data name="OfferedWaiting" xml:space="preserve"><value>به ساکن تازه پیشنهاد شده، در انتظار</value></data>
+  <data name="OfferMade" xml:space="preserve"><value>به ساکن تازه پیشنهاد شد</value></data>
+  <data name="OfferWaits" xml:space="preserve"><value>بدهی‌ها در {1} به {0} پیشنهاد شد. تا پاسخ ندهد چیزی منتقل نمی‌شود.</value></data>
+  <data name="OfferWithdrawn" xml:space="preserve"><value>پیشنهاد پس گرفته شد.</value></data>
+  <data name="OldestFirst" xml:space="preserve"><value>نخست دیرینه‌ترین بدهی</value></data>
+  <data name="SplitMyself" xml:space="preserve"><value>خودم تقسیم می‌کنم</value></data>
+  <data name="OldestWrittenOffFirst" xml:space="preserve"><value>نخست دیرینه‌ترین بدهی بخشیده می‌شود.</value></data>
+  <data name="OnlyAuditorSees" xml:space="preserve"><value>فقط شما و حسابرس آن را می‌بینید.</value></data>
+  <data name="OpenPayment" xml:space="preserve"><value>باز کردن پرداخت</value></data>
+  <data name="OpenCreditUse" xml:space="preserve"><value>باز کردن رکورد پیش‌پرداخت</value></data>
+  <data name="OpenWriteOff" xml:space="preserve"><value>باز کردن بخشش</value></data>
+  <data name="OpenMove" xml:space="preserve"><value>باز کردن انتقال</value></data>
+  <data name="Overdue" xml:space="preserve"><value>سررسید گذشته</value></data>
+  <data name="OverdueRials" xml:space="preserve"><value>سررسید گذشته (ریال)</value></data>
+  <data name="OwedToBuilding" xml:space="preserve"><value>بدهی به ساختمان</value></data>
+  <data name="OwesBadge" xml:space="preserve"><value>بدهکار</value></data>
+  <data name="OwesLabel" xml:space="preserve"><value>بدهی</value></data>
+  <data name="OwesNothing" xml:space="preserve"><value>بدهی ندارد.</value></data>
+  <data name="OwesNothingNow" xml:space="preserve"><value>دیگر بدهی ندارد.</value></data>
+  <data name="OwesSum" xml:space="preserve"><value>{0} ریال بدهکار است و هیچ سررسیدی نگذشته.</value></data>
+  <data name="OwesSumOverdue" xml:space="preserve"><value>{0} ریال بدهکار است که سررسید {1} ریال آن گذشته.</value></data>
+  <data name="StillOwes" xml:space="preserve"><value>هنوز {0} ریال بدهکار است.</value></data>
+  <data name="StillOwesRials" xml:space="preserve"><value>باز هم بدهکار (ریال)</value></data>
+  <data name="OwnClaim" xml:space="preserve"><value>از خودِ مدیر</value></data>
+  <data name="OwnClaimNote" xml:space="preserve"><value>این پرداخت برای واحد خودتان است. می‌توانید تأییدش کنید؛ حسابرس آن را با نشان «از خودِ مدیر» می‌بیند.</value></data>
+  <data name="ResidentNow" xml:space="preserve"><value>ساکن کنونی {0} است</value></data>
+  <data name="OwnerNow" xml:space="preserve"><value>مالک {0} است</value></data>
+  <data name="PaidBeforeBooks" xml:space="preserve"><value>دفترها از {0} آغاز شده است. آنچه پیش از آن پرداخت شده جزو مانده‌های آغازین است.</value></data>
+  <data name="PayBack" xml:space="preserve"><value>پس دادن</value></data>
+  <data name="PayersShown.All" xml:space="preserve"><value>بدهکار یا دارای پیش‌پرداخت</value></data>
+  <data name="PayersShown.Overdue" xml:space="preserve"><value>سررسید گذشته</value></data>
+  <data name="PayersShown.WithCredit" xml:space="preserve"><value>دارای پیش‌پرداخت</value></data>
+  <data name="PayersShown.Former" xml:space="preserve"><value>مالکان و ساکنان پیشین</value></data>
+  <data name="PayersShown.Deactivated" xml:space="preserve"><value>دارای بدهی غیرفعال</value></data>
+  <data name="PayerSeesIt" xml:space="preserve"><value>پرداخت‌کننده آن را می‌بیند.</value></data>
+  <data name="PayerWrote" xml:space="preserve"><value>پرداخت‌کننده {0} ریال نوشته است.</value></data>
+  <data name="Payment" xml:space="preserve"><value>پرداخت</value></data>
+  <data name="PaymentOf" xml:space="preserve"><value>پرداخت {0} ریال</value></data>
+  <data name="PaymentClaimOf" xml:space="preserve"><value>پرداخت اعلام‌شده</value></data>
+  <data name="PaymentClaimStatus.Submitted" xml:space="preserve"><value>در انتظار</value></data>
+  <data name="PaymentClaimStatus.Approved" xml:space="preserve"><value>تأیید شد</value></data>
+  <data name="PaymentClaimStatus.Rejected" xml:space="preserve"><value>رد شد</value></data>
+  <data name="PaymentClaimStatus.Withdrawn" xml:space="preserve"><value>پس گرفته شد</value></data>
+  <data name="PaymentHow" xml:space="preserve"><value>چگونه</value></data>
+  <data name="PaymentMethod.BankTransfer" xml:space="preserve"><value>انتقال بانکی</value></data>
+  <data name="PaymentMethod.Card" xml:space="preserve"><value>کارت به کارت</value></data>
+  <data name="PaymentMethod.Cash" xml:space="preserve"><value>نقد</value></data>
+  <data name="PaymentRecorded" xml:space="preserve"><value>پرداخت ثبت شد</value></data>
+  <data name="PaymentRecordedIn.Bank" xml:space="preserve"><value>{0} ریال از {1} در بانک ثبت شد.</value></data>
+  <data name="PaymentRecordedIn.CashBox" xml:space="preserve"><value>{0} ریال از {1} در صندوق نقدی ثبت شد.</value></data>
+  <data name="PaymentWaiting" xml:space="preserve"><value>پرداخت در انتظار</value></data>
+  <data name="Prepayment" xml:space="preserve"><value>پیش‌پرداخت</value></data>
+  <data name="PrepaymentRials" xml:space="preserve"><value>پیش‌پرداخت (ریال)</value></data>
+  <data name="Receipt" xml:space="preserve"><value>رسید</value></data>
+  <data name="ReceiptOptional" xml:space="preserve"><value>رسید (اختیاری)</value></data>
+  <data name="ReceiptPicture" xml:space="preserve"><value>تصویر رسید</value></data>
+  <data name="RecordAnother" xml:space="preserve"><value>ثبت پرداخت دیگر</value></data>
+  <data name="RecordAnswerHint" xml:space="preserve"><value>برای ساکنی که حساب کاربری ندارد یا پاسخش را حضوری داده است.</value></data>
+  <data name="RecordAnswerOf" xml:space="preserve"><value>ثبت پاسخ {0}</value></data>
+  <data name="RecordTheAnswer" xml:space="preserve"><value>ثبت پاسخ</value></data>
+  <data name="RecordPayment" xml:space="preserve"><value>ثبت پرداخت</value></data>
+  <data name="ReferenceOptional" xml:space="preserve"><value>شمارهٔ پیگیری (اختیاری)</value></data>
+  <data name="RefundHint" xml:space="preserve"><value>پول را خودتان واریز کنید؛ اینجا فقط ثبت می‌شود. کارمزد انتقال را جدا هزینه کنید.</value></data>
+  <data name="RefundTitle" xml:space="preserve"><value>پس دادن پیش‌پرداخت</value></data>
+  <data name="RefundWhileOwing" xml:space="preserve"><value>{0} هنوز {1} ریال بدهی دارد. می‌توانید پیش‌پرداخت را برای همان به کار ببرید.</value></data>
+  <data name="RejectClaimAsk" xml:space="preserve"><value>رد کردن…</value></data>
+  <data name="RejectClaimNow" xml:space="preserve"><value>رد کردن</value></data>
+  <data name="RejectClaimTitle" xml:space="preserve"><value>این پرداخت رد شود؟</value></data>
+  <data name="RejectClaimText" xml:space="preserve"><value>چیزی در دفتر ثبت نمی‌شود و بدهی‌ها می‌ماند. پرداخت‌کننده دلیل شما را می‌بیند و می‌تواند دوباره بفرستد.</value></data>
+  <data name="ApproveClaim" xml:space="preserve"><value>تأیید</value></data>
+  <data name="ApproveWithAmount" xml:space="preserve"><value>تأیید با این مبلغ</value></data>
+  <data name="WithdrawClaim" xml:space="preserve"><value>پس گرفتن</value></data>
+  <data name="ReserveHas" xml:space="preserve"><value>ذخیره {0} ریال دارد. می‌توانید بخشی را ببخشید.</value></data>
+  <data name="ReserveHasOnly" xml:space="preserve"><value>ذخیره فقط {0} ریال دارد. بخشی را ببخشید یا بدهی را منتقل کنید.</value></data>
+  <data name="ReverseN" xml:space="preserve"><value>برگشت زدن: {0}</value></data>
+  <data name="ReversePayment" xml:space="preserve"><value>برگشت زدن پرداخت</value></data>
+  <data name="ReversePaymentTitle" xml:space="preserve"><value>این پرداخت برگشت بخورد؟</value></data>
+  <data name="ReversePaymentText.Bank" xml:space="preserve"><value>{0} ریال از بانک کم می‌شود و بدهی‌هایی که پرداخته بود دوباره باز می‌شود. پرداخت با نشان «برگشت خورده» می‌ماند و پرداخت‌کننده دلیل شما را می‌بیند.</value></data>
+  <data name="ReversePaymentText.CashBox" xml:space="preserve"><value>{0} ریال از صندوق نقدی کم می‌شود و بدهی‌هایی که پرداخته بود دوباره باز می‌شود. پرداخت با نشان «برگشت خورده» می‌ماند و پرداخت‌کننده دلیل شما را می‌بیند.</value></data>
+  <data name="ReverseWriteOffTitle" xml:space="preserve"><value>بخشش برگشت بخورد؟</value></data>
+  <data name="ReverseWriteOffText" xml:space="preserve"><value>{0} دوباره {1} ریال بدهکار می‌شود و پول به ذخیره برمی‌گردد.</value></data>
+  <data name="ReviewThePayment" xml:space="preserve"><value>بررسی پرداخت</value></data>
+  <data name="SameFundFirst" xml:space="preserve"><value>نخست بدهی‌های همان صندوق پرداخت می‌شود. برای بدهی صندوق دیگر، پول هم همراه پیش‌پرداخت جابه‌جا می‌شود.</value></data>
+  <data name="SearchPayer" xml:space="preserve"><value>جست‌وجوی نام یا واحد</value></data>
+  <data name="SeeClaim" xml:space="preserve"><value>دیدن پرداخت اعلام‌شده</value></data>
+  <data name="SeeOther" xml:space="preserve"><value>دیدن آن یکی</value></data>
+  <data name="SeePayment" xml:space="preserve"><value>دیدن پرداخت</value></data>
+  <data name="SeePaymentAndEntry" xml:space="preserve"><value>دیدن پرداخت و سندش</value></data>
+  <data name="SeeResult" xml:space="preserve"><value>دیدن نتیجه</value></data>
+  <data name="SeeThere" xml:space="preserve"><value>دیدن در همان‌جا</value></data>
+  <data name="SentOn" xml:space="preserve"><value>فرستاده در</value></data>
+  <data name="SettledAlready" xml:space="preserve"><value>{0} آن پرداخت، بخشیده یا منتقل شده است؛ کمتر از آن نمی‌شود.</value></data>
+  <data name="SettledDebtsN" xml:space="preserve"><value>بدهی‌های تسویه‌شده ({0})</value></data>
+  <data name="SignedFile" xml:space="preserve"><value>پروندهٔ امضاشده</value></data>
+  <data name="SimilarPayment" xml:space="preserve"><value>شاید همین پرداخت دو بار ثبت شده: همین پرداخت‌کننده پرداخت دیگری به مبلغ {0} ریال در {1} دارد.</value></data>
+  <data name="SimilarPaymentWithReference" xml:space="preserve"><value>شاید همین پرداخت دو بار ثبت شده: همین پرداخت‌کننده پرداخت دیگری به مبلغ {0} ریال در {1} با شمارهٔ پیگیری {2} دارد.</value></data>
+  <data name="SinceDate" xml:space="preserve"><value>از {0}</value></data>
+  <data name="RestBecomesCredit" xml:space="preserve"><value>{0} ریال مانده پیش‌پرداخت همین پرداخت‌کننده می‌شود.</value></data>
+  <data name="AllBecomesCredit" xml:space="preserve"><value>بدهی بازی نیست؛ {0} ریال پیش‌پرداخت همین پرداخت‌کننده می‌شود.</value></data>
+  <data name="SplitTooMuch" xml:space="preserve"><value>به بدهی‌ها {0} ریال رسیده که {1} ریال بیش از پرداخت است.</value></data>
+  <data name="TakeBack" xml:space="preserve"><value>پس گرفتن</value></data>
+  <data name="TakeBackAsk" xml:space="preserve"><value>پس گرفتن…</value></data>
+  <data name="TakeBackN" xml:space="preserve"><value>پس گرفتن: {0}</value></data>
+  <data name="TakeBackTitle" xml:space="preserve"><value>این کار پس گرفته شود؟</value></data>
+  <data name="TakeBackText.Application" xml:space="preserve"><value>{0} ریال دوباره پیش‌پرداخت می‌شود و بدهی‌هایی که پرداخته بود دوباره باز می‌شود. هر دو سند در دفتر می‌مانند.</value></data>
+  <data name="TakeBackText.Refund" xml:space="preserve"><value>{0} ریال دوباره پیش‌پرداخت می‌شود. فقط اگر پول پس داده نشده این کار را بکنید. هر دو سند در دفتر می‌مانند.</value></data>
+  <data name="TakeBackText.Transfer" xml:space="preserve"><value>{0} ریال پیش‌پرداخت به جای پیشین برمی‌گردد. هر دو سند در دفتر می‌مانند.</value></data>
+  <data name="TakeMoveBackTitle" xml:space="preserve"><value>انتقال پس گرفته شود؟</value></data>
+  <data name="TakeMoveBackText" xml:space="preserve"><value>{0} دوباره {1} ریال بدهکار می‌شود و {2} دیگر بدهکار نیست. تا چیزی از آن پرداخت نشده این کار ممکن است.</value></data>
+  <data name="TakenBack" xml:space="preserve"><value>پس گرفته شد</value></data>
+  <data name="WasTakenBack" xml:space="preserve"><value>پس گرفته شد.</value></data>
+  <data name="ThisPaymentRials" xml:space="preserve"><value>این پرداخت (ریال)</value></data>
+  <data name="ThisPaymentOf" xml:space="preserve"><value>{0}، این پرداخت</value></data>
+  <data name="ToDebts" xml:space="preserve"><value>به بدهی‌ها</value></data>
+  <data name="TogetherRials" xml:space="preserve"><value>روی هم {0} ریال</value></data>
+  <data name="ToSettleIntro" xml:space="preserve"><value>مالکان و ساکنانی که رفته‌اند و هنوز بدهی یا پیش‌پرداخت دارند. بدهی هرگز خودبه‌خود به ساکن بعدی نمی‌رسد.</value></data>
+  <data name="TransferCredit" xml:space="preserve"><value>انتقال</value></data>
+  <data name="TransferCreditTitle" xml:space="preserve"><value>انتقال پیش‌پرداخت</value></data>
+  <data name="TransferTargetHint" xml:space="preserve"><value>فقط سکونت‌ها و مالکیت‌های همین شخص یا همین شریکان در فهرست است.</value></data>
+  <data name="TwoYearsOverdue" xml:space="preserve"><value>بیش از دو سال از مهلتش گذشته است.</value></data>
+  <data name="UseCredit" xml:space="preserve"><value>به کار بردن پیش‌پرداخت</value></data>
+  <data name="UseCreditTitle" xml:space="preserve"><value>پیش‌پرداخت برای بدهی به کار رود؟</value></data>
+  <data name="UseCreditHint" xml:space="preserve"><value>تا {0} ریال به‌کاررفتنی است.</value></data>
+  <data name="UseCreditOfAllTitle" xml:space="preserve"><value>پیش‌پرداخت برای بدهی‌ها به کار رود؟</value></data>
+  <data name="UseAllCreditHint" xml:space="preserve"><value>پیش‌پرداخت هر کس دیرینه‌ترین بدهی‌های خودش را می‌پردازد، نخست بدهی‌های همان صندوق را. هر کدام را می‌توانید پس بگیرید.</value></data>
+  <data name="UseIt" xml:space="preserve"><value>به کار بردن</value></data>
+  <data name="UseTheirCredit" xml:space="preserve"><value>به کار بردن پیش‌پرداخت آنها</value></data>
+  <data name="WhatItPaid" xml:space="preserve"><value>آنچه پرداخت شد</value></data>
+  <data name="WithdrawNow" xml:space="preserve"><value>پس گرفتن</value></data>
+  <data name="WithdrawOffer" xml:space="preserve"><value>پس گرفتن پیشنهاد</value></data>
+  <data name="WithdrawOfferTitle" xml:space="preserve"><value>پیشنهاد پس گرفته شود؟</value></data>
+  <data name="WithdrawOfferText" xml:space="preserve"><value>دیگر از {0} پرسیده نمی‌شود و {1} همچنان بدهکار است.</value></data>
+  <data name="WriteOffAsk" xml:space="preserve"><value>بخشیدن…</value></data>
+  <data name="WriteOffDebt" xml:space="preserve"><value>بخشیدن</value></data>
+  <data name="WriteOffTitle" xml:space="preserve"><value>بخشیدن بدهی</value></data>
+  <data name="WriteOffText" xml:space="preserve"><value>{0} دیگر بدهکار نیست و ذخیرهٔ پوشش کسری به جای او به صندوق‌ها می‌پردازد.</value></data>
+  <data name="WrittenOffDebts" xml:space="preserve"><value>بدهی‌های بخشیده</value></data>
+  <data name="WrittenOffOrMovedRials" xml:space="preserve"><value>بخشیده یا منتقل‌شده (ریال)</value></data>
+  <data name="WrittenOffPart" xml:space="preserve"><value>{0} بخشیده</value></data>
+  <data name="YourDecision" xml:space="preserve"><value>تصمیم شما</value></data>
+  <data name="PayerColumn" xml:space="preserve"><value>واحد و پرداخت‌کننده</value></data>
+  <data name="DeactivateAsk" xml:space="preserve"><value>غیرفعال کردن…</value></data>
+  <data name="ReactivateAsk" xml:space="preserve"><value>دوباره فعال کردن</value></data>
 </root>

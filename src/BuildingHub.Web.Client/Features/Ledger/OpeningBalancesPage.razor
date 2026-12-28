@@ -190,8 +190,8 @@
     private async Task<ApiProblem?> EditAsync()
     {
         var (apartments, tenures, accounts) = (
-            ReadAllAsync(page => Api.ListApartmentsAsync(null, page, PageSize)),
-            ReadAllAsync(page => Api.ListTenuresAsync(null, null, null, page, PageSize)),
+            ApiResult.ReadAllAsync(page => Api.ListApartmentsAsync(null, page, PageSize)),
+            ApiResult.ReadAllAsync(page => Api.ListTenuresAsync(null, null, null, page, PageSize)),
             Api.ListManagerAccountsAsync());
         await Task.WhenAll(apartments, tenures, accounts);
         if ((await apartments).Problem is { } first)
@@ -220,25 +220,6 @@
     }
 
     private OpeningDraft NewDraft() => new(_opening!, _tenures, _term);
-
-    private static async Task<ApiResult<IReadOnlyList<T>>> ReadAllAsync<T>(Func<int, Task<ApiResult<PagedList<T>>>> read)
-    {
-        var all = new List<T>();
-        for (var page = 1; ; page++)
-        {
-            var result = await read(page);
-            if (result.Value is not { } list)
-            {
-                return ApiResult.Failure<IReadOnlyList<T>>(result.Problem!);
-            }
-
-            all.AddRange(list.Items);
-            if (list.Items.Count == 0 || all.Count >= list.Total)
-            {
-                return ApiResult.Success<IReadOnlyList<T>>(all);
-            }
-        }
-    }
 
     private void FiguresChanged() => (_problem, _saved, _invalid, _nothing, _done, _started) = (null, false, false, false, null, false);
 

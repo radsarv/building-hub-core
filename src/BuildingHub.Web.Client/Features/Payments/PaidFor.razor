@@ -1,0 +1,19 @@
+@inject IStringLocalizer<Strings> L
+
+@* What a payment was for: the debts it paid, and whether some of it became credit. *@
+<span>
+  @if (Payment.For.Count == 0)
+  {
+    @L["Prepayment"]
+  }
+  else
+  {
+    @PaymentsText.Debts(Payment.For, L)
+    @if (Payment.Credit > 0) { @(" ")<span class="muted small">@L["AndCredit"]</span> }
+  }
+  @if (Payment.IsReversed) { @(" ")<span class="badge off">@L["Reversed"]</span> }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public PaymentItem Payment { get; set; } = null!;
+}

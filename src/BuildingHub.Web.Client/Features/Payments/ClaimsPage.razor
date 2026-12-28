@@ -1,0 +1,131 @@
+@page "/{Building}/claims"
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* What owners and residents say they paid (R-0010 FR-3, FR-6), from prototypes/m4/claims.html: first what waits for the
+   manager, the oldest first; the other tab has all of them, the latest first. *@
+<PageTitle>@L["NavClaims"]</PageTitle>
+<RequireRole Roles="TreasuryText.Readers">
+  <div class="toolbar">
+    <h1 class="grow">@L["NavClaims"]</h1>
+    <RecordPaymentButton />
+  </div>
+  <BooksNotice />
+  <div class="tabs">
+    <button type="button" aria-pressed="@(_all ? "false" : "true")" @onclick="() => ShowAsync(false)">@(_waiting is { } count ? L["WaitingN", count] : L["PaymentClaimStatus.Submitted"])</button>
+    <button type="button" aria-pressed="@(_all ? "true" : "false")" @onclick="() => ShowAsync(true)">@L["All"]</button>
+  </div>
+  @if (_all)
+  {
+    <div class="toolbar">
+      <div><ChoiceField TValue="string" Label="@L["Status"]" Value="_status" ValueChanged="@(s => FilterAsync(() => _status = s ?? AnyStatus))" Items="Statuses" Text="@(s => s == AnyStatus ? L["All"].Value : L["PaymentClaimStatus." + s].Value)" Id="claims-status" /></div>
+      <ApartmentFilter Value="_apartment" ValueChanged="@(a => FilterAsync(() => _apartment = a))" Id="claims-apartment" />
+    </div>
+  }
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_list?.Items.Count == 0)">
+    <Empty>
+      <div class="card">
+        @if (_all && HasFilter)
+        {
+          <p>@L["NoClaimMatches"]</p>
+          <FluentButton OnClick="@(() => FilterAsync(() => (_status, _apartment) = (AnyStatus, ApartmentFilter.AllApartments)))">@L["ClearFilters"]</FluentButton>
+        }
+        else
+        {
+          <p><strong>@L[_all ? "NoClaimsYet" : "NoClaimWaiting"]</strong></p>
+          <p class="muted">@L["NoClaimWaitingHint"]</p>
+        }
+      </div>
+    </Empty>
+    <ChildContent>
+      <table class="data responsive">
+        <caption class="sr-only">@L["NavClaims"]</caption>
+        <thead>
+          <tr>
+            <th scope="col">@L["SentOn"]</th>
+            <th scope="col">@L["Payer"]</th>
+            <th scope="col">@L["DayOfPayment"]</th>
+            <th scope="col">@L["PaymentHow"]</th>
+            <th scope="col">@L["Status"]</th>
+            <th scope="col" class="num">@L["AmountRials"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var claim in _list!.Items)
+          {
+            <tr @key="claim.Id">
+              <td data-label="@L["SentOn"]"><a href="@Session.Href($"claims/{claim.Id}")">@DateText.Format(claim.SentAt, Session.Building?.TimeZone)</a></td>
+              <td data-label="@L["Payer"]"><PayerName Payer="claim.Payer" /></td>
+              <td data-label="@L["DayOfPayment"]">@DateText.Format(claim.PaidOn)</td>
+              <td data-label="@L["PaymentHow"]">@L["PaymentMethod." + claim.Method]</td>
+              <td data-label="@L["Status"]"><ClaimBadges Claim="claim" /></td>
+              <Amount Label="@L["AmountRials"]" Value="claim.Amount" />
+            </tr>
+          }
+        </tbody>
+      </table>
+      <p class="muted">@L["TogetherRials", MoneyText.Format(_list.TotalAmount)]</p>
+      <Pager Page="_page" PageSize="PageSize" Total="_list.Total" PageChanged="PageChangedAsync" />
+    </ChildContent>
+  </LoadView>
+</RequireRole>
+
+@code {
+    private const int PageSize = 50;
+    private const string AnyStatus = "";
+
+    private static readonly string[] Statuses = [AnyStatus, .. Enum.GetNames<ClaimStatus>()];
+
+    private ClaimList? _list;
+    private int? _waiting;
+    private bool _all;
+    private string _status = AnyStatus;
+    private long _apartment;
+    private int _page = 1;
+    private int _request;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    private bool HasFilter => _status != AnyStatus || _apartment != ApartmentFilter.AllApartments;
+
+    protected override Task OnInitializedAsync() => Session.HasAny(TreasuryText.Readers) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var (request, all) = (++_request, _all);
+        var result = await Api.ListPaymentClaimsAsync(
+            all
+                ? new ClaimQuery(_status == AnyStatus ? null : Enum.Parse<ClaimStatus>(_status), _apartment == ApartmentFilter.AllApartments ? null : _apartment)
+                : new ClaimQuery(ClaimStatus.Submitted, OldestFirst: true),
+            _page,
+            PageSize);
+        if (request == _request)
+        {
+            (_loading, _loadProblem, _list) = (false, result.Problem, result.Value);
+            _waiting = all ? _waiting : result.Value?.Total;
+        }
+    }
+
+    private Task ShowAsync(bool all)
+    {
+        (_all, _page, _list) = (all, 1, null);
+        return LoadAsync();
+    }
+
+    private Task FilterAsync(Action change)
+    {
+        change();
+        _page = 1;
+        return LoadAsync();
+    }
+
+    private Task PageChangedAsync(int page)
+    {
+        _page = page;
+        return LoadAsync();
+    }
+}

@@ -462,3 +462,23 @@ table.data.inputs label { position: absolute; inline-size: 1px; block-size: 1px;
 .nowrap { white-space: nowrap; }
 .narrow { max-inline-size: 20rem; }
 .own-opening { border-block-start: 1px solid var(--colorNeutralStroke2); margin-block-start: 0.75rem; }
+
+/* Debts and claims (M4), from prototypes/m4/m4.css: a debt per charge with its lines behind it, and the receipt beside the
+   decision, above it on a phone. */
+.debts { list-style: none; padding: 0; margin: 0; }
+.debts > li { border-block-end: 1px solid var(--colorNeutralStroke2); padding-block: 0.6rem; }
+.debts > li:last-child { border-block-end: none; padding-block-end: 0; }
+.debts .head { display: flex; justify-content: space-between; gap: 0.25rem 1rem; flex-wrap: wrap; }
+.debts .head > :last-child { font-variant-numeric: tabular-nums; font-weight: 600; }
+.debts p { margin: 0.1rem 0; }
+.review { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem; align-items: start; }
+.card > h2:first-child { margin-block-start: 0; }
+img.receipt { display: block; inline-size: 100%; max-block-size: 20rem; object-fit: contain; background: var(--colorNeutralBackground3); border-radius: var(--borderRadiusMedium); }
+/* Over the border of reboot.css, which follows the page and not the direction of the pasted text. */
+blockquote.pasted, [dir="rtl"] blockquote.pasted { margin: 0 0 0.75rem; border: none; font-style: normal; padding: 0.5rem 0.75rem; background: var(--colorNeutralBackground2); border-inline-start: 3px solid var(--colorNeutralStroke1); white-space: pre-line; overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .review { grid-template-columns: minmax(0, 1fr); }
+  /* In the long list of payers only what somebody owes or has is shown. */
+  table.data.responsive td.zero { display: none; }
+  .payer-actions > :first-child { flex: 1 1 100%; }
+}

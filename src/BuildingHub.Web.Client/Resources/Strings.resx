@@ -459,7 +459,7 @@
   <data name="EndOwnershipTitle" xml:space="preserve"><value>End ownership: {0}</value></data>
   <data name="EndResidencyTitle" xml:space="preserve"><value>End residency: {0}</value></data>
   <data name="LastDayIncluded" xml:space="preserve"><value>The last day is part of the period.</value></data>
-  <data name="EndTenureNote" xml:space="preserve"><value>Any balance left is listed among unsettled tenures (with balances in M4).</value></data>
+  <data name="EndTenureNote" xml:space="preserve"><value>Whatever is still owed or paid in advance stays in this name and is listed under “To settle”.</value></data>
   <data name="EmptyMeansOpen" xml:space="preserve"><value>Empty: open-ended.</value></data>
   <data name="OwnersAndShares" xml:space="preserve"><value>Owners and shares</value></data>
   <data name="SharePercent" xml:space="preserve"><value>Share (%)</value></data>
@@ -1963,4 +1963,300 @@
   <data name="LeftToPay" xml:space="preserve"><value>Left</value></data>
   <data name="OpeningCorrectedOn" xml:space="preserve"><value>The manager corrected this amount on {0}. Before, it was {1}.</value></data>
   <data name="OpeningAddedOn" xml:space="preserve"><value>The manager added this on {0}, as a correction.</value></data>
+  <data name="NavClaims" xml:space="preserve"><value>Claims</value></data>
+  <data name="NavPayments" xml:space="preserve"><value>Payments</value></data>
+  <data name="NavDebts" xml:space="preserve"><value>Debts and credit</value></data>
+  <data name="NavToSettle" xml:space="preserve"><value>To settle</value></data>
+  <data name="MenuPayments" xml:space="preserve"><value>Payments and debts</value></data>
+  <data name="WaitingCount" xml:space="preserve"><value>{0} waiting</value></data>
+  <data name="WaitingN" xml:space="preserve"><value>Waiting ({0})</value></data>
+  <data name="AmountDiffers" xml:space="preserve"><value>The amount differs from what the payer wrote. Write why.</value></data>
+  <data name="AmountReceivedRials" xml:space="preserve"><value>Amount received (rials)</value></data>
+  <data name="AndCredit" xml:space="preserve"><value>and credit</value></data>
+  <data name="Answer" xml:space="preserve"><value>Answer</value></data>
+  <data name="AnswerRecordedByManager" xml:space="preserve"><value>recorded by the manager</value></data>
+  <data name="AcceptsDebt" xml:space="preserve"><value>Accepts the debt</value></data>
+  <data name="DeniesDebt" xml:space="preserve"><value>Does not accept; it moves to the owner</value></data>
+  <data name="ApartmentAndPerson" xml:space="preserve"><value>Apartment and person</value></data>
+  <data name="BackToClaims" xml:space="preserve"><value>← Claims</value></data>
+  <data name="BackToPayments" xml:space="preserve"><value>← Payments</value></data>
+  <data name="BackToDebts" xml:space="preserve"><value>← Debts and credit</value></data>
+  <data name="BackToSettle" xml:space="preserve"><value>← To settle</value></data>
+  <data name="BackToPayer" xml:space="preserve"><value>← Debts and credit of this payer</value></data>
+  <data name="BankMessage" xml:space="preserve"><value>The bank's message</value></data>
+  <data name="ChangeRials" xml:space="preserve"><value>Change (rials)</value></data>
+  <data name="CheckPayment" xml:space="preserve"><value>Check a payment</value></data>
+  <data name="ClaimApproved" xml:space="preserve"><value>Approved. The payer sees it.</value></data>
+  <data name="ClaimApprovedWith" xml:space="preserve"><value>Approved with {0} rials. The payer sees the amount and your reason.</value></data>
+  <data name="ClaimRejected" xml:space="preserve"><value>Rejected. The payer sees your reason.</value></data>
+  <data name="ClaimWithdrawn" xml:space="preserve"><value>Withdrawn.</value></data>
+  <data name="ClaimCorrected" xml:space="preserve"><value>Corrected</value></data>
+  <data name="ClaimEvent.Sent" xml:space="preserve"><value>Sent</value></data>
+  <data name="ClaimEvent.Approved" xml:space="preserve"><value>Approved</value></data>
+  <data name="ClaimEvent.Rejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="ClaimEvent.Withdrawn" xml:space="preserve"><value>Withdrawn</value></data>
+  <data name="ClaimEvent.Reversed" xml:space="preserve"><value>Payment reversed</value></data>
+  <data name="ClaimEvent.Corrected" xml:space="preserve"><value>Approved with {0} rials instead of {1} rials</value></data>
+  <data name="ClaimHistory" xml:space="preserve"><value>History</value></data>
+  <data name="ClaimOfPayerWaits" xml:space="preserve"><value>A payment of {0} rials of this payer is waiting.</value></data>
+  <data name="CreditChange.Opening" xml:space="preserve"><value>Paid before the books started</value></data>
+  <data name="CreditChange.Payment" xml:space="preserve"><value>From the payment of {0} rials</value></data>
+  <data name="CreditChange.Application" xml:space="preserve"><value>Used for {0}</value></data>
+  <data name="CreditChange.Refund.Bank" xml:space="preserve"><value>Paid back from the bank</value></data>
+  <data name="CreditChange.Refund.CashBox" xml:space="preserve"><value>Paid back from the cash box</value></data>
+  <data name="CreditChange.TransferOut" xml:space="preserve"><value>Transferred to apartment {0}</value></data>
+  <data name="CreditChange.TransferIn" xml:space="preserve"><value>Transferred from apartment {0}</value></data>
+  <data name="CreditCouldPay" xml:space="preserve"><value>Payers with both credit and open debts: {0}. {1} rials could pay debts.</value></data>
+  <data name="CreditIs" xml:space="preserve"><value>Credit: {0} rials</value></data>
+  <data name="CreditOfAllUsed" xml:space="preserve"><value>{0} rials of credit was used for debts. Payers: {1}.</value></data>
+  <data name="CreditRefunded.Bank" xml:space="preserve"><value>{0} rials was paid back from the bank.</value></data>
+  <data name="CreditRefunded.CashBox" xml:space="preserve"><value>{0} rials was paid back from the cash box.</value></data>
+  <data name="CreditToUse" xml:space="preserve"><value>Credit to use</value></data>
+  <data name="CreditTransferred" xml:space="preserve"><value>{0} rials is now credit of apartment {1}.</value></data>
+  <data name="CreditUsed" xml:space="preserve"><value>{0} rials of credit was used.</value></data>
+  <data name="CreditUsedRials" xml:space="preserve"><value>Credit used (rials)</value></data>
+  <data name="CreditUseTitle.Application" xml:space="preserve"><value>Credit used</value></data>
+  <data name="CreditUseTitle.Refund" xml:space="preserve"><value>Credit paid back</value></data>
+  <data name="CreditUseTitle.Transfer" xml:space="preserve"><value>Credit transferred</value></data>
+  <data name="DayNotCome" xml:space="preserve"><value>This day has not come yet.</value></data>
+  <data name="DayOfEntry" xml:space="preserve"><value>Day of the journal entry</value></data>
+  <data name="DayOfEntryHint" xml:space="preserve"><value>A day in an open fiscal year, after the day of payment.</value></data>
+  <data name="DayOfPayment" xml:space="preserve"><value>Day of payment</value></data>
+  <data name="PaymentYearClosed" xml:space="preserve"><value>The fiscal year of the day of payment is closed. The payment keeps its own day; choose the day of its journal entry.</value></data>
+  <data name="Deactivated" xml:space="preserve"><value>Deactivated</value></data>
+  <data name="DeactivatedDebts" xml:space="preserve"><value>Deactivated debts</value></data>
+  <data name="DeactivatedDebtsHint" xml:space="preserve"><value>Still in the books, but not counted as owed and not payable until made effective again.</value></data>
+  <data name="DeactivatedOn" xml:space="preserve"><value>Deactivated on {0}:</value></data>
+  <data name="DeactivatedRials" xml:space="preserve"><value>Deactivated (rials)</value></data>
+  <data name="DeactivateN" xml:space="preserve"><value>Deactivate {0}</value></data>
+  <data name="DeactivateNow" xml:space="preserve"><value>Deactivate</value></data>
+  <data name="DeactivateTitle" xml:space="preserve"><value>Deactivate this debt?</value></data>
+  <data name="DeactivateText" xml:space="preserve"><value>{0}: {1} rials, due since {2}. It is no longer counted as owed, takes no payment and does not move. It is not forgiven: it stays in the books, and you can make it effective again.</value></data>
+  <data name="DebtDeactivated" xml:space="preserve"><value>The debt was deactivated.</value></data>
+  <data name="ReactivateN" xml:space="preserve"><value>Make {0} effective again</value></data>
+  <data name="ReactivateNow" xml:space="preserve"><value>Make effective</value></data>
+  <data name="ReactivateTitle" xml:space="preserve"><value>Make this debt effective again?</value></data>
+  <data name="ReactivateText" xml:space="preserve"><value>{0}: {1} rials is owed again, overdue since {2}.</value></data>
+  <data name="DebtReactivated" xml:space="preserve"><value>The debt is effective again.</value></data>
+  <data name="Debt" xml:space="preserve"><value>Debt</value></data>
+  <data name="Debts" xml:space="preserve"><value>Debts</value></data>
+  <data name="DebtAndFund" xml:space="preserve"><value>Debt and fund</value></data>
+  <data name="DebtMovedTo" xml:space="preserve"><value>{0} rials moved to {1}, with its due date.</value></data>
+  <data name="DebtOffered" xml:space="preserve"><value>{0} rials was offered to {1}. Until they answer, nothing moves.</value></data>
+  <data name="DebtOrigin" xml:space="preserve"><value>Moved here on {0} from the resident who left on {1}.</value></data>
+  <data name="DebtsComeFromCharges" xml:space="preserve"><value>Debts come from issued charges.</value></data>
+  <data name="DebtsCreditSettles" xml:space="preserve"><value>Debts the credit settles</value></data>
+  <data name="DebtsOfOne" xml:space="preserve"><value>Debts and credit of one payer</value></data>
+  <data name="DebtsOpenAgain" xml:space="preserve"><value>The debts it had paid are open again.</value></data>
+  <data name="DebtsThisPaymentSettles" xml:space="preserve"><value>Debts this payment settles</value></data>
+  <data name="DebtWrittenOff" xml:space="preserve"><value>{0} rials was written off. The shortfall coverage reserve paid it to the funds.</value></data>
+  <data name="DueOn" xml:space="preserve"><value>Due {0}</value></data>
+  <data name="OwedSinceDate" xml:space="preserve"><value>Owed since {0}</value></data>
+  <data name="EverybodySettled" xml:space="preserve"><value>Everybody who left is settled.</value></data>
+  <data name="FileOptional" xml:space="preserve"><value>File (optional)</value></data>
+  <data name="Former" xml:space="preserve"><value>Former</value></data>
+  <data name="FormerPayer.Ownership" xml:space="preserve"><value>Former owner</value></data>
+  <data name="FormerPayer.Residency" xml:space="preserve"><value>Former resident</value></data>
+  <data name="PayerKind.Ownership" xml:space="preserve"><value>Owner</value></data>
+  <data name="PayerKind.Residency" xml:space="preserve"><value>Resident</value></data>
+  <data name="GoToCredit" xml:space="preserve"><value>Go to the credit of this payer</value></data>
+  <data name="HasCredit" xml:space="preserve"><value>Has credit</value></data>
+  <data name="Into" xml:space="preserve"><value>Into</value></data>
+  <data name="KeepForChecking" xml:space="preserve"><value>Keep for checking</value></data>
+  <data name="KeptForChecking" xml:space="preserve"><value>Kept for checking</value></data>
+  <data name="KeptForCheckingText" xml:space="preserve"><value>The payment of {0} rials waits among the claims. The debts have not changed.</value></data>
+  <data name="LeftOn" xml:space="preserve"><value>Left on</value></data>
+  <data name="LeftOnDate" xml:space="preserve"><value>{0} · left on {1}</value></data>
+  <data name="LinePaid" xml:space="preserve"><value>paid</value></data>
+  <data name="LineSettled" xml:space="preserve"><value>nothing left</value></data>
+  <data name="LineLeft" xml:space="preserve"><value>{0} paid, {1} left</value></data>
+  <data name="LineUnpaid" xml:space="preserve"><value>not paid</value></data>
+  <data name="MoneySeen" xml:space="preserve"><value>Have you seen this money?</value></data>
+  <data name="MoneySeen.Yes" xml:space="preserve"><value>Yes, record the payment</value></data>
+  <data name="MoneySeen.No" xml:space="preserve"><value>No, check it later</value></data>
+  <data name="MoneySeen.NoHint" xml:space="preserve"><value>It waits among the claims, and the debts stay until you approve it.</value></data>
+  <data name="MoreThanCreditOf" xml:space="preserve"><value>More than the credit of {0} rials.</value></data>
+  <data name="MoreThanOwes" xml:space="preserve"><value>More than the {0} rials owed.</value></data>
+  <data name="MoreThanUsable" xml:space="preserve"><value>Only {0} rials can be used.</value></data>
+  <data name="NextWaiting" xml:space="preserve"><value>Next one waiting</value></data>
+  <data name="MoreWaiting" xml:space="preserve"><value>{0} more</value></data>
+  <data name="MoveAction.Owner" xml:space="preserve"><value>Move to the owner</value></data>
+  <data name="MoveAction.Resident" xml:space="preserve"><value>Ask the new resident</value></data>
+  <data name="MovedDebts" xml:space="preserve"><value>Moved debts</value></data>
+  <data name="MoveDebtText" xml:space="preserve"><value>All of the unpaid {0} rials moves, with its due date. Deactivated debts stay.</value></data>
+  <data name="MoveDebtTitle" xml:space="preserve"><value>Move the debt</value></data>
+  <data name="MovedFrom" xml:space="preserve"><value>From</value></data>
+  <data name="MovedFromTo" xml:space="preserve"><value>From or to</value></data>
+  <data name="MovedTo" xml:space="preserve"><value>To</value></data>
+  <data name="MovedHere" xml:space="preserve"><value>{0} (moved here)</value></data>
+  <data name="MovedPart" xml:space="preserve"><value>{0} moved</value></data>
+  <data name="MoveStatus.Offered" xml:space="preserve"><value>Offered, waiting</value></data>
+  <data name="MoveStatus.Accepted" xml:space="preserve"><value>Accepted by the new resident</value></data>
+  <data name="MoveStatus.Denied" xml:space="preserve"><value>Not accepted; moved to the owner</value></data>
+  <data name="MoveStatus.Withdrawn" xml:space="preserve"><value>Offer withdrawn</value></data>
+  <data name="MoveStatus.ToOwner" xml:space="preserve"><value>Moved to the owner</value></data>
+  <data name="MoveTheDebt" xml:space="preserve"><value>Move the debt…</value></data>
+  <data name="MoveTo.Owner" xml:space="preserve"><value>The owner, {0}</value></data>
+  <data name="MoveTo.Resident" xml:space="preserve"><value>The new resident, {0}, if they agree</value></data>
+  <data name="MoveToHint.Owner" xml:space="preserve"><value>The owner owes it at once and sees where it came from.</value></data>
+  <data name="MoveToHint.Resident" xml:space="preserve"><value>They are asked first. If they do not accept, the debt moves to the owner.</value></data>
+  <data name="NobodyOwes" xml:space="preserve"><value>Nobody owes anything and there is no credit.</value></data>
+  <data name="NoClaimMatches" xml:space="preserve"><value>No claim matches the filters.</value></data>
+  <data name="NoClaimsYet" xml:space="preserve"><value>No payment was claimed yet.</value></data>
+  <data name="NoClaimWaiting" xml:space="preserve"><value>No payment is waiting.</value></data>
+  <data name="NoClaimWaitingHint" xml:space="preserve"><value>When an owner or resident says they have paid, it appears here for you to check.</value></data>
+  <data name="NoPayerMatches" xml:space="preserve"><value>No payer matches the filters.</value></data>
+  <data name="NoPaymentMatches" xml:space="preserve"><value>No payment matches the filters.</value></data>
+  <data name="NoPayments" xml:space="preserve"><value>No payments yet.</value></data>
+  <data name="NoPaymentsHint" xml:space="preserve"><value>Payments come here when the manager approves a claim or records one.</value></data>
+  <data name="NoReceipt" xml:space="preserve"><value>No receipt</value></data>
+  <data name="NoteOrFile" xml:space="preserve"><value>A note or a signed file is required.</value></data>
+  <data name="NothingMoved" xml:space="preserve"><value>The answer was recorded. Nothing was left to move.</value></data>
+  <data name="NothingPaidOf" xml:space="preserve"><value>{0} rials, nothing paid yet</value></data>
+  <data name="PaidOf" xml:space="preserve"><value>{0} of {1} rials paid</value></data>
+  <data name="NoTransferTarget" xml:space="preserve"><value>There is nowhere to transfer to: {0} has no other apartment here. Pay the credit back instead.</value></data>
+  <data name="OfferedTo" xml:space="preserve"><value>Offered to</value></data>
+  <data name="OfferedWaiting" xml:space="preserve"><value>Offered to the new resident, waiting</value></data>
+  <data name="OfferMade" xml:space="preserve"><value>Offered to the new resident</value></data>
+  <data name="OfferWaits" xml:space="preserve"><value>The debts were offered to {0} on {1}. Until they answer, nothing moves.</value></data>
+  <data name="OfferWithdrawn" xml:space="preserve"><value>The offer was withdrawn.</value></data>
+  <data name="OldestFirst" xml:space="preserve"><value>Oldest debts first</value></data>
+  <data name="SplitMyself" xml:space="preserve"><value>Split it myself</value></data>
+  <data name="OldestWrittenOffFirst" xml:space="preserve"><value>The oldest debts are written off first.</value></data>
+  <data name="OnlyAuditorSees" xml:space="preserve"><value>Only you and the auditor see it.</value></data>
+  <data name="OpenPayment" xml:space="preserve"><value>Open the payment</value></data>
+  <data name="OpenCreditUse" xml:space="preserve"><value>Open the record of the credit</value></data>
+  <data name="OpenWriteOff" xml:space="preserve"><value>Open the write-off</value></data>
+  <data name="OpenMove" xml:space="preserve"><value>Open the move</value></data>
+  <data name="Overdue" xml:space="preserve"><value>Overdue</value></data>
+  <data name="OverdueRials" xml:space="preserve"><value>Overdue (rials)</value></data>
+  <data name="OwedToBuilding" xml:space="preserve"><value>Owed to the building</value></data>
+  <data name="OwesBadge" xml:space="preserve"><value>Owes</value></data>
+  <data name="OwesLabel" xml:space="preserve"><value>Owes</value></data>
+  <data name="OwesNothing" xml:space="preserve"><value>Owes nothing.</value></data>
+  <data name="OwesNothingNow" xml:space="preserve"><value>They owe nothing now.</value></data>
+  <data name="OwesSum" xml:space="preserve"><value>Owes {0} rials, none of it overdue.</value></data>
+  <data name="OwesSumOverdue" xml:space="preserve"><value>Owes {0} rials, of which {1} rials is overdue.</value></data>
+  <data name="StillOwes" xml:space="preserve"><value>They still owe {0} rials.</value></data>
+  <data name="StillOwesRials" xml:space="preserve"><value>Still owes (rials)</value></data>
+  <data name="OwnClaim" xml:space="preserve"><value>Manager's own</value></data>
+  <data name="OwnClaimNote" xml:space="preserve"><value>This payment is for your own apartment. You can approve it; the auditor sees it marked “Manager's own”.</value></data>
+  <data name="ResidentNow" xml:space="preserve"><value>The resident now is {0}</value></data>
+  <data name="OwnerNow" xml:space="preserve"><value>The owner is {0}</value></data>
+  <data name="PaidBeforeBooks" xml:space="preserve"><value>The books started on {0}. What was paid before belongs to the opening balances.</value></data>
+  <data name="PayBack" xml:space="preserve"><value>Pay back</value></data>
+  <data name="PayersShown.All" xml:space="preserve"><value>Who owes or has credit</value></data>
+  <data name="PayersShown.Overdue" xml:space="preserve"><value>Overdue</value></data>
+  <data name="PayersShown.WithCredit" xml:space="preserve"><value>Has credit</value></data>
+  <data name="PayersShown.Former" xml:space="preserve"><value>Former owners and residents</value></data>
+  <data name="PayersShown.Deactivated" xml:space="preserve"><value>Has deactivated debts</value></data>
+  <data name="PayerSeesIt" xml:space="preserve"><value>The payer sees it.</value></data>
+  <data name="PayerWrote" xml:space="preserve"><value>The payer wrote {0} rials.</value></data>
+  <data name="Payment" xml:space="preserve"><value>Payment</value></data>
+  <data name="PaymentOf" xml:space="preserve"><value>Payment of {0} rials</value></data>
+  <data name="PaymentClaimOf" xml:space="preserve"><value>Claim</value></data>
+  <data name="PaymentClaimStatus.Submitted" xml:space="preserve"><value>Waiting</value></data>
+  <data name="PaymentClaimStatus.Approved" xml:space="preserve"><value>Approved</value></data>
+  <data name="PaymentClaimStatus.Rejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="PaymentClaimStatus.Withdrawn" xml:space="preserve"><value>Withdrawn</value></data>
+  <data name="PaymentHow" xml:space="preserve"><value>How</value></data>
+  <data name="PaymentMethod.BankTransfer" xml:space="preserve"><value>Bank transfer</value></data>
+  <data name="PaymentMethod.Card" xml:space="preserve"><value>Card to card</value></data>
+  <data name="PaymentMethod.Cash" xml:space="preserve"><value>Cash</value></data>
+  <data name="PaymentRecorded" xml:space="preserve"><value>Payment recorded</value></data>
+  <data name="PaymentRecordedIn.Bank" xml:space="preserve"><value>{0} rials of {1} was recorded in the bank.</value></data>
+  <data name="PaymentRecordedIn.CashBox" xml:space="preserve"><value>{0} rials of {1} was recorded in the cash box.</value></data>
+  <data name="PaymentWaiting" xml:space="preserve"><value>Payment waiting</value></data>
+  <data name="Prepayment" xml:space="preserve"><value>Credit</value></data>
+  <data name="PrepaymentRials" xml:space="preserve"><value>Credit (rials)</value></data>
+  <data name="Receipt" xml:space="preserve"><value>Receipt</value></data>
+  <data name="ReceiptOptional" xml:space="preserve"><value>Receipt (optional)</value></data>
+  <data name="ReceiptPicture" xml:space="preserve"><value>Picture of the receipt</value></data>
+  <data name="RecordAnother" xml:space="preserve"><value>Record another</value></data>
+  <data name="RecordAnswerHint" xml:space="preserve"><value>For a resident without an account, or one who answered you in person.</value></data>
+  <data name="RecordAnswerOf" xml:space="preserve"><value>Record the answer of {0}</value></data>
+  <data name="RecordTheAnswer" xml:space="preserve"><value>Record the answer</value></data>
+  <data name="RecordPayment" xml:space="preserve"><value>Record payment</value></data>
+  <data name="ReferenceOptional" xml:space="preserve"><value>Reference number (optional)</value></data>
+  <data name="RefundHint" xml:space="preserve"><value>Make the transfer yourself; this only records it. Record a transfer fee as an expense.</value></data>
+  <data name="RefundTitle" xml:space="preserve"><value>Pay credit back</value></data>
+  <data name="RefundWhileOwing" xml:space="preserve"><value>{0} still owes {1} rials. You can use the credit for that instead.</value></data>
+  <data name="RejectClaimAsk" xml:space="preserve"><value>Reject…</value></data>
+  <data name="RejectClaimNow" xml:space="preserve"><value>Reject</value></data>
+  <data name="RejectClaimTitle" xml:space="preserve"><value>Reject this payment?</value></data>
+  <data name="RejectClaimText" xml:space="preserve"><value>Nothing is recorded in the books and the debts stay. The payer sees your reason and can send it again.</value></data>
+  <data name="ApproveClaim" xml:space="preserve"><value>Approve</value></data>
+  <data name="ApproveWithAmount" xml:space="preserve"><value>Approve with this amount</value></data>
+  <data name="WithdrawClaim" xml:space="preserve"><value>Withdraw</value></data>
+  <data name="ReserveHas" xml:space="preserve"><value>The reserve has {0} rials. You can write off a part.</value></data>
+  <data name="ReserveHasOnly" xml:space="preserve"><value>The reserve has only {0} rials. Write off a part, or move the debt.</value></data>
+  <data name="ReverseN" xml:space="preserve"><value>Reverse: {0}</value></data>
+  <data name="ReversePayment" xml:space="preserve"><value>Reverse payment</value></data>
+  <data name="ReversePaymentTitle" xml:space="preserve"><value>Reverse this payment?</value></data>
+  <data name="ReversePaymentText.Bank" xml:space="preserve"><value>{0} rials is taken off the bank, and the debts it paid open again. The payment stays, marked as reversed, and the payer sees your reason.</value></data>
+  <data name="ReversePaymentText.CashBox" xml:space="preserve"><value>{0} rials is taken off the cash box, and the debts it paid open again. The payment stays, marked as reversed, and the payer sees your reason.</value></data>
+  <data name="ReverseWriteOffTitle" xml:space="preserve"><value>Reverse the write-off?</value></data>
+  <data name="ReverseWriteOffText" xml:space="preserve"><value>{0} owes the {1} rials again, and the money goes back to the reserve.</value></data>
+  <data name="ReviewThePayment" xml:space="preserve"><value>Review the payment</value></data>
+  <data name="SameFundFirst" xml:space="preserve"><value>Debts of the same fund come first. For a debt of another fund, the money moves with the credit.</value></data>
+  <data name="SearchPayer" xml:space="preserve"><value>Search by name or apartment</value></data>
+  <data name="SeeClaim" xml:space="preserve"><value>See the claim</value></data>
+  <data name="SeeOther" xml:space="preserve"><value>See the other one</value></data>
+  <data name="SeePayment" xml:space="preserve"><value>See the payment</value></data>
+  <data name="SeePaymentAndEntry" xml:space="preserve"><value>See the payment and its entry</value></data>
+  <data name="SeeResult" xml:space="preserve"><value>See the result</value></data>
+  <data name="SeeThere" xml:space="preserve"><value>See it there</value></data>
+  <data name="SentOn" xml:space="preserve"><value>Sent</value></data>
+  <data name="SettledAlready" xml:space="preserve"><value>{0} of it was paid, written off or moved already, so it cannot be less.</value></data>
+  <data name="SettledDebtsN" xml:space="preserve"><value>Settled debts ({0})</value></data>
+  <data name="SignedFile" xml:space="preserve"><value>Signed file</value></data>
+  <data name="SimilarPayment" xml:space="preserve"><value>This may be the same payment twice: this payer has another one of {0} rials, paid on {1}.</value></data>
+  <data name="SimilarPaymentWithReference" xml:space="preserve"><value>This may be the same payment twice: this payer has another one of {0} rials, paid on {1}, with reference {2}.</value></data>
+  <data name="SinceDate" xml:space="preserve"><value>Since {0}</value></data>
+  <data name="RestBecomesCredit" xml:space="preserve"><value>The remaining {0} rials becomes credit of this payer.</value></data>
+  <data name="AllBecomesCredit" xml:space="preserve"><value>No debt is open, so {0} rials becomes credit of this payer.</value></data>
+  <data name="SplitTooMuch" xml:space="preserve"><value>The debts get {0} rials, which is {1} rials more than the payment.</value></data>
+  <data name="TakeBack" xml:space="preserve"><value>Take back</value></data>
+  <data name="TakeBackAsk" xml:space="preserve"><value>Take back…</value></data>
+  <data name="TakeBackN" xml:space="preserve"><value>Take back: {0}</value></data>
+  <data name="TakeBackTitle" xml:space="preserve"><value>Take this back?</value></data>
+  <data name="TakeBackText.Application" xml:space="preserve"><value>{0} rials becomes credit again, and the debts it paid open again. Both entries stay in the journal.</value></data>
+  <data name="TakeBackText.Refund" xml:space="preserve"><value>{0} rials becomes credit again. Do this only if the money was not paid back. Both entries stay in the journal.</value></data>
+  <data name="TakeBackText.Transfer" xml:space="preserve"><value>{0} rials of credit goes back to where it came from. Both entries stay in the journal.</value></data>
+  <data name="TakeMoveBackTitle" xml:space="preserve"><value>Take the move back?</value></data>
+  <data name="TakeMoveBackText" xml:space="preserve"><value>{0} owes the {1} rials again and {2} does not. This is possible until something is paid on it.</value></data>
+  <data name="TakenBack" xml:space="preserve"><value>Taken back</value></data>
+  <data name="WasTakenBack" xml:space="preserve"><value>It was taken back.</value></data>
+  <data name="ThisPaymentRials" xml:space="preserve"><value>This payment (rials)</value></data>
+  <data name="ThisPaymentOf" xml:space="preserve"><value>{0}, this payment</value></data>
+  <data name="ToDebts" xml:space="preserve"><value>To debts</value></data>
+  <data name="TogetherRials" xml:space="preserve"><value>Together {0} rials</value></data>
+  <data name="ToSettleIntro" xml:space="preserve"><value>Owners and residents who left and still owe something or have credit. A debt never passes to the next resident by itself.</value></data>
+  <data name="TransferCredit" xml:space="preserve"><value>Transfer</value></data>
+  <data name="TransferCreditTitle" xml:space="preserve"><value>Transfer credit</value></data>
+  <data name="TransferTargetHint" xml:space="preserve"><value>Only tenures of exactly the same people are listed.</value></data>
+  <data name="TwoYearsOverdue" xml:space="preserve"><value>More than two years past its due date.</value></data>
+  <data name="UseCredit" xml:space="preserve"><value>Use credit</value></data>
+  <data name="UseCreditTitle" xml:space="preserve"><value>Use credit for debts?</value></data>
+  <data name="UseCreditHint" xml:space="preserve"><value>Up to {0} rials can be used.</value></data>
+  <data name="UseCreditOfAllTitle" xml:space="preserve"><value>Use credit for debts?</value></data>
+  <data name="UseAllCreditHint" xml:space="preserve"><value>Each credit pays the oldest debts of its own payer, first those of the same fund. You can take each one back.</value></data>
+  <data name="UseIt" xml:space="preserve"><value>Use it</value></data>
+  <data name="UseTheirCredit" xml:space="preserve"><value>Use their credit</value></data>
+  <data name="WhatItPaid" xml:space="preserve"><value>What it paid</value></data>
+  <data name="WithdrawNow" xml:space="preserve"><value>Withdraw</value></data>
+  <data name="WithdrawOffer" xml:space="preserve"><value>Withdraw the offer</value></data>
+  <data name="WithdrawOfferTitle" xml:space="preserve"><value>Withdraw the offer?</value></data>
+  <data name="WithdrawOfferText" xml:space="preserve"><value>{0} is no longer asked. {1} still owes the debt.</value></data>
+  <data name="WriteOffAsk" xml:space="preserve"><value>Write off…</value></data>
+  <data name="WriteOffDebt" xml:space="preserve"><value>Write off</value></data>
+  <data name="WriteOffTitle" xml:space="preserve"><value>Write off the debt</value></data>
+  <data name="WriteOffText" xml:space="preserve"><value>{0} no longer owes it, and the shortfall coverage reserve pays the funds in their place.</value></data>
+  <data name="WrittenOffDebts" xml:space="preserve"><value>Written-off debts</value></data>
+  <data name="WrittenOffOrMovedRials" xml:space="preserve"><value>Written off or moved (rials)</value></data>
+  <data name="WrittenOffPart" xml:space="preserve"><value>{0} written off</value></data>
+  <data name="YourDecision" xml:space="preserve"><value>Your decision</value></data>
+  <data name="PayerColumn" xml:space="preserve"><value>Apartment and payer</value></data>
+  <data name="DeactivateAsk" xml:space="preserve"><value>Deactivate…</value></data>
+  <data name="ReactivateAsk" xml:space="preserve"><value>Make effective again</value></data>
 </root>

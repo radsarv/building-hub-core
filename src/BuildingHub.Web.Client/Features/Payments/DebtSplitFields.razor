@@ -1,0 +1,94 @@
+@inject IStringLocalizer<Strings> L
+
+@* The open debts of a payer and what this payment pays of each (R-0010 FR-4, R-0011 FR-2), from
+   prototypes/m4/claim-review.html and record-payment.html. The split is by debt, not by cost line. *@
+@if (Split.Rows.Count > 0)
+{
+  var parts = Split.Parts(Amount);
+  <table class="@(Split.IsManual ? "data responsive inputs" : "data responsive")">
+    <caption class="sr-only">@L["DebtsThisPaymentSettles"]</caption>
+    <thead>
+      <tr>
+        <th scope="col">@L["Debt"]</th>
+        <th scope="col">@L["Due"]</th>
+        <th scope="col" class="num">@L["LeftRials"]</th>
+        <th scope="col" class="num">@L["ThisPaymentRials"]</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (var i = 0; i < Split.Rows.Count; i++)
+      {
+        var row = Split.Rows[i];
+        var name = PaymentsText.Debt(row.Debt.Debt, L);
+        <tr @key="row">
+          <td data-label="@L["Debt"]">@name</td>
+          <td data-label="@L["Due"]">@DateText.Format(row.Debt.DueDate)</td>
+          <Amount Label="@L["LeftRials"]" Value="row.Left" />
+          @if (Split.IsManual)
+          {
+            <td class="num" data-label="@L["ThisPaymentRials"]">
+              <MoneyInput Label="@L["ThisPaymentOf", name]" Value="row.Part" ValueChanged="p => SetAsync(row, p)" Disabled="Disabled"
+                          Error="@(row.Part > row.Left ? L["Field.payments.more_than_open"].Value : row.Part < 0 ? L["Field.validation.must_be_positive"].Value : null)" />
+            </td>
+          }
+          else
+          {
+            <Amount Label="@L["ThisPaymentRials"]" Value="parts[i]" />
+          }
+        </tr>
+      }
+      <tr class="total">
+        <td colspan="3">@L["ToDebts"]</td>
+        <td class="num">@MoneyText.Format(parts.Sum())</td>
+      </tr>
+    </tbody>
+  </table>
+}
+<div aria-live="polite">
+  @if (Amount > 0 && Split.Remainder(Amount) is var rest && rest != 0)
+  {
+    @if (rest > 0)
+    {
+      <p class="small">@L[Split.Rows.Count == 0 ? "AllBecomesCredit" : "RestBecomesCredit", MoneyText.Format(rest)]</p>
+    }
+    else
+    {
+      <p class="error-text">@L["SplitTooMuch", MoneyText.Format(Split.ToDebts(Amount)), MoneyText.Format(-rest)]</p>
+    }
+  }
+</div>
+@if (Split.Rows.Count > 0)
+{
+  <p><button type="button" class="link-button" disabled="@Disabled" @onclick="ToggleAsync">@L[Split.IsManual ? "OldestFirst" : "SplitMyself"]</button></p>
+}
+
+@code {
+    [Parameter, EditorRequired] public DebtSplit Split { get; set; } = null!;
+
+    /// <summary>The amount received.</summary>
+    [Parameter] public long Amount { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private Task SetAsync(DebtSplit.Row row, long? part)
+    {
+        row.Part = part;
+        return Changed.InvokeAsync();
+    }
+
+    private Task ToggleAsync()
+    {
+        if (Split.IsManual)
+        {
+            Split.OldestFirst();
+        }
+        else
+        {
+            Split.SplitManually(Amount);
+        }
+
+        return Changed.InvokeAsync();
+    }
+}

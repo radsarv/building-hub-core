@@ -22,6 +22,7 @@ builder.Services.AddScoped<SessionState>();
 builder.Services.AddScoped<BrowserPage>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<SupportCounts>();
+builder.Services.AddScoped<WaitingClaims>();
 
 var host = builder.Build();
 

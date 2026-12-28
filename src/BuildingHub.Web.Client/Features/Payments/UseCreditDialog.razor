@@ -1,0 +1,85 @@
+@inherits FormDialog
+
+@* Uses the credit of one payer for their open debts (R-0011 FR-3), from prototypes/m4/tenure.html. The server says what a
+   smaller amount would pay, because debts of the credit's own fund come first. *@
+<ModalDialog Open="Open" Title="@L["UseCreditTitle"]" OnClose="OnClose" Busy="Busy">
+  <ChildContent>
+    <DialogProblem Problem="Problem" />
+    @if (_usable is null)
+    {
+      @if (_nothing) { <p>@L["Error.payments.no_usable_credit"]</p> }
+      else if (Problem is null) { <p class="muted" role="status">@L["Loading"]</p> }
+    }
+    else
+    {
+      <MoneyInput Label="@L["AmountRials"]" Value="_amount" ValueChanged="ChangeAsync" Required="true" InputId="use-amount"
+                  Hint="@L["UseCreditHint", MoneyText.Format(_most)]" Error="@AmountError(_amount, _most, L["MoreThanUsable", MoneyText.Format(_most)])" />
+      <table class="data responsive">
+        <caption class="sr-only">@L["DebtsCreditSettles"]</caption>
+        <thead>
+          <tr>
+            <th scope="col">@L["Debt"]</th>
+            <th scope="col" class="num">@L["AmountRials"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var paid in _usable.For)
+          {
+            <tr>
+              <td data-label="@L["Debt"]">@PaymentsText.Debt(paid.Debt, L)</td>
+              <Amount Label="@L["AmountRials"]" Value="paid.Amount" />
+            </tr>
+          }
+          <tr class="total">
+            <td>@L["ToDebts"]</td>
+            <td class="num">@MoneyText.Format(_usable.Amount)</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted small">@L["SameFundFirst"]</p>
+    }
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="OnClose" Disabled="Busy">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SubmitAsync" Loading="Busy" Disabled="@(Busy || _usable is null)">@L["UseIt"]</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    private UsableCredit? _usable;
+    private long? _amount;
+    private long _most;
+    private bool _nothing;
+    private int _request;
+
+    [Parameter, EditorRequired] public long TenureId { get; set; }
+
+    protected override async Task OpenedAsync()
+    {
+        (_usable, _amount, _most, _nothing) = (null, null, 0, false);
+        await LoadAsync(null);
+        (_most, _amount, _nothing) = (_usable?.Amount ?? 0, _usable?.Amount, _usable is null && Problem is null);
+    }
+
+    private Task ChangeAsync(long? amount)
+    {
+        _amount = amount;
+        return amount > 0 && amount <= _most ? LoadAsync(amount) : Task.CompletedTask;
+    }
+
+    private async Task LoadAsync(long? amount)
+    {
+        var request = ++_request;
+        var result = await Api.ListUsableCreditAsync(TenureId, amount);
+        if (request == _request)
+        {
+            Problem = result.Problem;
+            _usable = result.Value is { } usable ? usable.FirstOrDefault() : _usable;
+        }
+    }
+
+    private Task SubmitAsync() => SendAsync(
+        _amount > 0 && _amount <= _most,
+        key => Api.ApplyCreditAsync(new ApplyCreditRequest(TenureId, _amount), key),
+        use => new DialogResult(L["CreditUsed", MoneyText.Format(use.Amount)]));
+}

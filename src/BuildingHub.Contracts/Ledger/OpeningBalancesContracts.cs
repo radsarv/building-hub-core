@@ -52,9 +52,10 @@ public sealed record OpeningFundItem(
     FundCode Fund, long Bank, long CashBox, long Debts, long Credits, long OwedToManagers, long Balance, long? JournalEntryId);
 
 /// <summary>An opening debt or credit. <c>Payers</c> are the owners, or the contact of a residency, as far as they are
-/// recorded. <c>OwedSince</c> is set on debts only, and <c>Paid</c> is what was paid of one.</summary>
+/// recorded. <c>OwedSince</c> is set on debts only; <c>Paid</c> is what was paid of one, and <c>WrittenOff</c> what is no longer
+/// owed without having been paid, written off or moved. A correction does not go below the two together.</summary>
 public sealed record OpeningTenureItem(
-    long TenureId, string Apartment, TenureKind TenureKind, IReadOnlyList<string> Payers, FundCode Fund, long Amount, DateOnly? OwedSince, long Paid);
+    long TenureId, string Apartment, TenureKind TenureKind, IReadOnlyList<string> Payers, FundCode Fund, long Amount, DateOnly? OwedSince, long Paid, long WrittenOff = 0);
 
 /// <summary>What a fund owes a manager.</summary>
 public sealed record OpeningManagerItem(long ManagementTermId, string? Manager, FundCode Fund, long Amount);

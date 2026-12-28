@@ -1,0 +1,263 @@
+@page "/{Building}/payments/new"
+@using BuildingHub.Contracts.Errors
+@using BuildingHub.Web.Client.Features.Charges
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject WaitingClaims Waiting
+
+@* A payment the manager records (R-0011 FR-1, FR-2; R-0010 FR-2), from prototypes/m4/record-payment.html: money they have
+   seen goes to the books at once, the rest waits among the claims. *@
+<PageTitle>@L["RecordPayment"]</PageTitle>
+<RequireRole Roles="[Role.Manager]">
+  <p><a href="@Session.Href("payments")">@L["BackToPayments"]</a></p>
+  @if (_recorded is { } recorded)
+  {
+    <h1>@L["PaymentRecorded"]</h1>
+    <div class="message-block" role="status">
+      <FluentMessageBar Intent="MessageBarIntent.Success">@L["PaymentRecordedIn." + recorded.Payment.ReceivedIn, MoneyText.Format(recorded.Payment.Amount), PaymentsText.Names(recorded.Payment.Payer, L)] @Afterwards</FluentMessageBar>
+    </div>
+    <div class="actions start">
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="AnotherAsync">@L["RecordAnother"]</FluentButton>
+      <FluentAnchorButton Href="@Session.Href($"payments/{recorded.Payment.Id}")">@L["SeePayment"]</FluentAnchorButton>
+    </div>
+  }
+  else if (_kept is { } kept)
+  {
+    <h1>@L["KeptForChecking"]</h1>
+    <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Info">@L["KeptForCheckingText", MoneyText.Format(kept.Claim.Amount)]</FluentMessageBar></div>
+    <div class="actions start">
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="AnotherAsync">@L["RecordAnother"]</FluentButton>
+      <FluentAnchorButton Href="@Session.Href($"claims/{kept.Claim.Id}")">@L["SeePayment"]</FluentAnchorButton>
+    </div>
+  }
+  else
+  {
+    <h1>@L["RecordPayment"]</h1>
+    <BooksNotice />
+    <UnsavedChangesGuard Dirty="IsDirty" />
+    <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+      @if (!ProblemText.IsFieldsOnly(_problem))
+      {
+        <ProblemBar Problem="_problem" />
+      }
+      <div class="card">
+        <ChoiceField TValue="long" Label="@L["Payer"]" Value="_payer" ValueChanged="ChooseAsync" Items="@_payers.Keys.Prepend(None)" Text="@(id => id == None ? L["ChooseOne"].Value : _payers.GetValueOrDefault(id))" Required="true" Id="payment-payer"
+                     Hint="@Owes" Error="@(_tried && _payer == None ? L["Field.validation.required"].Value : ProblemText.ForField(_problem, "tenureId", L))" />
+        <ProblemBar Problem="_accountProblem" />
+        <div class="row">
+          <MoneyInput Label="@L["AmountRials"]" @bind-Value="_amount" Required="true" InputId="payment-amount"
+                      Error="@(ProblemText.Required(_tried, _amount, L) ?? (_tried && _amount <= 0 ? L["Field.validation.must_be_positive"].Value : ProblemText.ForField(_problem, "amount", L)))" />
+          <DateField Label="@L["DayOfPayment"]" Value="_paidOn" ValueChanged="ChangeDay" Required="true" Today="Today" InputId="payment-date"
+                     Error="@(ProblemText.Required(_tried, _paidOn, L) ?? DayError ?? ProblemText.ForField(_problem, "paidOn", L))" />
+        </div>
+        <RadioField TValue="PaymentMethod" Label="@L["PaymentHow"]" Items="Enum.GetValues<PaymentMethod>()" Value="_method" ValueChanged="ChooseMethod" Text="@(m => L["PaymentMethod." + m])" Error="@ProblemText.ForField(_problem, "method", L)" />
+        <RadioField TValue="bool" Label="@L["MoneySeen"]" Items="[true, false]" @bind-Value="_seen" Text="@(s => L[s ? "MoneySeen.Yes" : "MoneySeen.No"])" />
+        @if (_seen)
+        {
+          <RadioField TValue="MoneyAccountKind" Label="@L["Into"]" Items="Enum.GetValues<MoneyAccountKind>()" @bind-Value="_receivedIn" Text="@(k => L["MoneyIn." + k])" Error="@ProblemText.ForField(_problem, "receivedIn", L)" />
+        }
+        else
+        {
+          <p class="muted small">@L["MoneySeen.NoHint"]</p>
+        }
+        @if (_askEntryDate && _seen)
+        {
+          <EntryDateField @bind-Value="_entryDate" Error="@(ProblemText.Required(_tried, _entryDate, L) ?? ProblemText.ForField(_problem, "entryDate", L))" />
+        }
+        <div class="row">
+          <TextField Label="@L["ReferenceOptional"]" @bind-Value="_reference" MaxLength="100" Id="payment-reference" Error="@ProblemText.ForField(_problem, "reference", L)" />
+          @if (_seen)
+          {
+            <TextField Label="@L["NoteOptional"]" @bind-Value="_note" MaxLength="500" Id="payment-note" Error="@ProblemText.ForField(_problem, "note", L)" />
+          }
+        </div>
+        <FileField Label="@L["ReceiptOptional"]" Id="payment-receipt" Selection="_files" MaxSize="Session.MaxFileSize" Changed="StateHasChanged" Disabled="_busy" Error="@ProblemText.ForField(_problem, "receiptFileId", L)" />
+        @if (_seen && _split is { } split)
+        {
+          <h2>@L["DebtsThisPaymentSettles"]</h2>
+          <DebtSplitFields Split="split" Amount="@(_amount ?? 0)" Changed="StateHasChanged" Disabled="_busy" />
+        }
+        <div class="actions">
+          <FluentAnchorButton Href="@Session.Href("payments")">@L["Cancel"]</FluentAnchorButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="@(_busy || _files.Uploading || !Session.CanChange(Role.Manager) || !Session.BooksStarted)">@L[_seen ? "RecordPayment" : "KeepForChecking"]</FluentButton>
+        </div>
+      </div>
+    </LoadView>
+  }
+</RequireRole>
+
+@code {
+    private const long None = 0;
+    private const int PageSize = 200;
+
+    private Guid _key = Guid.NewGuid();
+    private FileSelection _files = new();
+    private IReadOnlyDictionary<long, string> _payers = new Dictionary<long, string>();
+    private PayerAccount? _account;
+    private DebtSplit? _split;
+    private PaymentDetails? _recorded;
+    private ClaimDetails? _kept;
+    private long _payer;
+    private long? _amount;
+    private DateOnly? _paidOn;
+    private DateOnly? _entryDate;
+    private PaymentMethod _method;
+    private MoneyAccountKind _receivedIn;
+    private bool _seen = true;
+    private bool _askEntryDate;
+    private string? _reference;
+    private string? _note;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _accountProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    /// <summary>The payer to start with, from the page of their debts.</summary>
+    [SupplyParameterFromQuery(Name = "tenure")] public long? Tenure { get; set; }
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    private bool IsDirty => _recorded is null && _kept is null && (_amount is not null || _reference is not null || _note is not null || _files.Files.Count > 0);
+
+    private string? Owes => _account?.Balance is not { } balance ? null
+        : balance.Owed == 0 ? L["OwesNothing"].Value
+        : balance.Overdue == 0 ? L["OwesSum", MoneyText.Format(balance.Owed)].Value
+        : L["OwesSumOverdue", MoneyText.Format(balance.Owed), MoneyText.Format(balance.Overdue)].Value;
+
+    /// <summary>What was paid before the books started is in the opening balances (R-0032 FR-6).</summary>
+    private string? DayError => _paidOn is not { } day ? null
+        : day > Today ? L["DayNotCome"].Value
+        : Session.Building is { } building && day < building.GoLiveDate ? L["PaidBeforeBooks", DateText.Format(building.GoLiveDate)].Value
+        : null;
+
+    private string Afterwards => _account?.Balance.Owed switch
+    {
+        null => string.Empty,
+        0 => L["OwesNothingNow"],
+        { } owed => L["StillOwes", MoneyText.Format(owed)],
+    };
+
+    protected override Task OnInitializedAsync()
+    {
+        _paidOn = Today;
+        return Session.Has(Role.Manager) ? LoadAsync() : Task.CompletedTask;
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var (tenures, former) = (
+            ApiResult.ReadAllAsync(page => Api.ListTenuresAsync(null, null, null, page, PageSize)),
+            Api.ListPayerBalancesAsync(PayersShown.Former, null, null, 1, PageSize));
+        await Task.WhenAll(tenures, former);
+        (_loading, _loadProblem) = (false, (await tenures).Problem ?? (await former).Problem);
+        if (_loadProblem is not null)
+        {
+            return;
+        }
+
+        // Who left is offered while something is open with them.
+        var unsettled = (await former).Value!.Items.Select(b => b.Payer.TenureId).ToHashSet();
+        _payers = (await tenures).Value!
+            .Where(t => t.ToDate is null || t.ToDate >= Today || unsettled.Contains(t.Id) || t.Id == Tenure)
+            .OrderBy(t => ChargesText.ApartmentOrder(t.ApartmentNumber), StringComparer.Ordinal).ThenByDescending(t => t.Kind).ThenBy(t => t.FromDate)
+            .ToDictionary(t => t.Id, Name);
+        if (Tenure is { } chosen && _payer == None && _payers.ContainsKey(chosen))
+        {
+            await ChooseAsync(chosen);
+        }
+    }
+
+    private string Name(TenureSummary tenure)
+    {
+        IReadOnlyList<string> names = tenure.Kind == TenureKind.Ownership ? [.. tenure.CoOwners.Select(c => c.DisplayName)] : tenure.ContactPartyName is { } contact ? [contact] : [];
+        var name = PaymentsText.Option(tenure.ApartmentNumber, names, tenure.Kind, L);
+        return tenure.ToDate < Today ? L["LeftOnDate", name, DateText.Format(tenure.ToDate)] : name;
+    }
+
+    private async Task ChooseAsync(long payer)
+    {
+        (_payer, _account, _split, _accountProblem) = (payer, null, null, null);
+        if (payer == None)
+        {
+            return;
+        }
+
+        var result = await Api.GetPayerAccountAsync(payer);
+        if (_payer == payer)
+        {
+            (_account, _accountProblem) = (result.Value, result.Problem);
+            _split = _account is null ? null : new DebtSplit(_account.Debts);
+        }
+    }
+
+    private void ChooseMethod(PaymentMethod method)
+    {
+        _method = method;
+        _receivedIn = method == PaymentMethod.Cash ? MoneyAccountKind.CashBox : MoneyAccountKind.Bank;
+    }
+
+    private void ChangeDay(DateOnly? day) => (_paidOn, _askEntryDate, _entryDate) = (day, false, null);
+
+    private async Task SaveAsync()
+    {
+        _tried = true;
+        if (_busy || _files.Uploading || _payer == None || _amount is not > 0 || _paidOn is null || DayError is not null)
+        {
+            return;
+        }
+
+        if (_seen && ((_askEntryDate && _entryDate is null) || _split?.IsValid(_amount.Value) == false))
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        if (_seen)
+        {
+            await RecordAsync();
+        }
+        else
+        {
+            var kept = await Api.RecordPaymentClaimAsync(new SendClaimRequest(_payer, _paidOn.Value, _amount.Value, _method, Reference: _reference, ReceiptFileId: _files.Ids?[0]), _key);
+            (_kept, _problem) = (kept.Value, kept.Problem);
+        }
+
+        _busy = false;
+        if (_recorded is not null || _kept is not null)
+        {
+            await Waiting.RefreshAsync(force: true);
+        }
+    }
+
+    private async Task RecordAsync()
+    {
+        var result = await Api.RecordPaymentAsync(
+            new RecordPaymentRequest(_payer, _paidOn!.Value, _amount!.Value, _method, _receivedIn, _split?.ToRequest(), _reference, _note, _askEntryDate ? _entryDate : null, _files.Ids?[0]),
+            _key);
+        if (result.Problem is { Code: ErrorCodes.PeriodClosed } && !_askEntryDate)
+        {
+            (_askEntryDate, _tried) = (true, false);
+            return;
+        }
+
+        _problem = result.Problem;
+        if (result.Value is not null)
+        {
+            _account = (await Api.GetPayerAccountAsync(_payer)).Value;
+            _recorded = result.Value;
+        }
+    }
+
+    private async Task AnotherAsync()
+    {
+        (_key, _files, _recorded, _kept, _account, _split, _payer) = (Guid.NewGuid(), new(), null, null, null, null, None);
+        (_amount, _reference, _note, _tried, _problem, _askEntryDate, _entryDate, Tenure) = (null, null, null, false, null, false, null, null);
+        await LoadAsync();
+    }
+}

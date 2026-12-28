@@ -1,0 +1,20 @@
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* Leads the manager to the form of a payment, once the books have started. *@
+@if (Session.CanChange(Role.Manager))
+{
+  @if (Session.BooksStarted)
+  {
+    <FluentAnchorButton Href="@Session.Href(TenureId is { } payer ? $"payments/new?tenure={payer}" : "payments/new")" Appearance="ButtonAppearance.Primary">@L["RecordPayment"]</FluentAnchorButton>
+  }
+  else
+  {
+    <FluentButton Disabled="true">@L["RecordPayment"]</FluentButton>
+  }
+}
+
+@code {
+    /// <summary>The payer the form starts with.</summary>
+    [Parameter] public long? TenureId { get; set; }
+}

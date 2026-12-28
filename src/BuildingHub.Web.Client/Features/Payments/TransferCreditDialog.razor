@@ -1,0 +1,69 @@
+@using BuildingHub.Contracts.Ledger
+@inherits FormDialog
+
+@* Moves credit to another apartment of exactly the same people (R-0011 FR-5), from prototypes/m4/tenure.html. *@
+<ModalDialog Open="Open" Title="@L["TransferCreditTitle"]" OnClose="OnClose" Busy="Busy">
+  <ChildContent>
+    <DialogProblem Problem="Problem" />
+    @if (_targets is null)
+    {
+      @if (Problem is null) { <p class="muted" role="status">@L["Loading"]</p> }
+    }
+    else if (_targets.Count == 0)
+    {
+      <p>@L["NoTransferTarget", PaymentsText.Names(Account.Balance.Payer, L)]</p>
+    }
+    else
+    {
+      <ChoiceField TValue="long" Label="@L["To"]" @bind-Value="_to" Items="@_targets.Select(t => t.Payer.TenureId)" Text="TargetName" Required="true" Id="transfer-to"
+                   Hint="@L["TransferTargetHint"]" Error="@Refused("toTenureId")" />
+      <CreditFundField Credit="Account.CreditByFund" Value="_fund" ValueChanged="ChooseFund" Error="@Refused("fund")" />
+      <MoneyInput Label="@L["AmountRials"]" @bind-Value="_amount" Required="true" InputId="transfer-amount"
+                  Hint="@L["CreditIs", MoneyText.Format(Most)]" Error="@AmountError(_amount, Most, L["MoreThanCreditOf", MoneyText.Format(Most)])" />
+      <TextField Label="@L["Reason"]" @bind-Value="_reason" Required="true" MaxLength="500" Id="transfer-reason" Error="@Required(_reason, "reason")" />
+    }
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="OnClose" Disabled="Busy">@L["Cancel"]</FluentButton>
+    @if (_targets is not { Count: 0 })
+    {
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SubmitAsync" Loading="Busy" Disabled="@(Busy || _targets is null)">@L["TransferCredit"]</FluentButton>
+    }
+  </Actions>
+</ModalDialog>
+
+@code {
+    private IReadOnlyList<PayerBalance>? _targets;
+    private long _to;
+    private long? _amount;
+    private FundCode _fund;
+    private string? _reason;
+
+    [Parameter, EditorRequired] public PayerAccount Account { get; set; } = null!;
+
+    private long Most => Account.CreditByFund.FirstOrDefault(c => c.Fund == _fund)?.Amount ?? 0;
+
+    protected override async Task OpenedAsync()
+    {
+        (_targets, _reason) = (null, null);
+        ChooseFund(Account.CreditByFund.FirstOrDefault()?.Fund ?? default);
+        var result = await Api.ListCreditTransferTargetsAsync(Account.Balance.Payer.TenureId);
+        (_targets, Problem) = (result.Value, result.Problem);
+        _to = _targets?.FirstOrDefault()?.Payer.TenureId ?? 0;
+    }
+
+    private void ChooseFund(FundCode fund)
+    {
+        _fund = fund;
+        _amount = Most;
+    }
+
+    private string? TargetName(long id) =>
+        _targets?.Where(t => t.Payer.TenureId == id).Select(t => PaymentsText.Option(t.Payer.Apartment, t.Payer.Payers, t.Payer.TenureKind, L)).FirstOrDefault();
+
+    private Task SubmitAsync() => SendAsync(
+        _to != 0 && _amount > 0 && _amount <= Most && !string.IsNullOrWhiteSpace(_reason),
+        key => Api.TransferCreditAsync(
+            new TransferCreditRequest(Account.Balance.Payer.TenureId, _to, _amount!.Value, _reason!.Trim(), Account.CreditByFund.Count > 1 ? _fund : null), key),
+        use => new DialogResult(L["CreditTransferred", MoneyText.Format(use.Amount), "\u2068" + use.To?.Apartment + "\u2069"], use.To?.TenureId));
+}

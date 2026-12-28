@@ -1,0 +1,39 @@
+@inherits FormDialog
+
+@* Asks for the reason of an act that needs nothing else: rejecting a claim, withdrawing an offer, or deactivating a
+   debt. *@
+<ModalDialog Open="Open" Title="@Title" OnClose="OnClose" Busy="Busy">
+  <ChildContent>
+    <DialogProblem Problem="Problem" />
+    @ChildContent
+    <TextAreaField Label="@L["Reason"]" @bind-Value="_reason" Required="true" MaxLength="500" Id="act-reason" Hint="@Hint" Error="@Required(_reason, "reason")" />
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="OnClose" Disabled="Busy">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SubmitAsync" Loading="Busy" Disabled="Busy">@ActionText</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    private string? _reason;
+
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public string ActionText { get; set; } = string.Empty;
+
+    /// <summary>Who sees the reason.</summary>
+    [Parameter] public string? Hint { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Sends the reason with the key of this dialog, and words the result.</summary>
+    [Parameter, EditorRequired] public Func<string, Guid, Task<ApiResult<DialogResult>>> Send { get; set; } = null!;
+
+    protected override Task OpenedAsync()
+    {
+        _reason = null;
+        return Task.CompletedTask;
+    }
+
+    private Task SubmitAsync() => SendAsync(!string.IsNullOrWhiteSpace(_reason), key => Send(_reason!.Trim(), key), done => done);
+}

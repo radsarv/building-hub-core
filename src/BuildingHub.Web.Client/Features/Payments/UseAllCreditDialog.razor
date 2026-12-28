@@ -1,0 +1,49 @@
+@inherits FormDialog
+
+@* Uses the credit of everybody who also has open debts (R-0011 FR-3), from prototypes/m4/debts.html. *@
+<ModalDialog Open="Open" Title="@L["UseCreditOfAllTitle"]" OnClose="OnClose" Busy="Busy" Wide="true">
+  <ChildContent>
+    <DialogProblem Problem="Problem" />
+    <table class="data responsive">
+      <caption class="sr-only">@L["CreditToUse"]</caption>
+      <thead>
+        <tr>
+          <th scope="col">@L["Payer"]</th>
+          <th scope="col" class="num">@L["CreditUsedRials"]</th>
+          <th scope="col" class="num">@L["StillOwesRials"]</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var usable in Usable)
+        {
+          <tr @key="usable.Payer.TenureId">
+            <td data-label="@L["Payer"]"><PayerName Payer="usable.Payer" /></td>
+            <Amount Label="@L["CreditUsedRials"]" Value="usable.Amount" />
+            <Amount Label="@L["StillOwesRials"]" Value="usable.StillOwed" />
+          </tr>
+        }
+        <tr class="total">
+          <td>@L["Total"]</td>
+          <td class="num" data-label="@L["CreditUsedRials"]">@MoneyText.Format(Usable.Sum(u => u.Amount))</td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="muted small">@L["UseAllCreditHint"]</p>
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="OnClose" Disabled="Busy">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SubmitAsync" Loading="Busy" Disabled="Busy">@L["UseIt"]</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<UsableCredit> Usable { get; set; } = [];
+
+    protected override Task OpenedAsync() => Task.CompletedTask;
+
+    private Task SubmitAsync() => SendAsync(
+        true,
+        Api.ApplyAllCreditAsync,
+        uses => new DialogResult(L["CreditOfAllUsed", MoneyText.Format(uses.Sum(u => u.Amount)), uses.Count]));
+}

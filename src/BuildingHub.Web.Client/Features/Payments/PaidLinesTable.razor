@@ -1,0 +1,51 @@
+@using BuildingHub.Contracts.Ledger
+@inject IStringLocalizer<Strings> L
+
+@* What a record did to each cost line of the debts, with its fund; a payment also has the part that became credit. *@
+<table class="data responsive">
+  <caption class="sr-only">@Caption</caption>
+  <thead>
+    <tr>
+      <th scope="col">@L["DebtAndFund"]</th>
+      <th scope="col" class="num">@L["AmountRials"]</th>
+    </tr>
+  </thead>
+  <tbody>
+    @foreach (var line in Lines)
+    {
+      <tr>
+        <td data-label="@L["DebtAndFund"]"><span>@Text(line) <BlockBadge Block="line.Block" /></span></td>
+        <Amount Label="@L["AmountRials"]" Value="line.Amount" />
+      </tr>
+    }
+    @if (Credit > 0)
+    {
+      <tr>
+        <td data-label="@L["DebtAndFund"]">@(L["Prepayment"] + (CreditFund is { } fund ? " · " + L["Fund." + fund] : string.Empty))</td>
+        <Amount Label="@L["AmountRials"]" Value="Credit" />
+      </tr>
+    }
+    <tr class="total">
+      <td>@L["Total"]</td>
+      <td class="num">@MoneyText.Format(Lines.Sum(l => l.Amount) + Credit)</td>
+    </tr>
+  </tbody>
+</table>
+
+@code {
+    [Parameter, EditorRequired] public string Caption { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public IReadOnlyList<PaidLine> Lines { get; set; } = [];
+
+    [Parameter] public long Credit { get; set; }
+
+    [Parameter] public FundCode? CreditFund { get; set; }
+
+    // An opening debt has one line, which has the name of the debt.
+    private string Text(PaidLine line)
+    {
+        var debt = PaymentsText.Debt(line.Debt, L);
+        var fund = L["Fund." + line.Fund].Value;
+        return line.Category is null ? $"{debt} · {fund}" : $"{debt} · {PaymentsText.Line(line.Kind, line.Category, L)} · {fund}";
+    }
+}

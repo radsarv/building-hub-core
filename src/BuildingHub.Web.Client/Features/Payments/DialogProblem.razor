@@ -1,0 +1,18 @@
+@using BuildingHub.Contracts.Errors
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* Why a request about debts or credit was refused, with the way to the claim that has to be reviewed first. *@
+@if (Problem is not null && !ProblemText.IsFieldsOnly(Problem))
+{
+  <ProblemBar Problem="Problem">
+    @if (Problem.Code == ErrorCodes.ClaimPending)
+    {
+      <a href="@Session.Href("claims")">@L["ReviewThePayment"]</a>
+    }
+  </ProblemBar>
+}
+
+@code {
+    [Parameter] public ApiProblem? Problem { get; set; }
+}

@@ -22,7 +22,7 @@
   </ChildContent>
   <Actions>
     <FluentButton OnClick="OnClose" Disabled="_busy">@L["Cancel"]</FluentButton>
-    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SendAsync" Loading="_busy" Disabled="_busy">@L["ReverseRecord"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SendAsync" Loading="_busy" Disabled="_busy">@(ActionText ?? L["ReverseRecord"])</FluentButton>
   </Actions>
 </ModalDialog>
 
@@ -38,6 +38,9 @@
     [Parameter] public bool Open { get; set; }
 
     [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+
+    /// <summary>The button, for a record that is taken back rather than reversed in the user's words.</summary>
+    [Parameter] public string? ActionText { get; set; }
 
     /// <summary>What the reversal does.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }

@@ -1,0 +1,79 @@
+@using BuildingHub.Domain.Calendar
+@inject IStringLocalizer<Strings> L
+
+@* The debts of a payer, a charge at a time, with what is left and the cost lines behind it (R-0011 FR-2), from
+   prototypes/m4/tenure.html. *@
+<ul class="debts">
+  @foreach (var debt in Debts)
+  {
+    <li @key="(debt.Debt.ChargeId, debt.Debt.OpeningDebtId, debt.Debt.MoveId)">
+      <div class="head">
+        <span>@PaymentsText.Debt(debt.Debt, L) @if (debt.IsOverdue) { @(" ")<span class="badge off">@L["Overdue"]</span> }</span>
+        <span>@L["AmountInRials", MoneyText.Format(PaymentsText.Left(debt))]</span>
+      </div>
+      <p class="muted small">@L[debt.Debt.OpeningDebtId is null ? "DueOn" : "OwedSinceDate", DateText.Format(debt.DueDate)] · @Settled(debt)</p>
+      @if (debt.Origin is { } origin)
+      {
+        <p class="muted small">@L["DebtOrigin", DateText.Format(origin.MovedOn), DateText.Format(origin.LeftOn)]</p>
+      }
+      @if (OnDeactivate.HasDelegate && IsOld(debt))
+      {
+        <p class="small">
+          @L["TwoYearsOverdue"]
+          <button type="button" class="link-button" aria-label="@L["DeactivateN", PaymentsText.Debt(debt.Debt, L)]" @onclick="() => OnDeactivate.InvokeAsync(debt)">@L["DeactivateAsk"]</button>
+        </p>
+      }
+      @if (debt.Lines.Count > 1 || debt.Lines.Any(l => l.Category is not null))
+      {
+        <details>
+          <summary>@L["LinesN", debt.Lines.Count]</summary>
+          <ul class="how">
+            @foreach (var line in debt.Lines)
+            {
+              <li>
+                <span>@PaymentsText.Line(line.Kind, line.Category, L) <BlockBadge Block="line.Block" /></span>
+                <span class="num">@MoneyText.Format(line.Amount)</span>
+                <span class="why">@L["Fund." + line.Fund] · @State(line)</span>
+              </li>
+            }
+          </ul>
+        </details>
+      }
+    </li>
+  }
+</ul>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<DebtItem> Debts { get; set; } = [];
+
+    [Parameter] public DateOnly Today { get; set; }
+
+    /// <summary>Set where the reader may deactivate a debt that is old enough (R-0011 FR-10).</summary>
+    [Parameter] public EventCallback<DebtItem> OnDeactivate { get; set; }
+
+    private bool IsOld(DebtItem debt) => PaymentsText.Left(debt) > 0 && Today > SolarHijriCalendar.AddYears(debt.DueDate, PaymentsText.YearsOverdue);
+
+    private string Settled(DebtItem debt)
+    {
+        List<string> parts = [debt.Paid == 0 ? L["NothingPaidOf", MoneyText.Format(debt.Amount)] : L["PaidOf", MoneyText.Format(debt.Paid), MoneyText.Format(debt.Amount)]];
+        if (debt.WrittenOff > 0)
+        {
+            parts.Add(L["WrittenOffPart", MoneyText.Format(debt.WrittenOff)]);
+        }
+
+        if (debt.Moved > 0)
+        {
+            parts.Add(L["MovedPart", MoneyText.Format(debt.Moved)]);
+        }
+
+        return string.Join(" · ", parts);
+    }
+
+    private string State(DebtLine line)
+    {
+        var left = line.Amount - line.Paid - line.WrittenOff - line.Moved;
+        return left == 0 ? L[line.Paid == line.Amount ? "LinePaid" : "LineSettled"]
+            : line.Paid == 0 && left == line.Amount ? L["LineUnpaid"]
+            : L["LineLeft", MoneyText.Format(line.Paid), MoneyText.Format(left)];
+    }
+}

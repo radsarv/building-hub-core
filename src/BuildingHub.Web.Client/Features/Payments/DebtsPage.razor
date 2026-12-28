@@ -1,0 +1,168 @@
+@page "/{Building}/debts"
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* Who owes the building and who has credit (R-0011 FR-2, FR-3), from prototypes/m4/debts.html. Credit pays nothing by itself:
+   the manager uses it, for one payer or for all at once. *@
+<PageTitle>@L["NavDebts"]</PageTitle>
+<RequireRole Roles="TreasuryText.Readers">
+  <h1>@L["NavDebts"]</h1>
+  <BooksNotice />
+  <div aria-live="polite">
+    @if (_done is not null)
+    {
+      <div class="message-block"><FluentMessageBar Intent="MessageBarIntent.Success">@_done</FluentMessageBar></div>
+    }
+  </div>
+  @if (_usable.Count > 0 && Session.CanChange(Role.Manager))
+  {
+    <div class="message-block">
+      <FluentMessageBar Intent="MessageBarIntent.Info">
+        @L["CreditCouldPay", _usable.Count, MoneyText.Format(_usable.Sum(u => u.Amount))]
+        <button type="button" class="link-button" @onclick="() => _using = true">@L["UseTheirCredit"]</button>
+      </FluentMessageBar>
+    </div>
+  }
+  <div class="toolbar">
+    <div><ChoiceField TValue="PayersShown" Label="@L["ShowLabel"]" Value="_show" ValueChanged="@(s => FilterAsync(() => _show = s))" Items="Enum.GetValues<PayersShown>()" Text="@(s => L["PayersShown." + s])" Id="debts-show" /></div>
+    @if (Session.Blocks.Count > 0)
+    {
+      <div><ChoiceField TValue="long" Label="@L["Block"]" Value="_block" ValueChanged="@(b => FilterAsync(() => _block = b))" Items="@Session.Blocks.Select(b => b.Id).Prepend(AllBlocks)" Text="@(id => id == AllBlocks ? L["All"].Value : Session.Blocks.FirstOrDefault(b => b.Id == id)?.Name)" Id="debts-block" /></div>
+    }
+    <div><TextField Label="@L["SearchPayer"]" Value="@_search" ValueChanged="@(s => FilterAsync(() => _search = s))" MaxLength="100" Id="debts-search" /></div>
+  </div>
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_list?.Items.Count == 0)">
+    <Empty>
+      <div class="card">
+        @if (HasFilter)
+        {
+          <p>@L["NoPayerMatches"]</p>
+          <FluentButton OnClick="@(() => FilterAsync(() => (_show, _block, _search) = (PayersShown.All, AllBlocks, null)))">@L["ClearFilters"]</FluentButton>
+        }
+        else
+        {
+          <p><strong>@L["NobodyOwes"]</strong></p>
+          <p class="muted">@L["DebtsComeFromCharges"] <a href="@Session.Href("charges")">@L["NavCharges"]</a></p>
+        }
+      </div>
+    </Empty>
+    <ChildContent>
+      <div class="sum">
+        <div><span class="muted">@L["OwedToBuilding"]</span><strong>@L["AmountInRials", MoneyText.Format(_list!.TotalOwed)]</strong></div>
+        <div><span class="muted">@L["Overdue"]</span><strong>@L["AmountInRials", MoneyText.Format(_list.TotalOverdue)]</strong></div>
+        <div><span class="muted">@L["Prepayment"]</span><strong>@L["AmountInRials", MoneyText.Format(_list.TotalCredit)]</strong></div>
+        @if (_show == PayersShown.Deactivated)
+        {
+          <div><span class="muted">@L["Deactivated"]</span><strong>@L["AmountInRials", MoneyText.Format(_list.TotalDeactivated)]</strong></div>
+        }
+      </div>
+      <table class="data responsive">
+        <caption class="sr-only">@L["NavDebts"]</caption>
+        <thead>
+          <tr>
+            <th scope="col">@L["PayerColumn"]</th>
+            <th scope="col">@L["Status"]</th>
+            <th scope="col" class="num">@L["OwesRials"]</th>
+            <th scope="col" class="num">@L["OverdueRials"]</th>
+            <th scope="col" class="num">@L["PrepaymentRials"]</th>
+            @if (_show == PayersShown.Deactivated) { <th scope="col" class="num">@L["DeactivatedRials"]</th> }
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var item in _list.Items)
+          {
+            <tr @key="item.Payer.TenureId">
+              <td data-label="@L["Payer"]"><PayerName Payer="item.Payer" Link="true" /></td>
+              <td class="@(IsPlain(item) ? "zero" : null)" data-label="@L["Status"]">
+                <span>
+                  @if (PaymentsText.HasLeft(item.Payer, Today)) { <span class="badge">@L["Former"]</span>@(" ") }
+                  @if (_waiting.TryGetValue(item.Payer.TenureId, out var claim)) { <a href="@Session.Href($"claims/{claim}")">@L["PaymentWaiting"]</a> }
+                </span>
+              </td>
+              <td class="@Num(item.Owed)" data-label="@L["OwesRials"]">@MoneyText.Format(item.Owed)</td>
+              <td class="@Num(item.Overdue)" data-label="@L["OverdueRials"]">@MoneyText.Format(item.Overdue)</td>
+              <td class="@Num(item.Credit)" data-label="@L["PrepaymentRials"]">@MoneyText.Format(item.Credit)</td>
+              @if (_show == PayersShown.Deactivated) { <td class="@Num(item.Deactivated)" data-label="@L["DeactivatedRials"]">@MoneyText.Format(item.Deactivated)</td> }
+            </tr>
+          }
+        </tbody>
+      </table>
+      <Pager Page="_page" PageSize="PageSize" Total="_list.Total" PageChanged="PageChangedAsync" />
+    </ChildContent>
+  </LoadView>
+  <UseAllCreditDialog Open="_using" Usable="_usable" OnClose="() => _using = false" OnDone="UsedAsync" />
+</RequireRole>
+
+@code {
+    private const int PageSize = 50;
+    private const int MostWaiting = 200;
+    private const long AllBlocks = 0;
+
+    private PayerBalanceList? _list;
+    private IReadOnlyList<UsableCredit> _usable = [];
+    private IReadOnlyDictionary<long, long> _waiting = new Dictionary<long, long>();
+    private PayersShown _show;
+    private long _block;
+    private string? _search;
+    private string? _done;
+    private bool _using;
+    private int _page = 1;
+    private int _request;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    private bool HasFilter => _show != PayersShown.All || _block != AllBlocks || !string.IsNullOrWhiteSpace(_search);
+
+    protected override Task OnInitializedAsync() =>
+        Session.HasAny(TreasuryText.Readers) ? Task.WhenAll(LoadAsync(), LoadHintsAsync()) : Task.CompletedTask;
+
+    // On a phone only what somebody owes or has is shown.
+    private static string Num(long amount) => amount == 0 ? "num zero" : "num";
+
+    private bool IsPlain(PayerBalance item) => !PaymentsText.HasLeft(item.Payer, Today) && !_waiting.ContainsKey(item.Payer.TenureId);
+
+    private async Task LoadAsync()
+    {
+        _loading = _list is null;
+        var request = ++_request;
+        var result = await Api.ListPayerBalancesAsync(_show, _block == AllBlocks ? null : _block, _search, _page, PageSize);
+        if (request == _request)
+        {
+            (_loading, _loadProblem, _list) = (false, result.Problem, result.Value);
+        }
+    }
+
+    /// <summary>What the list adds to the balances: credit that could pay debts, and claims that wait. The list is complete
+    /// without them.</summary>
+    private async Task LoadHintsAsync()
+    {
+        var usable = Session.CanChange(Role.Manager) ? await Api.ListUsableCreditAsync() : null;
+        _usable = usable?.Value ?? [];
+        var claims = await Api.ListPaymentClaimsAsync(new ClaimQuery(ClaimStatus.Submitted, OldestFirst: true), 1, MostWaiting);
+        _waiting = claims.Value?.Items.GroupBy(c => c.Payer.TenureId).ToDictionary(g => g.Key, g => g.First().Id) ?? [];
+    }
+
+    private Task UsedAsync(DialogResult result)
+    {
+        (_using, _done) = (false, result.Text);
+        return Task.WhenAll(LoadAsync(), LoadHintsAsync());
+    }
+
+    private Task FilterAsync(Action change)
+    {
+        change();
+        (_page, _done) = (1, null);
+        return LoadAsync();
+    }
+
+    private Task PageChangedAsync(int page)
+    {
+        _page = page;
+        return LoadAsync();
+    }
+}

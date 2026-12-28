@@ -5,7 +5,7 @@ namespace BuildingHub.Web.Client.Layout;
 /// <summary>A link of the main menu: its address, the resource key of its text, and the count it shows, if any.</summary>
 public sealed record MenuLink(string Href, string TextKey, MenuBadge Badge = MenuBadge.None);
 
-/// <summary>Which support count a menu link shows (R-0024 FR-7).</summary>
+/// <summary>Which count a menu link shows: of support (R-0024 FR-7), or of claims that wait for the manager (R-0010 FR-3).</summary>
 public enum MenuBadge
 {
     None,
@@ -13,6 +13,7 @@ public enum MenuBadge
     Feedback,
     TicketDesk,
     FeedbackDesk,
+    Claims,
 }
 
 /// <summary>A titled group of the main menu.</summary>
@@ -48,6 +49,11 @@ public static class Menu
                 spending.InsertRange(0, [new(In("charges"), "NavCharges"), new(In("charges/recurring"), "NavRecurringCharges"), new(In("expenses"), "NavExpenses"), new(In("income"), "NavIncome"), new(In("money"), "NavMoney")]);
                 spending.Add(new(In("providers"), "NavProviders"));
                 accounting.InsertRange(0, [new(In("opening-balances"), "NavStartOfBooks"), new(In("cost-categories"), "NavCostCategories")]);
+            }
+
+            if (reads)
+            {
+                groups.Add(new("MenuPayments", [new(In("claims"), "NavClaims", MenuBadge.Claims), new(In("payments"), "NavPayments"), new(In("debts"), "NavDebts"), new(In("to-settle"), "NavToSettle")]));
             }
 
             groups.Add(new("MenuSpending", spending));

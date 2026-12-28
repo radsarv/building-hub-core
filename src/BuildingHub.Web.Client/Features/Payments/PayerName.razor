@@ -1,0 +1,26 @@
+@using BuildingHub.Web.Client.Features.Ledger
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* A payer: the apartment, the names and the role; a link to their debts and credit unless Link is false. *@
+<span>
+  @if (Link)
+  {
+    <a href="@Session.Href($"debts/{Payer.TenureId}")">@Title</a>
+  }
+  else
+  {
+    @Title
+  }
+  @(" ")<OpeningPayer Payers="[]" Kind="Payer.TenureKind" />
+</span>
+
+@code {
+    [Parameter, EditorRequired] public PayerReference Payer { get; set; } = null!;
+
+    [Parameter] public bool Link { get; set; }
+
+    private string Title => string.Join(" · ", Payer.Payers.Count == 0 ? [Isolated(Payer.Apartment)] : new[] { Isolated(Payer.Apartment), PaymentsText.Names(Payer, L) });
+
+    private static string Isolated(string value) => "\u2068" + value + "\u2069";
+}

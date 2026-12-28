@@ -186,8 +186,8 @@
 
     private string? AmountError(long? amount, string field) => amount < 0 ? L["Field.validation.out_of_range"].Value : ProblemText.ForField(Problem, field, L);
 
-    private string? DebtError(OpeningPayerRow payer) => OpeningDraft.IsBelowPaid(payer)
-        ? L["PaidAlready", Rials(payer.Paid)].Value
+    private string? DebtError(OpeningPayerRow payer) => OpeningDraft.IsBelowSettled(payer)
+        ? L[payer.WrittenOff == 0 ? "PaidAlready" : "SettledAlready", Rials(payer.Settled)].Value
         : AmountError(payer.Debt, Draft.DebtField(payer) + ".amount") ?? ProblemText.ForField(Problem, Draft.DebtField(payer) + ".tenureId", L);
 
     private string? SinceError(OpeningPayerRow payer) => Draft.IsLate(payer) ? L["SinceAfterStart"].Value

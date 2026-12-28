@@ -15,6 +15,7 @@
       <th scope="col">@L["OwedSince"]</th>
       <th scope="col" class="num">@L["AmountRials"]</th>
       <th scope="col" class="num">@L["PaidRials"]</th>
+      @if (HasWrittenOff) { <th scope="col" class="num">@L["WrittenOffOrMovedRials"]</th> }
     </tr>
   </thead>
   <tbody>
@@ -29,10 +30,12 @@
         @if (isDebt)
         {
           <Amount Label="@L["PaidRials"]" Value="item.Paid" />
+          @if (HasWrittenOff) { <Amount Label="@L["WrittenOffOrMovedRials"]" Value="item.WrittenOff" /> }
         }
         else
         {
           <td class="num" data-label="@L["PaidRials"]">@DateText.Missing</td>
+          @if (HasWrittenOff) { <td class="num" data-label="@L["WrittenOffOrMovedRials"]">@DateText.Missing</td> }
         }
       </tr>
     }
@@ -41,6 +44,8 @@
 
 @code {
     [Parameter, EditorRequired] public OpeningBalancesResponse Opening { get; set; } = null!;
+
+    private bool HasWrittenOff => Opening.Debts.Any(d => d.WrittenOff > 0);
 
     [Parameter, EditorRequired] public string LabelledBy { get; set; } = string.Empty;
 }
