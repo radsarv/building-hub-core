@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Net;
 using BuildingHub.Application.Common;
 using BuildingHub.Application.Messaging;
+using BuildingHub.Infrastructure.Jobs;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -37,7 +38,8 @@ internal sealed class DataProtectionBotSecrets(IDataProtectionProvider provider)
     }
 }
 
-/// <summary><c>App:PublicBaseUrl</c> and <c>Messaging:Polling</c>.</summary>
+/// <summary><c>App:PublicBaseUrl</c> and <c>Messaging:Polling</c>. Polling needs a process that always runs, so it is
+/// refused at start-up on shared hosting (ADR 0018).</summary>
 internal sealed class SiteLinks(IConfiguration configuration) : ISiteLinks
 {
     public Uri? PublicBaseUrl =>
@@ -45,27 +47,33 @@ internal sealed class SiteLinks(IConfiguration configuration) : ISiteLinks
             ? new Uri(url.AbsoluteUri.EndsWith('/') ? url.AbsoluteUri : url.AbsoluteUri + "/")
             : null;
 
-    public bool Polling => configuration.GetValue("Messaging:Polling", false);
+    public bool Polling { get; } = !configuration.GetValue("Messaging:Polling", false) ? false
+        : configuration.GetValue("Hosting:Profile", HostingProfile.Container) == HostingProfile.Container ? true
+        : throw new InvalidOperationException("Messaging:Polling works in the container profile only; on shared hosting the bot uses its webhook (ADR 0018).");
 }
 
-/// <summary>One <see cref="HttpClient"/> per proxy, kept for the process: the proxy can change while it runs.</summary>
-public sealed class BotHttpClients : IDisposable
+/// <summary>One <see cref="HttpClient"/> per proxy, kept for the process: the proxy can change while it runs.
+/// <paramref name="handler"/> gives the handler for a proxy (empty for none); tests put a recorded messenger there.</summary>
+public sealed class BotHttpClients(Func<string, HttpMessageHandler> handler) : IDisposable
 {
+    public BotHttpClients()
+        : this(ProxyHandler)
+    {
+    }
+
     /// <summary>Longer than the longest poll.</summary>
     public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(75);
 
     private readonly ConcurrentDictionary<string, HttpClient> _clients = new(StringComparer.Ordinal);
 
-    public HttpClient For(string? proxy) => _clients.GetOrAdd(proxy ?? "", key => new HttpClient(
-        new SocketsHttpHandler
-        {
-            Proxy = key.Length == 0 ? null : new WebProxy(new Uri(key)),
-            UseProxy = key.Length > 0,
-            PooledConnectionLifetime = TimeSpan.FromMinutes(5),
-        })
+    public HttpClient For(string? proxy) => _clients.GetOrAdd(proxy ?? "", key => new HttpClient(handler(key)) { Timeout = Timeout });
+
+    private static SocketsHttpHandler ProxyHandler(string proxy) => new()
     {
-        Timeout = Timeout,
-    });
+        Proxy = proxy.Length == 0 ? null : new WebProxy(new Uri(proxy)),
+        UseProxy = proxy.Length > 0,
+        PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+    };
 
     public void Dispose()
     {

@@ -48,16 +48,9 @@ Decisions: ADR 0006, 0007, 0011, 0015, 0017, 0018. Environments: `development` (
 | `Email__Smtp__Host`, `Email__Smtp__Port` | —, `587` | SMTP server |
 | `Email__Smtp__Security` | `StartTls` | `StartTls`, `SslOnConnect` (port 465) or `None` (local relay only) |
 | `Email__Smtp__UserName`, `Email__Smtp__Password` | — | SMTP login; the password is a secret |
-| `Alerting__Email__To__*` | — | Alert recipients |
-| `Alerting__Messenger__Provider` | empty | `Telegram` or `Bale`: which bot posts operations alerts; empty disables messenger alerts |
-| `Alerting__Messenger__ChatId` | — | The `ops-alerts` channel |
-| `Messengers__Telegram__Enabled`, `Messengers__Bale__Enabled` | `false` | Each bot on or off (R-0021 FR-1); Telegram after release 1.0 |
-| `Messengers__<Provider>__BotToken` | — | Secret |
-| `Messengers__<Provider>__BotUsername` | — | For deep links and the site's "open the bot" button |
-| `Messengers__<Provider>__ApiBaseUrl` | provider's | `https://api.telegram.org`, `https://tapi.bale.ai` |
-| `Messengers__<Provider>__Delivery` | `Webhook` | `Webhook` or `Polling` (container profile only) |
-| `Messengers__<Provider>__WebhookSecret` | — | Secret; checked on every update |
-| `Messengers__<Provider>__Proxy` | empty | Optional HTTP or SOCKS5 proxy, off by default |
+| `Alerting__Email__To__0`, `__1`, … | — | Email addresses that get operations alerts (see "Alerts"); needs `Email__From` and `Email__Smtp__Host` |
+| `Alerting__Messenger__Provider` | empty | `Bale` (Telegram after release 1.0): the platform bot posts operations alerts to a channel; empty turns this off |
+| `Alerting__Messenger__ChatId` | — | The channel's numeric ID, required with a provider. The bot must be allowed to post there. For a channel with a public name, Bale's `getChat` method with `chat_id=@name` returns the ID |
 | `Scanning__ClamAv__Enabled` | `false` | Enables the ClamAV check (after release 1.0) |
 | `BankFees__Mellat__*` | per fee type | Fee table used to split transfer fees (R-0013 FR-13) |
 | `Logging__File__Path` | empty (compose sets `/data/logs`; `App_Data/logs` on shared hosting) | Rolling files, 14 days, 50 MB each; empty writes to the console only |
@@ -68,7 +61,7 @@ Decisions: ADR 0006, 0007, 0011, 0015, 0017, 0018. Environments: `development` (
 | `Proxy__KnownNetworks__N` | loopback and `172.16.0.0/12` | Proxies whose `X-Forwarded-For` is trusted |
 | `App__ErrorTypeBaseUrl` | `https://buildinghub.example/errors` | Base of the `type` URL in error responses |
 | `App__PublicBaseUrl` | — | Used for QR links, email links and the bot's sign-in and reset links; password reset by email needs it (R-0003 FR-5), and the bot's webhook needs it with HTTPS |
-| `Messaging__Polling` | `false` | The platform bot polls the messenger instead of receiving a webhook: for the container profile and development, where the messenger cannot reach the server (ADR 0018) |
+| `Messaging__Polling` | `false` | The platform bot polls the messenger instead of receiving a webhook: for the container profile and development, where the messenger cannot reach the server (ADR 0018). With the shared hosting profile the application refuses to start |
 | `Messaging__OutboxIntervalSeconds` | `5` | How often the bot's outbox is sent; `0` turns the worker off |
 | `App__SourceCodeUrl` | repository URL | Footer link with the release tag (AGPL) |
 | `FeatureManagement__*` | per flag | Feature flags |
@@ -97,9 +90,23 @@ Scheduled jobs run in the mode of `Jobs__Mode` (ADR 0017): an in-process timer, 
 | `IdempotencyCleanup` | day | Forgets the answers of financial requests older than 24 hours | The table grows | Run it |
 | `UnusedFilesCleanup` | hour | Deletes uploads that no record took within 24 hours, with their content; never a file of a record (R-0017 FR-5) | Storage fills with abandoned uploads, and a user with 20 of them cannot upload more | Run it; after a storage error the file stays for the next run |
 | `ReceivedUpdatesCleanup` | day | Forgets bot updates handled more than 7 days ago | The de-duplication table grows | Run it |
+| `OutboxCleanup` | day | Forgets the bot's notices sent or given up more than 30 days ago; waiting ones stay | The table grows, with the chat IDs of people | Run it |
 | `JobRunsCleanup` | day | Deletes job runs older than `Jobs__RunsRetentionDays`, 1,000 at a time | The run history grows | Run it; a large backlog continues on the next run |
 
 The bot's outbox (`Messaging__OutboxIntervalSeconds`) and email are queues, not scheduled jobs: they are sent while the application runs, in every mode.
+
+### Alerts
+
+With `Alerting__*` set, operators are told by email, in a messenger channel, or both (R-0019 FR-3, R-0021 FR-13), once when a scheduled job starts to fail or finishes with failed items, and once when it goes through all its work again. An alert names the job, the installation, the time, the number of failed items and the correlation ID; the error itself is in the log and in the job's run history (`GET system/jobs/runs?job=<name>`), because an alert leaves the installation. What to do is in the table above. A wrong setting stops the application at start-up.
+
+Alerts in a channel go through the bot's outbox, so they are retried. Whether the messenger refuses them, or any other notice, is shown to the administrator in the platform settings under "Notices sent by the bot":
+
+| Reason shown | Meaning | What to do |
+| --- | --- | --- |
+| `403 …` | The person blocked the bot or never started it; for a channel, the bot may not post there | Nothing for a person; for the alerts channel, give the bot the right to post |
+| `400 …` | The chat does not exist | For the alerts channel, check `Alerting__Messenger__ChatId` |
+| `429 …` | The messenger's rate limit, eight times in a row | If it repeats, the bot needs Bale's business API ([spike](../plan/spikes/m4b-b1-bale-limits.md)) |
+| Notices wait for a long time | The messenger cannot be reached | Check the proxy and the connection; connect the bot again |
 
 ## Backup and restore runbook (operator)
 

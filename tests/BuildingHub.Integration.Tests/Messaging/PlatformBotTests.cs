@@ -391,6 +391,63 @@ public sealed partial class PlatformBotTests(DatabaseFixture database) : IAsyncL
         Assert.Single(_bale.TakeFor(7_000_312));
     }
 
+    [Fact]
+    [Trait("AC", "R-0021.AC-6")]
+    public async Task A_bot_that_is_turned_off_answers_404_and_handles_nothing()
+    {
+        const long sender = 7_000_313;
+        await _admin.PostOkAsync<BotSettingsResponse>("platform/bot", new UpdateBotSettingsRequest("", null));
+
+        using var client = _host.CreateClient();
+        using var refused = await client.Http.PostAsync("api/buildinghub/v1/messengers/bale/updates/" + _secret, Json(_bale.Text(sender, "/start", updateId: 900_313)), TestContext.Current.CancellationToken);
+        await ApiClient.AssertProblemAsync(refused, HttpStatusCode.NotFound, "messaging.unknown_webhook");
+
+        Assert.Empty(_bale.TakeFor(sender));
+        Assert.False(await _host.WithDbAsync(db => db.ReceivedUpdates.AnyAsync(u => u.UpdateId == 900_313)));
+    }
+
+    [Fact]
+    public async Task The_administrator_sees_why_notices_were_not_delivered_without_chats_or_texts()
+    {
+        var now = _host.Clock.GetUtcNow();
+        await _host.WithDbAsync(async db =>
+        {
+            for (var chat = 7_000_321L; chat <= 7_000_325L; chat++)
+            {
+                db.OutboundMessages.Add(OutboundMessage.Queue(Domain.Platform.Messenger.Bale, chat, "private text", now));
+            }
+
+            return await db.SaveChangesAsync();
+        });
+        _bale.SendResult = m => m.ChatId switch
+        {
+            7_000_321 or 7_000_322 => ChannelResult.Failure<bool>("sendMessage: 403 Forbidden", permanent: true),
+            7_000_323 => ChannelResult.Failure<bool>("sendMessage: 400 Bad Request", permanent: true),
+            7_000_324 => ChannelResult.Failure<bool>("sendMessage: 502"),
+            _ => ChannelResult.Success(true),
+        };
+        await using (var scope = _host.Factory.Services.CreateAsyncScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<Outbox>().SendDueAsync(TestContext.Current.CancellationToken);
+        }
+
+        var report = await _admin.GetOkAsync<BotOutboxResponse>("platform/bot/outbox");
+        Assert.Equal((30, 1, 1, 3), (report.Days, report.Sent, report.Waiting, report.Failed));
+        Assert.NotNull(report.WaitingSince);
+        Assert.Equal([("sendMessage: 403 Forbidden", 2), ("sendMessage: 400 Bad Request", 1)], report.Failures.Select(f => (f.Reason, f.Count)));
+        using var raw = await _admin.GetAsync("platform/bot/outbox");
+        var body = await raw.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        Assert.DoesNotContain("7000321", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("private text", body, StringComparison.Ordinal);
+        await ApiClient.AssertProblemAsync(await _manager.GetAsync("platform/bot/outbox"), HttpStatusCode.Forbidden, "access.forbidden_role");
+
+        // Finished notices are forgotten after the days of the report; the waiting one stays.
+        _host.Clock.Advance(TimeSpan.FromDays(31));
+        using var admin = await StaffAccounts.SignInAsync(_host, "admin", SetupData.AdminPassword);
+        Assert.Equal(4, (await admin.PostOkAsync<Contracts.System.JobRunItem>("system/jobs/OutboxCleanup/run", null)).Processed);
+        Assert.Equal([7_000_324L], await _host.WithDbAsync(db => db.OutboundMessages.Select(m => m.ChatId).ToListAsync()));
+    }
+
     /// <summary>Verifies <paramref name="phone"/> in the bot for <paramref name="sender"/> and returns the account.</summary>
     private async Task<long> VerifyAsync(long sender, string phone, string firstName, string lastName)
     {

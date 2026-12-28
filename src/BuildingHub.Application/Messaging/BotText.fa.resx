@@ -96,4 +96,13 @@
   <data name="Action.MakeDefaultPaymentDetail" xml:space="preserve"><value>تغییر مقصد پیش‌فرض پرداخت ساختمان</value></data>
   <data name="Action.DeletePaymentDetail" xml:space="preserve"><value>حذف مقصد پرداخت ساختمان</value></data>
   <data name="Action.MergeParties" xml:space="preserve"><value>یکی کردن دو پروندهٔ شخص یا شرکت</value></data>
+  <data name="Alert.JobFailed" xml:space="preserve"><value>کار زمان‌بندی‌شدهٔ {0} ناموفق بود</value></data>
+  <data name="Alert.JobFindings" xml:space="preserve"><value>کار زمان‌بندی‌شدهٔ {0} با مشکل پایان یافت</value></data>
+  <data name="Alert.JobRecovered" xml:space="preserve"><value>کار زمان‌بندی‌شدهٔ {0} دوباره درست کار می‌کند</value></data>
+  <data name="Alert.JobDetails" xml:space="preserve"><value>سامانه: {0}
+زمان: {1}
+موارد ناموفق: {2}
+شناسه در گزارش رویدادها: {3}
+
+کار لازم در بخش کارهای زمان‌بندی‌شدهٔ راهنمای استقرار آمده است.</value></data>
 </root>

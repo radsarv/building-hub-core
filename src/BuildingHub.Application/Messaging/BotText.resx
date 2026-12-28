@@ -96,4 +96,13 @@ Reject it if you did not ask for it.</value></data>
   <data name="Action.MakeDefaultPaymentDetail" xml:space="preserve"><value>Change the default payment detail (where the building pays)</value></data>
   <data name="Action.DeletePaymentDetail" xml:space="preserve"><value>Delete a payment detail</value></data>
   <data name="Action.MergeParties" xml:space="preserve"><value>Merge two records of people or companies</value></data>
+  <data name="Alert.JobFailed" xml:space="preserve"><value>Job {0} failed</value></data>
+  <data name="Alert.JobFindings" xml:space="preserve"><value>Job {0} finished with problems</value></data>
+  <data name="Alert.JobRecovered" xml:space="preserve"><value>Job {0} works again</value></data>
+  <data name="Alert.JobDetails" xml:space="preserve"><value>Installation: {0}
+Time: {1}
+Failed items: {2}
+ID in the log: {3}
+
+What to do is in the jobs runbook of the deployment guide.</value></data>
 </root>

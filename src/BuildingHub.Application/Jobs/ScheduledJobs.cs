@@ -2,7 +2,9 @@ using System.Globalization;
 using BuildingHub.Application.Billing;
 using BuildingHub.Application.Common;
 using BuildingHub.Application.Ledger;
+using BuildingHub.Application.Messaging;
 using BuildingHub.Application.Tenancy;
+using BuildingHub.Domain.Messaging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -38,6 +40,24 @@ public sealed class ReceivedUpdatesCleanupJob(IAppDb db, TimeProvider clock) : I
         ArgumentNullException.ThrowIfNull(context);
         var before = clock.GetUtcNow() - KeptFor;
         return new JobChunkResult(await db.ReceivedUpdates.Where(u => u.ReceivedAt < before).ExecuteDeleteAsync(context.CancellationToken));
+    }
+}
+
+/// <summary>Forgets the bot's notices sent or given up more than <see cref="OutboxReport.Days"/> days ago; waiting ones
+/// stay. Daily.</summary>
+public sealed class OutboxCleanupJob(IAppDb db, TimeProvider clock) : IJob
+{
+    public string Name => "OutboxCleanup";
+
+    public TimeSpan DefaultPeriod => TimeSpan.FromDays(1);
+
+    public async Task<JobChunkResult> RunChunkAsync(JobContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var before = clock.GetUtcNow().AddDays(-OutboxReport.Days);
+        return new JobChunkResult(await db.OutboundMessages
+            .Where(m => m.Status != OutboundStatus.Pending && m.ModifiedAt < before)
+            .ExecuteDeleteAsync(context.CancellationToken));
     }
 }
 

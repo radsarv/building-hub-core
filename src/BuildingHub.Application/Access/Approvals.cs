@@ -8,7 +8,6 @@ using BuildingHub.Contracts.Access;
 using BuildingHub.Contracts.Errors;
 using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Buildings;
-using BuildingHub.Domain.Calendar;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.Messaging;
 using Microsoft.EntityFrameworkCore;
@@ -337,11 +336,7 @@ public sealed class Approvals(
     }
 
     /// <summary>Now, as a Solar Hijri date and the time in <paramref name="timeZone"/>.</summary>
-    private string Moment(string timeZone)
-    {
-        var local = TimeZoneInfo.ConvertTime(clock.GetUtcNow(), TimeZoneInfo.FindSystemTimeZoneById(timeZone));
-        return $"{SolarHijriCalendar.FromGregorian(DateOnly.FromDateTime(local.DateTime))} {local.ToString("HH:mm", CultureInfo.InvariantCulture)}";
-    }
+    private string Moment(string timeZone) => BotText.Moment(clock.GetUtcNow(), timeZone);
 
     /// <summary>The kind of device a browser says it runs on: a hint for the person, never proof of anything.</summary>
     public static string DeviceOf(string? userAgent)

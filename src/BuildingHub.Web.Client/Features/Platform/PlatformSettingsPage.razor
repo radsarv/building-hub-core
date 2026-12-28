@@ -79,6 +79,40 @@
       </section>
     }
 
+    @if (_outboxProblem is not null || _outbox is not null)
+    {
+      <section class="card" aria-labelledby="bot-outbox-title">
+        <h2 id="bot-outbox-title" class="dialog-title">@L["BotOutbox"]</h2>
+        <ProblemBar Problem="_outboxProblem" />
+        @if (_outbox is { } outbox)
+        {
+          <p class="small muted">@L["BotOutboxNote", NumberText.Format(outbox.Days)]</p>
+          <dl class="facts">
+            <dt>@L["BotOutboxSent"]</dt><dd>@NumberText.Format(outbox.Sent)</dd>
+            <dt>@L["BotOutboxWaiting"]</dt>
+            <dd>@NumberText.Format(outbox.Waiting) @if (outbox.WaitingSince is { } since) { @L["BotOutboxWaitingSince", DateText.Format(since, null)] }</dd>
+            <dt>@L["BotOutboxFailed"]</dt><dd>@NumberText.Format(outbox.Failed)</dd>
+          </dl>
+          @if (outbox.Failures.Count > 0)
+          {
+            <table class="data responsive" aria-label="@L["BotOutboxReasons"]">
+              <thead><tr><th scope="col">@L["BotOutboxReason"]</th><th scope="col">@L["BotOutboxCount"]</th><th scope="col">@L["BotOutboxLast"]</th></tr></thead>
+              <tbody>
+                @foreach (var failure in outbox.Failures)
+                {
+                  <tr>
+                    <td data-label="@L["BotOutboxReason"]"><bdi dir="ltr">@failure.Reason</bdi></td>
+                    <td data-label="@L["BotOutboxCount"]">@NumberText.Format(failure.Count)</td>
+                    <td data-label="@L["BotOutboxLast"]">@DateText.Format(failure.LastAt, null)</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        }
+      </section>
+    }
+
     @if (_settings is not null)
     {
       <section class="card" aria-labelledby="platform-title">
@@ -124,6 +158,8 @@
     private ApiProblem? _loadProblem;
     private ApiProblem? _settingsProblem;
     private ApiProblem? _botProblem;
+    private BotOutboxResponse? _outbox;
+    private ApiProblem? _outboxProblem;
 
     protected override Task OnInitializedAsync() => Session.Has(Role.Administrator) ? LoadAsync() : Task.CompletedTask;
 
@@ -140,6 +176,11 @@
         }
 
         _bot = bot?.Value;
+        if (_bot is { TokenSet: true })
+        {
+            var outbox = await Api.GetBotOutboxAsync();
+            (_outbox, _outboxProblem) = (outbox.Value, outbox.Problem);
+        }
     }
 
     private void Show(PlatformSettingsResponse settings)

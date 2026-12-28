@@ -76,7 +76,7 @@ public sealed class PlatformBot(
             await channel.AnswerCallbackAsync(update.CallbackId, cancellationToken);
         }
 
-        // Groups and channels are ignored (R-0021 NFR-2); the alerts channel comes with M4B.
+        // Groups and channels are ignored (R-0021 NFR-2); the alerts channel only receives (FR-13).
         if (!update.PrivateChat)
         {
             return;

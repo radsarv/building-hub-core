@@ -27,6 +27,7 @@ public static class DependencyInjection
         services.AddScoped<MessengerChannels>();
         services.AddScoped<PlatformBot>();
         services.AddScoped<Outbox>();
+        services.AddScoped<OutboxReport>();
         services.AddScoped<BotSettings>();
         services.AddScoped<MobileVerification>();
         services.AddScoped<PersonMerges>();

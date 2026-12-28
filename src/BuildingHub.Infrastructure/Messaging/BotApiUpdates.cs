@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json.Nodes;
 using BuildingHub.Application.Messaging;
 
@@ -8,6 +9,13 @@ public static class BotApiUpdates
 {
     /// <summary>A zero-width space: breaks Markdown syntax without changing what a person reads.</summary>
     private const string Break = "\u200B";
+
+    /// <summary>The longest text of a message; one more is refused (spike of M4B step B.1).</summary>
+    public const int MaxTextLength = 4096;
+
+    /// <summary>The longest data of a button, in UTF-8. Bale accepts more against its own reference, so a mistake would
+    /// go unnoticed until another messenger refuses it.</summary>
+    public const int MaxCallbackDataBytes = 64;
 
     /// <summary>The update, or null for kinds the bot does not handle (edited messages, payments, channel posts).
     /// An edited message is ignored, so a later edit cannot turn into a contact share.</summary>
@@ -52,7 +60,8 @@ public static class BotApiUpdates
                 null,
                 callback["id"]?.ToString(),
                 callback["data"]?.GetValue<string>(),
-                false);
+                false,
+                callback["message"]?["message_id"]?.GetValue<long>());
         }
 
         if (update["message"] is not JsonObject message || message["from"] is not JsonObject sender || message["chat"] is not JsonObject chatOf)
@@ -82,7 +91,20 @@ public static class BotApiUpdates
             null,
             null,
             message["forward_from"] is not null || message["forward_from_chat"] is not null || message["forward_date"] is not null,
-            message["message_id"]?.GetValue<long>());
+            message["message_id"]?.GetValue<long>(),
+            FileOf(message),
+            message["caption"]?.GetValue<string>(),
+            message["media_group_id"]?.ToString());
+    }
+
+    /// <summary>The photo or document of a message. Bale sends a photo as both, with the same bytes; of several sizes
+    /// the largest is taken.</summary>
+    private static IncomingFile? FileOf(JsonObject message)
+    {
+        var photo = (message["photo"] as JsonArray)?.OfType<JsonObject>().MaxBy(p => p["file_size"]?.GetValue<long>() ?? 0);
+        return (photo ?? message["document"] as JsonObject) is { } file && file["file_id"]?.ToString() is { Length: > 0 } id
+            ? new IncomingFile(id, file["file_size"]?.GetValue<long>(), message["document"]?["file_name"]?.GetValue<string>(), photo is not null)
+            : null;
     }
 
     /// <summary>Bale reads every text as Markdown and a backslash does not escape it (spike): link and instant-view
@@ -92,6 +114,20 @@ public static class BotApiUpdates
         ArgumentNullException.ThrowIfNull(text);
         return text.Replace("](", "]" + Break + "(", StringComparison.Ordinal)
             .Replace("```", "`" + Break + "``", StringComparison.Ordinal);
+    }
+
+    /// <summary>The text cut to what one message holds. Flows cut long lists into pages; this only keeps a notice from
+    /// being refused as a whole.</summary>
+    public static string Fit(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        if (text.Length <= MaxTextLength)
+        {
+            return text;
+        }
+
+        var end = MaxTextLength - 1;
+        return text[..(char.IsHighSurrogate(text[end - 1]) ? end - 1 : end)] + "…";
     }
 
     public static JsonObject? Markup(Keyboard? keyboard) => keyboard switch
@@ -114,5 +150,9 @@ public static class BotApiUpdates
 
     private static JsonNode Button(Choice choice) => choice.Url is { } url
         ? new JsonObject { ["text"] = choice.Text, ["url"] = url.AbsoluteUri }
-        : new JsonObject { ["text"] = choice.Text, ["callback_data"] = choice.Data };
+        : new JsonObject { ["text"] = choice.Text, ["callback_data"] = CallbackData(choice.Data) };
+
+    private static string? CallbackData(string? data) => data is not null && Encoding.UTF8.GetByteCount(data) > MaxCallbackDataBytes
+        ? throw new InvalidOperationException($"The button data '{data}' is longer than {MaxCallbackDataBytes} bytes.")
+        : data;
 }

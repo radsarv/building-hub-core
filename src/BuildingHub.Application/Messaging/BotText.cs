@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Resources;
+using BuildingHub.Domain.Calendar;
 
 namespace BuildingHub.Application.Messaging;
 
@@ -21,4 +22,11 @@ public sealed class BotText(bool persian)
 
     public string Format(string name, params object[] values) =>
         string.Format(persian ? Persian : CultureInfo.InvariantCulture, this[name], values);
+
+    /// <summary>A moment in a message: the Solar Hijri date and the time in <paramref name="timeZone"/>.</summary>
+    public static string Moment(DateTimeOffset moment, string timeZone)
+    {
+        var local = TimeZoneInfo.ConvertTime(moment, TimeZoneInfo.FindSystemTimeZoneById(timeZone));
+        return $"{SolarHijriCalendar.FromGregorian(DateOnly.FromDateTime(local.DateTime))} {local.ToString("HH:mm", CultureInfo.InvariantCulture)}";
+    }
 }

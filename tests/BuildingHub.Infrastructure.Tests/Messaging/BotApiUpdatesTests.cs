@@ -64,12 +64,63 @@ public sealed class BotApiUpdatesTests
     }
 
     [Fact]
-    public void A_photo_is_a_message_without_text()
+    public void A_callback_names_the_message_with_the_button_so_that_it_can_be_edited() =>
+        Assert.Equal(17L, BotApiUpdates.Parse(Callback)!.MessageId);
+
+    [Fact]
+    public void A_photo_is_one_file_with_its_caption_and_group()
     {
-        var update = BotApiUpdates.Parse(Photo)!;
+        var update = BotApiUpdates.Parse(Photo.Replace("\"photo\":", "\"caption\":\"rent\",\"media_group_id\":\"77\",\"photo\":", StringComparison.Ordinal))!;
 
         Assert.Null(update.Text);
         Assert.Null(update.Contact);
+        Assert.Equal(new IncomingFile("5550001:1:0:abc", 85496, "receipt.jpeg", true), update.File);
+        Assert.Equal(("rent", "77"), (update.Caption, update.MediaGroupId));
+    }
+
+    [Fact]
+    public void Of_several_photo_sizes_the_largest_is_taken()
+    {
+        var update = BotApiUpdates.Parse("""
+            {"update_id":15,"message":{"message_id":33,"from":{"id":5550001},"chat":{"id":5550001,"type":"private"},
+            "photo":[{"file_id":"small","file_size":900},{"file_id":"large","file_size":90000},{"file_id":"middle","file_size":9000}]}}
+            """)!;
+
+        Assert.Equal(new IncomingFile("large", 90000, null, true), update.File);
+    }
+
+    [Fact]
+    public void A_document_is_a_file_and_text_has_none()
+    {
+        var pdf = BotApiUpdates.Parse("""
+            {"update_id":16,"message":{"message_id":34,"from":{"id":5550001},"chat":{"id":5550001,"type":"private"},
+            "document":{"file_id":"5550001:2:0:def","file_unique_id":"","file_name":"receipt.pdf","mime_type":"?/?","file_size":1200}}}
+            """)!;
+
+        Assert.Equal(new IncomingFile("5550001:2:0:def", 1200, "receipt.pdf", false), pdf.File);
+        Assert.Null(BotApiUpdates.Parse(Start)!.File);
+    }
+
+    [Fact]
+    public void Button_data_may_fill_64_bytes_and_no_more()
+    {
+        static ChoiceKeyboard Button(string data) => new([[new Choice("Yes", data)]]);
+
+        Assert.NotNull(BotApiUpdates.Markup(Button(new string('a', 64))));
+        // Two bytes each in UTF-8.
+        Assert.NotNull(BotApiUpdates.Markup(Button(new string('ب', 32))));
+        Assert.Throws<InvalidOperationException>(() => BotApiUpdates.Markup(Button(new string('ب', 32) + "a")));
+    }
+
+    [Fact]
+    public void Text_is_cut_to_what_one_message_holds()
+    {
+        var full = new string('a', 4096);
+
+        Assert.Equal(full, BotApiUpdates.Fit(full));
+        Assert.Equal(new string('a', 4095) + "…", BotApiUpdates.Fit(full + "a"));
+        // A character of two units is not cut in half.
+        Assert.Equal(new string('a', 4094) + "…", BotApiUpdates.Fit(new string('a', 4094) + "😀bc"));
     }
 
     [Theory]

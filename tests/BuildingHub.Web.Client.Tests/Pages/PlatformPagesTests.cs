@@ -214,6 +214,7 @@ public sealed class PlatformPagesTests() : ClientTestContext("en")
         await SignInAsync(1, Role.Administrator);
         Api.Json("GET platform/settings", new PlatformSettingsResponse(60, Messenger.Bale, null, null, 3))
            .Json("GET platform/bot", new BotSettingsResponse(true, false, null, null, null, BotDelivery.Webhook, true))
+           .Json("GET platform/bot/outbox", new BotOutboxResponse(30, 0, 0, null, 0, []))
            .Problem("POST platform/bot/connect", HttpStatusCode.Conflict, ErrorCodes.BotUnreachable);
         var page = Render<PlatformSettingsPage>();
         page.WaitForAssertion(() => Assert.Contains("Connect the bot", page.Markup, StringComparison.Ordinal));
@@ -221,6 +222,34 @@ public sealed class PlatformPagesTests() : ClientTestContext("en")
         await ClickAsync(page, "Connect the bot");
 
         page.WaitForAssertion(() => Assert.Contains("Check the token and proxy", page.Markup, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task The_administrator_reads_why_notices_were_not_delivered()
+    {
+        await SignInAsync(1, Role.Administrator);
+        Api.Json("GET platform/settings", new PlatformSettingsResponse(60, Messenger.Bale, null, null, 3))
+           .Json("GET platform/bot", new BotSettingsResponse(true, false, null, null, null, BotDelivery.Webhook, true))
+           .Json("GET platform/bot/outbox", new BotOutboxResponse(30, 1200, 2, DateTimeOffset.UnixEpoch, 3, [new BotOutboxFailure("sendMessage: 403 Forbidden", 3, DateTimeOffset.UnixEpoch)]));
+        var page = Render<PlatformSettingsPage>();
+
+        page.WaitForAssertion(() => Assert.Contains("Notices sent by the bot", page.Markup, StringComparison.Ordinal));
+        var row = page.Find("table[aria-label='Why notices were not delivered'] tbody tr");
+        Assert.Equal("sendMessage: 403 Forbidden", row.QuerySelector("bdi[dir=ltr]")!.TextContent);
+        Assert.Contains("<dd>1200</dd>", page.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Settings_stay_usable_when_the_notices_cannot_be_read()
+    {
+        await SignInAsync(1, Role.Administrator);
+        Api.Json("GET platform/settings", new PlatformSettingsResponse(60, Messenger.Bale, null, null, 3))
+           .Json("GET platform/bot", new BotSettingsResponse(true, false, null, null, null, BotDelivery.Webhook, true))
+           .Problem("GET platform/bot/outbox", HttpStatusCode.InternalServerError, ErrorCodes.Unavailable);
+        var page = Render<PlatformSettingsPage>();
+
+        page.WaitForAssertion(() => Assert.Contains("Notices sent by the bot", page.Markup, StringComparison.Ordinal));
+        Assert.Contains("Connect the bot", page.Markup, StringComparison.Ordinal);
     }
 
     /// <summary>Chooses a value in the drop-down with this label, as the select's change would.</summary>

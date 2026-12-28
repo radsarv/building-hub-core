@@ -680,6 +680,16 @@
   <data name="BotSettingsSaved" xml:space="preserve"><value>The bot's settings are saved. Connect the bot to use a new token.</value></data>
   <data name="BotProxyRemoved" xml:space="preserve"><value>The proxy is removed.</value></data>
   <data name="BotConnectedMessage" xml:space="preserve"><value>The bot {0} is connected.</value></data>
+  <data name="BotOutbox" xml:space="preserve"><value>Notices sent by the bot</value></data>
+  <data name="BotOutboxNote" xml:space="preserve"><value>In the last {0} days. Sign-in links and answers in the chat are not counted.</value></data>
+  <data name="BotOutboxSent" xml:space="preserve"><value>Sent</value></data>
+  <data name="BotOutboxWaiting" xml:space="preserve"><value>Waiting</value></data>
+  <data name="BotOutboxWaitingSince" xml:space="preserve"><value>(the oldest since {0})</value></data>
+  <data name="BotOutboxFailed" xml:space="preserve"><value>Not delivered</value></data>
+  <data name="BotOutboxReasons" xml:space="preserve"><value>Why notices were not delivered</value></data>
+  <data name="BotOutboxReason" xml:space="preserve"><value>The messenger's reason</value></data>
+  <data name="BotOutboxCount" xml:space="preserve"><value>Notices</value></data>
+  <data name="BotOutboxLast" xml:space="preserve"><value>Last time</value></data>
   <data name="SetRouteTitle" xml:space="preserve"><value>Set the building's address</value></data>
   <data name="SetRouteNotNeeded" xml:space="preserve"><value>This building already has an address, or you are not its manager.</value></data>
   <data name="SetRouteIntro" xml:space="preserve"><value>Members reach {0} at this address and send it to others.</value></data>
