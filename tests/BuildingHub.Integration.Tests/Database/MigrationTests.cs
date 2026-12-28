@@ -112,7 +112,8 @@ public sealed class MigrationTests(DatabaseFixture database)
         // Step T.2: the route joins the route history, and an installation with an administrator is installed.
         var route = await db.TenantRoutes.SingleAsync(token);
         Assert.Equal((tenant.Id, "building-1", (DateTimeOffset?)null), (route.TenantId, route.Route, route.RedirectRemovedAt));
-        var settings = await db.PlatformSettings.SingleAsync(token);
+        // Only these columns: the schema here is older than the model.
+        var settings = await db.PlatformSettings.Select(s => new { s.InstalledAt, s.LookupLimitPerDay }).SingleAsync(token);
         Assert.NotNull(settings.InstalledAt);
         Assert.Equal(60, settings.LookupLimitPerDay);
     }

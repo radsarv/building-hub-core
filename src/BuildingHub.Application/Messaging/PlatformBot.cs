@@ -304,12 +304,21 @@ public sealed class PlatformBot(
     {
         var pending = conversation.PendingData ?? MenuData;
         var check = await CheckTotpAsync(chat, conversation, userId, text, cancellationToken);
-        if (check != TotpCheck.Valid)
+        if (check is TotpCheck.Invalid or TotpCheck.LockedOut)
         {
             return;
         }
 
         var now = clock.GetUtcNow();
+        if (check != TotpCheck.Valid)
+        {
+            // TOTP was turned off meanwhile: no code can confirm the action.
+            conversation.Reset(now);
+            await db.SaveAsync(cancellationToken);
+            await chat.SendAsync(chat.Text["EnrolTotpFirst"], null, cancellationToken);
+            return;
+        }
+
         link.NoteTotp(now);
         conversation.Reset(now);
         await db.SaveAsync(cancellationToken);

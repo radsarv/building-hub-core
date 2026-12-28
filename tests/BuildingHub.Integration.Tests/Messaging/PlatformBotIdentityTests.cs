@@ -7,6 +7,7 @@ using BuildingHub.Contracts.Messaging;
 using BuildingHub.Contracts.People;
 using BuildingHub.Contracts.Tenancy;
 using BuildingHub.Domain.Audit;
+using BuildingHub.Domain.Messaging;
 using BuildingHub.Integration.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -343,6 +344,20 @@ public sealed partial class PlatformBotTests
         Assert.Equal("Sample Asked", await NameOfAsync(party));
         Assert.True(await AuditedAsync("parties.name_requested"));
         Assert.True(await AuditedAsync("identity.name_requested"));
+    }
+
+    [Fact]
+    [Trait("Requirement", "R-0021.FR-5")]
+    public async Task A_financial_action_of_an_account_without_totp_is_sent_to_the_site_first()
+    {
+        const long sender = 7_000_517;
+        await VerifyAsync(sender, "989120000517", "Sample", "Codeless");
+        Assert.False(await AllowsAsync(sender));
+
+        await SendAsync(_bale.Text(sender, "123456"));
+
+        Assert.Equal(Say["EnrolTotpFirst"], Assert.Single(_bale.TakeFor(sender)).Text);
+        Assert.Equal(ConversationStep.Idle, await _host.WithDbAsync(db => db.Conversations.Where(c => c.ChatId == sender).Select(c => c.Step).SingleAsync()));
     }
 
     private async Task LinkManagerAsync(long sender)
