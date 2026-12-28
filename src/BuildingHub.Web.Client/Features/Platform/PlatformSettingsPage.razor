@@ -90,7 +90,7 @@
           <dl class="facts">
             <dt>@L["BotOutboxSent"]</dt><dd>@NumberText.Format(outbox.Sent)</dd>
             <dt>@L["BotOutboxWaiting"]</dt>
-            <dd>@NumberText.Format(outbox.Waiting) @if (outbox.WaitingSince is { } since) { @L["BotOutboxWaitingSince", DateText.Format(since, null)] }</dd>
+            <dd>@NumberText.Format(outbox.Waiting) @if (outbox.WaitingSince is { } since) { @(" ") @L["BotOutboxWaitingSince", DateText.Format(since, null)] }</dd>
             <dt>@L["BotOutboxFailed"]</dt><dd>@NumberText.Format(outbox.Failed)</dd>
           </dl>
           @if (outbox.Failures.Count > 0)
