@@ -171,7 +171,7 @@ public sealed class CreditTests
         return new TenureDebt(debt, 1, (int)id, block);
     }
 
-    private static T WithId<T>(T entity, long id)
+    internal static T WithId<T>(T entity, long id)
         where T : TrackedEntity
     {
         Set(entity, nameof(TrackedEntity.Id), id);

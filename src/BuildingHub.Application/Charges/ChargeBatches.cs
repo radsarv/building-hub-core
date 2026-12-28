@@ -321,7 +321,9 @@ public sealed class ChargeBatches(
         var debts = await db.Obligations.Where(o => db.ChargeLines.Any(l => l.Id == o.ChargeLineId && l.BatchId == record.Id)).ToListAsync(token);
         foreach (var (code, settled) in new[]
         {
-            (ChargeErrors.BatchHasPayments, debts.Where(d => d.PaidRials != 0)), (ChargeErrors.BatchHasWriteOffs, debts.Where(d => d.WrittenOffRials != 0)),
+            (ChargeErrors.BatchHasPayments, debts.Where(d => d.PaidRials != 0)),
+            (ChargeErrors.BatchHasWriteOffs, debts.Where(d => d.WrittenOffRials != 0)),
+            (ChargeErrors.BatchHasMovedDebts, debts.Where(d => d.MovedRials != 0)),
         })
         {
             var tenures = settled.Select(d => d.TenureId).Distinct().ToList();

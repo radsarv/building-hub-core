@@ -40,7 +40,7 @@ public sealed class DebtStatuses(
 
         var errors = new List<DomainError>();
         var reason = TextRules.RequiredText(input.Reason, DebtStatusChange.ReasonMaxLength, "reason", errors);
-        var debt = new DebtKey(input.ChargeId, input.OpeningDebtId);
+        var debt = new DebtKey(input.ChargeId, input.OpeningDebtId, input.MoveId);
         var lines = (await debts.RowsAsync(db.Obligations.Where(o => o.TenureId == tenureId && !o.IsCancelled), token))
             .Select(r => r.Debt).Where(d => d.Key == debt).ToList();
         if (lines.Count == 0)
@@ -72,6 +72,7 @@ public sealed class DebtStatuses(
             change.TenureId,
             change.ChargeId,
             change.OpeningDebtId,
+            change.MoveId,
             Amount = Money.Sum(lines.Select(l => l.Debt.Unsettled)).Rials,
             Reason = reason,
         });

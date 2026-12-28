@@ -18,12 +18,13 @@ public enum ObligationKind
 }
 
 /// <summary>A debt of one tenure (<c>Charges.Obligation</c>, ADR 0005). What is open on the receivables of the ledger is the
-/// sum of the debts that are not cancelled, less what was paid and written off; deactivated debts stay in it.</summary>
+/// sum of the debts that are not cancelled, less what was paid, written off and moved to another tenure; deactivated debts stay in
+/// it.</summary>
 public sealed class Obligation : TrackedEntity, ITenantOwned
 {
     /// <summary>The debts with something open, for queries; see <see cref="Open"/>.</summary>
     public static readonly Expression<Func<Obligation, bool>> HasOpen =
-        o => !o.IsCancelled && !o.IsDeactivated && o.PaidRials + o.WrittenOffRials < o.AmountRials;
+        o => !o.IsCancelled && !o.IsDeactivated && o.PaidRials + o.WrittenOffRials + o.MovedRials < o.AmountRials;
 
     private Obligation()
     {
@@ -51,9 +52,22 @@ public sealed class Obligation : TrackedEntity, ITenantOwned
     /// see <see cref="AmountRials"/>.</summary>
     public long WrittenOffRials { get; private set; }
 
+    /// <summary>What another tenure owes instead (R-0011 FR-8); see <see cref="AmountRials"/>.</summary>
+    public long MovedRials { get; private set; }
+
+    /// <summary>The debt of another tenure it was moved from; null for one that began here. The next two go with it.</summary>
+    public long? MovedFromId { get; private set; }
+
+    /// <summary>The <see cref="Payments.DebtMove"/> that brought it.</summary>
+    public long? MoveId { get; private set; }
+
+    /// <summary>The tenure that owed it first, however often it moved since.</summary>
+    public long? FirstTenureId { get; private set; }
+
     public DateOnly DueDate { get; private set; }
 
-    /// <summary>True when its charge was reversed, or a correction took the opening debt back.</summary>
+    /// <summary>True when its charge was reversed, a correction took the opening debt back, or its move was taken
+    /// back.</summary>
     public bool IsCancelled { get; private set; }
 
     /// <summary>True while the manager does not count it as owed (R-0011 FR-10).</summary>
@@ -65,8 +79,13 @@ public sealed class Obligation : TrackedEntity, ITenantOwned
 
     public Money WrittenOff => Money.FromRials(WrittenOffRials);
 
+    public Money Moved => Money.FromRials(MovedRials);
+
+    /// <summary>Whether something of it was paid, written off or moved on.</summary>
+    public bool IsSettledInPart => PaidRials != 0 || WrittenOffRials != 0 || MovedRials != 0;
+
     /// <summary>What the ledger still has as owed, deactivated or not; nothing of a cancelled debt.</summary>
-    public Money Unsettled => IsCancelled ? Money.Zero : Amount - Paid - WrittenOff;
+    public Money Unsettled => IsCancelled ? Money.Zero : Amount - Paid - WrittenOff - Moved;
 
     /// <summary>What is still to be paid; nothing of a deactivated debt.</summary>
     public Money Open => IsDeactivated ? Money.Zero : Unsettled;
@@ -106,12 +125,12 @@ public sealed class Obligation : TrackedEntity, ITenantOwned
     };
 
     /// <summary>Corrects an opening debt (R-0032 FR-9). The caller checked that no more than <paramref name="debt"/> was
-    /// paid and written off.</summary>
+    /// paid, written off and moved.</summary>
     internal void Correct(OpeningFigure debt, DateOnly startDay)
     {
-        if (Kind != ObligationKind.Opening || debt.AmountRials < PaidRials + WrittenOffRials)
+        if (Kind != ObligationKind.Opening || MovedFromId is not null || debt.AmountRials < PaidRials + WrittenOffRials + MovedRials)
         {
-            throw new InvalidOperationException("Only an opening debt is corrected, down to what was paid and written off.");
+            throw new InvalidOperationException("Only an opening debt is corrected, down to what was paid, written off and moved.");
         }
 
         (AmountRials, DueDate) = (debt.AmountRials, debt.OwedSince ?? startDay);
@@ -159,15 +178,50 @@ public sealed class Obligation : TrackedEntity, ITenantOwned
         WrittenOffRials -= amount.Rials;
     }
 
+    /// <summary>Lets the tenure <paramref name="tenureId"/> owe <paramref name="amount"/> of it instead, with the same fund, line
+    /// and due date, and gives that new debt.</summary>
+    internal Obligation MoveTo(long tenureId, long moveId, Money amount)
+    {
+        if (!amount.IsPositive || amount > Open)
+        {
+            throw new InvalidOperationException("A debt moves up to what is open of it.");
+        }
+
+        MovedRials += amount.Rials;
+        return new Obligation
+        {
+            TenureId = tenureId,
+            ChargeLineId = ChargeLineId,
+            Kind = Kind,
+            Fund = Fund,
+            AmountRials = amount.Rials,
+            DueDate = DueDate,
+            MovedFromId = Id,
+            MoveId = moveId,
+            FirstTenureId = FirstTenureId ?? TenureId,
+        };
+    }
+
+    /// <summary>Takes a move of the debt back.</summary>
+    internal void TakeBackMove(Money amount)
+    {
+        if (!amount.IsPositive || amount > Moved)
+        {
+            throw new InvalidOperationException("No more is taken back than was moved.");
+        }
+
+        MovedRials -= amount.Rials;
+    }
+
     internal void Deactivate() => IsDeactivated = true;
 
     internal void Reactivate() => IsDeactivated = false;
 
     internal void Cancel()
     {
-        if (PaidRials != 0 || WrittenOffRials != 0)
+        if (IsSettledInPart)
         {
-            throw new InvalidOperationException("Something of the debt was paid or written off.");
+            throw new InvalidOperationException("Something of the debt was paid, written off or moved.");
         }
 
         IsCancelled = true;

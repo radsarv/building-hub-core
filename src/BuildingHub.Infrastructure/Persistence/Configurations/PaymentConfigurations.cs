@@ -102,9 +102,11 @@ internal sealed class ClaimedDebtConfiguration : IEntityTypeConfiguration<Claime
             .HasForeignKey(d => new { d.TenantId, d.ChargeId }).HasPrincipalKey(b => new { b.TenantId, b.Id }).OnDelete(DeleteBehavior.Restrict);
         entity.HasOne<Obligation>().WithMany()
             .HasForeignKey(d => new { d.TenantId, d.OpeningDebtId }).HasPrincipalKey(o => new { o.TenantId, o.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne<DebtMove>().WithMany()
+            .HasForeignKey(d => new { d.TenantId, d.MoveId }).HasPrincipalKey(m => new { m.TenantId, m.Id }).OnDelete(DeleteBehavior.Restrict);
         entity.HasIndex(d => new { d.TenantId, d.ClaimId });
         entity.ToTable(t => t.HasCheckConstraint(
-            "CK_ClaimedDebt_One", "(\"ChargeId\" IS NULL AND \"OpeningDebtId\" IS NOT NULL) OR (\"ChargeId\" IS NOT NULL AND \"OpeningDebtId\" IS NULL)"));
+            "CK_ClaimedDebt_One", "(\"ChargeId\" IS NULL AND \"OpeningDebtId\" IS NOT NULL AND \"MoveId\" IS NULL) OR (\"ChargeId\" IS NOT NULL AND \"OpeningDebtId\" IS NULL)"));
     }
 }
 
@@ -265,10 +267,70 @@ internal sealed class DebtStatusChangeConfiguration : IEntityTypeConfiguration<D
             .HasForeignKey(c => new { c.TenantId, c.ChargeId }).HasPrincipalKey(b => new { b.TenantId, b.Id }).OnDelete(DeleteBehavior.Restrict);
         entity.HasOne<Obligation>().WithMany()
             .HasForeignKey(c => new { c.TenantId, c.OpeningDebtId }).HasPrincipalKey(o => new { o.TenantId, o.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne<DebtMove>().WithMany()
+            .HasForeignKey(c => new { c.TenantId, c.MoveId }).HasPrincipalKey(m => new { m.TenantId, m.Id }).OnDelete(DeleteBehavior.Restrict);
         entity.HasIndex(c => new { c.TenantId, c.TenureId });
         entity.ToTable(t => t.HasCheckConstraint(
-            "CK_DebtStatusChange_One", "(\"ChargeId\" IS NULL AND \"OpeningDebtId\" IS NOT NULL) OR (\"ChargeId\" IS NOT NULL AND \"OpeningDebtId\" IS NULL)"));
+            "CK_DebtStatusChange_One", "(\"ChargeId\" IS NULL AND \"OpeningDebtId\" IS NOT NULL AND \"MoveId\" IS NULL) OR (\"ChargeId\" IS NOT NULL AND \"OpeningDebtId\" IS NULL)"));
 
         // Changes of the status never change themselves: the migration adds TR_DebtStatusChange_NoChange.
+    }
+}
+
+internal sealed class DebtMoveConfiguration : IEntityTypeConfiguration<DebtMove>
+{
+    public void Configure(EntityTypeBuilder<DebtMove> entity)
+    {
+        entity.ToTable("DebtMove", "Payments");
+        entity.MapTenantOwned();
+        entity.MapRecord(m => new { m.TenantId, m.JournalEntryId });
+        entity.MapEnumAsText(m => m.Status, nameof(DebtMove.Status));
+        entity.Property(m => m.Reason).HasMaxLength(DebtMove.NoteMaxLength);
+        entity.Property(m => m.EndNote).HasMaxLength(DebtMove.NoteMaxLength);
+        entity.HasOne<Tenure>().WithMany()
+            .HasForeignKey(m => new { m.TenantId, m.FromTenureId }).HasPrincipalKey(t => new { t.TenantId, t.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne<Tenure>().WithMany()
+            .HasForeignKey(m => new { m.TenantId, m.AskedTenureId }).HasPrincipalKey(t => new { t.TenantId, t.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne<Tenure>().WithMany()
+            .HasForeignKey(m => new { m.TenantId, m.ToTenureId }).HasPrincipalKey(t => new { t.TenantId, t.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne<StoredFile>().WithMany().HasForeignKey(m => m.AnswerFileId).OnDelete(DeleteBehavior.Restrict);
+        entity.HasIndex(m => m.AnswerFileId).IsUnique();
+        entity.HasMany(m => m.Parts).WithOne()
+            .HasForeignKey(p => new { p.TenantId, p.MoveId }).HasPrincipalKey(m => new { m.TenantId, m.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.Navigation(m => m.Parts).HasField("_parts");
+        entity.HasIndex(m => new { m.TenantId, m.FromTenureId });
+        entity.HasIndex(m => new { m.TenantId, m.AskedTenureId });
+        entity.HasIndex(m => new { m.TenantId, m.ToTenureId });
+
+        // One offer of a tenure's debts waits at a time.
+        entity.HasIndex(m => new { m.TenantId, m.FromTenureId, m.Status }).IsUnique().HasDatabaseName("IX_DebtMove_Offered").HasFilter("\"Status\" = 'Offered'");
+        entity.ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_DebtMove_Asked", "(\"Status\" = 'ToOwner' AND \"AskedTenureId\" IS NULL) OR (\"Status\" <> 'ToOwner' AND \"AskedTenureId\" IS NOT NULL)");
+            t.HasCheckConstraint(
+                "CK_DebtMove_Ended",
+                "(\"Status\" IN ('Offered', 'ToOwner') AND \"EndedAt\" IS NULL AND \"EndedByUserId\" IS NULL) OR (\"Status\" NOT IN ('Offered', 'ToOwner') AND \"EndedAt\" IS NOT NULL AND \"EndedByUserId\" IS NOT NULL)");
+            t.HasCheckConstraint(
+                "CK_DebtMove_Moved",
+                "(\"ToTenureId\" IS NULL AND \"MovedOn\" IS NULL AND \"JournalEntryId\" IS NULL) OR (\"ToTenureId\" IS NOT NULL AND \"MovedOn\" IS NOT NULL AND \"Status\" IN ('Accepted', 'Denied', 'ToOwner'))");
+        });
+    }
+}
+
+internal sealed class DebtMovePartConfiguration : IEntityTypeConfiguration<DebtMovePart>
+{
+    public void Configure(EntityTypeBuilder<DebtMovePart> entity)
+    {
+        entity.ToTable("DebtMovePart", "Payments");
+        entity.MapTenantOwned();
+        entity.Property(p => p.AmountRials).HasColumnName("Amount");
+        entity.Ignore(p => p.Amount);
+        entity.HasOne<Obligation>().WithMany()
+            .HasForeignKey(p => new { p.TenantId, p.ObligationId }).HasPrincipalKey(o => new { o.TenantId, o.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasIndex(p => new { p.TenantId, p.MoveId, p.ObligationId }).IsUnique().HasDatabaseName("IX_DebtMovePart_Obligation");
+        entity.HasIndex(p => new { p.TenantId, p.ObligationId });
+        entity.ToTable(t => t.HasCheckConstraint("CK_DebtMovePart_Amount", "\"Amount\" > 0"));
+
+        // Parts never change: the migration adds TR_DebtMovePart_NoChange.
     }
 }

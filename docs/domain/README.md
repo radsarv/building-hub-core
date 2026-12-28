@@ -17,7 +17,7 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | Headcount | Number of residents of an apartment for a date range. |
 | Vacancy | A day on which an apartment has no active residency, or an explicit vacancy period. |
 | Fund | Owner, Resident operating, Reserve, Shortfall coverage reserve. Every journal line has one; entries balance per fund. |
-| Obligation | A debt of one tenure: amount, due date, what was paid and what was written off. One more than two years overdue can be deactivated: it stays in the ledger but is not counted as owed (R-0011 FR-10). |
+| Obligation | A debt of one tenure: amount, due date, what was paid, written off and moved to another tenure. One more than two years overdue can be deactivated: it stays in the ledger but is not counted as owed (R-0011 FR-10). |
 | Charge batch | A set of charge lines for a period that, when issued, creates obligations and one journal entry. |
 | Split method | Equal, area, residents, custom ratio, fixed per apartment, manual list. |
 | Collection buffer | Optional 0–10% extra on a charge line, credited to the shortfall coverage reserve. |
@@ -48,7 +48,7 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | Rules | `Decision`, `DecisionFile`, `Rule`, `RuleVersion` | Versions of a rule do not overlap: each ends at its own decided end or the day before the next one, whichever comes first; versions used by issued charges are immutable, and so are their decisions except for added files. |
 | Ledger | `Account`, `Fund`, `FiscalYear`, `JournalEntry`, `JournalLine`, `EntryNumberCounter` | Per-fund balance; immutable after posting; gap-free numbers per year; no posting into closed years; fiscal years without overlap or hole. |
 | Charges | `CostCategory`, `ChargeBatch`, `ChargeLine`, `ChargeLineApartment`, `ChargeLineShare`, `Obligation`, `RecurringCharge`, `ChargeEstimate` (after release 1.0) | A used category keeps its payer, fund and accounts; shares add up to the line total; batch issue and reversal are atomic; an issued line keeps its settings and what its shares were worked out from. |
-| Payments | `PaymentClaim`, `ClaimReview`, `Payment`, `PaymentAllocation`, `CreditApplication`, `CreditTransfer`, `Refund`, `WriteOff`, `WriteOffPart`, `DebtStatusChange` | Allocations ≤ payment; paid and written off ≤ obligation amount; credit of a tenure never below zero in any fund; one review outcome per claim. |
+| Payments | `PaymentClaim`, `ClaimReview`, `Payment`, `PaymentAllocation`, `CreditApplication`, `CreditTransfer`, `Refund`, `WriteOff`, `WriteOffPart`, `DebtStatusChange`, `DebtMove`, `DebtMovePart` | Allocations ≤ payment; paid, written off and moved ≤ obligation amount; an offer is answered or withdrawn once; credit of a tenure never below zero in any fund; one review outcome per claim. |
 | Treasury | `Bank`, `MoneyAccount` (bank, cash box), `MoneyAccountNumber`, `Expense`, `OtherIncome`, `Transfer`, `ManagerReimbursement`, `PaidTo` | One active bank account; a replaced one is empty; every record has one journal entry; a reimbursement is not above what is owed; a deposit or move between funds takes no more than the fund has there; payable to manager cleared or carried over at handover. |
 | Bank import | `BankImportProfile`, `BankStatementImport`, `BankTransaction`, `ParsedMessage` | Unique dedupe hash per account; one match per transaction. |
 | Handover | `Handover`, `HandoverSnapshot` | No pending claims (unless forced); immutable after acceptance. |
@@ -170,7 +170,7 @@ The first period starts on the go-live date, the start day of the books. The nex
 | --- | --- | --- | --- |
 | Charge issued (resident cost) | Resident operating | 1200 (tenure) | 41xx/42xx |
 | Resident cost of an apartment without a residency | the cost's fund | 1210 (ownership tenure) | 41xx/42xx |
-| Former resident's debt moved (M4) | same fund | 1200/1210 (receiving tenure) | 1200 (ended tenure) |
+| Former resident's debt moved | each debt's fund | 1200/1210 (receiving tenure) | 1200 (ended tenure) |
 | Money moved between funds (with a decision) | each fund | giving fund: 3x00; receiving fund: 1100 or 1110 | giving fund: 1100 or 1110; receiving fund: 3x00 |
 | Collection buffer | Shortfall reserve | 1200 (tenure) | 4500 |
 | Owner contribution | Owner | 1210 (tenure) | 4300 |
@@ -237,7 +237,18 @@ The tenures to settle are worked out, not stored: ended tenures that still owe s
 
 A debt more than two years overdue, counted in Solar Hijri years, can be deactivated and made effective again (`DebtStatusChange`, R-0011 FR-10), a charge with all its cost lines at once. Nothing is posted: the ledger still has the debt, but it is not counted as owed, takes no payment, credit or write-off, and its debtor does not see it. A deactivated debt alone does not keep a tenure among those to settle.
 
-Both run under the building's lock, like payments, and are refused while a claim waits that could pay the debt: one for that debt, or one that names no debts.
+The unpaid debts of a residency that ended can move to the owner of today at once, or be offered to the resident of today (`DebtMove`, R-0011 FR-8, FR-9). An offer changes nothing until it is answered: accepted, the new resident owes the debts; denied, the owner does. No more moves than was open when it was offered, and less when some of it was settled meanwhile. What moves becomes debts of the receiver with the same funds, cost lines and due dates, which name the move; the first debts keep their history and have the moved amount apart from what was paid. One entry moves the receivables, in each fund and block, so no fund is owed more or less. A move is taken back, by a reversing entry, until something of what it moved was paid, written off or moved on. A charge is reversed only after its moves were taken back.
+
+```mermaid
+stateDiagram-v2
+  [*] --> ToOwner: moved to the owner
+  [*] --> Offered: new resident asked
+  Offered --> Accepted: resident owes the debts
+  Offered --> Denied: owner owes the debts
+  Offered --> Withdrawn: manager, with reason
+```
+
+All of this runs under the building's lock, like payments, and is refused while a claim waits that could pay the debt: one for that debt, or one that names no debts.
 
 ### Claim review
 

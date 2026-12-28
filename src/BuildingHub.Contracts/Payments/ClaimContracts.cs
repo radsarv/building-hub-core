@@ -35,8 +35,9 @@ public enum ClaimActor
     Manager,
 }
 
-/// <summary>A debt a claim is meant for: exactly one of the ids is set.</summary>
-public sealed record ClaimedDebt(long? ChargeId = null, long? OpeningDebtId = null);
+/// <summary>A debt a claim is meant for: exactly one of <c>ChargeId</c> and <c>OpeningDebtId</c> is set, and <c>MoveId</c> as the
+/// debt has it (<see cref="DebtReference"/>).</summary>
+public sealed record ClaimedDebt(long? ChargeId = null, long? OpeningDebtId = null, long? MoveId = null);
 
 /// <summary>What a payer says they paid (R-0010 FR-1), or the manager for them (FR-2). <c>For</c> names the debts it is meant
 /// for; without it, and for what is left, the oldest are paid first. A receipt file or the bank's message in

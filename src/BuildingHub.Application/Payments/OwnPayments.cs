@@ -19,7 +19,7 @@ namespace BuildingHub.Application.Payments;
 /// pays for a tenure sees the same. Notes, receipts and names on payments the manager recorded are not given, because they
 /// are the manager's own records.
 /// </summary>
-public sealed class OwnPayments(IAppDb db, DataScopes scopes, TenureDebts debts, PaymentClaims claims, TreasuryPosting treasury, StoredFiles files)
+public sealed class OwnPayments(IAppDb db, DataScopes scopes, TenureDebts debts, PaymentClaims claims, DebtMoves moves, OtherSides sides, TreasuryPosting treasury, StoredFiles files)
 {
     /// <summary>The debts and the credit of each tenure, also when it has none.</summary>
     public async Task<IReadOnlyList<PayerAccount>> AccountsAsync(CancellationToken cancellationToken) =>
@@ -92,6 +92,17 @@ public sealed class OwnPayments(IAppDb db, DataScopes scopes, TenureDebts debts,
 
     public async Task<Result<OwnClaim>> WithdrawAsync(long id, Guid key, CancellationToken cancellationToken) =>
         await AnswerAsync(await claims.WithdrawAsync(id, await TenuresAsync(cancellationToken), key, cancellationToken), cancellationToken);
+
+    /// <summary>Debts of a former resident that the user is asked to take over (R-0011 FR-9).</summary>
+    public async Task<IReadOnlyList<OwnDebtOffer>> OffersAsync(CancellationToken cancellationToken) =>
+        await moves.OffersAsync(await TenuresAsync(cancellationToken), cancellationToken);
+
+    public async Task<Result<OwnDebtOfferAnswer>> AnswerOfferAsync(long id, AnswerDebtOfferRequest input, Guid key, CancellationToken cancellationToken) =>
+        await moves.AnswerOwnAsync(id, input, await TenuresAsync(cancellationToken), key, cancellationToken);
+
+    /// <summary>The debt status of the other side of each running tenure (R-0004 FR-10).</summary>
+    public async Task<IReadOnlyList<OtherSide>> OtherSidesAsync(CancellationToken cancellationToken) =>
+        await sides.OfAsync(await TenuresAsync(cancellationToken), cancellationToken);
 
     private async Task<List<long>> TenuresAsync(CancellationToken cancellationToken) =>
         [.. (await scopes.OwnTenuresAsync(cancellationToken)).Select(t => t.TenureId)];

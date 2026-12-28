@@ -36,6 +36,9 @@ public sealed class DebtStatusChange : TrackedEntity, ITenantOwned
 
     public long? OpeningDebtId { get; private set; }
 
+    /// <summary>Set for debts of a charge that a move brought.</summary>
+    public long? MoveId { get; private set; }
+
     public DebtStatusAction Action { get; private set; }
 
     /// <summary>The manager's; the debtor does not see it.</summary>
@@ -45,7 +48,7 @@ public sealed class DebtStatusChange : TrackedEntity, ITenantOwned
 
     public DateTimeOffset At { get; private set; }
 
-    public DebtKey Key => new(ChargeId, OpeningDebtId);
+    public DebtKey Key => new(ChargeId, OpeningDebtId, MoveId);
 
     /// <summary>Deactivates or reactivates one debt: <paramref name="lines"/> are all its cost lines, paid ones included, so a
     /// payment of it that is reversed later opens nothing.</summary>
@@ -82,6 +85,7 @@ public sealed class DebtStatusChange : TrackedEntity, ITenantOwned
             TenureId = tenureId,
             ChargeId = key.ChargeId,
             OpeningDebtId = key.OpeningDebtId,
+            MoveId = key.MoveId,
             Action = action,
             Reason = reason,
             ByUserId = userId,

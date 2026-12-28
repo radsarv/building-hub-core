@@ -330,6 +330,32 @@ public sealed class OpeningBalancesTests(DatabaseFixture database) : IAsyncLifet
     }
 
     [Fact]
+    public async Task An_opening_debt_moves_like_others_and_is_not_corrected_below_what_was_moved()
+    {
+        var home = await HomeAsync(_manager, "1");
+        var figures = new OpeningFigures(null, [new(home.Resident, 300), new(home.Owner, 50)], null, null);
+        await SaveAsync(figures);
+        var started = await ConfirmAsync();
+        await EndAsync(_manager, home.Resident, Today.AddDays(-1));
+        var move = await _manager.PostOkAsync<DebtMoveDetails>(Moves, new MoveDebtsRequest(home.Resident, MoveReceiver.Owner, "Left"), Guid.NewGuid());
+
+        // It has an id of its own there, beside the owner's opening debt.
+        var debts = (await AccountOfAsync(_manager, home.Owner)).Debts;
+        Assert.Equal([50, 300], debts.Select(d => d.Amount).Order());
+        var moved = debts.Single(d => d.Origin is not null);
+        Assert.NotEqual(Assert.Single(move.Lines).Debt.OpeningDebtId, moved.Debt.OpeningDebtId);
+        Assert.Equal((null, null, Today.AddDays(-1)), (moved.Origin!.From, moved.Origin.To, moved.Origin.LeftOn));
+        await AssertFieldsAsync(
+            await CorrectRawAsync(started, figures with { Debts = [new(home.Resident, 299), new(home.Owner, 50)] }), "figures.debts[0].amount: ledger.opening_debt_paid");
+        await CorrectAsync(started, figures with { Debts = [new(home.Resident, 310), new(home.Owner, 60)] });
+        Assert.Equal((10, 360), ((await AccountOfAsync(_manager, home.Resident)).Balance.Owed, (await AccountOfAsync(_manager, home.Owner)).Balance.Owed));
+        var paid = await PayAsync(_manager, new RecordPaymentRequest(
+            home.Owner, Today, 300, PaymentMethod.Cash, MoneyAccountKind.CashBox, [new(300, OpeningDebtId: moved.Debt.OpeningDebtId)]));
+        Assert.Equal(moved.Debt, Assert.Single(paid.Payment.For));
+        Assert.Equal(0, await FindingsAsync(_host));
+    }
+
+    [Fact]
     public async Task A_closed_initial_period_is_not_corrected()
     {
         await SaveAsync(Money(0, 700));

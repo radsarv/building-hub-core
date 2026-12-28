@@ -179,6 +179,8 @@ public sealed class BuildingHubDbContext(
 
     public DbSet<Domain.Payments.DebtStatusChange> DebtStatusChanges => Set<Domain.Payments.DebtStatusChange>();
 
+    public DbSet<Domain.Payments.DebtMove> DebtMoves => Set<Domain.Payments.DebtMove>();
+
     public DbSet<Domain.Payments.PaymentClaim> PaymentClaims => Set<Domain.Payments.PaymentClaim>();
 
     public DbSet<Domain.Payments.ClaimReview> ClaimReviews => Set<Domain.Payments.ClaimReview>();
@@ -416,6 +418,7 @@ public sealed class BuildingHubDbContext(
         builder.Entity<Domain.Payments.CreditApplicationPart>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.CreditApplicationPartNoChangeTrigger));
         builder.Entity<Domain.Payments.WriteOffPart>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.WriteOffPartNoChangeTrigger));
         builder.Entity<Domain.Payments.DebtStatusChange>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.DebtStatusChangeNoChangeTrigger));
+        builder.Entity<Domain.Payments.DebtMovePart>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.DebtMovePartNoChangeTrigger));
         builder.Entity<Domain.Payments.ClaimReview>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.ClaimReviewNoChangeTrigger));
         SqlServerIndexBuilderExtensions.IncludeProperties(
             JournalLineConfiguration.BalanceIndex(builder.Entity<JournalLine>()), nameof(JournalLine.DebitRials), nameof(JournalLine.CreditRials), nameof(JournalLine.JournalEntryId));

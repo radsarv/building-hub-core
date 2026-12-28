@@ -18,6 +18,7 @@ internal static class PaymentData
     public const string Credit = PaymentsPath + "/credit";
     public const string Own = PaymentsPath + "/own";
     public const string WriteOffs = PaymentsPath + "/write-offs";
+    public const string Moves = PaymentsPath + "/moves";
 
     public static RecordPaymentRequest Transfer(long tenure, long amount, params PaymentSplit[]? split) =>
         new(tenure, Today, amount, PaymentMethod.BankTransfer, Split: split is { Length: 0 } ? null : split);

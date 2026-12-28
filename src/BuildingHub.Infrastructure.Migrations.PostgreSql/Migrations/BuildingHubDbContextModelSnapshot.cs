@@ -1564,6 +1564,9 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.Property<DateOnly>("DueDate")
                         .HasColumnType("date");
 
+                    b.Property<long?>("FirstTenureId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("Fund")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -1585,6 +1588,16 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     b.Property<long?>("ModifiedBy")
                         .HasColumnType("bigint");
+
+                    b.Property<long?>("MoveId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("MovedFromId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("MovedRials")
+                        .HasColumnType("bigint")
+                        .HasColumnName("MovedAmount");
 
                     b.Property<long>("PaidRials")
                         .HasColumnType("bigint")
@@ -1613,27 +1626,40 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     b.HasIndex("TenantId", "DueDate");
 
+                    b.HasIndex("TenantId", "FirstTenureId");
+
+                    b.HasIndex("TenantId", "MovedFromId");
+
                     b.HasIndex("TenantId", "TenureId");
+
+                    b.HasIndex("TenantId", "MoveId", "MovedFromId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Obligation_Move")
+                        .HasFilter("\"MoveId\" IS NOT NULL");
 
                     b.HasIndex("TenantId", "TenureId", "Fund")
                         .IsUnique()
                         .HasDatabaseName("IX_Obligation_Opening")
-                        .HasFilter("\"Kind\" = 'Opening' AND \"IsCancelled\" = 'false'");
+                        .HasFilter("\"Kind\" = 'Opening' AND \"IsCancelled\" = 'false' AND \"MoveId\" IS NULL");
 
                     b.HasIndex("TenantId", "ChargeLineId", "TenureId", "Kind")
                         .IsUnique()
                         .HasDatabaseName("IX_Obligation_Line")
-                        .HasFilter("\"ChargeLineId\" IS NOT NULL");
+                        .HasFilter("\"ChargeLineId\" IS NOT NULL AND \"MoveId\" IS NULL");
 
                     b.ToTable("Obligation", "Charges", t =>
                         {
                             t.HasCheckConstraint("CK_Obligation_Amount", "\"Amount\" > 0");
 
-                            t.HasCheckConstraint("CK_Obligation_Cancelled", "\"IsCancelled\" = 'false' OR (\"PaidAmount\" = 0 AND \"WrittenOffAmount\" = 0)");
+                            t.HasCheckConstraint("CK_Obligation_Cancelled", "\"IsCancelled\" = 'false' OR (\"PaidAmount\" = 0 AND \"WrittenOffAmount\" = 0 AND \"MovedAmount\" = 0)");
 
                             t.HasCheckConstraint("CK_Obligation_Fund", "\"Fund\" IN ('Owner', 'ResidentOperating', 'Reserve', 'ShortfallCoverage')");
 
                             t.HasCheckConstraint("CK_Obligation_Kind", "\"Kind\" IN ('Charge', 'Buffer', 'Opening')");
+
+                            t.HasCheckConstraint("CK_Obligation_Moved", "(\"MoveId\" IS NULL AND \"MovedFromId\" IS NULL AND \"FirstTenureId\" IS NULL) OR (\"MoveId\" IS NOT NULL AND \"MovedFromId\" IS NOT NULL AND \"FirstTenureId\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_Obligation_MovedAmount", "\"MovedAmount\" >= 0 AND \"PaidAmount\" + \"WrittenOffAmount\" + \"MovedAmount\" <= \"Amount\"");
 
                             t.HasCheckConstraint("CK_Obligation_Opening", "(\"Kind\" = 'Opening' AND \"ChargeLineId\" IS NULL) OR (\"Kind\" <> 'Opening' AND \"ChargeLineId\" IS NOT NULL)");
 
@@ -2385,7 +2411,7 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     b.ToTable("JournalEntry", "Ledger", t =>
                         {
-                            t.HasCheckConstraint("CK_JournalEntry_Kind", "\"Kind\" IN ('Charge', 'Payment', 'Expense', 'CashDeposit', 'Adjusting', 'Reversal', 'YearClose', 'OtherIncome', 'Reimbursement', 'FundTransfer', 'AccountTransfer', 'Opening', 'CreditApplication', 'Refund', 'CreditTransfer', 'WriteOff')");
+                            t.HasCheckConstraint("CK_JournalEntry_Kind", "\"Kind\" IN ('Charge', 'Payment', 'Expense', 'CashDeposit', 'Adjusting', 'Reversal', 'YearClose', 'OtherIncome', 'Reimbursement', 'FundTransfer', 'AccountTransfer', 'Opening', 'CreditApplication', 'Refund', 'CreditTransfer', 'WriteOff', 'DebtMove')");
 
                             t.HasCheckConstraint("CK_JournalEntry_Number", "\"Number\" >= 1");
 
@@ -2911,6 +2937,9 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.Property<long?>("ModifiedBy")
                         .HasColumnType("bigint");
 
+                    b.Property<long?>("MoveId")
+                        .HasColumnType("bigint");
+
                     b.Property<long?>("OpeningDebtId")
                         .HasColumnType("bigint");
 
@@ -2932,11 +2961,13 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     b.HasIndex("TenantId", "ClaimId");
 
+                    b.HasIndex("TenantId", "MoveId");
+
                     b.HasIndex("TenantId", "OpeningDebtId");
 
                     b.ToTable("ClaimedDebt", "Payments", t =>
                         {
-                            t.HasCheckConstraint("CK_ClaimedDebt_One", "(\"ChargeId\" IS NULL AND \"OpeningDebtId\" IS NOT NULL) OR (\"ChargeId\" IS NOT NULL AND \"OpeningDebtId\" IS NULL)");
+                            t.HasCheckConstraint("CK_ClaimedDebt_One", "(\"ChargeId\" IS NULL AND \"OpeningDebtId\" IS NOT NULL AND \"MoveId\" IS NULL) OR (\"ChargeId\" IS NOT NULL AND \"OpeningDebtId\" IS NULL)");
                         });
                 });
 
@@ -3137,6 +3168,174 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BuildingHub.Domain.Payments.DebtMove", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long?>("AnswerFileId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("AskedTenureId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("EndNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("EndedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("FromTenureId")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsAnswerRecorded")
+                        .HasColumnType("boolean");
+
+                    b.Property<long?>("JournalEntryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("MadeAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("MadeByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateOnly?>("MovedOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("ToTenureId")
+                        .HasColumnType("bigint");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("AK_DebtMove_TenantId_Id");
+
+                    b.HasIndex("AnswerFileId")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "AskedTenureId");
+
+                    b.HasIndex("TenantId", "FromTenureId");
+
+                    b.HasIndex("TenantId", "JournalEntryId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_DebtMove_JournalEntryId")
+                        .HasFilter("\"JournalEntryId\" IS NOT NULL");
+
+                    b.HasIndex("TenantId", "ToTenureId");
+
+                    b.HasIndex("TenantId", "FromTenureId", "Status")
+                        .IsUnique()
+                        .HasDatabaseName("IX_DebtMove_Offered")
+                        .HasFilter("\"Status\" = 'Offered'");
+
+                    b.ToTable("DebtMove", "Payments", t =>
+                        {
+                            t.HasCheckConstraint("CK_DebtMove_Asked", "(\"Status\" = 'ToOwner' AND \"AskedTenureId\" IS NULL) OR (\"Status\" <> 'ToOwner' AND \"AskedTenureId\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_DebtMove_Ended", "(\"Status\" IN ('Offered', 'ToOwner') AND \"EndedAt\" IS NULL AND \"EndedByUserId\" IS NULL) OR (\"Status\" NOT IN ('Offered', 'ToOwner') AND \"EndedAt\" IS NOT NULL AND \"EndedByUserId\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_DebtMove_Moved", "(\"ToTenureId\" IS NULL AND \"MovedOn\" IS NULL AND \"JournalEntryId\" IS NULL) OR (\"ToTenureId\" IS NOT NULL AND \"MovedOn\" IS NOT NULL AND \"Status\" IN ('Accepted', 'Denied', 'ToOwner'))");
+
+                            t.HasCheckConstraint("CK_DebtMove_Status", "\"Status\" IN ('Offered', 'Accepted', 'Denied', 'Withdrawn', 'ToOwner')");
+                        });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Payments.DebtMovePart", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AmountRials")
+                        .HasColumnType("bigint")
+                        .HasColumnName("Amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("MoveId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ObligationId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("AK_DebtMovePart_TenantId_Id");
+
+                    b.HasIndex("TenantId", "ObligationId");
+
+                    b.HasIndex("TenantId", "MoveId", "ObligationId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_DebtMovePart_Obligation");
+
+                    b.ToTable("DebtMovePart", "Payments", t =>
+                        {
+                            t.HasCheckConstraint("CK_DebtMovePart_Amount", "\"Amount\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("BuildingHub.Domain.Payments.DebtStatusChange", b =>
                 {
                     b.Property<long>("Id")
@@ -3171,6 +3370,9 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.Property<long?>("ModifiedBy")
                         .HasColumnType("bigint");
 
+                    b.Property<long?>("MoveId")
+                        .HasColumnType("bigint");
+
                     b.Property<long?>("OpeningDebtId")
                         .HasColumnType("bigint");
 
@@ -3198,6 +3400,8 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     b.HasIndex("TenantId", "ChargeId");
 
+                    b.HasIndex("TenantId", "MoveId");
+
                     b.HasIndex("TenantId", "OpeningDebtId");
 
                     b.HasIndex("TenantId", "TenureId");
@@ -3206,7 +3410,7 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         {
                             t.HasCheckConstraint("CK_DebtStatusChange_Action", "\"Action\" IN ('Deactivated', 'Reactivated')");
 
-                            t.HasCheckConstraint("CK_DebtStatusChange_One", "(\"ChargeId\" IS NULL AND \"OpeningDebtId\" IS NOT NULL) OR (\"ChargeId\" IS NOT NULL AND \"OpeningDebtId\" IS NULL)");
+                            t.HasCheckConstraint("CK_DebtStatusChange_One", "(\"ChargeId\" IS NULL AND \"OpeningDebtId\" IS NOT NULL AND \"MoveId\" IS NULL) OR (\"ChargeId\" IS NOT NULL AND \"OpeningDebtId\" IS NULL)");
                         });
                 });
 
@@ -6353,6 +6557,24 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     b.HasOne("BuildingHub.Domain.People.Tenure", null)
                         .WithMany()
+                        .HasForeignKey("TenantId", "FirstTenureId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Domain.Payments.DebtMove", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MoveId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Domain.Charges.Obligation", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MovedFromId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Domain.People.Tenure", null)
+                        .WithMany()
                         .HasForeignKey("TenantId", "TenureId")
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -6674,6 +6896,12 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("BuildingHub.Domain.Payments.DebtMove", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MoveId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("BuildingHub.Domain.Charges.Obligation", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "OpeningDebtId")
@@ -6755,6 +6983,68 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("BuildingHub.Domain.Payments.DebtMove", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Files.StoredFile", null)
+                        .WithMany()
+                        .HasForeignKey("AnswerFileId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.People.Tenure", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "AskedTenureId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Domain.People.Tenure", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FromTenureId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Ledger.JournalEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "JournalEntryId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Domain.People.Tenure", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ToTenureId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Payments.DebtMovePart", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Payments.DebtMove", null)
+                        .WithMany("Parts")
+                        .HasForeignKey("TenantId", "MoveId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Charges.Obligation", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ObligationId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("BuildingHub.Domain.Payments.DebtStatusChange", b =>
                 {
                     b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
@@ -6766,6 +7056,12 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.HasOne("BuildingHub.Domain.Charges.ChargeBatch", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "ChargeId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Domain.Payments.DebtMove", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MoveId")
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict);
 
@@ -7541,6 +7837,11 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                 });
 
             modelBuilder.Entity("BuildingHub.Domain.Payments.CreditApplication", b =>
+                {
+                    b.Navigation("Parts");
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Payments.DebtMove", b =>
                 {
                     b.Navigation("Parts");
                 });

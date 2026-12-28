@@ -10,9 +10,9 @@ namespace BuildingHub.Api.Endpoints;
 
 /// <summary>Payments of owners and residents and what they owe (R-0011, R-0010 FR-4 and FR-8), under
 /// <c>/buildings/{route}/payments</c>. The active manager records and reverses payments with an <c>Idempotency-Key</c> header
-/// (ADR 0010); the auditor and the administrator read. What is done with credit is under <c>credit</c>, and debts the reserve bears
-/// are under <c>write-offs</c>. Claims (R-0010) are under <c>claims</c> for the same people, and what owners and residents see
-/// and send themselves is under <c>own</c>.</summary>
+/// (ADR 0010); the auditor and the administrator read. What is done with credit is under <c>credit</c>, debts the reserve bears
+/// are under <c>write-offs</c>, and debts moved to the owner or the new resident under <c>moves</c>. Claims (R-0010) are under
+/// <c>claims</c> for the same people, and what owners and residents see and send themselves is under <c>own</c>.</summary>
 internal static class PaymentEndpoints
 {
     public static RouteGroupBuilder MapPaymentEndpoints(this RouteGroupBuilder building)
@@ -82,7 +82,11 @@ internal static class PaymentEndpoints
                 long tenureId, ChangeDebtStatusRequest request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, DebtStatuses service, CancellationToken cancellationToken) =>
                 WithKeyAsync(idempotencyKey, key => service.ReactivateAsync(tenureId, request, key, cancellationToken)))
             .Posts<PayerAccount>("ReactivateDebt");
+        payments.MapGet("/debts/{tenureId:long}/move-targets", async (long tenureId, DebtMoves service, CancellationToken cancellationToken) =>
+                Problems.From(await service.TargetsAsync(tenureId, cancellationToken)))
+            .Reads<MoveTargets>("GetDebtMoveTargets");
         MapWriteOffs(payments.MapGroup("/write-offs"));
+        MapMoves(payments.MapGroup("/moves"));
         MapCredit(payments.MapGroup("/credit"));
         MapClaims(payments.MapGroup("/claims"));
         MapOwn(payments.MapGroup("/own"));
@@ -109,6 +113,36 @@ internal static class PaymentEndpoints
                 long id, ReverseRecordRequest request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, DebtWriteOffs service, CancellationToken cancellationToken) =>
                 WithKeyAsync(idempotencyKey, key => service.ReverseAsync(id, request, key, cancellationToken)))
             .Posts<WriteOffDetails>("ReverseWriteOff");
+    }
+
+    private static void MapMoves(RouteGroupBuilder moves)
+    {
+        moves.MapGet("/", async (long? tenureId, int? page, int? pageSize, DebtMoves service, CancellationToken cancellationToken) =>
+                Problems.From(await service.ListAsync(tenureId, page, pageSize, cancellationToken)))
+            .RequirePolicy(Policies.ManagementRead)
+            .WithName("ListDebtMoves")
+            .Produces<PagedList<DebtMoveDetails>>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+        moves.MapGet("/{id:long}", async (long id, DebtMoves service, CancellationToken cancellationToken) =>
+                Problems.From(await service.GetAsync(id, cancellationToken)))
+            .Reads<DebtMoveDetails>("GetDebtMove");
+        moves.MapPost("/", (
+                MoveDebtsRequest request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, DebtMoves service, CancellationToken cancellationToken) =>
+                WithKeyAsync(idempotencyKey, key => service.MoveAsync(request, key, cancellationToken)))
+            .Posts<DebtMoveDetails>("MoveDebts");
+        moves.MapPost("/{id:long}/answer", (
+                long id, RecordMoveAnswerRequest request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, DebtMoves service, CancellationToken cancellationToken) =>
+                WithKeyAsync(idempotencyKey, key => service.RecordAnswerAsync(id, request, key, cancellationToken)))
+            .Posts<DebtMoveDetails>("RecordDebtOfferAnswer");
+        moves.MapPost("/{id:long}/withdraw", (
+                long id, WithdrawMoveRequest request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, DebtMoves service, CancellationToken cancellationToken) =>
+                WithKeyAsync(idempotencyKey, key => service.WithdrawAsync(id, request, key, cancellationToken)))
+            .Posts<DebtMoveDetails>("WithdrawDebtOffer");
+        moves.MapPost("/{id:long}/reverse", (
+                long id, ReverseRecordRequest request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, DebtMoves service, CancellationToken cancellationToken) =>
+                WithKeyAsync(idempotencyKey, key => service.ReverseAsync(id, request, key, cancellationToken)))
+            .Posts<DebtMoveDetails>("ReverseDebtMove");
     }
 
     private static void MapCredit(RouteGroupBuilder credit)
@@ -219,6 +253,25 @@ internal static class PaymentEndpoints
             .RequirePolicy(Policies.OwnTenures)
             .WithName("GetClaimForm")
             .ProducesProblem(StatusCodes.Status403Forbidden);
+        own.MapGet("/offers", async (OwnPayments service, CancellationToken cancellationToken) => TypedResults.Ok(await service.OffersAsync(cancellationToken)))
+            .RequirePolicy(Policies.OwnTenures)
+            .WithName("ListOwnDebtOffers")
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+        own.MapGet("/other-side", async (OwnPayments service, CancellationToken cancellationToken) => TypedResults.Ok(await service.OtherSidesAsync(cancellationToken)))
+            .RequirePolicy(Policies.OwnTenures)
+            .WithName("GetOtherSideDebts")
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+        own.MapPost("/offers/{id:long}/answer", (
+                long id, AnswerDebtOfferRequest request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, OwnPayments service, CancellationToken cancellationToken) =>
+                WithKeyAsync(idempotencyKey, key => service.AnswerOfferAsync(id, request, key, cancellationToken)))
+            .RequirePolicy(Policies.OwnTenures)
+            .WithName("AnswerDebtOffer")
+            .Produces<OwnDebtOfferAnswer>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
         own.MapPost("/claims", (
                 SendClaimRequest request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, OwnPayments service, CancellationToken cancellationToken) =>
                 WithKeyAsync(idempotencyKey, key => service.SendAsync(request, key, cancellationToken)))

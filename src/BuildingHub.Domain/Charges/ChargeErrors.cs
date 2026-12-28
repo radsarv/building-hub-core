@@ -42,6 +42,9 @@ public static class ChargeErrors
     /// <summary>Debts of the charge were written off (R-0011 FR-7).</summary>
     public const string BatchHasWriteOffs = "charges.batch_has_write_offs";
 
+    /// <summary>Debts of the charge were moved to another tenure (R-0011 FR-8).</summary>
+    public const string BatchHasMovedDebts = "charges.batch_has_moved_debts";
+
     /// <summary>The shares are not the ones the manager saw in the preview.</summary>
     public const string PreviewOutdated = "charges.preview_outdated";
 

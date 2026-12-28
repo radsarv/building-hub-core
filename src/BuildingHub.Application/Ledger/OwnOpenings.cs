@@ -26,8 +26,8 @@ public sealed class OwnOpenings(IAppDb db, DataScopes scopes)
 
         var ids = own.Keys.ToList();
         var since = await db.Obligations.AsNoTracking()
-            .Where(o => o.Kind == ObligationKind.Opening && !o.IsCancelled && ids.Contains(o.TenureId))
-            .ToDictionaryAsync(o => (o.TenureId, o.Fund), o => new { o.DueDate, o.PaidRials, o.WrittenOffRials, o.IsDeactivated }, cancellationToken);
+            .Where(o => o.Kind == ObligationKind.Opening && o.MoveId == null && !o.IsCancelled && ids.Contains(o.TenureId))
+            .ToDictionaryAsync(o => (o.TenureId, o.Fund), o => new { o.DueDate, o.PaidRials, NotOwed = o.WrittenOffRials + o.MovedRials, o.IsDeactivated }, cancellationToken);
         var items = new List<OwnOpeningItem>();
         foreach (var (key, amounts) in await HistoriesAsync(ids, cancellationToken))
         {
@@ -50,7 +50,7 @@ public sealed class OwnOpenings(IAppDb db, DataScopes scopes)
                 debt?.PaidRials ?? 0,
                 debt?.DueDate,
                 changed == 0 ? null : new OpeningCorrection(building.DateOf(amounts[changed].At), amounts[changed - 1].Rials),
-                debt?.WrittenOffRials ?? 0));
+                debt?.NotOwed ?? 0));
         }
 
         return new OwnOpeningBalances(building.GoLiveDate, [.. items.OrderBy(i => i.TenureId).ThenBy(i => i.Kind).ThenBy(i => i.Fund)]);

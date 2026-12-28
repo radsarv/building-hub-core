@@ -3,6 +3,7 @@ using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.Charges;
 using BuildingHub.Domain.Charges.Allocation;
 using BuildingHub.Domain.Common;
+using BuildingHub.Domain.Payments;
 using BuildingHub.Domain.People;
 using BuildingHub.Domain.Rules;
 using BuildingHub.Domain.Treasury;
@@ -150,16 +151,27 @@ internal sealed class ObligationConfiguration : IEntityTypeConfiguration<Obligat
         entity.Ignore(o => o.Paid);
         entity.Property(o => o.WrittenOffRials).HasColumnName("WrittenOffAmount");
         entity.Ignore(o => o.WrittenOff);
+        entity.Property(o => o.MovedRials).HasColumnName("MovedAmount");
+        entity.Ignore(o => o.Moved);
+        entity.HasOne<Obligation>().WithMany()
+            .HasForeignKey(o => new { o.TenantId, o.MovedFromId }).HasPrincipalKey(o => new { o.TenantId, o.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne<DebtMove>().WithMany()
+            .HasForeignKey(o => new { o.TenantId, o.MoveId }).HasPrincipalKey(m => new { m.TenantId, m.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne<Tenure>().WithMany()
+            .HasForeignKey(o => new { o.TenantId, o.FirstTenureId }).HasPrincipalKey(t => new { t.TenantId, t.Id }).OnDelete(DeleteBehavior.Restrict);
         entity.HasOne<Tenure>().WithMany()
             .HasForeignKey(o => new { o.TenantId, o.TenureId }).HasPrincipalKey(t => new { t.TenantId, t.Id }).OnDelete(DeleteBehavior.Restrict);
         entity.HasOne<ChargeLine>().WithMany()
             .HasForeignKey(o => new { o.TenantId, o.ChargeLineId }).HasPrincipalKey(l => new { l.TenantId, l.Id }).OnDelete(DeleteBehavior.Restrict);
         entity.HasIndex(o => new { o.TenantId, o.ChargeLineId, o.TenureId, o.Kind }).IsUnique().HasDatabaseName("IX_Obligation_Line")
-            .HasFilter("\"ChargeLineId\" IS NOT NULL");
+            .HasFilter("\"ChargeLineId\" IS NOT NULL AND \"MoveId\" IS NULL");
 
         // One opening debt per fund (R-0032 FR-3); corrections may leave cancelled ones.
         entity.HasIndex(o => new { o.TenantId, o.TenureId, o.Fund }).IsUnique().HasDatabaseName("IX_Obligation_Opening")
-            .HasFilter("\"Kind\" = 'Opening' AND \"IsCancelled\" = 'false'");
+            .HasFilter("\"Kind\" = 'Opening' AND \"IsCancelled\" = 'false' AND \"MoveId\" IS NULL");
+
+        // A move brings each debt once; debts it brought may be of a line or fund the tenure owes for itself too.
+        entity.HasIndex(o => new { o.TenantId, o.MoveId, o.MovedFromId }).IsUnique().HasDatabaseName("IX_Obligation_Move").HasFilter("\"MoveId\" IS NOT NULL");
         entity.HasIndex(o => new { o.TenantId, o.TenureId });
         entity.HasIndex(o => new { o.TenantId, o.DueDate });
         entity.ToTable(t =>
@@ -169,7 +181,11 @@ internal sealed class ObligationConfiguration : IEntityTypeConfiguration<Obligat
             t.HasCheckConstraint("CK_Obligation_Amount", "\"Amount\" > 0");
             t.HasCheckConstraint("CK_Obligation_PaidAmount", "\"PaidAmount\" BETWEEN 0 AND \"Amount\"");
             t.HasCheckConstraint("CK_Obligation_WrittenOffAmount", "\"WrittenOffAmount\" >= 0 AND \"PaidAmount\" + \"WrittenOffAmount\" <= \"Amount\"");
-            t.HasCheckConstraint("CK_Obligation_Cancelled", "\"IsCancelled\" = 'false' OR (\"PaidAmount\" = 0 AND \"WrittenOffAmount\" = 0)");
+            t.HasCheckConstraint("CK_Obligation_MovedAmount", "\"MovedAmount\" >= 0 AND \"PaidAmount\" + \"WrittenOffAmount\" + \"MovedAmount\" <= \"Amount\"");
+            t.HasCheckConstraint(
+                "CK_Obligation_Moved",
+                "(\"MoveId\" IS NULL AND \"MovedFromId\" IS NULL AND \"FirstTenureId\" IS NULL) OR (\"MoveId\" IS NOT NULL AND \"MovedFromId\" IS NOT NULL AND \"FirstTenureId\" IS NOT NULL)");
+            t.HasCheckConstraint("CK_Obligation_Cancelled", "\"IsCancelled\" = 'false' OR (\"PaidAmount\" = 0 AND \"WrittenOffAmount\" = 0 AND \"MovedAmount\" = 0)");
         });
     }
 }

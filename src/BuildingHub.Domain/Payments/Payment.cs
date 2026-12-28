@@ -206,7 +206,7 @@ public sealed class Payment : TrackedEntity, ITenantOwned, ITreasuryRecord
     private List<DomainError> Check(IReadOnlyList<TenureDebt> debts, IReadOnlyList<PaymentPart> parts)
     {
         var errors = new List<DomainError>();
-        var seen = new HashSet<(long?, long?)>();
+        var seen = new HashSet<DebtKey>();
         foreach (var (i, part) in parts.Index())
         {
             var before = errors.Count;
@@ -216,7 +216,7 @@ public sealed class Payment : TrackedEntity, ITenantOwned, ITreasuryRecord
             {
                 errors.Add(new DomainError(PeopleErrors.UnknownReference, $"split[{i}]"));
             }
-            else if (!seen.Add((part.ChargeId, part.OpeningDebtId)))
+            else if (!seen.Add(part.Debt))
             {
                 errors.Add(new DomainError(PeopleErrors.Duplicate, $"split[{i}]"));
             }

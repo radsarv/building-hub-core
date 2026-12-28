@@ -65,7 +65,7 @@ public sealed class PaymentTests
         var payment = Payment(200);
         var credit = Payment(70);
 
-        Assert.Empty(payment.Settle(TenureKind.Residency, debts, [new(3, null, 120), new(null, 1, 40)]));
+        Assert.Empty(payment.Settle(TenureKind.Residency, debts, [new(new(3, null), 120), new(new(null, 1), 40)]));
         Assert.Empty(credit.Settle(TenureKind.Residency, debts, []));
 
         Assert.Equal([(2, 100), (3, 20), (1, 40)], payment.Allocations.Select(a => (a.ObligationId, a.AmountRials)));
@@ -96,8 +96,8 @@ public sealed class PaymentTests
                 ("split[0].amount", PaymentErrors.MoreThanOpen), ("split[1]", PeopleErrors.UnknownReference), ("split[2]", PeopleErrors.UnknownReference),
                 ("split[3]", PeopleErrors.Duplicate), ("split[4]", PeopleErrors.UnknownReference), ("split[5].amount", "validation.must_be_positive"),
             ],
-            Errors(Payment(1_000), new(3, null, 101), new(4, null, 1), new(null, null, 1), new(3, null, 1), new(3, 1, 1), new(null, 1, 0)));
-        Assert.Equal([("split", PaymentErrors.SplitExceedsAmount)], Errors(Payment(150), new(3, null, 100), new(null, 1, 51)));
+            Errors(Payment(1_000), new(new(3, null), 101), new(new(4, null), 1), new(new(null, null), 1), new(new(3, null), 1), new(new(3, 1), 1), new(new(null, 1), 0)));
+        Assert.Equal([("split", PaymentErrors.SplitExceedsAmount)], Errors(Payment(150), new(new(3, null), 100), new(new(null, 1), 51)));
         Assert.All(debts, d => Assert.Equal(0, d.Debt.PaidRials));
 
         IEnumerable<(string?, string)> Errors(Payment payment, params PaymentPart[] parts) =>

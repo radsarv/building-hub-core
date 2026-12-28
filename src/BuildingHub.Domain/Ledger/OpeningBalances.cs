@@ -182,12 +182,12 @@ public sealed class OpeningBalances : TrackedEntity, ITenantOwned
         [.. _figures.Where(f => f.Kind == OpeningFigureKind.Debt).Select(f => Obligation.OfOpening(f, startDay))];
 
     /// <summary>Brings the opening debts in line with corrected figures (FR-9) and gives the new ones. A debt of which more was
-    /// paid and written off than it would be changes nothing and is given in <paramref name="paid"/>.</summary>
+    /// paid, written off and moved than it would be changes nothing and is given in <paramref name="paid"/>.</summary>
     public IReadOnlyList<Obligation> CorrectDebts(IReadOnlyList<Obligation> debts, DateOnly startDay, out IReadOnlyList<Obligation> paid)
     {
         ArgumentNullException.ThrowIfNull(debts);
         var figures = _figures.Where(f => f.Kind == OpeningFigureKind.Debt).ToDictionary(f => (f.TenureId!.Value, f.Fund));
-        paid = [.. debts.Where(d => d.Paid + d.WrittenOff > (figures.GetValueOrDefault((d.TenureId, d.Fund))?.Amount ?? Money.Zero))];
+        paid = [.. debts.Where(d => d.Paid + d.WrittenOff + d.Moved > (figures.GetValueOrDefault((d.TenureId, d.Fund))?.Amount ?? Money.Zero))];
         if (paid.Count > 0)
         {
             return [];

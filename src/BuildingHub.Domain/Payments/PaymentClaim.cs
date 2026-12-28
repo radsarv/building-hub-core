@@ -181,9 +181,12 @@ public sealed class ClaimedDebt : TrackedEntity, ITenantOwned
 
     public long? OpeningDebtId { get; private set; }
 
-    public DebtKey Key => new(ChargeId, OpeningDebtId);
+    /// <summary>Set for debts of a charge that a move brought.</summary>
+    public long? MoveId { get; private set; }
 
-    internal static ClaimedDebt Of(DebtKey debt) => new() { ChargeId = debt.ChargeId, OpeningDebtId = debt.OpeningDebtId };
+    public DebtKey Key => new(ChargeId, OpeningDebtId, MoveId);
+
+    internal static ClaimedDebt Of(DebtKey debt) => new() { ChargeId = debt.ChargeId, OpeningDebtId = debt.OpeningDebtId, MoveId = debt.MoveId };
 }
 
 /// <summary>How a claim ended (<c>Payments.ClaimReview</c>, R-0010 FR-6): one for each claim, and it never changes.</summary>

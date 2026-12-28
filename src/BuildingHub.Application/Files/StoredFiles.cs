@@ -151,6 +151,7 @@ public sealed class StoredFiles(IAppDb db, IFileStore store, IImageCleaner image
                         || await db.OtherIncomeFiles.AnyAsync(f => f.FileId == id, cancellationToken)
                         || await db.Payments.AnyAsync(p => p.ReceiptFileId == id, cancellationToken)
                         || await db.Refunds.AnyAsync(r => r.FileId == id, cancellationToken)
+                        || await db.DebtMoves.AnyAsync(m => m.AnswerFileId == id, cancellationToken)
                         || await db.PaymentClaims.AnyAsync(c => c.ReceiptFileId == id, cancellationToken)))
                 || await IsOnOwnClaimAsync(id, cancellationToken));
         return await OpenAsync(file, allowed, cancellationToken);

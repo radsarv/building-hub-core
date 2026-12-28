@@ -211,6 +211,9 @@ public interface IAppDb
     /// <summary>Debts deactivated and made effective again (R-0011 FR-10). Never changes.</summary>
     DbSet<Domain.Payments.DebtStatusChange> DebtStatusChanges { get; }
 
+    /// <summary>Debts moved to the owner or offered to the new resident (R-0011 FR-8, FR-9); building-owned.</summary>
+    DbSet<Domain.Payments.DebtMove> DebtMoves { get; }
+
     /// <summary>What payers say they paid (R-0010); building-owned, like its history.</summary>
     DbSet<Domain.Payments.PaymentClaim> PaymentClaims { get; }
 

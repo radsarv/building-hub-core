@@ -11,6 +11,7 @@ using BuildingHub.Domain.Charges;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.Ledger;
 using BuildingHub.Domain.Payments;
+using BuildingHub.Domain.People;
 using Microsoft.EntityFrameworkCore;
 
 namespace BuildingHub.Application.Payments;
@@ -18,7 +19,7 @@ namespace BuildingHub.Application.Payments;
 /// <summary>A debt with the charge, line and category behind it, which are empty for an opening debt.</summary>
 internal sealed record DebtRow(TenureDebt Debt, string? ChargeName, DateOnly? From, DateOnly? To, long? CategoryId)
 {
-    public DebtReference Reference => new(Debt.ChargeId, Debt.ChargeId is null ? Debt.Debt.Id : null, ChargeName);
+    public DebtReference Reference => new(Debt.ChargeId, Debt.ChargeId is null ? Debt.Debt.Id : null, ChargeName, Debt.Key.MoveId);
 }
 
 /// <summary>What tenures owe and have (R-0011 FR-2, FR-11). Debts are the records behind the receivables of the ledger; credit
@@ -98,6 +99,7 @@ public sealed class TenureDebts(IAppDb db, TreasuryPosting treasury, IUserAccoun
         var today = await treasury.TodayAsync(cancellationToken);
         var byTenure = rows.ToLookup(r => r.Debt.Debt.TenureId);
         var deactivations = await DeactivationsAsync(rows, cancellationToken);
+        var origins = await OriginsAsync(rows, cancellationToken);
         return [.. payers.Select(p => Account(p.Reference, balances.GetValueOrDefault(p.Reference.TenureId) ?? new Balance()))];
 
         PayerAccount Account(PayerReference payer, Balance balance) => new(
@@ -105,14 +107,26 @@ public sealed class TenureDebts(IAppDb db, TreasuryPosting treasury, IUserAccoun
             [.. balance.Credits.OrderBy(c => c.Fund).Select(c => new FundAmount((Contracts.Ledger.FundCode)(int)c.Fund, c.Rials))],
             [.. byTenure[payer.TenureId].GroupBy(r => r.Reference).Select(g =>
             {
-                var (first, amount, paid, writtenOff) = (g.First(), g.Sum(r => r.Debt.Debt.AmountRials), g.Sum(r => r.Debt.Debt.PaidRials), g.Sum(r => r.Debt.Debt.WrittenOffRials));
+                var (first, lines) = (g.First(), g.Select(r => r.Debt.Debt).ToList());
                 var due = first.Debt.Debt.DueDate;
                 var isOverdue = due < today && g.Any(r => r.Debt.Debt.Open.IsPositive);
-                return new DebtItem(g.Key, first.From, first.To, due, amount, paid, writtenOff, isOverdue, deactivations.GetValueOrDefault((payer.TenureId, first.Debt.Key)), [.. g.Select(r =>
+                return new DebtItem(
+                    g.Key,
+                    first.From,
+                    first.To,
+                    due,
+                    lines.Sum(d => d.AmountRials),
+                    lines.Sum(d => d.PaidRials),
+                    lines.Sum(d => d.WrittenOffRials),
+                    lines.Sum(d => d.MovedRials),
+                    isOverdue,
+                    deactivations.GetValueOrDefault((payer.TenureId, first.Debt.Key)),
+                    origins([.. g]),
+                    [.. g.Select(r =>
                 {
                     var (category, block) = line(r);
                     var debt = r.Debt.Debt;
-                    return new DebtLine((DebtKind)(int)debt.Kind, category, (Contracts.Ledger.FundCode)(int)debt.Fund, block, debt.AmountRials, debt.PaidRials, debt.WrittenOffRials);
+                    return new DebtLine((DebtKind)(int)debt.Kind, category, (Contracts.Ledger.FundCode)(int)debt.Fund, block, debt.AmountRials, debt.PaidRials, debt.WrittenOffRials, debt.MovedRials);
                 })]);
             })]);
     }
@@ -210,12 +224,62 @@ public sealed class TenureDebts(IAppDb db, TreasuryPosting treasury, IUserAccoun
             ? new DomainError(PaymentErrors.CreditUsed)
             : null;
 
-    /// <summary>Refuses what would change debts that a claim of the tenure could still pay (R-0011 FR-10).</summary>
+    /// <summary>Refuses what would change debts that a claim of the tenure could still pay (R-0011 FR-8, FR-10).</summary>
     internal async Task<DomainError?> CheckNoClaimAsync(long tenureId, IReadOnlyCollection<DebtKey> keys, CancellationToken cancellationToken)
     {
         var waiting = await db.PaymentClaims.AsNoTracking().Include(c => c.Debts)
             .Where(c => c.TenureId == tenureId && c.Status == Domain.Payments.ClaimStatus.Submitted).ToListAsync(cancellationToken);
         return waiting.Any(c => c.MayPay(keys)) ? new DomainError(PaymentErrors.ClaimPending) : null;
+    }
+
+    /// <summary>The tenures that owed the debts first.</summary>
+    internal async Task<IReadOnlyDictionary<long, Tenure>> FirstTenuresAsync(IEnumerable<DebtRow> rows, CancellationToken cancellationToken)
+    {
+        var ids = rows.Select(r => FirstTenureOf(r)).Distinct().ToList();
+        return await db.Tenures.AsNoTracking().Where(t => ids.Contains(t.Id)).ToDictionaryAsync(t => t.Id, cancellationToken);
+    }
+
+    /// <summary>The days of a charge on which those who owed its <paramref name="lines"/> first lived there; all its days when it
+    /// was charged to them for others, and none for an opening debt.</summary>
+    internal static (DateOnly? From, DateOnly? To) DaysOf(IReadOnlyList<DebtRow> lines, IReadOnlyDictionary<long, Tenure> first)
+    {
+        if (lines[0] is not { From: { } from, To: { } to })
+        {
+            return (null, null);
+        }
+
+        var days = lines.Select(l => first[FirstTenureOf(l)]).Distinct()
+            .SelectMany(t => DateWindow.Clip(t.FromDate, t.ToDate, [new DateWindow(from, to)])).ToList();
+        return days.Count == 0 ? (from, to) : (days.Min(d => d.From), days.Max(d => d.To));
+    }
+
+    private static long FirstTenureOf(DebtRow row) => row.Debt.Debt.FirstTenureId ?? row.Debt.Debt.TenureId;
+
+    /// <summary>Tells where the lines of a debt came from, when it was moved (R-0011 FR-8).</summary>
+    private async Task<Func<IReadOnlyList<DebtRow>, DebtOrigin?>> OriginsAsync(IReadOnlyList<DebtRow> rows, CancellationToken cancellationToken)
+    {
+        var moved = rows.Where(r => r.Debt.Debt.MoveId is not null).ToList();
+        if (moved.Count == 0)
+        {
+            return _ => null;
+        }
+
+        var ids = moved.Select(r => r.Debt.Debt.MoveId!.Value).Distinct().ToList();
+        var moves = await db.DebtMoves.AsNoTracking().Where(m => ids.Contains(m.Id))
+            .Join(db.Tenures, m => m.FromTenureId, t => t.Id, (m, t) => new { m.Id, m.MovedOn, t.ToDate }).ToDictionaryAsync(m => m.Id, cancellationToken);
+        var first = await FirstTenuresAsync(moved, cancellationToken);
+        return lines =>
+        {
+            if (lines[0].Debt.Debt.MoveId is not { } id)
+            {
+                return null;
+            }
+
+            // An end date taken out since leaves the day of the move as the last one known.
+            var (from, to) = DaysOf(lines, first);
+            var move = moves[id];
+            return new DebtOrigin(move.MovedOn!.Value, from, to, move.ToDate ?? move.MovedOn.Value);
+        };
     }
 
     /// <summary>The last deactivation of each debt that is deactivated.</summary>
@@ -243,7 +307,7 @@ public sealed class TenureDebts(IAppDb db, TreasuryPosting treasury, IUserAccoun
         var today = await treasury.TodayAsync(cancellationToken);
         var owed = await db.Obligations.AsNoTracking()
             .Where(o => !o.IsCancelled && (all || wanted.Contains(o.TenureId)))
-            .Select(o => new { o.TenureId, o.IsDeactivated, IsOverdue = o.DueDate < today, Rials = o.AmountRials - o.PaidRials - o.WrittenOffRials })
+            .Select(o => new { o.TenureId, o.IsDeactivated, IsOverdue = o.DueDate < today, Rials = o.AmountRials - o.PaidRials - o.WrittenOffRials - o.MovedRials })
             .Where(o => o.Rials > 0)
             .GroupBy(o => o.TenureId)
             .Select(g => new
