@@ -1,0 +1,68 @@
+@page "/{Building}/credit/{Kind}/{Id:long}"
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* Credit that was used, paid back or transferred (R-0011 FR-3 to FR-5), where its journal entry leads. It is taken back from
+   the page of its payer. *@
+<PageTitle>@L["CreditUseTitle." + UseKind]</PageTitle>
+<RequireRole Roles="TreasuryText.Readers">
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_use is { } use)
+    {
+      <p><a href="@Session.Href($"debts/{use.Payer.TenureId}")">@L["BackToPayer"]</a></p>
+      <h1>@L["CreditUseTitle." + use.Kind]@(" ")@if (use.Reversal is not null) { <span class="badge off">@L["TakenBack"]</span> }</h1>
+      @if (use.Reversal is { } reversal) { <ReversalNote Reversal="reversal" /> }
+      <div class="card">
+        <dl class="facts">
+          <dt>@L["Payer"]</dt><dd><PayerName Payer="use.Payer" Link="true" /></dd>
+          <dt>@L["Date"]</dt><dd>@DateText.Format(use.Date)</dd>
+          <dt>@L["Amount"]</dt><dd>@L["AmountInRials", MoneyText.Format(use.Amount)]</dd>
+          <dt>@L["FromFund"]</dt><dd>@string.Join(L["ListSeparator"], use.From.Select(f => L["Fund." + f.Fund] + (use.From.Count > 1 ? " " + MoneyText.Format(f.Amount) : string.Empty)))</dd>
+          @if (use.PaidFrom is { } from) { <dt>@L["PaidFromLabel"]</dt><dd>@L["MoneyIn." + from]</dd> }
+          @if (use.To is { } to) { <dt>@L["To"]</dt><dd><PayerName Payer="to" Link="true" /> @if (use.ToFund is { } fund) { @(" · ")@L["Fund." + fund] }</dd> }
+          @if (use.Note.Length > 0) { <dt>@L[use.Kind == CreditUseKind.Transfer ? "Reason" : "Note"]</dt><dd><bdi>@use.Note</bdi></dd> }
+          @if (use.File is { } file) { <dt>@L["Files"]</dt><dd><FileLinks Files="[file]" InBuilding="true" /></dd> }
+          @if (use.RecordedBy is { } by) { <dt>@L["RecordedBy"]</dt><dd><bdi>@by</bdi></dd> }
+          <dt>@L["JournalEntry"]</dt><dd><a href="@Session.Href($"journal/{use.JournalEntryId}")">@L["OpenEntry"]</a></dd>
+        </dl>
+      </div>
+      @if (use.Paid.Count > 0)
+      {
+        <h2>@L["WhatItPaid"]</h2>
+        <PaidLinesTable Caption="@L["WhatItPaid"]" Lines="use.Paid" />
+      }
+    }
+  </LoadView>
+</RequireRole>
+
+@code {
+    private CreditUse? _use;
+    private (string? Kind, long Id) _loaded;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    [Parameter] public string Kind { get; set; } = string.Empty;
+
+    [Parameter] public long Id { get; set; }
+
+    private CreditUseKind UseKind => Enum.TryParse<CreditUseKind>(Kind, ignoreCase: true, out var kind) ? kind : CreditUseKind.Application;
+
+    /// <summary>The address of a use of credit under its building.</summary>
+    public static string PathOf(CreditUseKind kind, long id) => $"credit/{kind.ToString().ToLowerInvariant()}/{id}";
+
+    protected override Task OnParametersSetAsync() => Session.HasAny(TreasuryText.Readers) && _loaded != (Kind, Id) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        var asked = _loaded = (Kind, Id);
+        (_loading, _use) = (true, null);
+        var result = await Api.GetCreditUseAsync(UseKind, Id);
+        if (asked == _loaded)
+        {
+            (_loading, _loadProblem, _use) = (false, result.Problem, result.Value);
+        }
+    }
+}

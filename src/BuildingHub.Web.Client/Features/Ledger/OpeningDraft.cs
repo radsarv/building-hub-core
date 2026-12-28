@@ -34,8 +34,14 @@ public sealed class OpeningPayerRow(long tenureId, string apartment, TenureKind 
 
     public long? Credit { get; set; }
 
-    /// <summary>What was paid of the debt already; a correction does not go below it (FR-9).</summary>
+    /// <summary>What was paid of the debt already.</summary>
     public long Paid { get; init; }
+
+    /// <summary>What is no longer owed of it without having been paid: written off, or moved to another person.</summary>
+    public long WrittenOff { get; init; }
+
+    /// <summary>What a correction of the debt does not go below (FR-9).</summary>
+    public long Settled => Paid + WrittenOff;
 
     public static OpeningPayerRow From(TenureSummary tenure, FundCode? fund = null)
     {
@@ -87,9 +93,9 @@ public sealed class OpeningDraft
             .Select(g => OpeningPayerRow.From(g.FirstOrDefault(t => t.Kind == TenureKind.Residency) ?? g.First()))];
         foreach (var item in opening.Debts.Concat(opening.Credits))
         {
-            if (Find(item.TenureId, item.Fund) is null || item.Paid > 0)
+            if (Find(item.TenureId, item.Fund) is null || item.Paid + item.WrittenOff > 0)
             {
-                Put(new OpeningPayerRow(item.TenureId, item.Apartment, item.TenureKind, item.Payers, item.Fund) { Paid = item.Paid });
+                Put(new OpeningPayerRow(item.TenureId, item.Apartment, item.TenureKind, item.Payers, item.Fund) { Paid = item.Paid, WrittenOff = item.WrittenOff });
             }
         }
 
@@ -158,14 +164,14 @@ public sealed class OpeningDraft
     /// <summary>Whether every figure can be sent. The page says at each field what is wrong.</summary>
     public bool IsValid =>
         Money.All(m => m.Bank is null or >= 0 && m.CashBox is null or >= 0)
-        && Payers.TrueForAll(p => p.Debt is null or >= 0 && p.Credit is null or >= 0 && !IsBelowPaid(p) && !IsLate(p) && !HasOnlyDate(p))
+        && Payers.TrueForAll(p => p.Debt is null or >= 0 && p.Credit is null or >= 0 && !IsBelowSettled(p) && !IsLate(p) && !HasOnlyDate(p))
         && Managers.TrueForAll(m => m.Amount is null or >= 0)
         && BankPart is null or >= 0;
 
-    public static bool IsBelowPaid(OpeningPayerRow row)
+    public static bool IsBelowSettled(OpeningPayerRow row)
     {
         ArgumentNullException.ThrowIfNull(row);
-        return (row.Debt ?? 0) < row.Paid;
+        return (row.Debt ?? 0) < row.Settled;
     }
 
     public bool IsLate(OpeningPayerRow row)

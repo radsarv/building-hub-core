@@ -1,0 +1,19 @@
+@using BuildingHub.Contracts.Ledger
+@inject IStringLocalizer<Strings> L
+
+@* The fund credit is taken from, asked only when a payer has credit in several (R-0011 FR-4, FR-5). *@
+@if (Credit.Count > 1)
+{
+  <ChoiceField TValue="FundCode" Label="@L["FromFund"]" Value="Value" ValueChanged="ValueChanged" Items="@Credit.Select(c => c.Fund)" Required="true" Id="credit-fund"
+               Text="@(f => L["Fund." + f] + " · " + L["AmountInRials", MoneyText.Format(Credit.First(c => c.Fund == f).Amount)])" Error="@Error" />
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<FundAmount> Credit { get; set; } = [];
+
+    [Parameter] public FundCode Value { get; set; }
+
+    [Parameter] public EventCallback<FundCode> ValueChanged { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+}

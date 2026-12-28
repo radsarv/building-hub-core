@@ -1,0 +1,119 @@
+@page "/{Building}/payments"
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* What was received from owners and residents and is in the books (R-0011 FR-1), from prototypes/m4/payments.html. *@
+<PageTitle>@L["NavPayments"]</PageTitle>
+<RequireRole Roles="TreasuryText.Readers">
+  <div class="toolbar">
+    <h1 class="grow">@L["NavPayments"]</h1>
+    <RecordPaymentButton />
+  </div>
+  <BooksNotice />
+  <div class="toolbar">
+    <div><DateField Label="@L["From"]" Value="_from" ValueChanged="@(d => FilterAsync(() => _from = d))" Today="Today" InputId="payments-from" /></div>
+    <div><DateField Label="@L["To"]" Value="_to" ValueChanged="@(d => FilterAsync(() => _to = d))" Today="Today" InputId="payments-to" /></div>
+    <ApartmentFilter Value="_apartment" ValueChanged="@(a => FilterAsync(() => _apartment = a))" Id="payments-apartment" />
+    <div><ChoiceField TValue="string" Label="@L["Into"]" Value="_into" ValueChanged="@(i => FilterAsync(() => _into = i ?? All))" Items="Accounts" Text="@(i => i == All ? L["All"].Value : L["MoneyIn." + i].Value)" Id="payments-into" /></div>
+  </div>
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_list?.Items.Count == 0)">
+    <Empty>
+      <div class="card">
+        @if (HasFilter)
+        {
+          <p>@L["NoPaymentMatches"]</p>
+          <FluentButton OnClick="ClearAsync">@L["ClearFilters"]</FluentButton>
+        }
+        else
+        {
+          <p><strong>@L["NoPayments"]</strong></p>
+          <p class="muted">@L["NoPaymentsHint"]</p>
+        }
+      </div>
+    </Empty>
+    <ChildContent>
+      <table class="data responsive">
+        <caption class="sr-only">@L["NavPayments"]</caption>
+        <thead>
+          <tr>
+            <th scope="col">@L["Date"]</th>
+            <th scope="col">@L["Payer"]</th>
+            <th scope="col">@L["ForLabel"]</th>
+            <th scope="col">@L["Into"]</th>
+            <th scope="col" class="num">@L["AmountRials"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var payment in _list!.Items)
+          {
+            <tr @key="payment.Id">
+              <td data-label="@L["Date"]"><a href="@Session.Href($"payments/{payment.Id}")">@DateText.Format(payment.PaidOn)</a></td>
+              <td data-label="@L["Payer"]"><PayerName Payer="payment.Payer" /></td>
+              <td data-label="@L["ForLabel"]"><PaidFor Payment="payment" /></td>
+              <td data-label="@L["Into"]">@L["MoneyIn." + payment.ReceivedIn]</td>
+              <Amount Label="@L["AmountRials"]" Value="payment.Amount" />
+            </tr>
+          }
+          <tr class="total">
+            <td colspan="4">@L["TotalWithoutReversed"]</td>
+            <td class="num">@MoneyText.Format(_list.TotalAmount)</td>
+          </tr>
+        </tbody>
+      </table>
+      <Pager Page="_page" PageSize="PageSize" Total="_list.Total" PageChanged="PageChangedAsync" />
+    </ChildContent>
+  </LoadView>
+</RequireRole>
+
+@code {
+    private const int PageSize = 50;
+    private const string All = "";
+
+    private static readonly string[] Accounts = [All, .. Enum.GetNames<MoneyAccountKind>()];
+
+    private PaymentList? _list;
+    private DateOnly? _from;
+    private DateOnly? _to;
+    private long _apartment;
+    private string _into = All;
+    private int _page = 1;
+    private int _request;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    private bool HasFilter => (_from ?? _to) is not null || _apartment != ApartmentFilter.AllApartments || _into != All;
+
+    protected override Task OnInitializedAsync() => Session.HasAny(TreasuryText.Readers) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var request = ++_request;
+        var result = await Api.ListPaymentsAsync(
+            new PaymentQuery(_from, _to, _apartment == ApartmentFilter.AllApartments ? null : _apartment, null, _into == All ? null : Enum.Parse<MoneyAccountKind>(_into)), _page, PageSize);
+        if (request == _request)
+        {
+            (_loading, _loadProblem, _list) = (false, result.Problem, result.Value);
+        }
+    }
+
+    private Task FilterAsync(Action change)
+    {
+        change();
+        _page = 1;
+        return LoadAsync();
+    }
+
+    private Task ClearAsync() => FilterAsync(() => (_from, _to, _apartment, _into) = (null, null, ApartmentFilter.AllApartments, All));
+
+    private Task PageChangedAsync(int page)
+    {
+        _page = page;
+        return LoadAsync();
+    }
+}

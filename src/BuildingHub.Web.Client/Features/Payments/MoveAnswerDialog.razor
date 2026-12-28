@@ -1,0 +1,44 @@
+@inherits FormDialog
+
+@* Records what the new resident answered to an offer (R-0011 FR-9): for one without an account, or who said it in person. A
+   note or a signed file shows it. *@
+<ModalDialog Open="Open" Title="@L["RecordAnswerOf", Asked]" OnClose="OnClose" Busy="Busy">
+  <ChildContent>
+    <DialogProblem Problem="Problem" />
+    <p class="muted small">@L["RecordAnswerHint"]</p>
+    <RadioField TValue="bool?" Label="@L["Answer"]" Items="[true, false]" @bind-Value="_accept" Text="@(a => L[a == true ? "AcceptsDebt" : "DeniesDebt"])"
+                Error="@Required(_accept, "accept")" />
+    <TextField Label="@L["Note"]" @bind-Value="_note" MaxLength="500" Id="answer-note" Hint="@L["NoteOrFile"]"
+               Error="@(Tried && NoProof ? L["NoteOrFile"].Value : Refused("note"))" />
+    <FileField Label="@L["SignedFile"]" Id="answer-file" Selection="_files" MaxSize="Session.MaxFileSize" Changed="StateHasChanged" Disabled="Busy" Error="@Refused("fileId")" />
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="OnClose" Disabled="Busy">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SubmitAsync" Loading="Busy" Disabled="@(Busy || _files.Uploading)">@L["Record"]</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    private FileSelection _files = new();
+    private bool? _accept;
+    private string? _note;
+
+    [Parameter, EditorRequired] public DebtMoveDetails Move { get; set; } = null!;
+
+    private string Asked => Move.Asked is { } asked ? PaymentsText.Names(asked, L) : string.Empty;
+
+    private bool NoProof => string.IsNullOrWhiteSpace(_note) && _files.Files.Count == 0;
+
+    protected override Task OpenedAsync()
+    {
+        (_files, _accept, _note) = (new(), null, null);
+        return Task.CompletedTask;
+    }
+
+    private Task SubmitAsync() => SendAsync(
+        _accept is not null && !NoProof && !_files.Uploading,
+        key => Api.RecordMoveAnswerAsync(Move.Id, new RecordMoveAnswerRequest(_accept, _note, _files.Ids?[0]), key),
+        move => new DialogResult(move.To is { } to
+            ? L["DebtMovedTo", MoneyText.Format(move.Amount), PaymentsText.Names(to, L)]
+            : L["NothingMoved"]));
+}

@@ -285,6 +285,23 @@ public sealed class OpeningBalancesTests(DatabaseFixture database) : IAsyncLifet
     }
 
     [Fact]
+    [Trait("AC", "R-0032.FR-9")]
+    public async Task The_opening_balances_say_how_much_of_a_debt_is_no_longer_owed()
+    {
+        var home = await HomeAsync(_manager, "1");
+        var figures = new OpeningFigures([new(FundCode.ResidentOperating, 0, 1_000)], [new(home.Resident, 300)], null, null);
+        await SaveAsync(figures);
+        var started = await ConfirmAsync();
+        await PayAsync(_manager, Transfer(home.Resident, 100) with { ReceivedIn = MoneyAccountKind.CashBox });
+        await EndAsync(_manager, home.Resident, Today.AddDays(-1));
+        await _manager.PostOkAsync<DebtMoveDetails>(Moves, new MoveDebtsRequest(home.Resident, MoveReceiver.Owner, "Left"), Guid.NewGuid());
+
+        var debt = Assert.Single((await GetAsync()).Debts);
+        Assert.Equal((home.Resident, 300, 100, 200), (debt.TenureId, debt.Amount, debt.Paid, debt.WrittenOff));
+        await AssertFieldsAsync(await CorrectRawAsync(started, figures with { Debts = [new(home.Resident, 299)] }), "figures.debts[0].amount: ledger.opening_debt_paid");
+    }
+
+    [Fact]
     public async Task An_opening_credit_is_not_corrected_below_what_was_used_of_it()
     {
         var home = await HomeAsync(_manager, "1");

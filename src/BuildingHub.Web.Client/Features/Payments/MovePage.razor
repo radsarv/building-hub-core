@@ -1,0 +1,72 @@
+@page "/{Building}/moves/{Id:long}"
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* Debts moved from a resident who left, or offered to the new one (R-0011 FR-8, FR-9), with the answer and what shows it. It
+   is taken back from the page of the resident who left. *@
+<PageTitle>@L["EntryKind.DebtMove"]</PageTitle>
+<RequireRole Roles="TreasuryText.Readers">
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_move is { } move)
+    {
+      <p><a href="@Session.Href($"debts/{move.From.TenureId}")">@L["BackToPayer"]</a></p>
+      <h1>@L["EntryKind.DebtMove"] <span class="@(move.Status == DebtMoveStatus.Offered ? "badge brand" : "badge")">@L["MoveStatus." + move.Status]</span>@if (move.Reversal is not null) { @(" ")<span class="badge off">@L["TakenBack"]</span> }</h1>
+      @if (move.Reversal is { } reversal) { <ReversalNote Reversal="reversal" /> }
+      <div class="card">
+        <dl class="facts">
+          <dt>@L["MovedFrom"]</dt><dd><PayerName Payer="move.From" Link="true" /></dd>
+          @if (move.Asked is { } asked) { <dt>@L["OfferedTo"]</dt><dd><PayerName Payer="asked" Link="true" /></dd> }
+          @if (move.To is { } to) { <dt>@L["MovedTo"]</dt><dd><PayerName Payer="to" Link="true" /></dd> }
+          <dt>@L["Amount"]</dt><dd>@L["AmountInRials", MoneyText.Format(move.Amount)]</dd>
+          @if (move.MovedOn is { } day) { <dt>@L["Date"]</dt><dd>@DateText.Format(day)</dd> }
+          <dt>@L["Reason"]</dt><dd><bdi>@move.Reason</bdi></dd>
+          @if (move.JournalEntryId is { } entry) { <dt>@L["JournalEntry"]</dt><dd><a href="@Session.Href($"journal/{entry}")">@L["OpenEntry"]</a></dd> }
+        </dl>
+      </div>
+      <section class="card" aria-labelledby="move-history">
+        <h2 id="move-history">@L["ClaimHistory"]</h2>
+        <ol class="thread">
+          <li>
+            <p class="small muted">@DateText.Format(move.MadeAt, Session.Building?.TimeZone) @if (move.MadeBy is not null) { @(" · ")<bdi>@move.MadeBy</bdi> }</p>
+            <p class="body">@L[move.Asked is null ? "MoveStatus.ToOwner" : "OfferMade"]</p>
+          </li>
+          @if (move.End is { } end)
+          {
+            <li>
+              <p class="small muted">@DateText.Format(end.At, Session.Building?.TimeZone) @if (end.By is not null) { @(" · ")<bdi>@end.By</bdi> }@if (end.IsRecordedByManager) { @(" · ")@L["AnswerRecordedByManager"] }</p>
+              <p class="body">@L["MoveStatus." + move.Status]@if (end.Note is not null) { @(": ")<bdi>@end.Note</bdi> }</p>
+              @if (end.File is { } file) { <FileLinks Files="[file]" InBuilding="true" /> }
+            </li>
+          }
+        </ol>
+      </section>
+      <h2>@L["Debts"]</h2>
+      <PaidLinesTable Caption="@L["Debts"]" Lines="move.Lines" />
+    }
+  </LoadView>
+</RequireRole>
+
+@code {
+    private DebtMoveDetails? _move;
+    private long _loaded;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    [Parameter] public long Id { get; set; }
+
+    protected override Task OnParametersSetAsync() => Session.HasAny(TreasuryText.Readers) && _loaded != Id ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        var id = _loaded = Id;
+        (_loading, _move) = (true, null);
+        var result = await Api.GetDebtMoveAsync(id);
+        if (id == _loaded)
+        {
+            (_loading, _loadProblem, _move) = (false, result.Problem, result.Value);
+        }
+    }
+}

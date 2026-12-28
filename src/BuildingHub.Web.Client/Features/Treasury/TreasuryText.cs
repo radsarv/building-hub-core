@@ -77,6 +77,12 @@ public static class TreasuryText
             ("Transfer", not null) when reads => ("money", "OpenMoney"),
             ("ManagerReimbursement", not null) when reads || roles.Contains(Role.PastManager) => ("manager-account", "OpenManagerAccount"),
             ("OpeningBalances", not null) when reads => ("opening-balances", "OpenStartOfBooks"),
+            ("Payment", { } id) when reads => ($"payments/{id}", "OpenPayment"),
+            ("CreditApplication", { } id) when reads => ($"credit/application/{id}", "OpenCreditUse"),
+            ("Refund", { } id) when reads => ($"credit/refund/{id}", "OpenCreditUse"),
+            ("CreditTransfer", { } id) when reads => ($"credit/transfer/{id}", "OpenCreditUse"),
+            ("WriteOff", { } id) when reads => ($"write-offs/{id}", "OpenWriteOff"),
+            ("DebtMove", { } id) when reads => ($"moves/{id}", "OpenMove"),
             _ => null,
         };
     }

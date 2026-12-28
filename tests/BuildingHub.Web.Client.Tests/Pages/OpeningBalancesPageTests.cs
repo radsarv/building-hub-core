@@ -294,6 +294,22 @@ public sealed class OpeningBalancesPageTests : FormTestContext
     }
 
     [Fact]
+    [Trait("AC", "R-0032.FR-9")]
+    public async Task A_correction_does_not_go_below_what_was_paid_written_off_or_moved()
+    {
+        await SignInAsync(1, Role.Manager);
+        var page = Page(Started with { Debts = [Started.Debts[0] with { Paid = 2_000_000, WrittenOff = 3_000_000 }] });
+        Assert.Contains("Written off or moved (rials)", page.Markup, StringComparison.Ordinal);
+        await ClickAsync(page, "Correct the figures");
+        page.WaitForAssertion(() => Assert.True(HasButton(page, "Continue")));
+
+        await AmountAsync(page, Payer("Owes (rials)", "2", "Reza Test"), "4999999");
+        Assert.Contains("5,000,000 rials of it was paid, written off or moved already", Text(page), StringComparison.Ordinal);
+        await AmountAsync(page, Payer("Owes (rials)", "2", "Reza Test"), "5000000");
+        Assert.DoesNotContain("written off or moved already", Text(page), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Errors_of_a_correction_return_to_the_form()
     {
         await SignInAsync(1, Role.Manager);

@@ -1,0 +1,44 @@
+@using BuildingHub.Contracts.Ledger
+@inherits FormDialog
+
+@* Writes off debts of somebody who left (R-0011 FR-7), from prototypes/m4/settle.html. The shortfall coverage reserve pays
+   for it, so the dialog says what it has. *@
+<ModalDialog Open="Open" Title="@L["WriteOffTitle"]" OnClose="OnClose" Busy="Busy">
+  <ChildContent>
+    <DialogProblem Problem="Problem" />
+    <p>@L["WriteOffText", PaymentsText.Names(Account.Balance.Payer, L)]</p>
+    <MoneyInput Label="@L["AmountRials"]" @bind-Value="_amount" Required="true" InputId="write-off-amount"
+                Hint="@(_reserve is { } has ? L[has < Account.Balance.Owed ? "ReserveHasOnly" : "ReserveHas", MoneyText.Format(has)].Value : null)"
+                Error="@AmountError(_amount, Account.Balance.Owed, L["MoreThanOwes", MoneyText.Format(Account.Balance.Owed)])" />
+    <p class="muted small">@L["OldestWrittenOffFirst"]</p>
+    <DateField Label="@L["Date"]" @bind-Value="_date" Required="true" Today="Today" InputId="write-off-date" Error="@Required(_date, "date")" />
+    <TextAreaField Label="@L["Reason"]" @bind-Value="_reason" Required="true" MaxLength="500" Id="write-off-reason" Hint="@L["OnlyAuditorSees"]" Error="@Required(_reason, "reason")" />
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="OnClose" Disabled="Busy">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SubmitAsync" Loading="Busy" Disabled="Busy">@L["WriteOffDebt"]</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    private DateOnly? _date;
+    private long? _amount;
+    private long? _reserve;
+    private string? _reason;
+
+    [Parameter, EditorRequired] public PayerAccount Account { get; set; } = null!;
+
+    protected override async Task OpenedAsync()
+    {
+        (_date, _amount, _reason, _reserve) = (Today, Account.Balance.Owed, null, null);
+
+        // Only a hint: the server checks what the reserve has when the debts are written off.
+        var money = await Api.GetMoneyAsync();
+        _reserve = money.Value?.Funds.Where(f => f.Fund == FundCode.ShortfallCoverage).Sum(f => f.Bank + f.Cash);
+    }
+
+    private Task SubmitAsync() => SendAsync(
+        _date is not null && _amount > 0 && _amount <= Account.Balance.Owed && !string.IsNullOrWhiteSpace(_reason),
+        key => Api.WriteOffDebtAsync(new WriteOffRequest(Account.Balance.Payer.TenureId, _date!.Value, _amount!.Value, _reason!.Trim()), key),
+        done => new DialogResult(L["DebtWrittenOff", MoneyText.Format(done.Amount)]));
+}

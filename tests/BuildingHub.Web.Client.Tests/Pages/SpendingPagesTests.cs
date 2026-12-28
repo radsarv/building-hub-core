@@ -279,6 +279,13 @@ public sealed class SpendingPagesTests : FormTestContext
     [InlineData("OtherIncome", 61L, Role.Auditor, "sample-tower/income/61")]
     [InlineData("Transfer", 71L, Role.Manager, "sample-tower/money")]
     [InlineData("ManagerReimbursement", 91L, Role.PastManager, "sample-tower/manager-account")]
+    [InlineData("Payment", 71L, Role.Manager, "sample-tower/payments/71")]
+    [InlineData("CreditApplication", 81L, Role.Auditor, "sample-tower/credit/application/81")]
+    [InlineData("Refund", 82L, Role.Auditor, "sample-tower/credit/refund/82")]
+    [InlineData("CreditTransfer", 83L, Role.Auditor, "sample-tower/credit/transfer/83")]
+    [InlineData("WriteOff", 31L, Role.Manager, "sample-tower/write-offs/31")]
+    [InlineData("DebtMove", 51L, Role.Administrator, "sample-tower/moves/51")]
+    [InlineData("Payment", 71L, Role.PastManager, null)]
     [InlineData("Expense", 41L, Role.PastManager, null)]
     public async Task A_journal_entry_leads_to_its_record(string source, long id, Role role, string? href)
     {

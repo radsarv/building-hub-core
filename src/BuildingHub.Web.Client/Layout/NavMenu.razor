@@ -6,6 +6,7 @@
 @inject NavigationManager Navigation
 @inject SessionState Session
 @inject SupportCounts Counts
+@inject WaitingClaims Claims
 
 <nav class="side" aria-label="@L["MainMenu"]">
   @{
@@ -18,14 +19,14 @@
     <div class="group" aria-hidden="true">@L[group.TitleKey]</div>
     @foreach (var link in group.Links)
     {
-      var count = Counts.For(link.Badge);
+      var count = link.Badge == MenuBadge.Claims ? Claims.Count : Counts.For(link.Badge);
       <a href="@Href(link)" aria-current="@(link.Href == current ? "page" : null)">
         @L[link.TextKey]
         @if (count > 0)
         {
-          @* The count is read with the link's name: "Support, 2 new". *@
+          @* The count is read with the link's name: "Support, 2 new", "Claims, 3 waiting". *@
           <span class="nav-count" aria-hidden="true">@NumberText.Format(count)</span>
-          <span class="sr-only">@L["NewCount", count]</span>
+          <span class="sr-only">@L[link.Badge == MenuBadge.Claims ? "WaitingCount" : "NewCount", count]</span>
         }
       </a>
     }
@@ -37,8 +38,9 @@
     {
         Navigation.LocationChanged += OnLocationChanged;
         Counts.Changed += Refresh;
+        Claims.Changed += Refresh;
         Session.BlocksChanged += Refresh;
-        await Counts.RefreshAsync();
+        await RefreshCountsAsync();
     }
 
     // "apartments" is current on "apartments/5" too, but "people" is not current on "people-x".
@@ -60,8 +62,10 @@
         InvokeAsync(async () =>
         {
             StateHasChanged();
-            await Counts.RefreshAsync();
+            await RefreshCountsAsync();
         });
+
+    private Task RefreshCountsAsync() => Task.WhenAll(Counts.RefreshAsync(), Claims.RefreshAsync());
 
     private void Refresh() => InvokeAsync(StateHasChanged);
 
@@ -69,6 +73,7 @@
     {
         Navigation.LocationChanged -= OnLocationChanged;
         Counts.Changed -= Refresh;
+        Claims.Changed -= Refresh;
         Session.BlocksChanged -= Refresh;
     }
 }

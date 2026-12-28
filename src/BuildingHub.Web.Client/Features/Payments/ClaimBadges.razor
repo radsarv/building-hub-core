@@ -1,0 +1,22 @@
+@inject IStringLocalizer<Strings> L
+
+@* The state of a claim and what the manager and the auditor should notice about it (R-0010 FR-3, FR-6). *@
+<span>
+  <span class="@Class">@L["PaymentClaimStatus." + Claim.Status]</span>
+  @if (Claim.IsOwn) { @(" ")<span class="badge">@L["OwnClaim"]</span> }
+  @if (Claim.ApprovedAmount is { } approved && approved != Claim.Amount) { @(" ")<span class="badge">@L["ClaimCorrected"]</span> }
+  @if (Claim.IsReversed) { @(" ")<span class="badge off">@L["Reversed"]</span> }
+  @if (Claim.Status == ClaimStatus.Submitted && !Claim.HasReceipt) { @(" ")<span class="badge">@L["NoReceipt"]</span> }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public ClaimItem Claim { get; set; } = null!;
+
+    private string Class => Claim.Status switch
+    {
+        ClaimStatus.Submitted => "badge brand",
+        ClaimStatus.Approved => "badge ok",
+        ClaimStatus.Rejected => "badge off",
+        _ => "badge",
+    };
+}

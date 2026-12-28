@@ -1,0 +1,16 @@
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* The day of the journal entry, asked only when the year of the payment is closed (R-0011 FR-1): the payment keeps its own
+   day. *@
+<div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Warning">@L["PaymentYearClosed"]</FluentMessageBar></div>
+<DateField Label="@L["DayOfEntry"]" Value="Value" ValueChanged="ValueChanged" Required="true" Today="@DateText.Today(Session.Building?.TimeZone)" InputId="entry-date"
+           Hint="@L["DayOfEntryHint"]" Error="@Error" />
+
+@code {
+    [Parameter] public DateOnly? Value { get; set; }
+
+    [Parameter] public EventCallback<DateOnly?> ValueChanged { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+}

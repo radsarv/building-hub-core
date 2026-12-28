@@ -1,3 +1,4 @@
+using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.Errors;
 
 namespace BuildingHub.Web.Client.Api;
@@ -48,6 +49,27 @@ public static class ApiResult
     public static ApiResult<T> Success<T>(T value) => new(value, null);
 
     public static ApiResult<T> Failure<T>(ApiProblem problem) => new(default, problem);
+
+    /// <summary>Every item of a list, read page by page, for a form that offers all of them.</summary>
+    public static async Task<ApiResult<IReadOnlyList<T>>> ReadAllAsync<T>(Func<int, Task<ApiResult<PagedList<T>>>> read)
+    {
+        ArgumentNullException.ThrowIfNull(read);
+        var all = new List<T>();
+        for (var page = 1; ; page++)
+        {
+            var result = await read(page);
+            if (result.Value is not { } list)
+            {
+                return Failure<IReadOnlyList<T>>(result.Problem!);
+            }
+
+            all.AddRange(list.Items);
+            if (list.Items.Count == 0 || all.Count >= list.Total)
+            {
+                return Success<IReadOnlyList<T>>(all);
+            }
+        }
+    }
 }
 
 /// <summary>The empty answer of a call that returns no body.</summary>

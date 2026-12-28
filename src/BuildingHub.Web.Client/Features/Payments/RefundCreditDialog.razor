@@ -1,0 +1,58 @@
+@using BuildingHub.Contracts.Ledger
+@inherits FormDialog
+
+@* Records that credit was paid back (R-0011 FR-4), from prototypes/m4/tenure.html. The manager makes the bank transfer; this
+   records it. *@
+<ModalDialog Open="Open" Title="@L["RefundTitle"]" OnClose="OnClose" Busy="Busy">
+  <ChildContent>
+    <DialogProblem Problem="Problem" />
+    @if (Account.Balance.Owed > 0)
+    {
+      <div class="message-block"><FluentMessageBar Intent="MessageBarIntent.Info">@L["RefundWhileOwing", PaymentsText.Names(Account.Balance.Payer, L), MoneyText.Format(Account.Balance.Owed)]</FluentMessageBar></div>
+    }
+    <DateField Label="@L["Date"]" @bind-Value="_date" Required="true" Today="Today" InputId="refund-date" Error="@Required(_date, "date")" />
+    <CreditFundField Credit="Account.CreditByFund" Value="_fund" ValueChanged="ChooseFund" Error="@Refused("fund")" />
+    <MoneyInput Label="@L["AmountRials"]" @bind-Value="_amount" Required="true" InputId="refund-amount"
+                Hint="@L["CreditIs", MoneyText.Format(Most)]" Error="@AmountError(_amount, Most, L["MoreThanCreditOf", MoneyText.Format(Most)])" />
+    <RadioField TValue="MoneyAccountKind" Label="@L["PaidFromLabel"]" Items="Enum.GetValues<MoneyAccountKind>()" @bind-Value="_from" Text="@(k => L["MoneyIn." + k])" Error="@Refused("paidFrom")" />
+    <TextField Label="@L["NoteOptional"]" @bind-Value="_note" MaxLength="500" Id="refund-note" Error="@Refused("note")" />
+    <FileField Label="@L["FileOptional"]" Id="refund-file" Selection="_files" MaxSize="Session.MaxFileSize" Changed="StateHasChanged" Disabled="Busy" Error="@Refused("fileId")" />
+    <p class="muted small">@L["RefundHint"]</p>
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="OnClose" Disabled="Busy">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SubmitAsync" Loading="Busy" Disabled="@(Busy || _files.Uploading)">@L["Record"]</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    private FileSelection _files = new();
+    private DateOnly? _date;
+    private long? _amount;
+    private FundCode _fund;
+    private MoneyAccountKind _from;
+    private string? _note;
+
+    [Parameter, EditorRequired] public PayerAccount Account { get; set; } = null!;
+
+    private long Most => Account.CreditByFund.FirstOrDefault(c => c.Fund == _fund)?.Amount ?? 0;
+
+    protected override Task OpenedAsync()
+    {
+        (_files, _date, _from, _note) = (new(), Today, MoneyAccountKind.Bank, null);
+        ChooseFund(Account.CreditByFund.FirstOrDefault()?.Fund ?? default);
+        return Task.CompletedTask;
+    }
+
+    private void ChooseFund(FundCode fund)
+    {
+        _fund = fund;
+        _amount = Most;
+    }
+
+    private Task SubmitAsync() => SendAsync(
+        _date is not null && _amount > 0 && _amount <= Most && !_files.Uploading,
+        key => Api.RefundCreditAsync(
+            new RefundCreditRequest(Account.Balance.Payer.TenureId, _date!.Value, _amount!.Value, _from, Account.CreditByFund.Count > 1 ? _fund : null, _note, _files.Ids?[0]), key),
+        use => new DialogResult(L["CreditRefunded." + _from, MoneyText.Format(use.Amount)]));
+}

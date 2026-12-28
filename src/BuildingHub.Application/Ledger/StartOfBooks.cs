@@ -53,8 +53,8 @@ public sealed class StartOfBooks(
         var bank = await BankAccountAsync(db.MoneyAccounts.AsNoTracking(), opening, cancellationToken);
         var tenures = await PayingTenure.FindAsync(db, opening.Figures.Select(f => f.TenureId).OfType<long>(), cancellationToken);
         var apartments = await ApartmentsAsync(tenures.Values.Select(t => t.ApartmentId), cancellationToken);
-        var paid = await db.Obligations.AsNoTracking().Where(o => o.Kind == ObligationKind.Opening && o.MoveId == null && !o.IsCancelled)
-            .ToDictionaryAsync(o => (o.TenureId, o.Fund), o => o.PaidRials, cancellationToken);
+        var settled = await db.Obligations.AsNoTracking().Where(o => o.Kind == ObligationKind.Opening && o.MoveId == null && !o.IsCancelled)
+            .ToDictionaryAsync(o => (o.TenureId, o.Fund), o => (Paid: o.PaidRials, NotOwed: o.WrittenOffRials + o.MovedRials), cancellationToken);
         var entries = await EntriesAsync(cancellationToken);
         var terms = await TermUsersAsync(opening, cancellationToken);
         var people = await users.FindManyAsync([.. terms.Values.Append(opening.ConfirmedByUserId ?? 0).Where(id => id != 0).Distinct()], cancellationToken);
@@ -82,15 +82,20 @@ public sealed class StartOfBooks(
             .. opening.Figures.Where(f => f.Kind == kind)
                 .Select(f => (Figure: f, Tenure: tenures[f.TenureId!.Value]))
                 .OrderBy(f => f.Tenure.ApartmentId).ThenBy(f => f.Tenure.Id).ThenBy(f => f.Figure.Fund)
-                .Select(f => new OpeningTenureItem(
-                    f.Tenure.Id,
-                    apartments[f.Tenure.ApartmentId],
-                    (Contracts.People.TenureKind)(int)f.Tenure.Kind,
-                    f.Tenure.Payers,
-                    ToContract(f.Figure.Fund),
-                    f.Figure.Amount.Rials,
-                    kind == OpeningFigureKind.Debt ? f.Figure.OwedSince ?? building.GoLiveDate : null,
-                    kind == OpeningFigureKind.Debt ? paid.GetValueOrDefault((f.Tenure.Id, f.Figure.Fund)) : 0)),
+                .Select(f =>
+                {
+                    var (paid, notOwed) = kind == OpeningFigureKind.Debt ? settled.GetValueOrDefault((f.Tenure.Id, f.Figure.Fund)) : default;
+                    return new OpeningTenureItem(
+                        f.Tenure.Id,
+                        apartments[f.Tenure.ApartmentId],
+                        (Contracts.People.TenureKind)(int)f.Tenure.Kind,
+                        f.Tenure.Payers,
+                        ToContract(f.Figure.Fund),
+                        f.Figure.Amount.Rials,
+                        kind == OpeningFigureKind.Debt ? f.Figure.OwedSince ?? building.GoLiveDate : null,
+                        paid,
+                        notOwed);
+                }),
         ];
     }
 

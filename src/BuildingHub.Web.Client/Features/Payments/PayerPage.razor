@@ -1,0 +1,452 @@
+@page "/{Building}/debts/{TenureId:long}"
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* The debts, the payments and the credit of one owner or resident (R-0011 FR-2 to FR-10; R-0002 AC-3), from
+   prototypes/m4/tenure.html and settle.html. Moving and writing off debts are there only after the tenure ended. *@
+<PageTitle>@L["DebtsOfOne"]</PageTitle>
+<RequireRole Roles="TreasuryText.Readers">
+  <p><a href="@Session.Href(IsFormer ? "to-settle" : "debts")">@L[IsFormer ? "BackToSettle" : "BackToDebts"]</a></p>
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_account is { Balance: { Payer: var payer } balance } account)
+    {
+      <h1>
+        @string.Join(" · ", new[] { L["ApartmentTitle", "\u2068" + payer.Apartment + "\u2069"].Value }.Concat(payer.Payers.Count > 0 ? [PaymentsText.Names(payer, L)] : []))
+        <span class="@(IsFormer ? "badge" : "badge brand")">@L[(IsFormer ? "FormerPayer." : "PayerKind.") + payer.TenureKind]</span>
+      </h1>
+      <p class="muted">
+        @(payer.To is { } to ? L["FromTo", DateText.Format(payer.From), DateText.Format(to)] : L["SinceDate", DateText.Format(payer.From)])
+        @if (_targets?.Resident is { } resident) { @(" · ")@L["ResidentNow", PaymentsText.Names(resident, L)] }
+        @if (_targets?.Owner is { } owner) { @(" · ")@L["OwnerNow", PaymentsText.Names(owner, L)] }
+      </p>
+      <div aria-live="polite">
+        @if (_done is { } done)
+        {
+          <div class="message-block">
+            <FluentMessageBar Intent="MessageBarIntent.Success">
+              @done.Text
+              @if (done.OtherTenureId is { } other) { @(" ")<a href="@Session.Href($"debts/{other}")">@L["SeeThere"]</a> }
+            </FluentMessageBar>
+          </div>
+        }
+      </div>
+      @foreach (var claim in _claims)
+      {
+        <div class="message-block">
+          <FluentMessageBar Intent="MessageBarIntent.Info">@L["ClaimOfPayerWaits", MoneyText.Format(claim.Amount)] <a href="@Session.Href($"claims/{claim.Id}")">@L["ReviewThePayment"]</a></FluentMessageBar>
+        </div>
+      }
+      @if (Offer is { Asked: { } asked } offer)
+      {
+        <div class="message-block">
+          <FluentMessageBar Intent="MessageBarIntent.Info">
+            @L["OfferWaits", PaymentsText.Names(asked, L), DateText.Format(offer.MadeAt, Session.Building?.TimeZone)]
+            @if (CanChange)
+            {
+              @(" ")<button type="button" class="link-button" @onclick="() => _dialog = Dialog.Answer">@L["RecordTheAnswer"]</button>
+              @(" · ")<button type="button" class="link-button" @onclick="() => _dialog = Dialog.Withdraw">@L["WithdrawOffer"]</button>
+            }
+          </FluentMessageBar>
+        </div>
+      }
+      <div class="sum">
+        <div><span class="muted">@L["OwesLabel"]</span><strong>@L["AmountInRials", MoneyText.Format(balance.Owed)]</strong></div>
+        <div><span class="muted">@L["Overdue"]</span><strong>@L["AmountInRials", MoneyText.Format(balance.Overdue)]</strong></div>
+        <div><span class="muted">@L["Prepayment"]</span><strong>@L["AmountInRials", MoneyText.Format(balance.Credit)]</strong></div>
+      </div>
+      @if (CanChange)
+      {
+        <div class="actions start payer-actions">
+          <RecordPaymentButton TenureId="TenureId" />
+          @if (balance.Credit > 0)
+          {
+            @if (balance.Owed > 0) { <FluentButton OnClick="() => _dialog = Dialog.UseCredit">@L["UseCredit"]</FluentButton> }
+            <FluentButton OnClick="() => _dialog = Dialog.Refund">@L["PayBack"]</FluentButton>
+            <FluentButton OnClick="() => _dialog = Dialog.Transfer">@L["TransferCredit"]</FluentButton>
+          }
+          @if (IsFormer && balance.Owed > 0)
+          {
+            @if (payer.TenureKind == TenureKind.Residency && Offer is null && _targets is not null) { <FluentButton OnClick="() => _dialog = Dialog.Move">@L["MoveTheDebt"]</FluentButton> }
+            <FluentButton OnClick="() => _dialog = Dialog.WriteOff">@L["WriteOffAsk"]</FluentButton>
+          }
+        </div>
+      }
+
+      <h2>@L["Debts"]</h2>
+      @if (Open.Count > 0)
+      {
+        <div class="card"><DebtList Debts="Open" Today="Today" OnDeactivate="@(CanChange ? EventCallback.Factory.Create<DebtItem>(this, d => ChangeStatus(d)) : default)" /></div>
+      }
+      else
+      {
+        <p>@L["OwesNothing"]</p>
+      }
+      @if (Settled.Count > 0)
+      {
+        <details class="card"><summary>@L["SettledDebtsN", Settled.Count]</summary><DebtList Debts="Settled" Today="Today" /></details>
+      }
+
+      @if (Deactivated.Count > 0)
+      {
+        <h2>@L["DeactivatedDebts"]</h2>
+        <div class="card">
+          <p class="muted small">@L["DeactivatedDebtsHint"]</p>
+          <ul class="debts">
+            @foreach (var debt in Deactivated)
+            {
+              <li>
+                <div class="head"><span>@PaymentsText.Debt(debt.Debt, L)</span><span>@L["AmountInRials", MoneyText.Format(PaymentsText.Unsettled(debt))]</span></div>
+                <p class="muted small">
+                  @L["DeactivatedOn", DateText.Format(debt.Deactivation!.At, Session.Building?.TimeZone)] @if (debt.Deactivation.By is { } by) { @(" ")<bdi>@by</bdi>@(": ") }<bdi>@debt.Deactivation.Reason</bdi>
+                </p>
+                @if (CanChange)
+                {
+                  <button type="button" class="link-button" aria-label="@L["ReactivateN", PaymentsText.Debt(debt.Debt, L)]" @onclick="() => ChangeStatus(debt)">@L["ReactivateAsk"]</button>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
+      @if (_moves.Any(m => m.MovedOn is not null))
+      {
+        <h2>@L["MovedDebts"]</h2>
+        <table class="data responsive">
+          <caption class="sr-only">@L["MovedDebts"]</caption>
+          <thead><tr><th scope="col">@L["Date"]</th><th scope="col">@L["Debt"]</th><th scope="col">@L["MovedFromTo"]</th><th scope="col" class="num">@L["AmountRials"]</th><th scope="col"><span class="sr-only">@L["Actions"]</span></th></tr></thead>
+          <tbody>
+            @foreach (var move in _moves.Where(m => m.MovedOn is not null))
+            {
+              <tr @key="move.Id">
+                <td data-label="@L["Date"]"><a href="@Session.Href($"moves/{move.Id}")">@DateText.Format(move.MovedOn)</a></td>
+                <td data-label="@L["Debt"]"><span>@Names(move.Lines) @if (move.Reversal is not null) { @(" ")<span class="badge off">@L["TakenBack"]</span> }</span></td>
+                <td data-label="@L["MovedFromTo"]">
+                  @if (move.From.TenureId == TenureId) { <span>@L["MovedTo"] @if (move.To is { } receiver) { @(" ")<PayerName Payer="receiver" Link="true" /> }</span> }
+                  else { <span>@L["MovedFrom"] <PayerName Payer="move.From" Link="true" /></span> }
+                </td>
+                <Amount Label="@L["AmountRials"]" Value="move.Amount" />
+                <td class="row-actions">
+                  @if (CanChange && move.Reversal is null)
+                  {
+                    <button type="button" class="link-button" aria-label="@L["TakeBackN", L["EntryKind.DebtMove"].Value + " " + DateText.Format(move.MovedOn)]" @onclick="() => TakeBack(move)">@L["TakeBackAsk"]</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      @if (_writeOffs.Count > 0)
+      {
+        <h2>@L["WrittenOffDebts"]</h2>
+        <table class="data responsive">
+          <caption class="sr-only">@L["WrittenOffDebts"]</caption>
+          <thead><tr><th scope="col">@L["Date"]</th><th scope="col">@L["Debt"]</th><th scope="col">@L["Reason"]</th><th scope="col" class="num">@L["AmountRials"]</th><th scope="col"><span class="sr-only">@L["Actions"]</span></th></tr></thead>
+          <tbody>
+            @foreach (var item in _writeOffs)
+            {
+              <tr @key="item.Id">
+                <td data-label="@L["Date"]"><a href="@Session.Href($"write-offs/{item.Id}")">@DateText.Format(item.Date)</a></td>
+                <td data-label="@L["Debt"]"><span>@Names(item.Lines) @if (item.Reversal is not null) { @(" ")<span class="badge off">@L["Reversed"]</span> }</span></td>
+                <td data-label="@L["Reason"]"><bdi>@item.Reason</bdi></td>
+                <Amount Label="@L["AmountRials"]" Value="item.Amount" />
+                <td class="row-actions">
+                  @if (CanChange && item.Reversal is null)
+                  {
+                    <button type="button" class="link-button" aria-label="@L["ReverseN", L["EntryKind.WriteOff"].Value + " " + DateText.Format(item.Date)]" @onclick="() => TakeBack(item)">@L["ReverseRecord"]</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      @if (_credit is { Changes.Count: > 0 } credit)
+      {
+        <h2>@L["Prepayment"]</h2>
+        <table class="data responsive">
+          <caption class="sr-only">@L["Prepayment"]</caption>
+          <thead><tr><th scope="col">@L["Date"]</th><th scope="col">@L["Description"]</th><th scope="col" class="num">@L["ChangeRials"]</th><th scope="col" class="num">@L["PrepaymentRials"]</th><th scope="col"><span class="sr-only">@L["Actions"]</span></th></tr></thead>
+          <tbody>
+            @foreach (var change in credit.Changes)
+            {
+              <tr>
+                <td data-label="@L["Date"]">@DateText.Format(change.Date)</td>
+                <td data-label="@L["Description"]">
+                  <span>
+                    @if (PathOf(change) is { } path) { <a href="@Session.Href(path)">@Text(change)</a> } else { @Text(change) }
+                    @if (change.IsReversed) { @(" ")<span class="badge off">@L["TakenBack"]</span> }
+                  </span>
+                </td>
+                <Amount Label="@L["ChangeRials"]" Value="change.Amount" />
+                <Amount Label="@L["PrepaymentRials"]" Value="change.Balance" />
+                <td class="row-actions">
+                  @if (CanChange && !change.IsReversed && change.RecordId is not null && UseOf(change.Kind) is not null)
+                  {
+                    <button type="button" class="link-button" aria-label="@L["TakeBackN", Text(change)]" @onclick="() => TakeBack(change)">@L["TakeBack"]</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      @if (_payments is { Total: > 0 } payments)
+      {
+        <h2>@L["NavPayments"]</h2>
+        <table class="data responsive">
+          <caption class="sr-only">@L["NavPayments"]</caption>
+          <thead><tr><th scope="col">@L["Date"]</th><th scope="col">@L["ForLabel"]</th><th scope="col" class="num">@L["AmountRials"]</th></tr></thead>
+          <tbody>
+            @foreach (var payment in payments.Items)
+            {
+              <tr @key="payment.Id">
+                <td data-label="@L["Date"]"><a href="@Session.Href($"payments/{payment.Id}")">@DateText.Format(payment.PaidOn)</a></td>
+                <td data-label="@L["ForLabel"]"><PaidFor Payment="payment" /></td>
+                <Amount Label="@L["AmountRials"]" Value="payment.Amount" />
+              </tr>
+            }
+          </tbody>
+        </table>
+        <Pager Page="_paymentsPage" PageSize="PaymentsPerPage" Total="payments.Total" PageChanged="PaymentsPageAsync" />
+      }
+
+      <UseCreditDialog Open="_dialog == Dialog.UseCredit" TenureId="TenureId" OnClose="Close" OnDone="DoneAsync" />
+      <RefundCreditDialog Open="_dialog == Dialog.Refund" Account="account" OnClose="Close" OnDone="DoneAsync" />
+      <TransferCreditDialog Open="_dialog == Dialog.Transfer" Account="account" OnClose="Close" OnDone="DoneAsync" />
+      <WriteOffDialog Open="_dialog == Dialog.WriteOff" Account="account" OnClose="Close" OnDone="DoneAsync" />
+      @if (_targets is { } targets)
+      {
+        <MoveDebtsDialog Open="_dialog == Dialog.Move" TenureId="TenureId" Targets="targets" OnClose="Close" OnDone="DoneAsync" />
+      }
+      @if (Offer is { } waiting)
+      {
+        <MoveAnswerDialog Open="_dialog == Dialog.Answer" Move="waiting" OnClose="Close" OnDone="DoneAsync" />
+        <ReasonDialog Open="_dialog == Dialog.Withdraw" Title="@L["WithdrawOfferTitle"]" ActionText="@L["WithdrawNow"]" Hint="@L["OnlyAuditorSees"]" OnClose="Close" OnDone="DoneAsync"
+                      Send="(reason, key) => WithdrawAsync(waiting.Id, reason, key)">
+          <p>@L["WithdrawOfferText", waiting.Asked is { } who ? PaymentsText.Names(who, L) : string.Empty, PaymentsText.Names(payer, L)]</p>
+        </ReasonDialog>
+      }
+      @if (_changing is { } changing)
+      {
+        <ReasonDialog Open="_dialog == Dialog.Status" Title="@L[IsOff(changing) ? "ReactivateTitle" : "DeactivateTitle"]" ActionText="@L[IsOff(changing) ? "ReactivateNow" : "DeactivateNow"]" Hint="@L["OnlyAuditorSees"]"
+                      OnClose="Close" OnDone="DoneAsync" Send="ChangeStatusAsync">
+          <p>@L[IsOff(changing) ? "ReactivateText" : "DeactivateText", PaymentsText.Debt(changing.Debt, L), MoneyText.Format(PaymentsText.Unsettled(changing)), DateText.Format(changing.DueDate)]</p>
+        </ReasonDialog>
+      }
+      @if (_takingBack is { } record)
+      {
+        <ReverseDialog Open="_dialog == Dialog.TakeBack" Title="@record.Title" ActionText="@record.Action" RecordDate="record.Date" Send="TakeBackAsync" OnClose="Close">
+          <p>@record.Text</p>
+        </ReverseDialog>
+      }
+    }
+  </LoadView>
+</RequireRole>
+
+@code {
+    private enum Dialog
+    {
+        None,
+        UseCredit,
+        Refund,
+        Transfer,
+        WriteOff,
+        Move,
+        Answer,
+        Withdraw,
+        Status,
+        TakeBack,
+    }
+
+    /// <summary>A record to take back: what the dialog says, and the call that does it.</summary>
+    private sealed record TakenBack(string Title, string Text, string Action, DateOnly Date, Func<ReverseRecordRequest, Guid, Task<ApiProblem?>> Send);
+
+    private const int PaymentsPerPage = 10;
+
+    /// <summary>The most moves and write-offs shown of one payer: more than one ever has.</summary>
+    private const int MostRecords = 100;
+
+    private PayerAccount? _account;
+    private CreditHistory? _credit;
+    private PaymentList? _payments;
+    private MoveTargets? _targets;
+    private IReadOnlyList<ClaimItem> _claims = [];
+    private IReadOnlyList<DebtMoveDetails> _moves = [];
+    private IReadOnlyList<WriteOffDetails> _writeOffs = [];
+    private DebtItem? _changing;
+    private TakenBack? _takingBack;
+    private DialogResult? _done;
+    private Dialog _dialog;
+    private int _paymentsPage = 1;
+    private long _loaded;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    [Parameter] public long TenureId { get; set; }
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    private bool CanChange => Session.CanChange(Role.Manager);
+
+    private bool IsFormer => _account is not null && PaymentsText.HasLeft(_account.Balance.Payer, Today);
+
+    private IReadOnlyList<DebtItem> Open => [.. _account!.Debts.Where(d => PaymentsText.Left(d) > 0)];
+
+    private IReadOnlyList<DebtItem> Settled => [.. _account!.Debts.Where(d => PaymentsText.Unsettled(d) == 0)];
+
+    private IReadOnlyList<DebtItem> Deactivated => [.. _account!.Debts.Where(d => d.Deactivation is not null && PaymentsText.Unsettled(d) > 0)];
+
+    /// <summary>The offer of this payer's debts that the new resident has not answered.</summary>
+    private DebtMoveDetails? Offer => _moves.FirstOrDefault(m => m.Status == DebtMoveStatus.Offered && m.From.TenureId == TenureId);
+
+    protected override Task OnParametersSetAsync()
+    {
+        if (!Session.HasAny(TreasuryText.Readers) || _loaded == TenureId)
+        {
+            return Task.CompletedTask;
+        }
+
+        (_done, _paymentsPage) = (null, 1);
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var id = _loaded = TenureId;
+        _loading = _account?.Balance.Payer.TenureId != id;
+        var (account, credit, payments, claims, moves, writeOffs) = (
+            Api.GetPayerAccountAsync(id),
+            Api.GetCreditHistoryAsync(id),
+            Api.ListPaymentsAsync(new PaymentQuery(TenureId: id), _paymentsPage, PaymentsPerPage),
+            Api.ListPaymentClaimsAsync(new ClaimQuery(ClaimStatus.Submitted, TenureId: id, OldestFirst: true), 1, MostRecords),
+            Api.ListDebtMovesAsync(id, 1, MostRecords),
+            Api.ListWriteOffsAsync(id, 1, MostRecords));
+        await Task.WhenAll(account, credit, payments, claims, moves, writeOffs);
+        var problem = (await account).Problem ?? (await credit).Problem ?? (await payments).Problem ?? (await claims).Problem ?? (await moves).Problem ?? (await writeOffs).Problem;
+        MoveTargets? targets = null;
+        if ((await account).Value is { Balance.Payer: { TenureKind: TenureKind.Residency } payer } && PaymentsText.HasLeft(payer, Today))
+        {
+            targets = (await Api.GetMoveTargetsAsync(id)).Value;
+        }
+
+        if (id != _loaded)
+        {
+            return;
+        }
+
+        (_loading, _loadProblem) = (false, problem);
+        if (problem is null)
+        {
+            (_account, _credit, _payments, _targets) = ((await account).Value, (await credit).Value, (await payments).Value, targets);
+            (_claims, _moves, _writeOffs) = ((await claims).Value!.Items, (await moves).Value!.Items, (await writeOffs).Value!.Items);
+        }
+    }
+
+    private async Task PaymentsPageAsync(int page)
+    {
+        var id = _loaded;
+        var result = await Api.ListPaymentsAsync(new PaymentQuery(TenureId: id), page, PaymentsPerPage);
+        if (id == _loaded && result.Value is { } payments)
+        {
+            (_paymentsPage, _payments) = (page, payments);
+        }
+    }
+
+    private void Close() => _dialog = Dialog.None;
+
+    private Task DoneAsync(DialogResult result)
+    {
+        (_dialog, _done) = (Dialog.None, result);
+        return LoadAsync();
+    }
+
+    private static bool IsOff(DebtItem debt) => debt.Deactivation is not null;
+
+    private void ChangeStatus(DebtItem debt) => (_changing, _dialog) = (debt, Dialog.Status);
+
+    private async Task<ApiResult<DialogResult>> ChangeStatusAsync(string reason, Guid key)
+    {
+        var (debt, off) = (_changing!.Debt, IsOff(_changing));
+        var request = new ChangeDebtStatusRequest(reason, debt.ChargeId, debt.OpeningDebtId, debt.MoveId);
+        var result = off ? await Api.ReactivateDebtAsync(TenureId, request, key) : await Api.DeactivateDebtAsync(TenureId, request, key);
+        return Word(result, _ => L[off ? "DebtReactivated" : "DebtDeactivated"]);
+    }
+
+    private async Task<ApiResult<DialogResult>> WithdrawAsync(long move, string reason, Guid key) =>
+        Word(await Api.WithdrawMoveAsync(move, new WithdrawMoveRequest(reason), key), _ => L["OfferWithdrawn"]);
+
+    private static ApiResult<DialogResult> Word<T>(ApiResult<T> result, Func<T, string> text) =>
+        result.Value is { } value ? ApiResult.Success(new DialogResult(text(value))) : ApiResult.Failure<DialogResult>(result.Problem!);
+
+    private void TakeBack(DebtMoveDetails move) => Ask(new TakenBack(
+        L["TakeMoveBackTitle"],
+        L["TakeMoveBackText", PaymentsText.Names(move.From, L), MoneyText.Format(move.Amount), move.To is { } to ? PaymentsText.Names(to, L) : string.Empty],
+        L["TakeBack"],
+        move.MovedOn!.Value,
+        async (request, key) => (await Api.ReverseMoveAsync(move.Id, request, key)).Problem));
+
+    private void TakeBack(WriteOffDetails item) => Ask(new TakenBack(
+        L["ReverseWriteOffTitle"],
+        L["ReverseWriteOffText", PaymentsText.Names(item.Payer, L), MoneyText.Format(item.Amount)],
+        L["ReverseRecord"],
+        item.Date,
+        async (request, key) => (await Api.ReverseWriteOffAsync(item.Id, request, key)).Problem));
+
+    private void TakeBack(CreditChange change)
+    {
+        var kind = UseOf(change.Kind)!.Value;
+        Ask(new TakenBack(
+            L["TakeBackTitle"],
+            L["TakeBackText." + kind, MoneyText.Format(Math.Abs(change.Amount))],
+            L["TakeBack"],
+            change.Date,
+            async (request, key) => (await Api.ReverseCreditUseAsync(kind, change.RecordId!.Value, request, key)).Problem));
+    }
+
+    private void Ask(TakenBack record) => (_takingBack, _dialog) = (record, Dialog.TakeBack);
+
+    private async Task<ApiProblem?> TakeBackAsync(ReverseRecordRequest request, Guid key)
+    {
+        var problem = await _takingBack!.Send(request, key);
+        if (problem is null)
+        {
+            await DoneAsync(new DialogResult(L["WasTakenBack"]));
+            StateHasChanged();
+        }
+
+        return problem;
+    }
+
+    /// <summary>The record behind a change of credit that can be taken back here; a payment is reversed on its own page.</summary>
+    private static CreditUseKind? UseOf(CreditChangeKind kind) => kind switch
+    {
+        CreditChangeKind.Application => CreditUseKind.Application,
+        CreditChangeKind.Refund => CreditUseKind.Refund,
+        CreditChangeKind.TransferOut or CreditChangeKind.TransferIn => CreditUseKind.Transfer,
+        _ => null,
+    };
+
+    private static string? PathOf(CreditChange change) => change.RecordId is not { } id ? null
+        : change.Kind == CreditChangeKind.Payment ? $"payments/{id}"
+        : UseOf(change.Kind) is { } kind ? CreditUsePage.PathOf(kind, id)
+        : null;
+
+    private string Text(CreditChange change) => change.Kind switch
+    {
+        CreditChangeKind.Opening => L["CreditChange.Opening"],
+        CreditChangeKind.Payment => L["CreditChange.Payment", MoneyText.Format(change.PaymentAmount ?? 0)],
+        CreditChangeKind.Application => L["CreditChange.Application", PaymentsText.Debts(change.For, L)],
+        CreditChangeKind.Refund => L["CreditChange.Refund." + (change.PaidFrom ?? MoneyAccountKind.Bank)],
+        _ => L["CreditChange." + change.Kind, "\u2068" + change.Other?.Apartment + "\u2069"],
+    };
+
+    private string Names(IReadOnlyList<PaidLine> lines) => PaymentsText.Debts(lines.Select(l => l.Debt).Distinct(), L);
+}

@@ -1,0 +1,86 @@
+@page "/{Building}/payments/{Id:long}"
+@using BuildingHub.Contracts.Errors
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* One payment (R-0010 FR-5, FR-8; R-0011 FR-2), from prototypes/m4/payment.html. It is not edited: it is reversed and
+   recorded again. *@
+<PageTitle>@L["Payment"]</PageTitle>
+<RequireRole Roles="TreasuryText.Readers">
+  <p><a href="@Session.Href("payments")">@L["BackToPayments"]</a></p>
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_details is { Payment: var payment } details)
+    {
+      <h1>@L["PaymentOf", MoneyText.Format(payment.Amount)]@(" ")@if (payment.IsReversed) { <span class="badge off">@L["Reversed"]</span> }</h1>
+      @if (details.Reversal is { } reversal)
+      {
+        <ReversalNote Reversal="reversal" />
+        <p class="muted small">@if (details.ReversedBy is not null) { <bdi>@details.ReversedBy</bdi>@(" · ") }@L["DebtsOpenAgain"]</p>
+      }
+      <div class="card">
+        <dl class="facts">
+          <dt>@L["Payer"]</dt><dd><PayerName Payer="payment.Payer" Link="true" /></dd>
+          <dt>@L["DayOfPayment"]</dt><dd>@DateText.Format(payment.PaidOn)</dd>
+          @if (details.EntryDate != payment.PaidOn) { <dt>@L["DayOfEntry"]</dt><dd>@DateText.Format(details.EntryDate)</dd> }
+          <dt>@L["PaymentHow"]</dt><dd>@L["PaymentMethod." + payment.Method] @if (details.Reference is { } reference) { @(" · ")<bdi>@reference</bdi> }</dd>
+          <dt>@L["Into"]</dt><dd>@L["MoneyIn." + payment.ReceivedIn]</dd>
+          @if (details.ClaimId is { } claim) { <dt>@L["PaymentClaimOf"]</dt><dd><a href="@Session.Href($"claims/{claim}")">@L["SeeClaim"]</a></dd> }
+          @if (details.Note.Length > 0) { <dt>@L["Note"]</dt><dd><bdi>@details.Note</bdi></dd> }
+          <dt>@L["Receipt"]</dt><dd>@if (details.Receipt is { } receipt) { <FileLinks Files="[receipt]" InBuilding="true" /> } else { @L["NoReceipt"] }</dd>
+          @if (details.RecordedBy is { } by) { <dt>@L["RecordedBy"]</dt><dd><bdi>@by</bdi></dd> }
+          <dt>@L["JournalEntry"]</dt><dd><a href="@Session.Href($"journal/{payment.JournalEntryId}")">@L["OpenEntry"]</a></dd>
+        </dl>
+        @if (Session.CanChange(Role.Manager) && !payment.IsReversed)
+        {
+          <div class="actions start"><FluentButton OnClick="() => _reversing = true">@L["ReversePayment"]</FluentButton></div>
+        }
+      </div>
+      <h2>@L["WhatItPaid"]</h2>
+      <PaidLinesTable Caption="@L["WhatItPaid"]" Lines="details.Paid" Credit="payment.Credit" CreditFund="details.CreditFund" />
+      <ReverseDialog Open="_reversing" Title="@L["ReversePaymentTitle"]" RecordDate="details.EntryDate" Send="ReverseAsync" OnClose="() => _reversing = false">
+        <p>@L["ReversePaymentText." + payment.ReceivedIn, MoneyText.Format(payment.Amount)]</p>
+        @if (_creditUsed)
+        {
+          <p><a href="@Session.Href($"debts/{payment.Payer.TenureId}")">@L["GoToCredit"]</a></p>
+        }
+      </ReverseDialog>
+    }
+  </LoadView>
+</RequireRole>
+
+@code {
+    private PaymentDetails? _details;
+    private long _loaded;
+    private bool _reversing;
+    private bool _creditUsed;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    [Parameter] public long Id { get; set; }
+
+    protected override Task OnParametersSetAsync() => Session.HasAny(TreasuryText.Readers) && _loaded != Id ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        var id = _loaded = Id;
+        (_loading, _details, _reversing, _creditUsed) = (true, null, false, false);
+        var result = await Api.GetPaymentAsync(id);
+        if (id == _loaded)
+        {
+            (_loading, _loadProblem, _details) = (false, result.Problem, result.Value);
+        }
+    }
+
+    private async Task<ApiProblem?> ReverseAsync(ReverseRecordRequest request, Guid key)
+    {
+        var result = await Api.ReversePaymentAsync(Id, request, key);
+        _details = result.Value ?? _details;
+        _reversing = !result.IsSuccess;
+        _creditUsed = result.Problem?.Code == ErrorCodes.CreditUsed;
+        StateHasChanged();
+        return result.Problem;
+    }
+}

@@ -1,0 +1,52 @@
+@inherits FormDialog
+
+@* Moves what a resident who left still owes to the owner, or asks the new resident (R-0011 FR-8, FR-9), from
+   prototypes/m4/settle.html. *@
+<ModalDialog Open="Open" Title="@L["MoveDebtTitle"]" OnClose="OnClose" Busy="Busy">
+  <ChildContent>
+    <DialogProblem Problem="Problem" />
+    @if (_receivers.Length == 0)
+    {
+      <p>@L["Error.payments.no_receiver"]</p>
+    }
+    else
+    {
+      <p>@L["MoveDebtText", MoneyText.Format(Targets.Amount)]</p>
+      <RadioField TValue="MoveReceiver" Label="@L["To"]" Items="_receivers" @bind-Value="_to" Error="@Refused("to")"
+                  Text="@(r => L["MoveTo." + r, PaymentsText.Names(r == MoveReceiver.Owner ? Targets.Owner! : Targets.Resident!, L)])" />
+      <p class="muted small">@L["MoveToHint." + _to]</p>
+      <TextAreaField Label="@L["Reason"]" @bind-Value="_reason" Required="true" MaxLength="500" Id="move-reason" Hint="@L["OnlyAuditorSees"]" Error="@Required(_reason, "reason")" />
+    }
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="OnClose" Disabled="Busy">@L["Cancel"]</FluentButton>
+    @if (_receivers.Length > 0)
+    {
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SubmitAsync" Loading="Busy" Disabled="Busy">@L["MoveAction." + _to]</FluentButton>
+    }
+  </Actions>
+</ModalDialog>
+
+@code {
+    private MoveReceiver[] _receivers = [];
+    private MoveReceiver _to;
+    private string? _reason;
+
+    [Parameter, EditorRequired] public long TenureId { get; set; }
+
+    [Parameter, EditorRequired] public MoveTargets Targets { get; set; } = null!;
+
+    protected override Task OpenedAsync()
+    {
+        _receivers = [.. Enum.GetValues<MoveReceiver>().Where(r => (r == MoveReceiver.Owner ? Targets.Owner : Targets.Resident) is not null)];
+        (_to, _reason) = (_receivers.FirstOrDefault(), null);
+        return Task.CompletedTask;
+    }
+
+    private Task SubmitAsync() => SendAsync(
+        !string.IsNullOrWhiteSpace(_reason),
+        key => Api.MoveDebtsAsync(new MoveDebtsRequest(TenureId, _to, _reason!.Trim()), key),
+        move => new DialogResult(move.To is { } owner
+            ? L["DebtMovedTo", MoneyText.Format(move.Amount), PaymentsText.Names(owner, L)]
+            : L["DebtOffered", MoneyText.Format(move.Amount), move.Asked is { } asked ? PaymentsText.Names(asked, L) : string.Empty]));
+}

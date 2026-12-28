@@ -1,0 +1,28 @@
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+
+@* The apartment filter of a list. If the apartments cannot be loaded, the list itself still works. *@
+<div>
+  <ChoiceField TValue="long" Label="@L["Apartment"]" Value="Value" ValueChanged="ValueChanged" Items="@_apartments.Keys.Prepend(AllApartments)"
+               Text="@(id => id == AllApartments ? L["All"].Value : _apartments.GetValueOrDefault(id))" Id="@Id" />
+</div>
+
+@code {
+    public const long AllApartments = 0;
+
+    private const int PageSize = 200;
+
+    private IReadOnlyDictionary<long, string> _apartments = new Dictionary<long, string>();
+
+    [Parameter] public long Value { get; set; }
+
+    [Parameter] public EventCallback<long> ValueChanged { get; set; }
+
+    [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await ApiResult.ReadAllAsync(page => Api.ListApartmentsAsync(null, page, PageSize));
+        _apartments = result.Value?.ToDictionary(a => a.Id, a => a.Label) ?? [];
+    }
+}
