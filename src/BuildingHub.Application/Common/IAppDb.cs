@@ -202,6 +202,15 @@ public interface IAppDb
     /// <summary>Credit moved to another tenure of the same people (R-0011 FR-5).</summary>
     DbSet<Domain.Payments.CreditTransfer> CreditTransfers { get; }
 
+    /// <summary>Debts the shortfall coverage reserve bears (R-0011 FR-7); building-owned, like the next two.</summary>
+    DbSet<Domain.Payments.WriteOff> WriteOffs { get; }
+
+    /// <summary>What was written off of which debt. Never changes.</summary>
+    DbSet<Domain.Payments.WriteOffPart> WriteOffParts { get; }
+
+    /// <summary>Debts deactivated and made effective again (R-0011 FR-10). Never changes.</summary>
+    DbSet<Domain.Payments.DebtStatusChange> DebtStatusChanges { get; }
+
     /// <summary>What payers say they paid (R-0010); building-owned, like its history.</summary>
     DbSet<Domain.Payments.PaymentClaim> PaymentClaims { get; }
 

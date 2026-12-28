@@ -214,3 +214,61 @@ internal sealed class CreditTransferConfiguration : IEntityTypeConfiguration<Cre
         });
     }
 }
+
+internal sealed class WriteOffConfiguration : IEntityTypeConfiguration<WriteOff>
+{
+    public void Configure(EntityTypeBuilder<WriteOff> entity)
+    {
+        entity.ToTable("WriteOff", "Payments");
+        entity.MapTenantOwned();
+        entity.MapRecord(w => new { w.TenantId, w.JournalEntryId });
+        entity.Ignore(w => w.Amount);
+        entity.HasOne<Tenure>().WithMany()
+            .HasForeignKey(w => new { w.TenantId, w.TenureId }).HasPrincipalKey(t => new { t.TenantId, t.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasMany(w => w.Parts).WithOne()
+            .HasForeignKey(p => new { p.TenantId, p.WriteOffId }).HasPrincipalKey(w => new { w.TenantId, w.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.Navigation(w => w.Parts).HasField("_parts");
+        entity.HasIndex(w => new { w.TenantId, w.TenureId });
+    }
+}
+
+internal sealed class WriteOffPartConfiguration : IEntityTypeConfiguration<WriteOffPart>
+{
+    public void Configure(EntityTypeBuilder<WriteOffPart> entity)
+    {
+        entity.ToTable("WriteOffPart", "Payments");
+        entity.MapTenantOwned();
+        entity.Property(p => p.AmountRials).HasColumnName("Amount");
+        entity.Ignore(p => p.Amount);
+        entity.HasOne<Obligation>().WithMany()
+            .HasForeignKey(p => new { p.TenantId, p.ObligationId }).HasPrincipalKey(o => new { o.TenantId, o.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasIndex(p => new { p.TenantId, p.WriteOffId, p.ObligationId }).IsUnique().HasDatabaseName("IX_WriteOffPart_Obligation");
+        entity.HasIndex(p => new { p.TenantId, p.ObligationId });
+        entity.ToTable(t => t.HasCheckConstraint("CK_WriteOffPart_Amount", "\"Amount\" > 0"));
+
+        // Parts never change: the migration adds TR_WriteOffPart_NoChange.
+    }
+}
+
+internal sealed class DebtStatusChangeConfiguration : IEntityTypeConfiguration<DebtStatusChange>
+{
+    public void Configure(EntityTypeBuilder<DebtStatusChange> entity)
+    {
+        entity.ToTable("DebtStatusChange", "Payments");
+        entity.MapTenantOwned();
+        entity.MapEnumAsText(c => c.Action, nameof(DebtStatusChange.Action));
+        entity.Property(c => c.Reason).HasMaxLength(DebtStatusChange.ReasonMaxLength);
+        entity.Ignore(c => c.Key);
+        entity.HasOne<Tenure>().WithMany()
+            .HasForeignKey(c => new { c.TenantId, c.TenureId }).HasPrincipalKey(t => new { t.TenantId, t.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne<ChargeBatch>().WithMany()
+            .HasForeignKey(c => new { c.TenantId, c.ChargeId }).HasPrincipalKey(b => new { b.TenantId, b.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne<Obligation>().WithMany()
+            .HasForeignKey(c => new { c.TenantId, c.OpeningDebtId }).HasPrincipalKey(o => new { o.TenantId, o.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasIndex(c => new { c.TenantId, c.TenureId });
+        entity.ToTable(t => t.HasCheckConstraint(
+            "CK_DebtStatusChange_One", "(\"ChargeId\" IS NULL AND \"OpeningDebtId\" IS NOT NULL) OR (\"ChargeId\" IS NOT NULL AND \"OpeningDebtId\" IS NULL)"));
+
+        // Changes of the status never change themselves: the migration adds TR_DebtStatusChange_NoChange.
+    }
+}

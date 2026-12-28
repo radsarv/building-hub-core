@@ -88,6 +88,14 @@ public static class SolarHijriCalendar
         return result;
     }
 
+    /// <summary>The same day of a later or earlier Solar Hijri year; 30 Esfand becomes 29 in a year without it.</summary>
+    public static DateOnly AddYears(DateOnly date, int years)
+    {
+        var from = FromGregorian(date);
+        var year = from.Year + years;
+        return ToGregorian(SolarHijriDate.Create(year, from.Month, Math.Min(from.Day, DaysInMonth(year, from.Month))));
+    }
+
     public static bool TryFromGregorian(DateOnly date, out SolarHijriDate result)
     {
         result = default;

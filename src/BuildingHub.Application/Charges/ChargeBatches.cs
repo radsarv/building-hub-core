@@ -319,11 +319,17 @@ public sealed class ChargeBatches(
     private async Task<DomainError?> CancelDebtsAsync(ChargeBatch record, CancellationToken token)
     {
         var debts = await db.Obligations.Where(o => db.ChargeLines.Any(l => l.Id == o.ChargeLineId && l.BatchId == record.Id)).ToListAsync(token);
-        var paid = debts.Where(d => d.PaidRials != 0).Select(d => d.TenureId).Distinct().ToList();
-        if (paid.Count > 0)
+        foreach (var (code, settled) in new[]
         {
-            var apartmentIds = await db.Tenures.AsNoTracking().Where(t => paid.Contains(t.Id)).Select(t => t.ApartmentId).Distinct().ToListAsync(token);
-            return new DomainError(ChargeErrors.BatchHasPayments) { Apartments = await NumbersAsync(apartmentIds, token) };
+            (ChargeErrors.BatchHasPayments, debts.Where(d => d.PaidRials != 0)), (ChargeErrors.BatchHasWriteOffs, debts.Where(d => d.WrittenOffRials != 0)),
+        })
+        {
+            var tenures = settled.Select(d => d.TenureId).Distinct().ToList();
+            if (tenures.Count > 0)
+            {
+                var apartmentIds = await db.Tenures.AsNoTracking().Where(t => tenures.Contains(t.Id)).Select(t => t.ApartmentId).Distinct().ToListAsync(token);
+                return new DomainError(code) { Apartments = await NumbersAsync(apartmentIds, token) };
+            }
         }
 
         (await db.ChargeBatches.SingleAsync(b => b.Id == record.Id, token)).Reverse(debts);

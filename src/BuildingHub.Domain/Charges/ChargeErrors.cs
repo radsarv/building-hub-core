@@ -39,6 +39,9 @@ public static class ChargeErrors
     /// <summary>Payments were allocated to debts of the charge (R-0008 AC-6).</summary>
     public const string BatchHasPayments = "charges.batch_has_payments";
 
+    /// <summary>Debts of the charge were written off (R-0011 FR-7).</summary>
+    public const string BatchHasWriteOffs = "charges.batch_has_write_offs";
+
     /// <summary>The shares are not the ones the manager saw in the preview.</summary>
     public const string PreviewOutdated = "charges.preview_outdated";
 

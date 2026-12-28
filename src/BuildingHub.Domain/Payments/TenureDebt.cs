@@ -1,4 +1,6 @@
 using BuildingHub.Domain.Charges;
+using BuildingHub.Domain.Common;
+using BuildingHub.Domain.People;
 
 namespace BuildingHub.Domain.Payments;
 
@@ -23,7 +25,30 @@ public sealed record TenureDebt(Obligation Debt, long? ChargeId, int Position, l
 
 /// <summary>A debt as its payer knows it: a charge, all its lines together, or an opening debt. Exactly one of the two is
 /// set.</summary>
-public sealed record DebtKey(long? ChargeId, long? OpeningDebtId);
+public sealed record DebtKey(long? ChargeId, long? OpeningDebtId)
+{
+    /// <summary>Checks a list of debts a request names in <c>for</c>: each is one of <paramref name="open"/>, once.</summary>
+    public static IReadOnlyList<DomainError> Check(IReadOnlyList<DebtKey> named, IEnumerable<TenureDebt> open)
+    {
+        ArgumentNullException.ThrowIfNull(named);
+        var known = open.Select(d => d.Key).ToHashSet();
+        var seen = new HashSet<DebtKey>();
+        var errors = new List<DomainError>();
+        foreach (var (i, debt) in named.Index())
+        {
+            if (!known.Contains(debt))
+            {
+                errors.Add(new DomainError(PeopleErrors.UnknownReference, $"for[{i}]"));
+            }
+            else if (!seen.Add(debt))
+            {
+                errors.Add(new DomainError(PeopleErrors.Duplicate, $"for[{i}]"));
+            }
+        }
+
+        return errors;
+    }
+}
 
 /// <summary>What a payment is to pay of one charge, or of one opening debt: exactly one of the two is named. The manager
 /// splits a payment by charge, not by cost line.</summary>

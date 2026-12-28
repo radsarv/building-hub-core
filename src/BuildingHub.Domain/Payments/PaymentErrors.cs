@@ -23,6 +23,24 @@ public static class PaymentErrors
     /// <summary>Credit that the record gave was used since: take those uses back first.</summary>
     public const string CreditUsed = "payments.credit_used";
 
+    /// <summary>Only debts of a tenure that has ended are written off (R-0011 FR-7).</summary>
+    public const string TenureNotEnded = "payments.tenure_not_ended";
+
+    /// <summary>A claim that waits could pay the debt (R-0011 FR-10).</summary>
+    public const string ClaimPending = "payments.claim_pending";
+
+    /// <summary>The due date of the debt is not more than two years past (R-0011 AC-8).</summary>
+    public const string DebtTooRecent = "payments.debt_too_recent";
+
+    /// <summary>Nothing of the debt is left to deactivate.</summary>
+    public const string DebtSettled = "payments.debt_settled";
+
+    /// <summary>The debt is deactivated already.</summary>
+    public const string DebtDeactivated = "payments.debt_deactivated";
+
+    /// <summary>The debt is not deactivated.</summary>
+    public const string DebtNotDeactivated = "payments.debt_not_deactivated";
+
     /// <summary>The claim was approved, rejected or withdrawn already (R-0010 AC-4).</summary>
     public const string ClaimAlreadyReviewed = "payments.claim_already_reviewed";
 

@@ -173,6 +173,12 @@ public sealed class BuildingHubDbContext(
 
     public DbSet<Domain.Payments.CreditTransfer> CreditTransfers => Set<Domain.Payments.CreditTransfer>();
 
+    public DbSet<Domain.Payments.WriteOff> WriteOffs => Set<Domain.Payments.WriteOff>();
+
+    public DbSet<Domain.Payments.WriteOffPart> WriteOffParts => Set<Domain.Payments.WriteOffPart>();
+
+    public DbSet<Domain.Payments.DebtStatusChange> DebtStatusChanges => Set<Domain.Payments.DebtStatusChange>();
+
     public DbSet<Domain.Payments.PaymentClaim> PaymentClaims => Set<Domain.Payments.PaymentClaim>();
 
     public DbSet<Domain.Payments.ClaimReview> ClaimReviews => Set<Domain.Payments.ClaimReview>();
@@ -408,6 +414,8 @@ public sealed class BuildingHubDbContext(
         builder.Entity<Domain.Charges.ChargeLineShare>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.ChargeLineShareNoChangeTrigger));
         builder.Entity<Domain.Payments.PaymentAllocation>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.PaymentAllocationNoChangeTrigger));
         builder.Entity<Domain.Payments.CreditApplicationPart>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.CreditApplicationPartNoChangeTrigger));
+        builder.Entity<Domain.Payments.WriteOffPart>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.WriteOffPartNoChangeTrigger));
+        builder.Entity<Domain.Payments.DebtStatusChange>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.DebtStatusChangeNoChangeTrigger));
         builder.Entity<Domain.Payments.ClaimReview>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.ClaimReviewNoChangeTrigger));
         SqlServerIndexBuilderExtensions.IncludeProperties(
             JournalLineConfiguration.BalanceIndex(builder.Entity<JournalLine>()), nameof(JournalLine.DebitRials), nameof(JournalLine.CreditRials), nameof(JournalLine.JournalEntryId));

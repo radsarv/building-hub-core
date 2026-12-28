@@ -33,7 +33,8 @@ public sealed class MoneyOverviews(IAppDb db, BankAccounts accounts, TreasuryPos
     }
 
     /// <summary>The lines that name a block, over all years. Closing entries name none, so they do not count. What is still
-    /// owed on receivables of the block was charged and not collected.</summary>
+    /// owed on receivables of the block was charged and not collected, and neither was what was written off, although the reserve
+    /// paid it (R-0011 FR-7).</summary>
     internal async Task<IReadOnlyList<BlockMoney>> BlocksAsync(CancellationToken cancellationToken)
     {
         var blocks = await ShownBlocks.ListAsync(db, cancellationToken);
@@ -48,6 +49,11 @@ public sealed class MoneyOverviews(IAppDb db, BankAccounts accounts, TreasuryPos
             .GroupBy(l => new { l.BlockId, l.Fund, l.Type, l.IsReceivable })
             .Select(g => new { g.Key, Net = g.Sum(l => l.Net) })
             .ToListAsync(cancellationToken);
+        var writtenOff = await db.Obligations.AsNoTracking().Where(o => o.WrittenOffRials > 0)
+            .Join(db.ChargeLines.Where(l => l.BlockId != null), o => o.ChargeLineId, l => (long?)l.Id, (o, l) => new { BlockId = l.BlockId!.Value, o.Fund, o.WrittenOffRials })
+            .GroupBy(o => new { o.BlockId, o.Fund })
+            .Select(g => new { g.Key, Rials = g.Sum(o => o.WrittenOffRials) })
+            .ToDictionaryAsync(g => (g.Key.BlockId, g.Key.Fund), g => g.Rials, cancellationToken);
         var byFund = sums.ToLookup(s => (Block: s.Key.BlockId!.Value, s.Key.Fund));
         return [.. blocks.SelectMany(block => Enum.GetValues<FundCode>().Select(fund =>
             {
@@ -55,7 +61,7 @@ public sealed class MoneyOverviews(IAppDb db, BankAccounts accounts, TreasuryPos
                 var charged = -rows.Where(r => r.Key.Type == AccountType.Income).Sum(r => r.Net);
                 var spent = rows.Where(r => Account.IsYearly(r.Key.Type) && r.Key.Type != AccountType.Income).Sum(r => r.Net);
                 var open = rows.Where(r => r.Key.IsReceivable).Sum(r => r.Net);
-                return new BlockMoney(block, (Contracts.Ledger.FundCode)(int)fund, charged, charged - open, spent, charged - spent);
+                return new BlockMoney(block, (Contracts.Ledger.FundCode)(int)fund, charged, charged - open - writtenOff.GetValueOrDefault((block.Id, fund)), spent, charged - spent);
             }))
             .Where(b => (b.Charged, b.Collected, b.Spent) != (0, 0, 0))];
     }

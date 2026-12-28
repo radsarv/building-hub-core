@@ -38,6 +38,9 @@ public static class ChartOfAccounts
     /// <summary>What rounding shares up adds (R-0008 FR-6).</summary>
     public const string RoundingDifferences = "4900";
 
+    /// <summary>Debts the shortfall coverage reserve bears (R-0011 FR-7).</summary>
+    public const string WriteOffs = "6900";
+
     /// <summary>What a tenure owes.</summary>
     public static string ReceivableFrom(TenureKind payer) => payer == TenureKind.Ownership ? ReceivableFromOwners : ReceivableFromResidents;
 

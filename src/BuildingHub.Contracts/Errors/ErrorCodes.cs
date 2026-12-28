@@ -244,7 +244,7 @@ public static class ErrorCodes
     /// <summary>The opening balances changed after they were shown (R-0032 FR-5).</summary>
     public const string OpeningBalancesChanged = "ledger.opening_balances_changed";
 
-    /// <summary>More of the opening debt was paid already (R-0032 FR-9).</summary>
+    /// <summary>More of the opening debt was paid or written off already (R-0032 FR-9).</summary>
     public const string OpeningDebtPaid = "ledger.opening_debt_paid";
 
     /// <summary>More of the opening credit was used already (R-0032 FR-9).</summary>
@@ -382,6 +382,9 @@ public static class ErrorCodes
     /// <summary>Payments or credit paid debts of the charge; <c>apartments</c> names whose.</summary>
     public const string ChargeHasPayments = "charges.batch_has_payments";
 
+    /// <summary>Debts of the charge were written off (R-0011 FR-7); <c>apartments</c> names whose.</summary>
+    public const string ChargeHasWriteOffs = "charges.batch_has_write_offs";
+
     /// <summary>The shares changed after the preview: look at a new one.</summary>
     public const string ChargePreviewOutdated = "charges.preview_outdated";
 
@@ -413,6 +416,24 @@ public static class ErrorCodes
 
     /// <summary>Credit from the payment or transfer was used since: take those uses back first.</summary>
     public const string CreditUsed = "payments.credit_used";
+
+    /// <summary>Only debts of a tenure that has ended are written off (R-0011 FR-7).</summary>
+    public const string TenureNotEnded = "payments.tenure_not_ended";
+
+    /// <summary>A claim that waits could pay the debt: review it first (R-0011 FR-10).</summary>
+    public const string ClaimPending = "payments.claim_pending";
+
+    /// <summary>The due date of the debt is not more than two years past (R-0011 AC-8).</summary>
+    public const string DebtTooRecent = "payments.debt_too_recent";
+
+    /// <summary>Nothing of the debt is left to deactivate.</summary>
+    public const string DebtSettled = "payments.debt_settled";
+
+    /// <summary>The debt is deactivated already.</summary>
+    public const string DebtDeactivated = "payments.debt_deactivated";
+
+    /// <summary>The debt is not deactivated, so there is nothing to make effective again.</summary>
+    public const string DebtNotDeactivated = "payments.debt_not_deactivated";
 
     /// <summary>The claim was approved, rejected or withdrawn already (R-0010 AC-4).</summary>
     public const string PaymentClaimAlreadyReviewed = "payments.claim_already_reviewed";

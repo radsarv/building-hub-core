@@ -58,3 +58,4 @@ Every debt and credit belongs to exactly one tenure, and charge calculations kno
 | 2026-12-11 | Created | Planning interview | Project owner |
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
 | 2026-12-22 | FR-7: an unpaid debt may be moved by the manager | Owner's decisions on the steps of M3 | Project owner, 2026-12-22 |
+| 2026-12-28 | FR-7: the list is worked out: ended tenures with an open debt or credit. A deactivated debt alone does not keep one there | Question 13 of the steps of M4, built in step 4.4 | Project owner, 2026-12-27 (merge of PR #54) |

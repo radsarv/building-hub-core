@@ -78,6 +78,9 @@ public sealed class Tenure : TrackedEntity, ITenantOwned
 
     public bool IsActiveOn(DateOnly date) => DatedPeriod.Contains(FromDate, ToDate, date);
 
+    /// <summary>Whether its last day is before <paramref name="date"/>.</summary>
+    public bool HasEndedBy(DateOnly date) => ToDate < date;
+
     public bool Overlaps(Tenure other)
     {
         ArgumentNullException.ThrowIfNull(other);

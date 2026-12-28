@@ -1,4 +1,5 @@
 using BuildingHub.Contracts.Charges;
+using BuildingHub.Contracts.Ledger;
 using BuildingHub.Contracts.Payments;
 using BuildingHub.Contracts.System;
 using BuildingHub.Integration.Tests.Access;
@@ -16,6 +17,7 @@ internal static class PaymentData
     public const string Claims = PaymentsPath + "/claims";
     public const string Credit = PaymentsPath + "/credit";
     public const string Own = PaymentsPath + "/own";
+    public const string WriteOffs = PaymentsPath + "/write-offs";
 
     public static RecordPaymentRequest Transfer(long tenure, long amount, params PaymentSplit[]? split) =>
         new(tenure, Today, amount, PaymentMethod.BankTransfer, Split: split is { Length: 0 } ? null : split);
@@ -37,6 +39,10 @@ internal static class PaymentData
         Assert.Empty(preview.Problems);
         return await manager.PostOkAsync<ChargeDetails>($"{Batches}/{draft}/issue", new IssueChargeRequest(preview.Fingerprint, to, to.AddDays(10)), Guid.NewGuid());
     }
+
+    /// <summary>Gives the shortfall coverage reserve money in the bank.</summary>
+    public static Task FillReserveAsync(ApiClient manager, long rials) => PostAsync(manager, new PostAdjustingEntryRequest(
+        Today, "Gift", [new AdjustingLine("1100", FundCode.ShortfallCoverage, rials, 0), new AdjustingLine("4600", FundCode.ShortfallCoverage, 0, rials)]));
 
     /// <summary>A claim of a bank transfer made today.</summary>
     public static SendClaimRequest Paid(long tenure, long amount, params ClaimedDebt[] meantFor) =>

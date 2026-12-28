@@ -97,22 +97,7 @@ public sealed class PaymentClaim : TrackedEntity, ITenantOwned
     /// left to pay.</summary>
     public IReadOnlyList<DomainError> MeantFor(IReadOnlyList<DebtKey> debts, IEnumerable<TenureDebt> open)
     {
-        ArgumentNullException.ThrowIfNull(debts);
-        var known = open.Select(d => d.Key).ToHashSet();
-        var seen = new HashSet<DebtKey>();
-        var errors = new List<DomainError>();
-        foreach (var (i, debt) in debts.Index())
-        {
-            if (!known.Contains(debt))
-            {
-                errors.Add(new DomainError(PeopleErrors.UnknownReference, $"for[{i}]"));
-            }
-            else if (!seen.Add(debt))
-            {
-                errors.Add(new DomainError(PeopleErrors.Duplicate, $"for[{i}]"));
-            }
-        }
-
+        var errors = DebtKey.Check(debts, open);
         if (errors.Count == 0)
         {
             _debts.AddRange(debts.Select(ClaimedDebt.Of));
@@ -120,6 +105,11 @@ public sealed class PaymentClaim : TrackedEntity, ITenantOwned
 
         return errors;
     }
+
+    /// <summary>Whether approving it could pay one of <paramref name="debts"/>: it waits, and names one of them or none at
+    /// all, because then it pays the oldest.</summary>
+    public bool MayPay(IEnumerable<DebtKey> debts) =>
+        Status == ClaimStatus.Submitted && (_debts.Count == 0 || _debts.Select(d => d.Key).Intersect(debts).Any());
 
     public void Attach(long receiptFileId) => ReceiptFileId = receiptFileId;
 

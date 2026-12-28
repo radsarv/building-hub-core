@@ -313,6 +313,23 @@ public sealed class OpeningBalancesTests(DatabaseFixture database) : IAsyncLifet
     }
 
     [Fact]
+    public async Task An_opening_debt_is_not_corrected_below_what_was_written_off()
+    {
+        var home = await HomeAsync(_manager, "1");
+        var figures = new OpeningFigures([new(FundCode.ShortfallCoverage, 0, 1_000)], [new(home.Resident, 300)], null, null);
+        await SaveAsync(figures);
+        var started = await ConfirmAsync();
+        await EndAsync(_manager, home.Resident, Today.AddDays(-1));
+        await _manager.PostOkAsync<WriteOffDetails>(WriteOffs, new WriteOffRequest(home.Resident, Today, 200, "Left"), Guid.NewGuid());
+
+        await AssertFieldsAsync(await CorrectRawAsync(started, figures with { Debts = [new(home.Resident, 199)] }), "figures.debts[0].amount: ledger.opening_debt_paid");
+        await AssertFieldsAsync(await CorrectRawAsync(started, figures with { Debts = null }), "figures.debts: ledger.opening_debt_paid");
+        await CorrectAsync(started, figures with { Debts = [new(home.Resident, 250)] });
+        Assert.Equal(50, (await AccountOfAsync(_manager, home.Resident)).Balance.Owed);
+        Assert.Equal(0, await FindingsAsync(_host));
+    }
+
+    [Fact]
     public async Task A_closed_initial_period_is_not_corrected()
     {
         await SaveAsync(Money(0, 700));

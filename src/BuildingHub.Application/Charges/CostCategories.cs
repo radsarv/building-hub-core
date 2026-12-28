@@ -163,7 +163,7 @@ public sealed class CostCategories(IAppDb db, AuditLog audit, ILedgerLocks locks
         return new[]
         {
             Check(input.IncomeAccountId, current?.IncomeAccountId, "incomeAccountId", a => a.Type == AccountType.Income && a.Code is not (ChartOfAccounts.BufferContributions or ChartOfAccounts.RoundingDifferences)),
-            Check(input.ExpenseAccountId, current?.ExpenseAccountId, "expenseAccountId", a => Account.IsYearly(a.Type) && a.Type != AccountType.Income && a.Code != "6900"),
+            Check(input.ExpenseAccountId, current?.ExpenseAccountId, "expenseAccountId", a => Account.IsYearly(a.Type) && a.Type != AccountType.Income && a.Code != ChartOfAccounts.WriteOffs),
         }.OfType<DomainError>();
 
         DomainError? Check(long? id, long? had, string field, Func<Account, bool> allowed) => id switch

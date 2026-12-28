@@ -5,6 +5,7 @@ using BuildingHub.Contracts.Errors;
 using BuildingHub.Contracts.Treasury;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.Ledger;
+using BuildingHub.Domain.Payments;
 using BuildingHub.Domain.People;
 using BuildingHub.Domain.Treasury;
 using Microsoft.EntityFrameworkCore;
@@ -136,6 +137,10 @@ public sealed class TreasuryPosting(IAppDb db, LedgerPostingService posting, ILe
             .GroupBy(l => l.Code)
             .Select(g => new { g.Key, Net = g.Sum(l => l.Net) })
             .ToDictionaryAsync(g => g.Key, g => g.Net, cancellationToken);
+
+    /// <summary>What every fund has in the bank and in the cash box now.</summary>
+    internal async Task<MoneyAtHand> MoneyAtHandAsync(CancellationToken cancellationToken) =>
+        new(await BalancesAsync(ChartOfAccounts.Bank, null, cancellationToken), await BalancesAsync(ChartOfAccounts.CashBox, null, cancellationToken));
 
     /// <summary>Checks amounts by fund: at least one, each fund once, each above zero.</summary>
     internal static List<(FundCode Fund, Money Amount)> Amounts(IReadOnlyList<FundAmount>? amounts, List<DomainError> errors)

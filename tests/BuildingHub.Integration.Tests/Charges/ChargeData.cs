@@ -41,6 +41,9 @@ internal static class ChargeData
     public static async Task<long> TenureAsync(ApiClient manager, CreateTenureRequest tenure) =>
         (await manager.PostOkAsync<CreateTenureResponse>(PeopleRoot + "/tenures", tenure)).Tenures[0].Id;
 
+    public static Task<TenureSummary> EndAsync(ApiClient manager, long tenure, DateOnly lastDay) =>
+        manager.PostOkAsync<TenureSummary>($"{PeopleRoot}/tenures/{tenure}/end", new EndTenureRequest(lastDay));
+
     public static SaveChargeRequest Azar(params SaveChargeLine[] lines) => new("Azar", FirstOfAzar, Today, lines);
 
     public static Task<ChargeDetails> DraftAsync(ApiClient manager, params SaveChargeLine[] lines) => manager.PostOkAsync<ChargeDetails>(Batches, Azar(lines));

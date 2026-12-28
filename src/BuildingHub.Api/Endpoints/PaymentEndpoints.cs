@@ -10,8 +10,9 @@ namespace BuildingHub.Api.Endpoints;
 
 /// <summary>Payments of owners and residents and what they owe (R-0011, R-0010 FR-4 and FR-8), under
 /// <c>/buildings/{route}/payments</c>. The active manager records and reverses payments with an <c>Idempotency-Key</c> header
-/// (ADR 0010); the auditor and the administrator read. What is done with credit is under <c>credit</c>. Claims (R-0010) are under <c>claims</c> for the same people, and what
-/// owners and residents see and send themselves is under <c>own</c>.</summary>
+/// (ADR 0010); the auditor and the administrator read. What is done with credit is under <c>credit</c>, and debts the reserve bears
+/// are under <c>write-offs</c>. Claims (R-0010) are under <c>claims</c> for the same people, and what owners and residents see
+/// and send themselves is under <c>own</c>.</summary>
 internal static class PaymentEndpoints
 {
     public static RouteGroupBuilder MapPaymentEndpoints(this RouteGroupBuilder building)
@@ -73,10 +74,41 @@ internal static class PaymentEndpoints
         payments.MapGet("/debts/{tenureId:long}/transfer-targets", async (long tenureId, TenureCredits service, CancellationToken cancellationToken) =>
                 Problems.From(await service.TransferTargetsAsync(tenureId, cancellationToken)))
             .Reads<IReadOnlyList<PayerBalance>>("ListCreditTransferTargets");
+        payments.MapPost("/debts/{tenureId:long}/deactivate", (
+                long tenureId, ChangeDebtStatusRequest request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, DebtStatuses service, CancellationToken cancellationToken) =>
+                WithKeyAsync(idempotencyKey, key => service.DeactivateAsync(tenureId, request, key, cancellationToken)))
+            .Posts<PayerAccount>("DeactivateDebt");
+        payments.MapPost("/debts/{tenureId:long}/reactivate", (
+                long tenureId, ChangeDebtStatusRequest request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, DebtStatuses service, CancellationToken cancellationToken) =>
+                WithKeyAsync(idempotencyKey, key => service.ReactivateAsync(tenureId, request, key, cancellationToken)))
+            .Posts<PayerAccount>("ReactivateDebt");
+        MapWriteOffs(payments.MapGroup("/write-offs"));
         MapCredit(payments.MapGroup("/credit"));
         MapClaims(payments.MapGroup("/claims"));
         MapOwn(payments.MapGroup("/own"));
         return building;
+    }
+
+    private static void MapWriteOffs(RouteGroupBuilder writeOffs)
+    {
+        writeOffs.MapGet("/", async (long? tenureId, int? page, int? pageSize, DebtWriteOffs service, CancellationToken cancellationToken) =>
+                Problems.From(await service.ListAsync(tenureId, page, pageSize, cancellationToken)))
+            .RequirePolicy(Policies.ManagementRead)
+            .WithName("ListWriteOffs")
+            .Produces<PagedList<WriteOffDetails>>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+        writeOffs.MapGet("/{id:long}", async (long id, DebtWriteOffs service, CancellationToken cancellationToken) =>
+                Problems.From(await service.GetAsync(id, cancellationToken)))
+            .Reads<WriteOffDetails>("GetWriteOff");
+        writeOffs.MapPost("/", (
+                WriteOffRequest request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, DebtWriteOffs service, CancellationToken cancellationToken) =>
+                WithKeyAsync(idempotencyKey, key => service.WriteOffAsync(request, key, cancellationToken)))
+            .Posts<WriteOffDetails>("WriteOffDebt");
+        writeOffs.MapPost("/{id:long}/reverse", (
+                long id, ReverseRecordRequest request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, DebtWriteOffs service, CancellationToken cancellationToken) =>
+                WithKeyAsync(idempotencyKey, key => service.ReverseAsync(id, request, key, cancellationToken)))
+            .Posts<WriteOffDetails>("ReverseWriteOff");
     }
 
     private static void MapCredit(RouteGroupBuilder credit)
