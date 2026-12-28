@@ -4,7 +4,8 @@
 // checks in the chat and writes what it observed. The report holds no names, numbers, IDs, texts of the person or the
 // token; raw updates are not kept. Use a bot that nothing else uses: polling takes its updates.
 //
-// Usage: dotnet run build/tools/BaleLimitsProbe.cs -- --token-file <path> --report <path> [--burst <1-100>] [--api <url>]
+// Usage: dotnet run build/tools/BaleLimitsProbe.cs -- --token-file <path> --report <path> [--burst <1-100>] [--only <sections>] [--api <url>]
+//   --only   some of callbacks,answers,edits,files,rates, separated by commas (default: all).
 //   --burst  the most messages sent in one go for the rate limit (default 60); it stops at the first refusal.
 //   --api    another address of the API, for a trial against a local fake.
 
@@ -20,6 +21,7 @@ string? tokenFile = null;
 string? reportFile = null;
 var api = "https://tapi.bale.ai";
 var burst = 60;
+var only = "callbacks,answers,edits,files,rates";
 for (var i = 0; i + 1 < args.Length; i += 2)
 {
     switch (args[i])
@@ -27,13 +29,14 @@ for (var i = 0; i + 1 < args.Length; i += 2)
         case "--token-file": tokenFile = args[i + 1]; break;
         case "--report": reportFile = args[i + 1]; break;
         case "--burst": burst = Math.Clamp(int.Parse(args[i + 1], CultureInfo.InvariantCulture), 1, 100); break;
+        case "--only": only = args[i + 1]; break;
         case "--api": api = args[i + 1].TrimEnd('/'); break;
     }
 }
 
 if (tokenFile is null || reportFile is null)
 {
-    Console.Error.WriteLine("Usage: dotnet run build/tools/BaleLimitsProbe.cs -- --token-file <path> --report <path> [--burst <1-100>] [--api <url>]");
+    Console.Error.WriteLine("Usage: dotnet run build/tools/BaleLimitsProbe.cs -- --token-file <path> --report <path> [--burst <1-100>] [--only <sections>] [--api <url>]");
     return 2;
 }
 
@@ -76,10 +79,17 @@ while (chat == 0)
 }
 
 Report($"# Bale limits probe, {DateTimeOffset.UtcNow:yyyy-MM-dd HH:mm} UTC");
-await Callbacks();
-await EditsAndDeletes();
-await Files();
-await Rates();
+foreach (var (name, section) in new (string, Func<Task>)[]
+{
+    ("callbacks", Callbacks), ("answers", AnswerTimes), ("edits", EditsAndDeletes), ("files", Files), ("rates", Rates),
+})
+{
+    if (only.Split(',').Contains(name))
+    {
+        await section();
+    }
+}
+
 await Send("Finished. Thank you! You can close the chat.");
 Report("Finished");
 return 0;
@@ -143,6 +153,21 @@ async Task Callbacks()
         await Answer(old, null, false);
         Report("button of an old message: skipped");
     }
+}
+
+// How long after a press its answer is still accepted.
+async Task AnswerTimes()
+{
+    Report("## Time to answer a press");
+    foreach (var seconds in new[] { 0, 3, 6, 10, 15 })
+    {
+        await Send($"Press once. The answer comes after {seconds} seconds.", Buttons(("Press", "wait")));
+        var pressed = await Press(TimeSpan.FromMinutes(5));
+        await Task.Delay(TimeSpan.FromSeconds(seconds));
+        Report($"answer after {seconds} seconds: {await Answer(pressed, $"Answered after {seconds}", false)}");
+    }
+
+    Report($"  short notes seen by the person: {await Ask("Did you see any short note 'Answered after ...' on the screen?")}");
 }
 
 async Task EditsAndDeletes()
@@ -281,12 +306,16 @@ async Task Download(string name, JsonNode file)
     var clock = Stopwatch.StartNew();
     try
     {
-        using var response = await http.GetAsync(new Uri($"{api}/file/bot{token}/{path}"));
-        var bytes = await response.Content.ReadAsByteArrayAsync();
-        Report($"{name}: getFile ok, file_size={got.Result?["file_size"]}; HTTP {(int)response.StatusCode}, {bytes.Length} bytes in {clock.Elapsed.TotalSeconds:F1} s, "
-            + $"type {response.Content.Headers.ContentType}, begins {Convert.ToHexString(bytes.AsSpan(0, Math.Min(4, bytes.Length)))}");
+        using var response = await http.GetAsync(new Uri($"{api}/file/bot{token}/{path}"), HttpCompletionOption.ResponseHeadersRead);
+        using var stream = await response.Content.ReadAsStreamAsync();
+        // At most the first mebibyte: the limit shows before that, and a slow line needs minutes for a large file.
+        var start = new byte[1024 * 1024];
+        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        var read = await stream.ReadAtLeastAsync(start, start.Length, throwOnEndOfStream: false, stop.Token);
+        Report($"{name}: getFile ok, file_size={got.Result?["file_size"]}; HTTP {(int)response.StatusCode}, Content-Length {response.Content.Headers.ContentLength?.ToString(CultureInfo.InvariantCulture) ?? "none"}, "
+            + $"first {read} bytes in {clock.Elapsed.TotalSeconds:F1} s, type {response.Content.Headers.ContentType}, begins {Convert.ToHexString(start.AsSpan(0, Math.Min(4, read)))}");
     }
-    catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+    catch (Exception e) when (e is HttpRequestException or OperationCanceledException or IOException)
     {
         Report($"{name}: download failed, {e.GetType().Name}");
     }
