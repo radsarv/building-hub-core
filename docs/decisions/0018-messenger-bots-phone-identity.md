@@ -5,6 +5,7 @@
 - **Deciders:** Project owner
 - **Requirements:** R-0021, R-0003, R-0019
 - **Confirmed by:** the M1T step T.3b spike (2026-12-18, `docs/plan/spikes/m1t-3b-bale-bot.md`): Bale's Bot API is Telegram-shaped; it documents no webhook secret header, so Bale's webhook secret is the path segment; shared numbers arrive without `+`; Bale reads all text as Markdown that a backslash does not escape.
+- **Confirmed again by:** the M4B step B.1 spike (2026-12-28, `docs/plan/spikes/m4b-b1-bale-limits.md`): callbacks, edits, deletes and downloads work as the adapter needs; a button press must be answered within less than 3 seconds; no rate limit was met with 70 messages in about 11 seconds.
 - **Amended by:** ADR 0021 (revised 2026-12-14): one platform bot on Bale at the start, Telegram later; accounts are created only by verifying one's own contact in the bot, not by the manager; managers no longer change verified numbers or create bot-only accounts; a verified number shared by another messenger account moves to it.
 
 ## Context
