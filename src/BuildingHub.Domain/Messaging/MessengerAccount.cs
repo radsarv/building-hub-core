@@ -44,6 +44,10 @@ public sealed class MessengerAccount : TrackedEntity
     /// (R-0021 FR-5).</summary>
     public DateTimeOffset? TotpAt { get; private set; }
 
+    /// <summary>Whether the chat gets the notices one can turn off: charges, and what became of one's claims (R-0021 FR-11).
+    /// What concerns the account itself is always sent.</summary>
+    public bool WantsNotices { get; private set; } = true;
+
     public DateTimeOffset? EndedAt { get; private set; }
 
     public bool IsOpen => EndedAt is null;
@@ -75,6 +79,8 @@ public sealed class MessengerAccount : TrackedEntity
         Handle = next;
         return changed;
     }
+
+    public void ChooseNotices(bool wanted) => WantsNotices = wanted;
 
     public void NoteTotp(DateTimeOffset now) => TotpAt = now;
 

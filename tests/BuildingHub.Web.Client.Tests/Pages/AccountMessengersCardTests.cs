@@ -6,6 +6,7 @@ using BuildingHub.Web.Client.Features.Access;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.FluentUI.AspNetCore.Components;
 
 namespace BuildingHub.Web.Client.Tests.Pages;
 
@@ -15,7 +16,7 @@ public sealed class AccountMessengersCardTests() : ClientTestContext("en")
     private const string Url = "access/account/messengers";
 
     private static readonly AccountMessengersResponse Account =
-        new("Sample", "Person", [new AccountMessenger(5, Messenger.Bale, "sample_person", DateTimeOffset.UnixEpoch, false)], false);
+        new("Sample", "Person", [new AccountMessenger(5, Messenger.Bale, "sample_person", DateTimeOffset.UnixEpoch, false, true)], false);
 
     [Fact]
     public async Task A_messenger_is_disconnected_after_a_question()
@@ -71,6 +72,23 @@ public sealed class AccountMessengersCardTests() : ClientTestContext("en")
         await ClickAsync(card, "Close");
         await ClickAsync(card, "Get a code");
         card.WaitForAssertion(() => Assert.Contains("no code is needed", card.Markup, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Notices_of_a_chat_are_turned_off_and_a_refusal_keeps_them()
+    {
+        await SignInAsync(3);
+        Api.Json("GET " + Url, Account).Problem($"POST {Url}/5/notices", HttpStatusCode.NotFound, ErrorCodes.NotFound);
+        var card = Render<AccountMessengersCard>();
+        card.WaitForAssertion(() => Assert.True(card.FindComponent<FluentCheckbox>().Instance.Value));
+
+        await card.InvokeAsync(() => card.FindComponent<FluentCheckbox>().Instance.ValueChanged.InvokeAsync(false));
+        Assert.True(card.FindComponent<FluentCheckbox>().Instance.Value);
+
+        Api.Json($"POST {Url}/5/notices", Account with { Messengers = [Account.Messengers[0] with { Notices = false }] });
+        await card.InvokeAsync(() => card.FindComponent<FluentCheckbox>().Instance.ValueChanged.InvokeAsync(false));
+        Assert.Contains("\"notices\":false", Api.Posts($"{Url}/5/notices").Last().Body, StringComparison.Ordinal);
+        Assert.False(card.FindComponent<FluentCheckbox>().Instance.Value);
     }
 
     [Fact]

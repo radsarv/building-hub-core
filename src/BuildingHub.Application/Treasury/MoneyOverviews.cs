@@ -22,6 +22,30 @@ public sealed class MoneyOverviews(IAppDb db, BankAccounts accounts, TreasuryPos
             await BlocksAsync(cancellationToken));
     }
 
+    /// <summary>What every member may know of the whole building's money (R-0014 FR-6): what each fund holds, and what was spent
+    /// per cost category in the fiscal year of today. Null before the books start.</summary>
+    internal async Task<MemberTotals?> ForMembersAsync(CancellationToken cancellationToken)
+    {
+        var today = await treasury.TodayAsync(cancellationToken);
+        if (await db.FiscalYears.AsNoTracking().Where(y => y.StartDate <= today).OrderByDescending(y => y.StartDate).FirstOrDefaultAsync(cancellationToken) is not { } year)
+        {
+            return null;
+        }
+
+        var spent = await db.Expenses.AsNoTracking()
+            .Where(e => e.Date >= year.StartDate && e.Date <= year.EndDate && !db.JournalEntries.Any(r => r.ReversesEntryId == e.JournalEntryId))
+            .Select(e => new { e.CategoryId, e.Amount })
+            .ToListAsync(cancellationToken);
+        var ids = spent.Select(e => e.CategoryId).Distinct().ToList();
+        var categories = await db.CostCategories.AsNoTracking().Where(c => ids.Contains(c.Id)).ToDictionaryAsync(c => c.Id, cancellationToken);
+        return new MemberTotals(
+            [.. (await FundsAsync(cancellationToken)).Select(f => new FundAmount(f.Fund, f.Bank + f.Cash))],
+            year.Label,
+            [.. spent.GroupBy(e => e.CategoryId)
+                .Select(g => new CategorySpending(categories[g.Key].NameFa, categories[g.Key].NameEn, g.Sum(e => e.Amount.Rials)))
+                .OrderByDescending(s => s.Amount)]);
+    }
+
     /// <summary>Every fund, also one without money.</summary>
     internal async Task<IReadOnlyList<FundMoney>> FundsAsync(CancellationToken cancellationToken)
     {
@@ -66,3 +90,8 @@ public sealed class MoneyOverviews(IAppDb db, BankAccounts accounts, TreasuryPos
             .Where(b => (b.Charged, b.Collected, b.Spent) != (0, 0, 0))];
     }
 }
+
+/// <summary>The totals of the building for its members.</summary>
+internal sealed record MemberTotals(IReadOnlyList<FundAmount> Funds, string FiscalYear, IReadOnlyList<CategorySpending> Spent);
+
+internal sealed record CategorySpending(string NameFa, string NameEn, long Amount);

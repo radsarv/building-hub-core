@@ -98,6 +98,13 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
         Succeeded(await users.UpdateAsync(user));
     }
 
+    public async Task SetLanguageAsync(long userId, string language, CancellationToken cancellationToken)
+    {
+        var user = await users.Users.SingleAsync(u => u.Id == userId, cancellationToken);
+        user.PreferredLanguage = Enum.Parse<UiLanguage>(language, ignoreCase: true);
+        Succeeded(await users.UpdateAsync(user));
+    }
+
     public async Task ReleasePhoneAsync(long userId, CancellationToken cancellationToken)
     {
         var user = await users.Users.SingleAsync(u => u.Id == userId, cancellationToken);
@@ -331,7 +338,8 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
         user.LockoutEnd > clock.GetUtcNow(),
         user.LastSignInAt,
         user.MaxBuildings,
-        user.MergedIntoId);
+        user.MergedIntoId,
+        user.PreferredLanguage?.ToString().ToLowerInvariant());
 
     private static void Succeeded(IdentityResult result)
     {

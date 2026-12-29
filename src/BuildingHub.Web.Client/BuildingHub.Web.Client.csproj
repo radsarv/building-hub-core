@@ -25,6 +25,8 @@
     <!-- The form warns about wrong check digits exactly as the server does (R-0020 FR-3). -->
     <Compile Include="../BuildingHub.Domain/People/BankNumbers.cs" LinkBase="BankNumbers" />
     <Compile Include="../BuildingHub.Domain/Common/Iban.cs" LinkBase="BankNumbers" />
+    <!-- Amounts are read and written on the site as in the bot (R-0018). -->
+    <Compile Include="../BuildingHub.Domain/Common/RialText.cs" LinkBase="Amounts" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="BuildingHub.Web.Client.Tests" />

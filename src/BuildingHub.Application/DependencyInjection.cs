@@ -35,6 +35,11 @@ public static class DependencyInjection
         services.AddScoped<MessengerLinks>();
         services.AddScoped<BotStepUp>();
         services.AddScoped<BotApartments>();
+        services.AddScoped<BotBuildings>();
+        services.AddScoped<BotResidents>();
+        services.AddScoped<BotClaims>();
+        services.AddScoped<BotPreferences>();
+        services.AddScoped<Notices>();
         services.AddScoped<NewBuildings>();
         services.AddScoped<Memberships>();
         services.AddScoped<Invitations>();

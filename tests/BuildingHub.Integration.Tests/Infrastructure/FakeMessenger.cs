@@ -121,6 +121,18 @@ public sealed class FakeMessenger : IMessengerChannel
             }
         });
 
+    /// <summary>A photo, in the sizes the messenger offers; the content is what the largest has in <see cref="Files"/>.</summary>
+    public string Photo(long sender, string fileId, string? caption = null, string? album = null) => Message(sender, null, "private", m =>
+    {
+        m["photo"] = new JsonArray(new JsonObject { ["file_id"] = fileId + "-small", ["file_size"] = 900 }, new JsonObject { ["file_id"] = fileId, ["file_size"] = 90_000 });
+        m["caption"] = caption;
+        m["media_group_id"] = album;
+    });
+
+    /// <summary>A file. Bale says <c>?/?</c> for its type (spike of M4B step B.1).</summary>
+    public string Document(long sender, string fileId, string name) =>
+        Message(sender, null, "private", m => m["document"] = new JsonObject { ["file_id"] = fileId, ["file_name"] = name, ["mime_type"] = "?/?" });
+
     public string Callback(long sender, string data) => new JsonObject
     {
         ["update_id"] = NextUpdateId(),

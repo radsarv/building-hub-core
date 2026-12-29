@@ -27,6 +27,7 @@ public sealed class PersonMerges(
     IAppDb db,
     IUserAccounts users,
     OneTimeLinks links,
+    Notices notices,
     AuditLog audit,
     TenantScope tenant,
     TimeProvider clock)
@@ -128,7 +129,7 @@ public sealed class PersonMerges(
                 var now = clock.GetUtcNow();
                 merge.Decide(false, administratorId, now);
                 audit.Record("identity.merge_refused", nameof(PersonMerge), merge.Id, new { merge.KeptPersonId, merge.MergedPersonId });
-                await NotifyAsync(merge.MergedPersonId, BotText.For(null)["MergeRefused"], now, token);
+                await notices.TellPersonAsync(merge.MergedPersonId, text => text["MergeRefused"], token);
                 await db.SaveAsync(token);
                 return true;
             },
@@ -212,7 +213,7 @@ public sealed class PersonMerges(
         }
 
         var keptAccount = await users.FindAsync(keptUser, token);
-        await NotifyAsync(kept.Id, BotText.For(null).Format("MergeApproved", keptAccount?.UserName ?? kept.DisplayName), now, token);
+        await notices.TellPersonAsync(kept.Id, text => text.Format("MergeApproved", keptAccount?.UserName ?? kept.DisplayName), token);
         await db.SaveAsync(token);
         return true;
     }
@@ -231,7 +232,9 @@ public sealed class PersonMerges(
         await db.SaveAsync(token);
         foreach (var link in moving)
         {
-            db.MessengerAccounts.Add(MessengerAccount.Link(link.Messenger, link.ProviderUserId, link.ChatId, kept.Id, kept.Mobile ?? link.VerifiedMobile, now));
+            var next = MessengerAccount.Link(link.Messenger, link.ProviderUserId, link.ChatId, kept.Id, kept.Mobile ?? link.VerifiedMobile, now);
+            next.ChooseNotices(link.WantsNotices);
+            db.MessengerAccounts.Add(next);
         }
 
         return moving.Count;
@@ -316,6 +319,4 @@ public sealed class PersonMerges(
         MembershipStatus.Declined => 1,
         _ => 0,
     };
-
-    private Task<int> NotifyAsync(long personId, string text, DateTimeOffset now, CancellationToken token) => db.NotifyPersonAsync(personId, text, now, token);
 }

@@ -125,4 +125,109 @@ What to do is in the jobs runbook of the deployment guide.</value></data>
   <data name="AskLinkCode" xml:space="preserve"><value>To link this chat, sign in to the site, get a code in your account, and send it here. It works for 15 minutes.</value></data>
   <data name="LinkCodeExpired" xml:space="preserve"><value>This code has expired. Get a new one on the site, in your account.</value></data>
   <data name="LinkCodeInvalid" xml:space="preserve"><value>This code is not right. Get a new one on the site, in your account.</value></data>
+  <data name="Rials" xml:space="preserve"><value>{0} rials</value></data>
+  <data name="NotAvailable" xml:space="preserve"><value>This is no longer available to you here.</value></data>
+  <data name="BuildingReadOnly" xml:space="preserve"><value>This building can only be read at the moment, so nothing can be sent to it.</value></data>
+  <data name="BooksNotStarted" xml:space="preserve"><value>The books of this building have not started yet.</value></data>
+  <data name="Back" xml:space="preserve"><value>Back</value></data>
+  <data name="NextPage" xml:space="preserve"><value>Next</value></data>
+  <data name="PreviousPage" xml:space="preserve"><value>Previous</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="OpenOnSite" xml:space="preserve"><value>Details on the site</value></data>
+  <data name="ApartmentButton" xml:space="preserve"><value>{0} ({1}), {2}</value></data>
+  <data name="ApartmentLeftLine" xml:space="preserve"><value>• {0}, apartment {1} ({2}, until {3})</value></data>
+  <data name="ApartmentTitle" xml:space="preserve"><value>{0}, apartment {1}</value></data>
+  <data name="Owed" xml:space="preserve"><value>You owe: {0}</value></data>
+  <data name="Overdue" xml:space="preserve"><value>Overdue: {0}</value></data>
+  <data name="Credit" xml:space="preserve"><value>Credit: {0}</value></data>
+  <data name="OpenDebts" xml:space="preserve"><value>Open debts:</value></data>
+  <data name="OpeningDebt" xml:space="preserve"><value>Debt from before the books started</value></data>
+  <data name="MovedDebt" xml:space="preserve"><value>{0} (moved to you)</value></data>
+  <data name="DebtLine" xml:space="preserve"><value>• {0}: {1}, due {2}</value></data>
+  <data name="DebtLineOverdue" xml:space="preserve"><value>• {0}: {1}, due {2} (overdue)</value></data>
+  <data name="MoreDebts" xml:space="preserve"><value>and {0} more, on the site</value></data>
+  <data name="TellPayment" xml:space="preserve"><value>I have paid</value></data>
+  <data name="WhereToPay" xml:space="preserve"><value>Account to pay into</value></data>
+  <data name="MyClaims" xml:space="preserve"><value>My payments sent to the manager</value></data>
+  <data name="ClaimsTitle" xml:space="preserve"><value>Payments sent to the manager, the latest first:</value></data>
+  <data name="NoClaims" xml:space="preserve"><value>No payment has been sent to the manager for this apartment.</value></data>
+  <data name="ClaimLine" xml:space="preserve"><value>{0}, paid on {1}, {2}</value></data>
+  <data name="ClaimState.Submitted" xml:space="preserve"><value>Waiting for the manager</value></data>
+  <data name="ClaimState.Approved" xml:space="preserve"><value>Approved</value></data>
+  <data name="ClaimState.Corrected" xml:space="preserve"><value>Approved with another amount: {0}</value></data>
+  <data name="ClaimState.Rejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="ClaimState.Withdrawn" xml:space="preserve"><value>Withdrawn</value></data>
+  <data name="ClaimState.Reversed" xml:space="preserve"><value>Approved, then reversed</value></data>
+  <data name="Reason" xml:space="preserve"><value>Reason: {0}</value></data>
+  <data name="PaymentMethod.BankTransfer" xml:space="preserve"><value>Bank transfer</value></data>
+  <data name="PaymentMethod.Card" xml:space="preserve"><value>Card to card</value></data>
+  <data name="PaymentMethod.Cash" xml:space="preserve"><value>Cash</value></data>
+  <data name="AskClaimAmount" xml:space="preserve"><value>How much did you pay? Send the amount in rials, not tomans.</value></data>
+  <data name="ClaimAmountInvalid" xml:space="preserve"><value>This is not an amount. Send only a whole number of rials.</value></data>
+  <data name="AskClaimDate" xml:space="preserve"><value>{0}. On which day did you pay? Press a button or send the date, such as 1405/10/08.</value></data>
+  <data name="ClaimDateInvalid" xml:space="preserve"><value>This is not a date.</value></data>
+  <data name="ClaimDateFuture" xml:space="preserve"><value>This day has not come yet.</value></data>
+  <data name="ClaimDateTooEarly" xml:space="preserve"><value>The books of the building start on {0}. Earlier payments are in the opening balances.</value></data>
+  <data name="Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Yesterday" xml:space="preserve"><value>Yesterday</value></data>
+  <data name="AskClaimMethod" xml:space="preserve"><value>How did you pay?</value></data>
+  <data name="AskReceipt" xml:space="preserve"><value>Send the receipt: a photo, a PDF file, or the text of the bank's message.</value></data>
+  <data name="NoReceipt" xml:space="preserve"><value>I have no receipt</value></data>
+  <data name="ReceiptReceived" xml:space="preserve"><value>The file has arrived and is being checked.</value></data>
+  <data name="ReceiptTooEarly" xml:space="preserve"><value>Answer the question above first; the receipt comes later.</value></data>
+  <data name="ReceiptAlreadyKept" xml:space="preserve"><value>A payment has one receipt, and the first one was kept.</value></data>
+  <data name="ReceiptTooLarge" xml:space="preserve"><value>The file is too large. This building accepts up to {0} KB.</value></data>
+  <data name="ReceiptTooMany" xml:space="preserve"><value>You sent too many files that were not used. Try again tomorrow, or go on without a file.</value></data>
+  <data name="ReceiptUnreadable" xml:space="preserve"><value>This file cannot be read. Send a photo (JPEG, PNG or WebP) or a PDF.</value></data>
+  <data name="ReceiptNotDownloaded" xml:space="preserve"><value>The file could not be fetched from the messenger. Send it again.</value></data>
+  <data name="ReceiptTextInvalid" xml:space="preserve"><value>This text is too long. Send only the bank's message.</value></data>
+  <data name="ClaimSummary" xml:space="preserve"><value>Send this payment to the manager?
+Amount: {0}
+Paid on: {1}
+Method: {2}
+Receipt: {3}
+The oldest debts are paid first; to choose debts, use the site.</value></data>
+  <data name="Receipt.File" xml:space="preserve"><value>file</value></data>
+  <data name="Receipt.Text" xml:space="preserve"><value>the bank's message</value></data>
+  <data name="Receipt.None" xml:space="preserve"><value>none</value></data>
+  <data name="SendClaim" xml:space="preserve"><value>Send to the manager</value></data>
+  <data name="ClaimSent" xml:space="preserve"><value>Sent to the manager. Your debt goes down once it is approved.</value></data>
+  <data name="ClaimNotSent" xml:space="preserve"><value>The payment could not be sent. Start again from the apartment.</value></data>
+  <data name="ClaimCancelled" xml:space="preserve"><value>Nothing was sent.</value></data>
+  <data name="ClaimClosed" xml:space="preserve"><value>This question is no longer open.</value></data>
+  <data name="FileOutsideClaim" xml:space="preserve"><value>To send a receipt, choose the apartment first and press «I have paid».</value></data>
+  <data name="MenuBuildings" xml:space="preserve"><value>Building rules and money</value></data>
+  <data name="NoBuildings" xml:space="preserve"><value>You are not a member of a building yet.</value></data>
+  <data name="ChooseBuilding" xml:space="preserve"><value>Which building?</value></data>
+  <data name="RulesButton" xml:space="preserve"><value>Rules in force</value></data>
+  <data name="TotalsButton" xml:space="preserve"><value>Building money</value></data>
+  <data name="RulesTitle" xml:space="preserve"><value>Rules in force in {0}:</value></data>
+  <data name="NoRules" xml:space="preserve"><value>No rule is in force.</value></data>
+  <data name="RuleText" xml:space="preserve"><value>{0}
+
+{1}
+
+In force since {2}</value></data>
+  <data name="TotalsTitle" xml:space="preserve"><value>Money of {0} now:</value></data>
+  <data name="TotalLine" xml:space="preserve"><value>• {0}: {1}</value></data>
+  <data name="AllFunds" xml:space="preserve"><value>All funds</value></data>
+  <data name="SpentTitle" xml:space="preserve"><value>Spent in the fiscal year {0}:</value></data>
+  <data name="NothingSpent" xml:space="preserve"><value>Nothing yet.</value></data>
+  <data name="Fund.Owner" xml:space="preserve"><value>Owner fund</value></data>
+  <data name="Fund.ResidentOperating" xml:space="preserve"><value>Resident operating fund</value></data>
+  <data name="Fund.Reserve" xml:space="preserve"><value>Reserve fund</value></data>
+  <data name="Fund.ShortfallCoverage" xml:space="preserve"><value>Shortfall coverage reserve</value></data>
+  <data name="MenuSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="SettingsNoticesOn" xml:space="preserve"><value>This chat gets messages about new charges and the payments you sent.</value></data>
+  <data name="SettingsNoticesOff" xml:space="preserve"><value>This chat gets no messages about charges and payments. Messages about your account still come.</value></data>
+  <data name="TurnNoticesOn" xml:space="preserve"><value>Turn these messages on</value></data>
+  <data name="TurnNoticesOff" xml:space="preserve"><value>Turn these messages off</value></data>
+  <data name="ChargeIssued" xml:space="preserve"><value>New charge in {1}: {0}</value></data>
+  <data name="ChargeIssuedLine" xml:space="preserve"><value>• Apartment {0}: {1}</value></data>
+  <data name="ChargeIssuedDue" xml:space="preserve"><value>Due {0}. To see your debts, send /apartments.</value></data>
+  <data name="ClaimApproved" xml:space="preserve"><value>{2}, apartment {3}: the manager approved your payment of {0} on {1}.</value></data>
+  <data name="ClaimCorrected" xml:space="preserve"><value>{2}, apartment {3}: the manager approved your payment of {0} on {1} with another amount: {4}.
+Reason: {5}</value></data>
+  <data name="ClaimRejected" xml:space="preserve"><value>{2}, apartment {3}: the manager rejected your payment of {0} on {1}.
+Reason: {5}</value></data>
 </root>

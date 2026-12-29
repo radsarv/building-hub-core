@@ -92,8 +92,8 @@ public sealed class Payment : TrackedEntity, ITenantOwned, ITreasuryRecord
             };
     }
 
-    /// <summary>What a payment and a claim check alike.</summary>
-    internal static List<DomainError> CheckReceived(DateOnly paidOn, DateOnly today, long rials, PaymentMethod method)
+    /// <summary>What a payment, a claim and the bot's questions about one check alike.</summary>
+    public static List<DomainError> CheckReceived(DateOnly paidOn, DateOnly today, long rials, PaymentMethod method)
     {
         var errors = new List<DomainError>();
         if (paidOn > today)

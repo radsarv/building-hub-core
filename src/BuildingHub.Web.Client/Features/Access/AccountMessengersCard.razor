@@ -8,7 +8,8 @@
 
 @* The person's own name and linked messengers (R-0021 FR-4, FR-7, FR-14; R-0023 FR-9b). An account that belongs to no
    verified person has neither, so nothing is shown. A chat is disconnected only after a question that says what follows;
-   the link code is offered only where the bot's messenger cannot share contacts. *@
+   the link code is offered only where the bot's messenger cannot share contacts. Messages about charges and claims are turned
+   on and off per chat (FR-11). *@
 <ProblemBar Problem="_loadProblem" />
 @if (_account is { FirstName: not null } account)
 {
@@ -48,7 +49,7 @@
     {
       <table class="data responsive" aria-labelledby="messengers-title">
         <thead>
-          <tr><th scope="col">@L["MessengerColumn"]</th><th scope="col">@L["LinkedSince"]</th><th scope="col">@L["Status"]</th><th scope="col"><span class="sr-only">@L["Actions"]</span></th></tr>
+          <tr><th scope="col">@L["MessengerColumn"]</th><th scope="col">@L["LinkedSince"]</th><th scope="col">@L["Status"]</th><th scope="col">@L["MessengerNotices"]</th><th scope="col"><span class="sr-only">@L["Actions"]</span></th></tr>
         </thead>
         <tbody>
           @foreach (var messenger in account.Messengers)
@@ -66,11 +67,16 @@
                   <span class="badge ok">@L["MessengerActive"]</span>
                 }
               </td>
+              <td data-label="@L["MessengerNotices"]">
+                <FluentCheckbox @key="@((messenger.Id, messenger.Notices, _choices))" Value="messenger.Notices" ValueChanged="@(on => ChooseNoticesAsync(messenger, on))"
+                                Disabled="_busy" aria-label="@($"{L["MessengerNotices"]}: {L["Messenger." + messenger.Messenger]}")" />
+              </td>
               <td><FluentButton OnClick="() => Ask(messenger)" Disabled="_busy">@L["Disconnect"]</FluentButton></td>
             </tr>
           }
         </tbody>
       </table>
+      <p class="small muted">@L["MessengerNoticesNote"]</p>
       @if (account.Messengers.Any(m => m.Suspended))
       {
         <p class="small muted">@L["MessengerSuspendedNote"]</p>
@@ -113,6 +119,7 @@
     private string? _lastName;
     private bool _busy;
     private bool _nameTried;
+    private int _choices;
     private bool _disconnected;
     private ApiProblem? _loadProblem;
     private ApiProblem? _nameProblem;
@@ -154,6 +161,23 @@
     }
 
     private void Ask(AccountMessenger messenger) => (_ending, _endProblem, _disconnected) = (messenger, null, false);
+
+    private async Task ChooseNoticesAsync(AccountMessenger messenger, bool notices)
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        var result = await Api.ChooseNoticesAsync(messenger.Id, notices);
+        _busy = false;
+        _codeProblem = result.Problem;
+        _account = result.Value ?? _account;
+
+        // After a refusal the box shows again what is saved.
+        _choices++;
+    }
 
     private async Task DisconnectAsync()
     {

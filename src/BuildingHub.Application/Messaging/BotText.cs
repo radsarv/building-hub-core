@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Resources;
 using BuildingHub.Domain.Calendar;
+using BuildingHub.Domain.Common;
 
 namespace BuildingHub.Application.Messaging;
 
@@ -22,6 +23,15 @@ public sealed class BotText(bool persian)
 
     public string Format(string name, params object[] values) =>
         string.Format(persian ? Persian : CultureInfo.InvariantCulture, this[name], values);
+
+    /// <summary>An amount with its unit. Amounts are in rials in the bot, with Western digits (ADR 0019).</summary>
+    public string Rials(long rials) => Format("Rials", RialText.Format(rials));
+
+    /// <summary>What people wrote in both languages, or in Persian only.</summary>
+    public string Pick(string persianText, string? englishText) => persian || string.IsNullOrEmpty(englishText) ? persianText : englishText;
+
+    /// <summary>A business date in a message, in the Solar Hijri calendar.</summary>
+    public static string Day(DateOnly date) => SolarHijriCalendar.FromGregorian(date).ToString();
 
     /// <summary>A moment in a message: the Solar Hijri date and the time in <paramref name="timeZone"/>.</summary>
     public static string Moment(DateTimeOffset moment, string timeZone)

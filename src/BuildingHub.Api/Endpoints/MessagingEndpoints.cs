@@ -117,6 +117,14 @@ internal static class MessagingEndpoints
             .Produces<AccountMessengersResponse>()
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        account.MapPost("/messengers/{id:long}/notices", async (
+                long id, ChooseNoticesRequest input, IRequestContext request, MessengerLinks service, CancellationToken cancellationToken) =>
+                Problems.From(await service.SetNoticesAsync(request.UserId!.Value, id, input.Notices, cancellationToken)))
+            .RequirePolicy(Policies.Authenticated)
+            .WithName("ChooseMessengerNotices")
+            .Produces<AccountMessengersResponse>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         account.MapPost("/link-code", async (IRequestContext request, MessengerLinks service, CancellationToken cancellationToken) =>
                 Problems.From(await service.IssueCodeAsync(request.UserId!.Value, cancellationToken)))
             .RequirePolicy(Policies.Authenticated)
