@@ -1,4 +1,5 @@
 using BuildingHub.Contracts.Ledger;
+using BuildingHub.Contracts.Reports;
 
 namespace BuildingHub.Web.Client.Features.Ledger;
 

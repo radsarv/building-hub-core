@@ -3,6 +3,7 @@ using BuildingHub.Contracts.Access;
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.Errors;
 using BuildingHub.Contracts.Ledger;
+using BuildingHub.Contracts.Reports;
 using BuildingHub.Web.Client.Components;
 using BuildingHub.Web.Client.Features.Ledger;
 using Bunit;
@@ -14,6 +15,7 @@ namespace BuildingHub.Web.Client.Tests.Pages;
 public sealed class LedgerPagesTests : FormTestContext
 {
     private const string Ledger = "buildings/sample-tower/ledger";
+    private const string Reports = "buildings/sample-tower/reports";
 
     private static readonly DateTimeOffset Now = new(2026, 12, 21, 7, 12, 0, TimeSpan.Zero);
     private static readonly DateOnly Today = new(2026, 12, 21);
@@ -147,12 +149,13 @@ public sealed class LedgerPagesTests : FormTestContext
     public async Task Closing_a_year_shows_each_funds_result_and_sends_the_code_with_one_key_r0007_fr7()
     {
         await ManagerAsync();
-        Api.Json($"GET {Ledger}/trial-balance", new TrialBalanceResponse(Ended.StartDate, Ended.EndDate,
+        Api.Json($"GET {Reports}/trial-balance", new TrialBalanceResponse(
+            new ReportPeriod(ReportPeriodKind.Custom, Ended.StartDate, Ended.EndDate, Ended.StartDate, Ended.EndDate, null, false, null, null),
             [
-                new("1100", "حساب بانکی", "Bank account", AccountType.Asset, FundCode.ResidentOperating, 3_500_000, 0),
-                new("4100", "شارژ", "Fixed monthly charges", AccountType.Income, FundCode.ResidentOperating, 0, 372_000_000),
-                new("5200", "نظافت", "Cleaning", AccountType.OperationalExpense, FundCode.ResidentOperating, 368_500_000, 0),
-                new("4400", "واریز به صندوق ذخیره", "Reserve contributions", AccountType.Income, FundCode.Reserve, 0, 25_200_000),
+                new("1100", "حساب بانکی", "Bank account", AccountType.Asset, FundCode.ResidentOperating, 0, 3_500_000, 0, 3_500_000),
+                new("4100", "شارژ", "Fixed monthly charges", AccountType.Income, FundCode.ResidentOperating, 0, 0, 372_000_000, -372_000_000),
+                new("5200", "نظافت", "Cleaning", AccountType.OperationalExpense, FundCode.ResidentOperating, 0, 368_500_000, 0, 368_500_000),
+                new("4400", "واریز به صندوق ذخیره", "Reserve contributions", AccountType.Income, FundCode.Reserve, 0, 0, 25_200_000, -25_200_000),
             ]))
            .Problem($"POST {Ledger}/fiscal-years/1/close", HttpStatusCode.BadRequest, ErrorCodes.InvalidRequest, ("totpCode", ErrorCodes.TotpInvalid));
         var page = Render<FiscalYearsPage>();

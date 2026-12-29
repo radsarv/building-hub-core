@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using BuildingHub.Contracts.Ledger;
+using BuildingHub.Contracts.Reports;
 using BuildingHub.Contracts.System;
 using BuildingHub.Integration.Tests.Access;
 using BuildingHub.Integration.Tests.Infrastructure;
@@ -63,7 +63,7 @@ public sealed class LedgerVolumeTests(DatabaseFixture database) : IAsyncLifetime
         await PostAsync(_manager, Expense(LedgerVolume.First1401, 1_000));
         var lines = await LedgerVolume.SeedAsync(_host, 100, _token);
         Assert.True(lines >= 48_000, $"{lines} lines");
-        var path = $"{Root}/trial-balance?from={LedgerVolume.First1401:yyyy-MM-dd}&to={Last1405:yyyy-MM-dd}";
+        var path = $"{LedgerReports}/trial-balance?from={LedgerVolume.First1401:yyyy-MM-dd}&to={Last1405:yyyy-MM-dd}";
         await _manager.GetOkAsync<TrialBalanceResponse>(path);
 
         var watch = Stopwatch.StartNew();

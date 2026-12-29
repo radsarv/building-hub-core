@@ -82,6 +82,7 @@ public sealed class TenantIsolationTests(DatabaseFixture database) : IAsyncLifet
             $"apartments/{_ids["apartment"]}",
             $"people/parties/{_ids["person"]}",
             $"people/tenures/{_ids["tenure"]}",
+            $"reports/tenures/{_ids["tenure"]}",
         })
         {
             await ApiClient.AssertProblemAsync(await _otherManager.GetAsync($"buildings/{OtherRoute}/{path}"), HttpStatusCode.NotFound, "http.not_found");

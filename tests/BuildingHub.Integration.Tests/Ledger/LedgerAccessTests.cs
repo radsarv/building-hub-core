@@ -85,7 +85,6 @@ public sealed class LedgerAccessTests(DatabaseFixture database) : IAsyncLifetime
     [Fact]
     public async Task The_manager_the_auditor_and_the_administrator_read_the_ledger()
     {
-        var balance = $"trial-balance?from={First1403:yyyy-MM-dd}&to={Last1403:yyyy-MM-dd}";
         foreach (var (login, password, reads) in new[]
         {
             ("manager", SetupData.ManagerPassword, true),
@@ -95,7 +94,7 @@ public sealed class LedgerAccessTests(DatabaseFixture database) : IAsyncLifetime
         })
         {
             using var client = await StaffAccounts.SignInAsync(_host, login, password);
-            foreach (var path in new[] { "accounts", "fiscal-years", "entries", $"entries/{_inTerm}", balance })
+            foreach (var path in new[] { "accounts", "fiscal-years", "entries", $"entries/{_inTerm}" })
             {
                 using var response = await client.GetAsync($"{Root}/{path}");
                 Assert.True((reads ? HttpStatusCode.OK : HttpStatusCode.NotFound) == response.StatusCode, $"{login} {path}: {(int)response.StatusCode}");
@@ -119,7 +118,6 @@ public sealed class LedgerAccessTests(DatabaseFixture database) : IAsyncLifetime
         await AssertRefusedAsync(await past.GetAsync($"{Root}/entries/{_afterTerm}"), HttpStatusCode.NotFound, "http.not_found");
         Assert.All((await past.GetOkAsync<AccountsResponse>(Root + "/accounts")).Items, a => Assert.Null(a.Balance));
         await past.GetOkAsync<FiscalYearsResponse>(Root + "/fiscal-years");
-        await AssertRefusedAsync(await past.GetAsync($"{Root}/trial-balance?from=2024-03-20&to=2024-09-21"), HttpStatusCode.Forbidden, "access.forbidden_role");
     }
 
     [Fact]

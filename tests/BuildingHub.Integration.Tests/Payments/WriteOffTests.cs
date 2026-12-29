@@ -7,6 +7,7 @@ using BuildingHub.Contracts.Charges;
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.Ledger;
 using BuildingHub.Contracts.Payments;
+using BuildingHub.Contracts.Reports;
 using BuildingHub.Contracts.Rules;
 using BuildingHub.Contracts.Treasury;
 using BuildingHub.Integration.Tests.Infrastructure;
@@ -285,7 +286,7 @@ public sealed class WriteOffTests(DatabaseFixture database) : IAsyncLifetime
     private async Task<long> MoneyOfAsync(FundCode fund) => (await MoneyAsync(_manager)).Funds.SingleOrDefault(f => f.Fund == fund)?.Bank ?? 0;
 
     private async Task<IReadOnlyList<(string, FundCode, long, long)>> TrialBalanceAsync() =>
-        [.. (await _manager.GetOkAsync<TrialBalanceResponse>($"{Root}/trial-balance?from={First1403:yyyy-MM-dd}&to={Today:yyyy-MM-dd}")).Items.Select(i => (i.AccountCode, i.Fund, i.Debit, i.Credit))];
+        [.. (await _manager.GetOkAsync<TrialBalanceResponse>($"{LedgerReports}/trial-balance?from={First1403:yyyy-MM-dd}&to={Today:yyyy-MM-dd}")).Items.Select(i => (i.AccountCode, i.Fund, i.Debit, i.Credit))];
 
     private Task<PayerBalanceList> ShownAsync(PayersShown show) => _manager.GetOkAsync<PayerBalanceList>($"{Debts}?show={show}");
 

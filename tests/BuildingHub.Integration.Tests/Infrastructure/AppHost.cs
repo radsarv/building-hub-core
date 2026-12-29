@@ -30,6 +30,7 @@ public sealed class AppHost : IAsyncDisposable
         var clock = new TestClock();
         var all = database.Settings();
         all["RateLimiting:SensitivePermitsPerMinute"] = "1000";
+        all["RateLimiting:ApiPermitsPerMinute"] = "100000";
         foreach (var (key, value) in settings ?? new Dictionary<string, string?>())
         {
             all[key] = value;

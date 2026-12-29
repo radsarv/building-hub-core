@@ -72,7 +72,6 @@ public static class DependencyInjection
         services.AddScoped<Billing.SubscriptionReminders>();
         services.AddScoped<Ledger.FiscalYears>();
         services.AddScoped<Ledger.LedgerPostingService>();
-        services.AddScoped<Ledger.TrialBalances>();
         services.AddScoped<Ledger.LedgerAccounts>();
         services.AddScoped<Ledger.FiscalYearOperations>();
         services.AddScoped<Ledger.StartOfBooks>();
@@ -102,6 +101,11 @@ public static class DependencyInjection
         services.AddScoped<Payments.PaymentClaims>();
         services.AddScoped<Payments.OwnPayments>();
         services.AddScoped<Rules.BuildingRules>();
+        services.AddScoped<Reports.ReportPeriods>();
+        services.AddScoped<Reports.LedgerSums>();
+        services.AddScoped<Reports.LedgerBooks>();
+        services.AddScoped<Reports.FinancialStatements>();
+        services.AddScoped<Reports.TenureLedgers>();
         services.AddScoped<Idempotency>();
         services.AddScoped<TotpStepUp>();
         services.AddScoped<Approvals>();

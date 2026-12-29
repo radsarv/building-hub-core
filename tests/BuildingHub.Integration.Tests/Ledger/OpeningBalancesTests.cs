@@ -4,6 +4,7 @@ using BuildingHub.Contracts.Charges;
 using BuildingHub.Contracts.Ledger;
 using BuildingHub.Contracts.Payments;
 using BuildingHub.Contracts.People;
+using BuildingHub.Contracts.Reports;
 using BuildingHub.Contracts.Rules;
 using BuildingHub.Contracts.Treasury;
 using BuildingHub.Domain.Access;
@@ -84,7 +85,7 @@ public sealed class OpeningBalancesTests(DatabaseFixture database) : IAsyncLifet
             [(home.Owner, 600_000L, Mehr15Of1405), (home.Resident, 8_000_000L, Mehr15Of1405.AddDays(-60))],
             (await DebtsAsync()).Select(d => (d.TenureId, d.AmountRials, d.DueDate)));
 
-        var balance = await _manager.GetOkAsync<TrialBalanceResponse>($"{Root}/trial-balance?from={Mehr15Of1405:yyyy-MM-dd}&to={Today:yyyy-MM-dd}");
+        var balance = await _manager.GetOkAsync<TrialBalanceResponse>($"{LedgerReports}/trial-balance?from={Mehr15Of1405:yyyy-MM-dd}&to={Today:yyyy-MM-dd}");
         Assert.Equal(balance.Items.Sum(i => i.Debit), balance.Items.Sum(i => i.Credit));
         var account = Assert.Single(await _manager.GetOkAsync<IReadOnlyList<BankAccountItem>>(Accounts));
         Assert.Equal((Mehr15Of1405, 80_000_000L), (account.ActiveFrom, account.Balance));

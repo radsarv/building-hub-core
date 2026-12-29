@@ -1,5 +1,6 @@
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.Ledger;
+using BuildingHub.Contracts.Reports;
 
 namespace BuildingHub.Web.Client.Api;
 
@@ -53,7 +54,7 @@ public sealed partial class ApiClient
         PostOnceAsync<JournalEntryDetails>(InBuilding($"ledger/entries/{id}/reverse"), request, key);
 
     public Task<ApiResult<TrialBalanceResponse>> GetTrialBalanceAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
-        GetAsync<TrialBalanceResponse>(InBuilding("ledger/trial-balance") + Query(("from", from), ("to", to)), cancellationToken);
+        GetAsync<TrialBalanceResponse>(InBuilding("reports/trial-balance") + Query(("from", from), ("to", to)), cancellationToken);
 
     public Task<ApiResult<OpeningBalancesResponse>> GetOpeningBalancesAsync(CancellationToken cancellationToken = default) =>
         GetAsync<OpeningBalancesResponse>(InBuilding("ledger/opening-balances"), cancellationToken);

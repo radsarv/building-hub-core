@@ -713,6 +713,7 @@
   <data name="Error.billing.period_not_offered" xml:space="preserve"><value>This period is not offered now.</value></data>
   <data name="Field.billing.period_not_offered" xml:space="preserve"><value>This period is not offered now.</value></data>
   <data name="Error.ledger.fund_unbalanced" xml:space="preserve"><value>The debits and credits of each fund must be equal.</value></data>
+  <data name="Error.ledger.outside_term" xml:space="preserve"><value>These days are outside your term as manager.</value></data>
   <data name="Error.ledger.period_closed" xml:space="preserve"><value>The fiscal year of this date is closed.</value></data>
   <data name="Error.ledger.no_fiscal_year" xml:space="preserve"><value>No fiscal year covers this date.</value></data>
   <data name="Error.ledger.account_inactive" xml:space="preserve"><value>This account is deactivated and takes no new entries.</value></data>

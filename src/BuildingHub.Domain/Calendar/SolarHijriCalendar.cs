@@ -61,6 +61,18 @@ public static class SolarHijriCalendar
         return (first, first.AddDays(DaysInMonth(day.Year, day.Month) - 1));
     }
 
+    /// <summary>The first and last day of the Solar Hijri season that <paramref name="date"/> lies in: spring is Farvardin to
+    /// Khordad.</summary>
+    public static (DateOnly First, DateOnly Last) SeasonOf(DateOnly date)
+    {
+        var day = FromGregorian(date);
+        var firstMonth = ((day.Month - 1) / 3 * 3) + 1;
+        var lastMonth = firstMonth + 2;
+        return (
+            ToGregorian(SolarHijriDate.Create(day.Year, firstMonth, 1)),
+            ToGregorian(SolarHijriDate.Create(day.Year, lastMonth, DaysInMonth(day.Year, lastMonth))));
+    }
+
     public static DateOnly ToGregorian(SolarHijriDate date)
     {
         if (date == default)

@@ -271,6 +271,9 @@ public static class ErrorCodes
     /// <summary>More of the opening credit was used already (R-0032 FR-9).</summary>
     public const string OpeningCreditUsed = "ledger.opening_credit_used";
 
+    /// <summary>A report was asked for days on which the past manager was not the manager (R-0004 FR-4).</summary>
+    public const string OutsideTerm = "ledger.outside_term";
+
     // Files (R-0017)
 
     /// <summary>The upload is over 5 MB (FR-1; 413), or, as a field error, the stored file is over the building's limit.</summary>

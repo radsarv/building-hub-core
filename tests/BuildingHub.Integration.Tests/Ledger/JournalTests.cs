@@ -1,6 +1,7 @@
 using System.Net;
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.Ledger;
+using BuildingHub.Contracts.Reports;
 using BuildingHub.Integration.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using static BuildingHub.Integration.Tests.Ledger.LedgerData;
@@ -111,12 +112,10 @@ public sealed class JournalTests(DatabaseFixture database) : IAsyncLifetime
         Assert.Empty(await AmountsAsync("kind=Charge"));
         await AssertFieldsAsync(await _manager.GetAsync(Entries + "?sort=amount"), "sort: validation.invalid_format");
 
-        var balance = await _manager.GetOkAsync<TrialBalanceResponse>($"{Root}/trial-balance?from={First1405:yyyy-MM-dd}&to={Last1405:yyyy-MM-dd}");
+        var balance = await _manager.GetOkAsync<TrialBalanceResponse>($"{LedgerReports}/trial-balance?from={First1405:yyyy-MM-dd}&to={Last1405:yyyy-MM-dd}");
         Assert.Equal(
             [("1100", FundCode.ResidentOperating, 0L, 20L), ("1100", FundCode.Reserve, 30L, 0L), ("4600", FundCode.Reserve, 0L, 30L), ("5200", FundCode.ResidentOperating, 20L, 0L)],
             balance.Items.Select(i => (i.AccountCode, i.Fund, i.Debit, i.Credit)));
-        await AssertFieldsAsync(await _manager.GetAsync(Root + "/trial-balance"), "from: validation.required", "to: validation.required");
-        await AssertFieldsAsync(await _manager.GetAsync($"{Root}/trial-balance?from=2026-05-02&to=2026-05-01"), "to: validation.end_before_start");
     }
 
     [Fact]

@@ -7,6 +7,7 @@ using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.Ledger;
 using BuildingHub.Contracts.Payments;
 using BuildingHub.Contracts.People;
+using BuildingHub.Contracts.Reports;
 using BuildingHub.Contracts.Rules;
 using BuildingHub.Contracts.Treasury;
 using BuildingHub.Integration.Tests.Infrastructure;
@@ -383,6 +384,6 @@ public sealed class DebtMoveTests(DatabaseFixture database) : IAsyncLifetime
 
     /// <summary>What owners and residents together owe each fund by the ledger.</summary>
     private async Task<IReadOnlyList<(FundCode, long)>> ReceivablesAsync() =>
-        [.. (await _manager.GetOkAsync<TrialBalanceResponse>($"{Root}/trial-balance?from={First1403:yyyy-MM-dd}&to={Today:yyyy-MM-dd}")).Items
+        [.. (await _manager.GetOkAsync<TrialBalanceResponse>($"{LedgerReports}/trial-balance?from={First1403:yyyy-MM-dd}&to={Today:yyyy-MM-dd}")).Items
             .Where(i => i.AccountCode is "1200" or "1210").GroupBy(i => i.Fund).Select(g => (g.Key, g.Sum(i => i.Debit - i.Credit))).Order()];
 }

@@ -162,8 +162,3 @@ public sealed record JournalEntryDetails(
     JournalEntryReference? ReversedBy,
     bool CanReverse,
     IReadOnlyList<JournalLineItem> Lines);
-
-public sealed record TrialBalanceItem(string AccountCode, string NameFa, string NameEn, AccountType Type, FundCode Fund, long Debit, long Credit);
-
-/// <summary>The debits and credits of a period, per account and fund, in rials. They are equal within each fund.</summary>
-public sealed record TrialBalanceResponse(DateOnly From, DateOnly To, IReadOnlyList<TrialBalanceItem> Items);
