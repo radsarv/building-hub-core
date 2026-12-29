@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Block summary — BuildingHub (prototype)">خلاصهٔ بلوک‌ها — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="../m3/m3.css">
+<link rel="stylesheet" href="../m4/m4.css">
+<link rel="stylesheet" href="m5.css">
+<script src="../m2/m2.js"></script>
+<script src="../m3/m3.js"></script>
+<script src="../m4/m4.js"></script>
+<script src="m5.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="blocks.html" data-menu="reports.html" data-role="manager" data-as-member="member opened">
+<div class="proto-bar" data-states="view member opened empty loading error reader" data-label-view="گزارش" data-label-member="ساکن بلوک الف" data-label-opened="ساکن، گزارش‌ها باز" data-label-empty="خالی" data-label-loading="بارگیری" data-label-error="خطا" data-label-reader="حسابرس" data-only-blocks="many"></div>
+<main>
+<div class="proto-note">R-0014 FR-3؛ R-0028 FR-7، FR-10، AC-6. ساکن بلوک الف بلوک خودش را کامل می‌بیند و از بلوک ب فقط جمع هر دسته را، بی «وصول شده»، چون وصول نشان می‌دهد چه کسی نپرداخته است. در حالت «باز»، مدیر در <a href="settings.html">تنظیمات</a> گزارش بلوک‌های دیگر را کامل کرده است. این صفحه فقط در ساختمان چندبلوکی هست.</div>
+<p class="back no-print"><a href="reports.html" data-en="← Reports">→ گزارش‌ها</a></p>
+<div class="toolbar"><h1 class="grow" data-en="Block summary">خلاصهٔ بلوک‌ها</h1><span class="no-print"><span data-state="view reader member opened"><button type="button" data-en="Print">چاپ</button></span></span></div>
+<div data-state="loading"><p role="status" class="sr-only" data-en="Loading">در حال بارگیری</p>
+<div class="card loading" aria-hidden="true"><span></span><span></span><span></span></div></div>
+<div class="message error" role="alert" data-state="error"><p data-en="The page could not be loaded. Check your connection.">صفحه بارگیری نشد. اتصال خود را بررسی کنید.</p><button type="button" data-go="view" data-en="Try again">تلاش دوباره</button></div>
+<div data-state="view reader member opened"><div class="period"><div class="what"><strong data-en="Fiscal year 1405">سال مالی 1405</strong><span class="muted small"><span class="date">1405/01/01</span> <span data-en="to">تا</span> <span class="date">1405/10/20</span> <span data-en="(today)">(امروز)</span></span></div><div class="steps no-print"><button type="button" data-en="Previous period">دورهٔ پیشین</button><button type="button" disabled data-en="Next period">دورهٔ بعدی</button><a href="period.html" class="button" data-en="Change period">تغییر دوره</a></div></div>
+<p class="muted small" data-en="The blocks share one account. Only records made for one block in this period are counted here. “Left” is charged less spent, collected or not.">پول بلوک‌ها در یک حساب است. اینجا فقط رکوردهای مخصوص هر بلوک در این دوره شمرده می‌شود. «مانده» شارژ منهای هزینه است، چه وصول شده باشد چه نه.</p></div><div data-state="view reader"><table class="responsive"><caption class="sr-only" data-en="Block summary">خلاصهٔ بلوک‌ها</caption><thead><tr><th scope="col" data-en="Block and fund">بلوک و صندوق</th><th scope="col" class=num data-en="Charged">شارژ شده</th><th scope="col" class=num data-en="Collected">وصول شده</th><th scope="col" class=num data-en="Spent">هزینه شده</th><th scope="col" class=num data-en="Left (IRR)">مانده (ریال)</th></tr></thead><tbody><tr class="group"><th scope="colgroup" colspan="5"><span data-en="Block A">بلوک الف</span></th></tr>
+<tr><td><span data-en="Owner fund">صندوق مالکان</span></td><td class="num">12,000,000</td><td class="num">12,000,000</td><td class="num">10,400,000</td><td class="num">1,600,000</td></tr>
+<tr class="group"><th scope="colgroup" colspan="5"><span data-en="Block B">بلوک ب</span></th></tr>
+<tr><td><span data-en="Resident operating fund">صندوق جاری ساکنان</span></td><td class="num">3,600,000</td><td class="num">2,400,000</td><td class="num">1,350,000</td><td class="num">2,250,000</td></tr>
+<tr class="group"><th scope="colgroup" colspan="5"><span data-en="Whole building">کل ساختمان</span></th></tr>
+<tr><td><span data-en="Owner fund">صندوق مالکان</span></td><td class="num">42,000,000</td><td class="num">4,000,000</td><td class="num">24,000,000</td><td class="num">18,000,000</td></tr>
+<tr><td><span data-en="Resident operating fund">صندوق جاری ساکنان</span></td><td class="num">402,378,000</td><td class="num">379,225,000</td><td class="num">373,906,000</td><td class="num">28,472,000</td></tr>
+<tr><td><span data-en="Reserve fund">صندوق ذخیره</span></td><td class="num">39,300,000</td><td class="num">30,933,000</td><td class="num zero">0</td><td class="num">39,300,000</td></tr>
+<tr><td><span data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</span></td><td class="num">3,012,000</td><td class="num">2,732,000</td><td class="num">1,200,000</td><td class="num">1,812,000</td></tr></tbody></table>
+<h2 data-en="Block A">بلوک الف</h2>
+<table class="responsive figures"><caption class="sr-only" data-en="Categories of Block A">دسته‌های بلوک الف</caption><thead><tr><th scope="col" data-en="Category">دسته</th><th scope="col" class=num data-en="Charged">شارژ شده</th><th scope="col" class=num data-en="Spent (IRR)">هزینه شده (ریال)</th></tr></thead><tbody><tr><td><span data-en="Major repairs">تعمیرهای اساسی</span></td><td class="num">12,000,000</td><td class="num">10,400,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">12,000,000</td><td class="num">10,400,000</td></tr></tbody></table><p class="small"><a href="../m3/expenses.html" data-en="The expenses one by one">هزینه‌ها یکی‌یکی</a></p>
+<h2 data-en="Block B">بلوک ب</h2>
+<table class="responsive figures"><caption class="sr-only" data-en="Categories of Block B">دسته‌های بلوک ب</caption><thead><tr><th scope="col" data-en="Category">دسته</th><th scope="col" class=num data-en="Charged">شارژ شده</th><th scope="col" class=num data-en="Spent (IRR)">هزینه شده (ریال)</th></tr></thead><tbody><tr><td><span data-en="Minor repairs">تعمیرهای جزئی</span></td><td class="num">3,600,000</td><td class="num">1,350,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">3,600,000</td><td class="num">1,350,000</td></tr></tbody></table><p class="small"><a href="../m3/expenses.html" data-en="The expenses one by one">هزینه‌ها یکی‌یکی</a></p>
+</div><div data-state="member"><h2><span data-en="Block A">بلوک الف</span> <span class="badge brand" data-en="Your block">بلوک شما</span></h2>
+<table class="responsive"><caption class="sr-only" data-en="Block summary">خلاصهٔ بلوک‌ها</caption><thead><tr><th scope="col" data-en="Block and fund">بلوک و صندوق</th><th scope="col" class=num data-en="Charged">شارژ شده</th><th scope="col" class=num data-en="Collected">وصول شده</th><th scope="col" class=num data-en="Spent">هزینه شده</th><th scope="col" class=num data-en="Left (IRR)">مانده (ریال)</th></tr></thead><tbody><tr class="group"><th scope="colgroup" colspan="5"><span data-en="Block A">بلوک الف</span></th></tr>
+<tr><td><span data-en="Owner fund">صندوق مالکان</span></td><td class="num">12,000,000</td><td class="num">12,000,000</td><td class="num">10,400,000</td><td class="num">1,600,000</td></tr></tbody></table>
+<table class="responsive figures"><caption class="sr-only" data-en="Categories of Block A">دسته‌های بلوک الف</caption><thead><tr><th scope="col" data-en="Category">دسته</th><th scope="col" class=num data-en="Charged">شارژ شده</th><th scope="col" class=num data-en="Spent (IRR)">هزینه شده (ریال)</th></tr></thead><tbody><tr><td><span data-en="Major repairs">تعمیرهای اساسی</span></td><td class="num">12,000,000</td><td class="num">10,400,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">12,000,000</td><td class="num">10,400,000</td></tr></tbody></table><p class="small"><a href="expenses.html" data-en="The expenses one by one">هزینه‌ها یکی‌یکی</a></p>
+<h2 data-en="Block B">بلوک ب</h2>
+<table class="responsive figures"><caption class="sr-only" data-en="Categories of Block B">دسته‌های بلوک ب</caption><thead><tr><th scope="col" data-en="Category">دسته</th><th scope="col" class=num data-en="Charged">شارژ شده</th><th scope="col" class=num data-en="Spent (IRR)">هزینه شده (ریال)</th></tr></thead><tbody><tr><td><span data-en="Minor repairs">تعمیرهای جزئی</span></td><td class="num">3,600,000</td><td class="num">1,350,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">3,600,000</td><td class="num">1,350,000</td></tr></tbody></table>
+<p class="muted small" data-en="Of other blocks you see only the total of each category.">از بلوک‌های دیگر فقط جمع هر دسته را می‌بینید.</p></div><div data-state="opened"><h2><span data-en="Block A">بلوک الف</span> <span class="badge brand" data-en="Your block">بلوک شما</span></h2>
+<table class="responsive"><caption class="sr-only" data-en="Block summary">خلاصهٔ بلوک‌ها</caption><thead><tr><th scope="col" data-en="Block and fund">بلوک و صندوق</th><th scope="col" class=num data-en="Charged">شارژ شده</th><th scope="col" class=num data-en="Collected">وصول شده</th><th scope="col" class=num data-en="Spent">هزینه شده</th><th scope="col" class=num data-en="Left (IRR)">مانده (ریال)</th></tr></thead><tbody><tr class="group"><th scope="colgroup" colspan="5"><span data-en="Block A">بلوک الف</span></th></tr>
+<tr><td><span data-en="Owner fund">صندوق مالکان</span></td><td class="num">12,000,000</td><td class="num">12,000,000</td><td class="num">10,400,000</td><td class="num">1,600,000</td></tr></tbody></table>
+<table class="responsive figures"><caption class="sr-only" data-en="Categories of Block A">دسته‌های بلوک الف</caption><thead><tr><th scope="col" data-en="Category">دسته</th><th scope="col" class=num data-en="Charged">شارژ شده</th><th scope="col" class=num data-en="Spent (IRR)">هزینه شده (ریال)</th></tr></thead><tbody><tr><td><span data-en="Major repairs">تعمیرهای اساسی</span></td><td class="num">12,000,000</td><td class="num">10,400,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">12,000,000</td><td class="num">10,400,000</td></tr></tbody></table><p class="small"><a href="expenses.html" data-en="The expenses one by one">هزینه‌ها یکی‌یکی</a></p>
+<h2 data-en="Block B">بلوک ب</h2>
+<table class="responsive"><caption class="sr-only" data-en="Block summary">خلاصهٔ بلوک‌ها</caption><thead><tr><th scope="col" data-en="Block and fund">بلوک و صندوق</th><th scope="col" class=num data-en="Charged">شارژ شده</th><th scope="col" class=num data-en="Collected">وصول شده</th><th scope="col" class=num data-en="Spent">هزینه شده</th><th scope="col" class=num data-en="Left (IRR)">مانده (ریال)</th></tr></thead><tbody><tr class="group"><th scope="colgroup" colspan="5"><span data-en="Block B">بلوک ب</span></th></tr>
+<tr><td><span data-en="Resident operating fund">صندوق جاری ساکنان</span></td><td class="num">3,600,000</td><td class="num">2,400,000</td><td class="num">1,350,000</td><td class="num">2,250,000</td></tr></tbody></table>
+<table class="responsive figures"><caption class="sr-only" data-en="Categories of Block B">دسته‌های بلوک ب</caption><thead><tr><th scope="col" data-en="Category">دسته</th><th scope="col" class=num data-en="Charged">شارژ شده</th><th scope="col" class=num data-en="Spent (IRR)">هزینه شده (ریال)</th></tr></thead><tbody><tr><td><span data-en="Minor repairs">تعمیرهای جزئی</span></td><td class="num">3,600,000</td><td class="num">1,350,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">3,600,000</td><td class="num">1,350,000</td></tr></tbody></table><p class="small"><a href="expenses.html" data-en="The expenses one by one">هزینه‌ها یکی‌یکی</a></p>
+</div><div data-state="empty"><div class="period"><div class="what"><strong data-en="Mehr 1405">مهر 1405</strong><span class="muted small"><span class="date">1405/07/01</span> <span data-en="to">تا</span> <span class="date">1405/07/30</span></span></div><div class="steps no-print"><button type="button" data-en="Previous period">دورهٔ پیشین</button><button type="button" data-en="Next period">دورهٔ بعدی</button><a href="period.html" class="button" data-en="Change period">تغییر دوره</a></div></div>
+<div class="card"><p data-en="No record was made for a single block in this period.">در این دوره رکوردی فقط برای یک بلوک ثبت نشده است.</p></div>
+</div></main>
+</body>
+</html>

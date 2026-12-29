@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Reports — BuildingHub (prototype)">گزارش‌ها — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="../m3/m3.css">
+<link rel="stylesheet" href="../m4/m4.css">
+<link rel="stylesheet" href="m5.css">
+<script src="../m2/m2.js"></script>
+<script src="../m3/m3.js"></script>
+<script src="../m4/m4.js"></script>
+<script src="m5.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="reports.html" data-role="manager" data-as-member="member member-allowed" data-as-past="past">
+<div class="proto-bar" data-states="manager member member-allowed past reader" data-label-manager="مدیر" data-label-member="ساکن یا مالک" data-label-member-allowed="ساکن، با قاعدهٔ بدهکاران" data-label-past="مدیر پیشین" data-label-reader="حسابرس"></div>
+<main>
+<div class="proto-note">R-0014 FR-3، FR-5، FR-6؛ R-0004 FR-4. یک صفحه به همهٔ گزارش‌ها می‌رسد تا منو درازتر نشود (پرسش 1). هر کس فقط گزارش‌های خودش را در فهرست می‌بیند. گزارش تطبیق بانک در گام 5.6 طراحی می‌شود.</div>
+<h1 data-en="Reports">گزارش‌ها</h1>
+<div class="message info" role="note" data-state="past"><span data-en="You see the reports up to 1405/06/31, the end of your term as manager.">گزارش‌ها را تا 1405/06/31، پایان دورهٔ مدیریت خود، می‌بینید.</span></div>
+<div data-state="manager reader past"><div class="card"><h2 style="margin-block-start: 0" data-en="The building">ساختمان</h2><ul class="report-list"><li><a href="summary.html" data-en="Building summary">خلاصهٔ ساختمان</a><p class="muted small" data-en="Where the money came from, where it went, and what is left in each fund">پول از کجا آمد، به کجا رفت و چقدر در هر صندوق مانده است</p></li><li data-blocks="many"><a href="blocks.html" data-en="Block summary">خلاصهٔ بلوک‌ها</a><p class="muted small" data-en="What each block was charged, paid and spent">شارژ، وصول و هزینهٔ هر بلوک</p></li><li><a href="income-statement.html" data-en="Income statement">صورت درآمد و هزینه</a><p class="muted small" data-en="Income, running costs and major costs of each fund">درآمد، هزینه‌های جاری و هزینه‌های اساسی هر صندوق</p></li><li><a href="balance-sheet.html" data-en="Balance sheet">ترازنامه</a><p class="muted small" data-en="What each fund has, owes and is worth on one day">دارایی، بدهی و ماندهٔ هر صندوق در یک روز</p></li></ul></div>
+</div><div data-state="member member-allowed"><div class="card"><h2 style="margin-block-start: 0" data-en="The building">ساختمان</h2><ul class="report-list"><li><a href="summary.html" data-en="Building summary">خلاصهٔ ساختمان</a><p class="muted small" data-en="Where the money came from, where it went, and what is left in each fund">پول از کجا آمد، به کجا رفت و چقدر در هر صندوق مانده است</p></li><li data-blocks="many"><a href="blocks.html" data-en="Block summary">خلاصهٔ بلوک‌ها</a><p class="muted small" data-en="What each block was charged, paid and spent">شارژ، وصول و هزینهٔ هر بلوک</p></li><li><a href="income-statement.html" data-en="Income statement">صورت درآمد و هزینه</a><p class="muted small" data-en="Income, running costs and major costs of each fund">درآمد، هزینه‌های جاری و هزینه‌های اساسی هر صندوق</p></li><li><a href="balance-sheet.html" data-en="Balance sheet">ترازنامه</a><p class="muted small" data-en="What each fund has, owes and is worth on one day">دارایی، بدهی و ماندهٔ هر صندوق در یک روز</p></li><li><a href="expenses.html" data-en="Expense list">فهرست هزینه‌ها</a><p class="muted small" data-en="The building&#x27;s expenses one by one, without receipts or people&#x27;s names">هزینه‌های ساختمان یکی‌یکی، بی رسید و نام اشخاص</p></li><li data-state="member-allowed"><a href="unpaid.html?state=allowed" data-en="Apartments with overdue debts">واحدهای دارای بدهی سررسیدگذشته</a><p class="muted small" data-en="Apartment numbers only; a rule of the building allows it">فقط شمارهٔ واحدها؛ قاعده‌ای در ساختمان آن را باز کرده است</p></li></ul></div>
+</div><div data-state="member member-allowed"><div class="card"><h2 style="margin-block-start: 0" data-en="My apartment">واحد من</h2><ul class="report-list"><li><a href="statement.html" data-en="My statement">صورت‌حساب من</a><p class="muted small" data-en="What you owe today, as a picture or on paper">آنچه امروز بدهکارید، تصویر و نسخهٔ چاپی آن</p></li></ul></div>
+</div><div data-state="manager reader"><div class="card"><h2 style="margin-block-start: 0" data-en="People">اشخاص</h2><ul class="report-list"><li><a href="unpaid.html" data-en="Overdue debts">بدهی‌های سررسیدگذشته</a><p class="muted small" data-en="Who, how much and since when">چه کسی، چقدر و از چه روزی</p></li><li><a href="tenure-ledger.html" data-en="Ledger of one payer">گردش حساب یک نفر</a><p class="muted small" data-en="The charges and payments of one resident or owner">شارژها و پرداخت‌های یک ساکن یا مالک</p></li><li data-state="manager"><a href="statements.html" data-en="Statements for all">صورت‌حساب همه</a><p class="muted small" data-en="One picture for each payer and one PDF to print">یک تصویر برای هر نفر و یک PDF برای چاپ</p></li></ul></div>
+</div><div data-state="manager reader past"><div class="card"><h2 style="margin-block-start: 0" data-en="The books">دفترها</h2><ul class="report-list"><li><a href="general-ledger.html" data-en="General ledger">دفتر کل</a><p class="muted small" data-en="Every account with its movements">همهٔ حساب‌ها با گردششان</p></li><li><a href="account-ledger.html" data-en="Account ledger">گردش یک حساب</a><p class="muted small" data-en="One account with the balance after each entry">یک حساب با مانده پس از هر سند</p></li><li><a href="trial-balance.html" data-en="Trial balance">تراز آزمایشی</a><p class="muted small" data-en="Balances and movements of the accounts of each fund">مانده و گردش حساب‌های هر صندوق</p></li><li><a href="../m2/journal.html" data-en="Journal">دفتر روزنامه</a><p class="muted small" data-en="The entries by date">سندها به ترتیب تاریخ</p></li></ul></div>
+</div></main>
+</body>
+</html>

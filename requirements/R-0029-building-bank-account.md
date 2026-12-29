@@ -48,8 +48,8 @@ After release 1.0:
 - **FR-17:** Personal rows whose other party was known to the building must be flagged to the auditor.
 - **FR-18:** The administrator must be able to manage the banks: names, largest reserve, IBAN code, card prefixes and the format of account numbers, several of each where a bank has them. The formats are hints in the form, and the system checks that the IBAN, card and account number are of the chosen bank. A mismatch is a warning, not a refusal, because cards of merged banks can keep their earlier prefixes.
 - **FR-19:** Everyone who pays into the account must be notified when its details change.
-- **FR-20:** An account in the name of an outgoing manager must be emptied and replaced at handover (R-0005). A shortage is repaid before, or recorded as that manager's debt.
 - **FR-21:** Money received or sent by mistake must be recorded as to be returned or to be recovered, each return linked to its original, and the open ones listed. A return to another account than the sender's gives a warning, because it is a common fraud. Until then the manager uses adjusting entries (R-0007 FR-9).
+- **FR-22:** An account in the name of an outgoing manager must be emptied and replaced at handover (R-0005). A shortage is repaid before, or recorded as that manager's debt.
 
 ## Acceptance criteria
 
@@ -96,3 +96,4 @@ After release 1.0:
 | 2026-12-24 | FR-6: the opening balance and the funds' opening money agree | R-0032 | Project owner, 2026-12-24 |
 | 2026-12-27 | FR-20: the account's details on the claim form, in release 1.0; the account page of FR-15 stays after it | Review of the M4 prototypes (`prototypes/m4/index.html`, question 4) | Project owner, 2026-12-27 |
 | 2026-12-28 | Choices of step 4.7 for the owner's review: FR-20: the account to pay into is folded on the claim form, and opens with one press | Implementation | Owner's review of the pull request |
+| 2026-12-29 | The account at handover is FR-22; it shared the number FR-20 with the account on the claim form, which keeps it. No change of content | Two requirements had one number; step 5.0 | Owner's review of the pull request |

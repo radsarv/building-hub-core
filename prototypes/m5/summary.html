@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Building summary — BuildingHub (prototype)">خلاصهٔ ساختمان — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="../m3/m3.css">
+<link rel="stylesheet" href="../m4/m4.css">
+<link rel="stylesheet" href="m5.css">
+<script src="../m2/m2.js"></script>
+<script src="../m3/m3.js"></script>
+<script src="../m4/m4.js"></script>
+<script src="m5.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="summary.html" data-menu="reports.html" data-role="manager" data-as-member="member" data-as-former="former">
+<div class="proto-bar" data-states="view member former empty loading error reader" data-label-view="گزارش" data-label-member="ساکن یا مالک" data-label-former="ساکن پیشین" data-label-empty="خالی" data-label-loading="بارگیری" data-label-error="خطا" data-label-reader="حسابرس"></div>
+<main>
+<div class="proto-note">R-0014 FR-3 تا FR-5؛ R-0008 FR-13؛ R-0028 FR-9. جمع‌ها با صورت درآمد و هزینه و ترازنامهٔ همین دوره یکی است. ساکن و مالک همین را می‌بینند؛ فقط پیوند به نام بدهکاران، رسیدها و سندها را ندارند. «پرداخت‌شده و هنوز شارژنشده» فقط دسته‌هایی را می‌شمارد که دست‌کم یک بار جداگانه شارژ شده‌اند؛ نظافت و سرایدار که از شارژ ماهانه پرداخت می‌شوند در آن نمی‌آیند (پرسش 4). بدهی‌ها وضع امروزند، نه پایان دوره.</div>
+<p class="back no-print"><a href="reports.html" data-en="← Reports">→ گزارش‌ها</a></p>
+<div class="toolbar"><h1 class="grow" data-en="Building summary">خلاصهٔ ساختمان</h1><span class="no-print"><span data-state="view reader member former"><button type="button" data-en="Print">چاپ</button></span></span></div>
+<div data-state="loading"><p role="status" class="sr-only" data-en="Loading">در حال بارگیری</p>
+<div class="card loading" aria-hidden="true"><span></span><span></span><span></span></div></div>
+<div class="message error" role="alert" data-state="error"><p data-en="The page could not be loaded. Check your connection.">صفحه بارگیری نشد. اتصال خود را بررسی کنید.</p><button type="button" data-go="view" data-en="Try again">تلاش دوباره</button></div>
+<div data-state="view reader member"><div class="period"><div class="what"><strong data-en="Fiscal year 1405">سال مالی 1405</strong><span class="muted small"><span class="date">1405/01/01</span> <span data-en="to">تا</span> <span class="date">1405/10/20</span> <span data-en="(today)">(امروز)</span></span></div><div class="steps no-print"><button type="button" data-en="Previous period">دورهٔ پیشین</button><button type="button" disabled data-en="Next period">دورهٔ بعدی</button><a href="period.html" class="button" data-en="Change period">تغییر دوره</a></div></div>
+<div class="toolbar no-print"><div data-blocks="many"><div data-state="view reader"><div data-blocks="many"><div class="field"><label for="f26" data-en="Block">بلوک</label><select id="f26"><option selected data-en="All">همه</option><option data-en="Records of the whole building">رکوردهای کل ساختمان</option><option data-en="Block A">بلوک الف</option><option data-en="Block B">بلوک ب</option></select></div></div></div><div data-state="member"><div data-blocks="many"><div class="field"><label for="f27" data-en="Block">بلوک</label><select id="f27"><option selected data-en="All">همه</option><option data-en="Records of the whole building">رکوردهای کل ساختمان</option><option data-en="Block A">بلوک الف</option></select></div></div></div></div></div>
+</div><div data-state="former"><div class="message info" role="note"><span data-en="You lived here until 1405/09/10; you see the reports up to that day.">تا 1405/09/10 ساکن بودید؛ گزارش‌ها را تا همان روز می‌بینید.</span></div>
+<div class="period"><div class="what"><strong data-en="Fiscal year 1405">سال مالی 1405</strong><span class="muted small"><span class="date">1405/01/01</span> <span data-en="to">تا</span> <span class="date">1405/09/10</span></span></div><div class="steps no-print"><button type="button" data-en="Previous period">دورهٔ پیشین</button><button type="button" data-en="Next period">دورهٔ بعدی</button><a href="period.html" class="button" data-en="Change period">تغییر دوره</a></div></div>
+</div><div data-state="empty"><div class="period"><div class="what"><strong data-en="Farvardin 1406">فروردین 1406</strong><span class="muted small"><span class="date">1406/01/01</span> <span data-en="to">تا</span> <span class="date">1406/01/31</span></span></div><div class="steps no-print"><button type="button" data-en="Previous period">دورهٔ پیشین</button><button type="button" data-en="Next period">دورهٔ بعدی</button><a href="period.html" class="button" data-en="Change period">تغییر دوره</a></div></div>
+<div class="card"><p data-en="Nothing was recorded in this period.">در این دوره چیزی ثبت نشده است.</p><button type="button" data-go="view" data-en="Current year">سال جاری</button></div>
+</div><div data-state="view reader"><div class="sum"><div><span class="muted" data-en="Came in">آمد</span><strong><span data-en="502,290,000 IRR">502,290,000 ریال</span></strong><span class="muted small" data-en="Charges issued and other income">شارژهای صادرشده و درآمدهای دیگر</span></div>
+<div><span class="muted" data-en="Went out">رفت</span><strong><span data-en="410,856,000 IRR">410,856,000 ریال</span></strong><span class="muted small" data-en="All expenses">همهٔ هزینه‌ها</span></div>
+<div><span class="muted" data-en="The building&#x27;s money">پول ساختمان</span><strong><span data-en="320,722,000 IRR">320,722,000 ریال</span></strong><span class="muted small"><span data-en="bank and cash box on">بانک و صندوق نقدی در</span> <span class="date">1405/10/20</span></span></div>
+</div>
+<h2 data-en="Where the money came from">پول از کجا آمد</h2>
+<table class="responsive figures"><caption class="sr-only" data-en="Income by category">درآمد هر دسته</caption><thead><tr><th scope="col" data-en="Category">دسته</th><th scope="col" class=num data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr><td><span data-en="Monthly charge">شارژ ماهانه</span></td><td class="num">194,400,000</td></tr>
+<tr><td><span data-en="Gas">گاز</span></td><td class="num">88,870,000</td></tr>
+<tr><td><span data-en="Water">آب</span></td><td class="num">60,108,000</td></tr>
+<tr><td><span data-en="Elevator maintenance">نگه‌داری آسانسور</span></td><td class="num">59,000,000</td></tr>
+<tr><td><span data-en="Other income">درآمدهای دیگر</span></td><td class="num">36,300,000</td></tr>
+<tr><td><span data-en="Reserve contribution">واریز به صندوق ذخیره</span></td><td class="num">33,000,000</td></tr>
+<tr><td><span data-en="Major repairs">تعمیرهای اساسی</span></td><td class="num">12,000,000</td></tr>
+<tr><td><span data-en="Building improvements">بهسازی ساختمان</span></td><td class="num">12,000,000</td></tr>
+<tr><td><span data-en="Minor repairs">تعمیرهای جزئی</span></td><td class="num">3,600,000</td></tr>
+<tr><td><span data-en="Collection buffer">افزودهٔ پوشش کسری</span></td><td class="num">3,012,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">502,290,000</td></tr></tbody></table>
+<h2 data-en="Where it went">به کجا رفت</h2>
+<table class="responsive figures"><caption class="sr-only" data-en="Spending by category">هزینهٔ هر دسته</caption><thead><tr><th scope="col" data-en="Category">دسته</th><th scope="col" class=num data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr><td><span data-en="Gas">گاز</span></td><td class="num">95,026,000</td></tr>
+<tr><td><span data-en="Cleaning">نظافت</span></td><td class="num">72,000,000</td></tr>
+<tr><td><span data-en="Elevator maintenance">نگه‌داری آسانسور</span></td><td class="num">59,500,000</td></tr>
+<tr><td><span data-en="Caretaker and staff">سرایدار و کارکنان</span></td><td class="num">56,000,000</td></tr>
+<tr><td><span data-en="Water">آب</span></td><td class="num">55,680,000</td></tr>
+<tr><td><span data-en="Electricity">برق</span></td><td class="num">29,000,000</td></tr>
+<tr><td><span data-en="Equipment">تجهیزات</span></td><td class="num">24,000,000</td></tr>
+<tr><td><span data-en="Major repairs">تعمیرهای اساسی</span></td><td class="num">10,400,000</td></tr>
+<tr><td><span data-en="Minor repairs">تعمیرهای جزئی</span></td><td class="num">7,750,000</td></tr>
+<tr><td><span data-en="Debts written off">بدهی‌های بخشیده</span></td><td class="num">1,200,000</td></tr>
+<tr><td><span data-en="Bank fees">کارمزد بانکی</span></td><td class="num">300,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">410,856,000</td></tr></tbody></table><p class="small no-print"><a href="../m3/expenses.html" data-en="The expenses one by one">هزینه‌ها یکی‌یکی</a></p>
+<h2 data-en="Funds">صندوق‌ها</h2>
+<table class="responsive"><caption class="sr-only" data-en="Fund balances">ماندهٔ صندوق‌ها</caption><thead><tr><th scope="col" data-en="Fund">صندوق</th><th scope="col" class=num data-en="Start">ماندهٔ آغاز</th><th scope="col" class=num data-en="Came in">آمد</th><th scope="col" class=num data-en="Went out">رفت</th><th scope="col" class=num data-en="Moved">جابه‌جایی</th><th scope="col" class=num data-en="End">ماندهٔ پایان</th><th scope="col" class=num data-en="Of it money (IRR)">از آن پول (ریال)</th></tr></thead><tbody><tr><td><span data-en="Owner fund">صندوق مالکان</span></td><td class="num">81,520,000</td><td class="num">54,000,000</td><td class="num">34,400,000</td><td class="num">20,000,000</td><td class="num">121,120,000</td><td class="num">114,620,000</td></tr>
+<tr><td><span data-en="Resident operating fund">صندوق جاری ساکنان</span></td><td class="num">9,116,000</td><td class="num">405,978,000</td><td class="num">375,256,000</td><td class="num zero">0</td><td class="num">39,838,000</td><td class="num">17,385,000</td></tr>
+<tr><td><span data-en="Reserve fund">صندوق ذخیره</span></td><td class="num">157,888,000</td><td class="num">39,300,000</td><td class="num zero">0</td><td class="num"><span class="ltr">−20,000,000</span></td><td class="num">177,188,000</td><td class="num">175,121,000</td></tr>
+<tr><td><span data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</span></td><td class="num">12,064,000</td><td class="num">3,012,000</td><td class="num">1,200,000</td><td class="num zero">0</td><td class="num">13,876,000</td><td class="num">13,596,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">260,588,000</td><td class="num">502,290,000</td><td class="num">410,856,000</td><td class="num zero">0</td><td class="num">352,022,000</td><td class="num">320,722,000</td></tr></tbody></table>
+<p class="muted small" data-en="Part of each balance is still owed by payers; the last column is what is in the bank or the cash box. Money moves between funds only by a decision of the building.">بخشی از ماندهٔ هر صندوق هنوز نزد بدهکاران است؛ ستون آخر پولی است که در بانک یا صندوق نقدی هست. جابه‌جایی میان صندوق‌ها با تصمیم ساختمان است.</p><h2 data-en="Paid but not charged yet">پرداخت‌شده و هنوز شارژنشده</h2>
+<p class="muted small" data-en="Bills and costs that the building has paid and that no charge has asked for yet, since the start of the books.">قبض‌ها و هزینه‌هایی که ساختمان پرداخته و هنوز در شارژی نیامده، از آغاز دفترها.</p><table class="responsive"><caption class="sr-only" data-en="Costs not charged yet">هزینه‌های شارژنشده</caption><thead><tr><th scope="col" data-en="Category">دسته</th><th scope="col" class=num data-en="Spent">هزینه شده</th><th scope="col" class=num data-en="Charged">شارژ شده</th><th scope="col" class=num data-en="Left (IRR)">مانده (ریال)</th></tr></thead><tbody><tr><td><span data-en="Gas">گاز</span></td><td class="num">214,532,000</td><td class="num">191,450,000</td><td class="num">23,082,000</td></tr>
+<tr><td><span data-en="Minor repairs">تعمیرهای جزئی</span></td><td class="num">12,588,000</td><td class="num">3,600,000</td><td class="num">8,988,000</td></tr>
+<tr><td><span data-en="Elevator maintenance">نگه‌داری آسانسور</span></td><td class="num">118,900,000</td><td class="num">114,000,000</td><td class="num">4,900,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td></td><td></td><td class="num">36,970,000</td></tr></tbody></table>
+<h2 data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</h2>
+<div class="sum"><div><span class="muted" data-en="Collected">جمع شده</span><strong><span data-en="3,012,000 IRR">3,012,000 ریال</span></strong></div>
+<div><span class="muted" data-en="Used">به کار رفته</span><strong><span data-en="1,200,000 IRR">1,200,000 ریال</span></strong><span class="muted small" data-en="for debts written off">برای بدهی‌های بخشیده</span></div>
+<div><span class="muted" data-en="Left">مانده</span><strong><span data-en="13,876,000 IRR">13,876,000 ریال</span></strong></div>
+</div>
+</div><div data-state="view reader"><h2 data-en="Owed to the building">طلب ساختمان</h2>
+<div class="sum"><div><span class="muted" data-en="Owed by all">بدهی همه</span><strong><span data-en="34,700,000 IRR">34,700,000 ریال</span></strong></div>
+<div><span class="muted" data-en="Overdue">سررسید گذشته</span><strong><span data-en="15,700,000 IRR">15,700,000 ریال</span></strong><a href="unpaid.html" data-en="Who">چه کسانی</a></div>
+<div><span class="muted" data-en="Deactivated debts">بدهی غیرفعال</span><strong><span data-en="1,500,000 IRR">1,500,000 ریال</span></strong><span class="muted small" data-en="not counted in what is owed">در بدهی همه نیست</span></div>
+<div><span class="muted" data-en="Credit">پیش‌پرداخت</span><strong><span data-en="2,900,000 IRR">2,900,000 ریال</span></strong><span class="muted small" data-en="payers&#x27; money kept by the building">پول پرداخت‌کنندگان نزد ساختمان</span></div>
+</div>
+</div><div data-state="member"><div class="sum"><div><span class="muted" data-en="Came in">آمد</span><strong><span data-en="502,290,000 IRR">502,290,000 ریال</span></strong><span class="muted small" data-en="Charges issued and other income">شارژهای صادرشده و درآمدهای دیگر</span></div>
+<div><span class="muted" data-en="Went out">رفت</span><strong><span data-en="410,856,000 IRR">410,856,000 ریال</span></strong><span class="muted small" data-en="All expenses">همهٔ هزینه‌ها</span></div>
+<div><span class="muted" data-en="The building&#x27;s money">پول ساختمان</span><strong><span data-en="320,722,000 IRR">320,722,000 ریال</span></strong><span class="muted small"><span data-en="bank and cash box on">بانک و صندوق نقدی در</span> <span class="date">1405/10/20</span></span></div>
+</div>
+<h2 data-en="Where the money came from">پول از کجا آمد</h2>
+<table class="responsive figures"><caption class="sr-only" data-en="Income by category">درآمد هر دسته</caption><thead><tr><th scope="col" data-en="Category">دسته</th><th scope="col" class=num data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr><td><span data-en="Monthly charge">شارژ ماهانه</span></td><td class="num">194,400,000</td></tr>
+<tr><td><span data-en="Gas">گاز</span></td><td class="num">88,870,000</td></tr>
+<tr><td><span data-en="Water">آب</span></td><td class="num">60,108,000</td></tr>
+<tr><td><span data-en="Elevator maintenance">نگه‌داری آسانسور</span></td><td class="num">59,000,000</td></tr>
+<tr><td><span data-en="Other income">درآمدهای دیگر</span></td><td class="num">36,300,000</td></tr>
+<tr><td><span data-en="Reserve contribution">واریز به صندوق ذخیره</span></td><td class="num">33,000,000</td></tr>
+<tr><td><span data-en="Major repairs">تعمیرهای اساسی</span></td><td class="num">12,000,000</td></tr>
+<tr><td><span data-en="Building improvements">بهسازی ساختمان</span></td><td class="num">12,000,000</td></tr>
+<tr><td><span data-en="Minor repairs">تعمیرهای جزئی</span></td><td class="num">3,600,000</td></tr>
+<tr><td><span data-en="Collection buffer">افزودهٔ پوشش کسری</span></td><td class="num">3,012,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">502,290,000</td></tr></tbody></table>
+<h2 data-en="Where it went">به کجا رفت</h2>
+<table class="responsive figures"><caption class="sr-only" data-en="Spending by category">هزینهٔ هر دسته</caption><thead><tr><th scope="col" data-en="Category">دسته</th><th scope="col" class=num data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr><td><span data-en="Gas">گاز</span></td><td class="num">95,026,000</td></tr>
+<tr><td><span data-en="Cleaning">نظافت</span></td><td class="num">72,000,000</td></tr>
+<tr><td><span data-en="Elevator maintenance">نگه‌داری آسانسور</span></td><td class="num">59,500,000</td></tr>
+<tr><td><span data-en="Caretaker and staff">سرایدار و کارکنان</span></td><td class="num">56,000,000</td></tr>
+<tr><td><span data-en="Water">آب</span></td><td class="num">55,680,000</td></tr>
+<tr><td><span data-en="Electricity">برق</span></td><td class="num">29,000,000</td></tr>
+<tr><td><span data-en="Equipment">تجهیزات</span></td><td class="num">24,000,000</td></tr>
+<tr><td><span data-en="Major repairs">تعمیرهای اساسی</span></td><td class="num">10,400,000</td></tr>
+<tr><td><span data-en="Minor repairs">تعمیرهای جزئی</span></td><td class="num">7,750,000</td></tr>
+<tr><td><span data-en="Debts written off">بدهی‌های بخشیده</span></td><td class="num">1,200,000</td></tr>
+<tr><td><span data-en="Bank fees">کارمزد بانکی</span></td><td class="num">300,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">410,856,000</td></tr></tbody></table><p class="small no-print"><a href="expenses.html" data-en="The expenses one by one">هزینه‌ها یکی‌یکی</a></p>
+<h2 data-en="Funds">صندوق‌ها</h2>
+<table class="responsive"><caption class="sr-only" data-en="Fund balances">ماندهٔ صندوق‌ها</caption><thead><tr><th scope="col" data-en="Fund">صندوق</th><th scope="col" class=num data-en="Start">ماندهٔ آغاز</th><th scope="col" class=num data-en="Came in">آمد</th><th scope="col" class=num data-en="Went out">رفت</th><th scope="col" class=num data-en="Moved">جابه‌جایی</th><th scope="col" class=num data-en="End">ماندهٔ پایان</th><th scope="col" class=num data-en="Of it money (IRR)">از آن پول (ریال)</th></tr></thead><tbody><tr><td><span data-en="Owner fund">صندوق مالکان</span></td><td class="num">81,520,000</td><td class="num">54,000,000</td><td class="num">34,400,000</td><td class="num">20,000,000</td><td class="num">121,120,000</td><td class="num">114,620,000</td></tr>
+<tr><td><span data-en="Resident operating fund">صندوق جاری ساکنان</span></td><td class="num">9,116,000</td><td class="num">405,978,000</td><td class="num">375,256,000</td><td class="num zero">0</td><td class="num">39,838,000</td><td class="num">17,385,000</td></tr>
+<tr><td><span data-en="Reserve fund">صندوق ذخیره</span></td><td class="num">157,888,000</td><td class="num">39,300,000</td><td class="num zero">0</td><td class="num"><span class="ltr">−20,000,000</span></td><td class="num">177,188,000</td><td class="num">175,121,000</td></tr>
+<tr><td><span data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</span></td><td class="num">12,064,000</td><td class="num">3,012,000</td><td class="num">1,200,000</td><td class="num zero">0</td><td class="num">13,876,000</td><td class="num">13,596,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">260,588,000</td><td class="num">502,290,000</td><td class="num">410,856,000</td><td class="num zero">0</td><td class="num">352,022,000</td><td class="num">320,722,000</td></tr></tbody></table>
+<p class="muted small" data-en="Part of each balance is still owed by payers; the last column is what is in the bank or the cash box. Money moves between funds only by a decision of the building.">بخشی از ماندهٔ هر صندوق هنوز نزد بدهکاران است؛ ستون آخر پولی است که در بانک یا صندوق نقدی هست. جابه‌جایی میان صندوق‌ها با تصمیم ساختمان است.</p><h2 data-en="Paid but not charged yet">پرداخت‌شده و هنوز شارژنشده</h2>
+<p class="muted small" data-en="Bills and costs that the building has paid and that no charge has asked for yet, since the start of the books.">قبض‌ها و هزینه‌هایی که ساختمان پرداخته و هنوز در شارژی نیامده، از آغاز دفترها.</p><table class="responsive"><caption class="sr-only" data-en="Costs not charged yet">هزینه‌های شارژنشده</caption><thead><tr><th scope="col" data-en="Category">دسته</th><th scope="col" class=num data-en="Spent">هزینه شده</th><th scope="col" class=num data-en="Charged">شارژ شده</th><th scope="col" class=num data-en="Left (IRR)">مانده (ریال)</th></tr></thead><tbody><tr><td><span data-en="Gas">گاز</span></td><td class="num">214,532,000</td><td class="num">191,450,000</td><td class="num">23,082,000</td></tr>
+<tr><td><span data-en="Minor repairs">تعمیرهای جزئی</span></td><td class="num">12,588,000</td><td class="num">3,600,000</td><td class="num">8,988,000</td></tr>
+<tr><td><span data-en="Elevator maintenance">نگه‌داری آسانسور</span></td><td class="num">118,900,000</td><td class="num">114,000,000</td><td class="num">4,900,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td></td><td></td><td class="num">36,970,000</td></tr></tbody></table>
+<h2 data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</h2>
+<div class="sum"><div><span class="muted" data-en="Collected">جمع شده</span><strong><span data-en="3,012,000 IRR">3,012,000 ریال</span></strong></div>
+<div><span class="muted" data-en="Used">به کار رفته</span><strong><span data-en="1,200,000 IRR">1,200,000 ریال</span></strong><span class="muted small" data-en="for debts written off">برای بدهی‌های بخشیده</span></div>
+<div><span class="muted" data-en="Left">مانده</span><strong><span data-en="13,876,000 IRR">13,876,000 ریال</span></strong></div>
+</div>
+</div><div data-state="member"><h2 data-en="Owed to the building">طلب ساختمان</h2>
+<div class="sum"><div><span class="muted" data-en="Owed by all">بدهی همه</span><strong><span data-en="34,700,000 IRR">34,700,000 ریال</span></strong></div>
+<div><span class="muted" data-en="Overdue">سررسید گذشته</span><strong><span data-en="15,700,000 IRR">15,700,000 ریال</span></strong></div>
+<div><span class="muted" data-en="Deactivated debts">بدهی غیرفعال</span><strong><span data-en="1,500,000 IRR">1,500,000 ریال</span></strong><span class="muted small" data-en="not counted in what is owed">در بدهی همه نیست</span></div>
+<div><span class="muted" data-en="Credit">پیش‌پرداخت</span><strong><span data-en="2,900,000 IRR">2,900,000 ریال</span></strong><span class="muted small" data-en="payers&#x27; money kept by the building">پول پرداخت‌کنندگان نزد ساختمان</span></div>
+</div>
+</div><div data-state="former"><div class="sum"><div><span class="muted" data-en="Came in">آمد</span><strong><span data-en="410,062,000 IRR">410,062,000 ریال</span></strong><span class="muted small" data-en="Charges issued and other income">شارژهای صادرشده و درآمدهای دیگر</span></div>
+<div><span class="muted" data-en="Went out">رفت</span><strong><span data-en="333,822,000 IRR">333,822,000 ریال</span></strong><span class="muted small" data-en="All expenses">همهٔ هزینه‌ها</span></div>
+<div><span class="muted" data-en="The building&#x27;s money">پول ساختمان</span><strong><span data-en="335,828,000 IRR">335,828,000 ریال</span></strong><span class="muted small"><span data-en="bank and cash box on">بانک و صندوق نقدی در</span> <span class="date">1405/09/10</span></span></div>
+</div>
+<h2 data-en="Where the money came from">پول از کجا آمد</h2>
+<table class="responsive figures"><caption class="sr-only" data-en="Income by category">درآمد هر دسته</caption><thead><tr><th scope="col" data-en="Category">دسته</th><th scope="col" class=num data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr><td><span data-en="Monthly charge">شارژ ماهانه</span></td><td class="num">158,400,000</td></tr>
+<tr><td><span data-en="Gas">گاز</span></td><td class="num">68,798,000</td></tr>
+<tr><td><span data-en="Water">آب</span></td><td class="num">53,388,000</td></tr>
+<tr><td><span data-en="Elevator maintenance">نگه‌داری آسانسور</span></td><td class="num">53,000,000</td></tr>
+<tr><td><span data-en="Other income">درآمدهای دیگر</span></td><td class="num">31,200,000</td></tr>
+<tr><td><span data-en="Reserve contribution">واریز به صندوق ذخیره</span></td><td class="num">27,000,000</td></tr>
+<tr><td><span data-en="Major repairs">تعمیرهای اساسی</span></td><td class="num">12,000,000</td></tr>
+<tr><td><span data-en="Minor repairs">تعمیرهای جزئی</span></td><td class="num">3,600,000</td></tr>
+<tr><td><span data-en="Collection buffer">افزودهٔ پوشش کسری</span></td><td class="num">2,676,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">410,062,000</td></tr></tbody></table>
+<h2 data-en="Where it went">به کجا رفت</h2>
+<table class="responsive figures"><caption class="sr-only" data-en="Spending by category">هزینهٔ هر دسته</caption><thead><tr><th scope="col" data-en="Category">دسته</th><th scope="col" class=num data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr><td><span data-en="Cleaning">نظافت</span></td><td class="num">64,000,000</td></tr>
+<tr><td><span data-en="Elevator maintenance">نگه‌داری آسانسور</span></td><td class="num">53,550,000</td></tr>
+<tr><td><span data-en="Gas">گاز</span></td><td class="num">51,872,000</td></tr>
+<tr><td><span data-en="Caretaker and staff">سرایدار و کارکنان</span></td><td class="num">50,400,000</td></tr>
+<tr><td><span data-en="Water">آب</span></td><td class="num">48,960,000</td></tr>
+<tr><td><span data-en="Equipment">تجهیزات</span></td><td class="num">24,000,000</td></tr>
+<tr><td><span data-en="Electricity">برق</span></td><td class="num">23,450,000</td></tr>
+<tr><td><span data-en="Major repairs">تعمیرهای اساسی</span></td><td class="num">10,400,000</td></tr>
+<tr><td><span data-en="Minor repairs">تعمیرهای جزئی</span></td><td class="num">5,750,000</td></tr>
+<tr><td><span data-en="Debts written off">بدهی‌های بخشیده</span></td><td class="num">1,200,000</td></tr>
+<tr><td><span data-en="Bank fees">کارمزد بانکی</span></td><td class="num">240,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">333,822,000</td></tr></tbody></table><p class="small no-print"><a href="expenses.html" data-en="The expenses one by one">هزینه‌ها یکی‌یکی</a></p>
+<h2 data-en="Funds">صندوق‌ها</h2>
+<table class="responsive"><caption class="sr-only" data-en="Fund balances">ماندهٔ صندوق‌ها</caption><thead><tr><th scope="col" data-en="Fund">صندوق</th><th scope="col" class=num data-en="Start">ماندهٔ آغاز</th><th scope="col" class=num data-en="Came in">آمد</th><th scope="col" class=num data-en="Went out">رفت</th><th scope="col" class=num data-en="Moved">جابه‌جایی</th><th scope="col" class=num data-en="End">ماندهٔ پایان</th><th scope="col" class=num data-en="Of it money (IRR)">از آن پول (ریال)</th></tr></thead><tbody><tr><td><span data-en="Owner fund">صندوق مالکان</span></td><td class="num">81,520,000</td><td class="num">39,000,000</td><td class="num">34,400,000</td><td class="num">20,000,000</td><td class="num">106,120,000</td><td class="num">106,420,000</td></tr>
+<tr><td><span data-en="Resident operating fund">صندوق جاری ساکنان</span></td><td class="num">9,116,000</td><td class="num">337,186,000</td><td class="num">298,222,000</td><td class="num zero">0</td><td class="num">48,080,000</td><td class="num">46,780,000</td></tr>
+<tr><td><span data-en="Reserve fund">صندوق ذخیره</span></td><td class="num">157,888,000</td><td class="num">31,200,000</td><td class="num zero">0</td><td class="num"><span class="ltr">−20,000,000</span></td><td class="num">169,088,000</td><td class="num">169,088,000</td></tr>
+<tr><td><span data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</span></td><td class="num">12,064,000</td><td class="num">2,676,000</td><td class="num">1,200,000</td><td class="num zero">0</td><td class="num">13,540,000</td><td class="num">13,540,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">260,588,000</td><td class="num">410,062,000</td><td class="num">333,822,000</td><td class="num zero">0</td><td class="num">336,828,000</td><td class="num">335,828,000</td></tr></tbody></table>
+<p class="muted small" data-en="Part of each balance is still owed by payers; the last column is what is in the bank or the cash box. Money moves between funds only by a decision of the building.">بخشی از ماندهٔ هر صندوق هنوز نزد بدهکاران است؛ ستون آخر پولی است که در بانک یا صندوق نقدی هست. جابه‌جایی میان صندوق‌ها با تصمیم ساختمان است.</p><h2 data-en="Paid but not charged yet">پرداخت‌شده و هنوز شارژنشده</h2>
+<p class="muted small" data-en="Bills and costs that the building has paid and that no charge has asked for yet, since the start of the books.">قبض‌ها و هزینه‌هایی که ساختمان پرداخته و هنوز در شارژی نیامده، از آغاز دفترها.</p><table class="responsive"><caption class="sr-only" data-en="Costs not charged yet">هزینه‌های شارژنشده</caption><thead><tr><th scope="col" data-en="Category">دسته</th><th scope="col" class=num data-en="Spent">هزینه شده</th><th scope="col" class=num data-en="Charged">شارژ شده</th><th scope="col" class=num data-en="Left (IRR)">مانده (ریال)</th></tr></thead><tbody><tr><td><span data-en="Minor repairs">تعمیرهای جزئی</span></td><td class="num">10,588,000</td><td class="num">3,600,000</td><td class="num">6,988,000</td></tr>
+<tr><td><span data-en="Elevator maintenance">نگه‌داری آسانسور</span></td><td class="num">112,950,000</td><td class="num">108,000,000</td><td class="num">4,950,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td></td><td></td><td class="num">11,938,000</td></tr></tbody></table>
+<h2 data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</h2>
+<div class="sum"><div><span class="muted" data-en="Collected">جمع شده</span><strong><span data-en="2,676,000 IRR">2,676,000 ریال</span></strong></div>
+<div><span class="muted" data-en="Used">به کار رفته</span><strong><span data-en="1,200,000 IRR">1,200,000 ریال</span></strong><span class="muted small" data-en="for debts written off">برای بدهی‌های بخشیده</span></div>
+<div><span class="muted" data-en="Left">مانده</span><strong><span data-en="13,540,000 IRR">13,540,000 ریال</span></strong></div>
+</div>
+</div></main>
+</body>
+</html>
