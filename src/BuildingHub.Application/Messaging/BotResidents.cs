@@ -1,4 +1,7 @@
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using BuildingHub.Application.Access;
 using BuildingHub.Application.Payments;
 using BuildingHub.Application.Rules;
 using BuildingHub.Application.Tenancy;
@@ -14,7 +17,7 @@ namespace BuildingHub.Application.Messaging;
 /// building and the record; both are checked every time, because button data can be old and is not proof of anything.
 /// </summary>
 public sealed class BotResidents(
-    BotApartments apartments, BotBuildings buildings, OwnPayments payments, BuildingRules rules, MoneyOverviews money, TenantScope tenant, ISiteLinks site)
+    BotApartments apartments, BotBuildings buildings, OwnPayments payments, BuildingRules rules, MoneyOverviews money, UserRoles roles, TenantScope tenant, ISiteLinks site)
 {
     /// <summary>The apartments of the person; followed by building and tenure, one of them.</summary>
     public const string ApartmentsData = "h";
@@ -52,7 +55,7 @@ public sealed class BotResidents(
         }
         else if (BotData.TryRead(choice, BuildingPrefix, out ids, 1))
         {
-            await InBuildingAsync(chat, userId, ids[0], building => ShowBuildingAsync(chat, building, cancellationToken), cancellationToken);
+            await InBuildingAsync(chat, userId, ids[0], building => ShowBuildingAsync(chat, userId, building, cancellationToken), cancellationToken);
         }
         else if (BotData.TryRead(choice, RulesPrefix, out ids, 2))
         {
@@ -75,6 +78,8 @@ public sealed class BotResidents(
     }
 
     internal static string ApartmentOf(long tenantId, long tenureId) => BotData.Of(ApartmentPrefix, tenantId, tenureId);
+
+    internal static string BuildingOf(long tenantId) => BotData.Of(BuildingPrefix, tenantId);
 
     internal static string ClaimsOf(long tenantId, long tenureId) => BotData.Of(ClaimsPrefix, tenantId, tenureId, 1);
 
@@ -156,17 +161,17 @@ public sealed class BotResidents(
         }
 
         rows.Add([new Choice(text["MyClaims"], ClaimsOf(building.TenantId, tenureId))]);
-        AddPage(rows, building, "my-home", text["OpenOnSite"]);
+        rows.AddPage(site, building, "my-home", text["OpenOnSite"]);
         if (building.Use == BuildingUse.Full)
         {
             // Bank numbers are never sent to a chat (docs/security).
-            AddPage(rows, building, "my-home/pay", text["WhereToPay"]);
+            rows.AddPage(site, building, "my-home/pay", text["WhereToPay"]);
         }
 
         await chat.ShowAsync(string.Join('\n', lines), new ChoiceKeyboard(rows), cancellationToken);
     }
 
-    private static string DebtName(BotText text, DebtReference debt)
+    internal static string DebtName(BotText text, DebtReference debt)
     {
         var name = debt.Name ?? text["OpeningDebt"];
         return debt.MoveId is null ? name : text.Format("MovedDebt", name);
@@ -185,7 +190,7 @@ public sealed class BotResidents(
 
         var claims = listed.Value;
         var rows = new List<IReadOnlyList<Choice>>();
-        AddPages(rows, text, claims.Page, claims.Total, ClaimsPerPage, p => BotData.Of(ClaimsPrefix, building.TenantId, tenureId, p));
+        rows.AddPages(text, claims.Page, claims.Total, ClaimsPerPage, p => BotData.Of(ClaimsPrefix, building.TenantId, tenureId, p));
         rows.Add([back]);
         await chat.ShowAsync(text["ClaimsTitle"] + "\n\n" + string.Join("\n\n", claims.Items.Select(c => Describe(text, c))), new ChoiceKeyboard(rows), cancellationToken);
     }
@@ -217,10 +222,12 @@ public sealed class BotResidents(
             cancellationToken);
     }
 
-    private static Task<ChannelResult<bool>> ShowBuildingAsync(BotChat chat, BotBuilding building, CancellationToken cancellationToken) => chat.ShowAsync(
+    /// <summary>What the person can do in the building, by their roles there.</summary>
+    private async Task ShowBuildingAsync(BotChat chat, long userId, BotBuilding building, CancellationToken cancellationToken) => await chat.ShowAsync(
         building.Name,
         new ChoiceKeyboard(
         [
+            .. BotStaff.MenuOf(chat.Text, building, await roles.GetAsync(userId, cancellationToken)),
             [new Choice(chat.Text["RulesButton"], BotData.Of(RulesPrefix, building.TenantId, 1))],
             [new Choice(chat.Text["TotalsButton"], BotData.Of(TotalsPrefix, building.TenantId))],
         ]),
@@ -241,7 +248,7 @@ public sealed class BotResidents(
         var rows = inForce.Skip((shown - 1) * RulesPerPage).Take(RulesPerPage)
             .Select(r => (IReadOnlyList<Choice>)[new Choice(NameOf(text, r), BotData.Of(RulePrefix, building.TenantId, r.Id, shown))])
             .ToList();
-        AddPages(rows, text, shown, inForce.Count, RulesPerPage, p => BotData.Of(RulesPrefix, building.TenantId, p));
+        rows.AddPages(text, shown, inForce.Count, RulesPerPage, p => BotData.Of(RulesPrefix, building.TenantId, p));
         rows.Add([back]);
         await chat.ShowAsync(text.Format("RulesTitle", building.Name), new ChoiceKeyboard(rows), cancellationToken);
     }
@@ -286,33 +293,6 @@ public sealed class BotResidents(
             : totals.Spent.Select(s => text.Format("TotalLine", text.Pick(s.NameFa, s.NameEn), text.Rials(s.Amount))));
         await chat.ShowAsync(string.Join('\n', lines), back, cancellationToken);
     }
-
-    private void AddPage(List<IReadOnlyList<Choice>> rows, BotBuilding building, string path, string label)
-    {
-        if (site.PublicBaseUrl is { } baseUrl && building.Route is { } route)
-        {
-            rows.Add([new Choice(label, Url: new Uri(baseUrl, $"{route}/{path}"))]);
-        }
-    }
-
-    private static void AddPages(List<IReadOnlyList<Choice>> rows, BotText text, int page, int total, int size, Func<int, string> data)
-    {
-        var row = new List<Choice>();
-        if (page > 1)
-        {
-            row.Add(new Choice(text["PreviousPage"], data(page - 1)));
-        }
-
-        if (page * size < total)
-        {
-            row.Add(new Choice(text["NextPage"], data(page + 1)));
-        }
-
-        if (row.Count > 0)
-        {
-            rows.Add(row);
-        }
-    }
 }
 
 /// <summary>Button data of a prefix and numbers: <c>h:12:345</c>.</summary>
@@ -328,6 +308,9 @@ internal static class BotData
 
         return prefix + string.Join(':', parts);
     }
+
+    /// <summary>The idempotency key for <paramref name="what"/>: the same whenever it is asked.</summary>
+    public static Guid Key(string what) => new(SHA256.HashData(Encoding.UTF8.GetBytes(what)).AsSpan(0, 16));
 
     public static bool TryRead(string data, string prefix, out long[] ids, int count)
     {

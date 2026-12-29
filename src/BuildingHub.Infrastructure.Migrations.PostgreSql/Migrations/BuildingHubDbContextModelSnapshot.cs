@@ -2646,38 +2646,58 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.Property<long>("ChatId")
                         .HasColumnType("bigint");
 
-                    b.Property<string>("ClaimMethod")
-                        .HasMaxLength(40)
-                        .HasColumnType("character varying(40)");
-
-                    b.Property<DateOnly?>("ClaimPaidOn")
-                        .HasColumnType("date");
-
-                    b.Property<long?>("ClaimReceiptFileId")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("ClaimReceiptText")
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)");
-
-                    b.Property<long?>("ClaimRials")
-                        .HasColumnType("bigint");
-
-                    b.Property<long?>("ClaimTenantId")
-                        .HasColumnType("bigint");
-
-                    b.Property<long?>("ClaimTenureId")
-                        .HasColumnType("bigint");
-
-                    b.Property<long?>("ClaimUpdateId")
-                        .HasColumnType("bigint");
-
                     b.Property<long?>("ConnectUserId")
                         .HasColumnType("bigint");
 
                     b.Property<string>("FirstName")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Form")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateOnly?>("FormDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("FormFund")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("FormMethod")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("FormMoneyAccount")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("FormPayee")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<long?>("FormReceiptFileId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("FormReceiptText")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<long?>("FormRials")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("FormSubjectId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("FormTenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("FormText")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<long?>("FormUpdateId")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("LastName")
                         .HasMaxLength(100)
@@ -2706,11 +2726,17 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     b.ToTable("Conversation", "Messaging", t =>
                         {
-                            t.HasCheckConstraint("CK_Conversation_ClaimMethod", "\"ClaimMethod\" IS NULL OR \"ClaimMethod\" IN ('BankTransfer', 'Card', 'Cash')");
+                            t.HasCheckConstraint("CK_Conversation_Form", "\"Form\" IS NULL OR \"Form\" IN ('Claim', 'Correction', 'Rejection', 'Expense', 'CashPayment', 'OtherIncome')");
+
+                            t.HasCheckConstraint("CK_Conversation_FormFund", "\"FormFund\" IS NULL OR \"FormFund\" IN ('Owner', 'ResidentOperating', 'Reserve', 'ShortfallCoverage')");
+
+                            t.HasCheckConstraint("CK_Conversation_FormMethod", "\"FormMethod\" IS NULL OR \"FormMethod\" IN ('BankTransfer', 'Card', 'Cash')");
+
+                            t.HasCheckConstraint("CK_Conversation_FormMoneyAccount", "\"FormMoneyAccount\" IS NULL OR \"FormMoneyAccount\" IN ('Bank', 'CashBox', 'Manager')");
 
                             t.HasCheckConstraint("CK_Conversation_Messenger", "\"Messenger\" IN ('Bale', 'Telegram')");
 
-                            t.HasCheckConstraint("CK_Conversation_Step", "\"Step\" IN ('Idle', 'AwaitingFirstName', 'AwaitingLastName', 'AwaitingTotp', 'AwaitingMergeConfirmation', 'AwaitingNewFirstName', 'AwaitingNewLastName', 'AwaitingNameConfirmation', 'AwaitingStepUp', 'AwaitingClaimAmount', 'AwaitingClaimDate', 'AwaitingClaimMethod', 'AwaitingClaimReceipt', 'AwaitingClaimConfirmation')");
+                            t.HasCheckConstraint("CK_Conversation_Step", "\"Step\" IN ('Idle', 'AwaitingFirstName', 'AwaitingLastName', 'AwaitingTotp', 'AwaitingMergeConfirmation', 'AwaitingNewFirstName', 'AwaitingNewLastName', 'AwaitingNameConfirmation', 'AwaitingStepUp', 'AwaitingPayer', 'AwaitingAmount', 'AwaitingDate', 'AwaitingMethod', 'AwaitingFund', 'AwaitingPayee', 'AwaitingDescription', 'AwaitingReason', 'AwaitingMoneyAccount', 'AwaitingReceipt', 'AwaitingConfirmation')");
                         });
                 });
 

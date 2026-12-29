@@ -162,7 +162,7 @@ What to do is in the jobs runbook of the deployment guide.</value></data>
   <data name="PaymentMethod.BankTransfer" xml:space="preserve"><value>Bank transfer</value></data>
   <data name="PaymentMethod.Card" xml:space="preserve"><value>Card to card</value></data>
   <data name="PaymentMethod.Cash" xml:space="preserve"><value>Cash</value></data>
-  <data name="AskClaimAmount" xml:space="preserve"><value>How much did you pay? Send the amount in rials, not tomans.</value></data>
+  <data name="AskAmount.Claim" xml:space="preserve"><value>How much did you pay? Send the amount in rials, not tomans.</value></data>
   <data name="ClaimAmountInvalid" xml:space="preserve"><value>This is not an amount. Send only a whole number of rials.</value></data>
   <data name="AskClaimDate" xml:space="preserve"><value>{0}. On which day did you pay? Press a button or send the date, such as 1405/10/08.</value></data>
   <data name="ClaimDateInvalid" xml:space="preserve"><value>This is not a date.</value></data>
@@ -190,13 +190,13 @@ The oldest debts are paid first; to choose debts, use the site.</value></data>
   <data name="Receipt.File" xml:space="preserve"><value>file</value></data>
   <data name="Receipt.Text" xml:space="preserve"><value>the bank's message</value></data>
   <data name="Receipt.None" xml:space="preserve"><value>none</value></data>
-  <data name="SendClaim" xml:space="preserve"><value>Send to the manager</value></data>
+  <data name="Send.Claim" xml:space="preserve"><value>Send to the manager</value></data>
   <data name="ClaimSent" xml:space="preserve"><value>Sent to the manager. Your debt goes down once it is approved.</value></data>
   <data name="ClaimNotSent" xml:space="preserve"><value>The payment could not be sent. Start again from the apartment.</value></data>
   <data name="ClaimCancelled" xml:space="preserve"><value>Nothing was sent.</value></data>
   <data name="ClaimClosed" xml:space="preserve"><value>This question is no longer open.</value></data>
   <data name="FileOutsideClaim" xml:space="preserve"><value>To send a receipt, choose the apartment first and press «I have paid».</value></data>
-  <data name="MenuBuildings" xml:space="preserve"><value>Building rules and money</value></data>
+  <data name="MenuBuildings" xml:space="preserve"><value>My buildings</value></data>
   <data name="NoBuildings" xml:space="preserve"><value>You are not a member of a building yet.</value></data>
   <data name="ChooseBuilding" xml:space="preserve"><value>Which building?</value></data>
   <data name="RulesButton" xml:space="preserve"><value>Rules in force</value></data>
@@ -218,7 +218,7 @@ In force since {2}</value></data>
   <data name="Fund.Reserve" xml:space="preserve"><value>Reserve fund</value></data>
   <data name="Fund.ShortfallCoverage" xml:space="preserve"><value>Shortfall coverage reserve</value></data>
   <data name="MenuSettings" xml:space="preserve"><value>Settings</value></data>
-  <data name="SettingsNoticesOn" xml:space="preserve"><value>This chat gets messages about new charges and the payments you sent.</value></data>
+  <data name="SettingsNoticesOn" xml:space="preserve"><value>This chat gets messages about new charges and the payments you sent; and, if you are a manager, about payments that wait for your review.</value></data>
   <data name="SettingsNoticesOff" xml:space="preserve"><value>This chat gets no messages about charges and payments. Messages about your account still come.</value></data>
   <data name="TurnNoticesOn" xml:space="preserve"><value>Turn these messages on</value></data>
   <data name="TurnNoticesOff" xml:space="preserve"><value>Turn these messages off</value></data>
@@ -230,4 +230,135 @@ In force since {2}</value></data>
 Reason: {5}</value></data>
   <data name="ClaimRejected" xml:space="preserve"><value>{2}, apartment {3}: the manager rejected your payment of {0} on {1}.
 Reason: {5}</value></data>
+  <data name="AskStepUp" xml:space="preserve"><value>Type the current code of your authenticator app. The bot goes on after it, and deletes the message with the code.</value></data>
+  <data name="FormCancelled" xml:space="preserve"><value>Nothing was recorded.</value></data>
+  <data name="TextInvalid" xml:space="preserve"><value>Send a text of 1 to {0} characters.</value></data>
+  <data name="Payer" xml:space="preserve"><value>Apartment {0} ({1}): {2}</value></data>
+  <data name="PayerUnnamed" xml:space="preserve"><value>Apartment {0} ({1})</value></data>
+  <data name="PayerOwes" xml:space="preserve"><value>Owes now: {0}</value></data>
+  <data name="AskPayer" xml:space="preserve"><value>Who paid? Send the apartment's number or a name.</value></data>
+  <data name="ChoosePayer" xml:space="preserve"><value>Which one?</value></data>
+  <data name="PayerMany" xml:space="preserve"><value>These are only the first ones. Choose one, or send more of the name or the number.</value></data>
+  <data name="PayerNotFound" xml:space="preserve"><value>Nobody was found. Send the apartment's number or a name again.</value></data>
+  <data name="AskAmount.Correction" xml:space="preserve"><value>How much was really received? Send the amount in rials, not tomans.</value></data>
+  <data name="AskAmount.Expense" xml:space="preserve"><value>How much was spent? Send the amount in rials, not tomans.</value></data>
+  <data name="AskAmount.CashPayment" xml:space="preserve"><value>How much cash did you receive? Send the amount in rials, not tomans.</value></data>
+  <data name="AskAmount.OtherIncome" xml:space="preserve"><value>How much came in? Send the amount in rials, not tomans.</value></data>
+  <data name="SameAmount" xml:space="preserve"><value>This is the amount the payer wrote. To approve it, cancel and press «Approve», or send another amount.</value></data>
+  <data name="AskDay" xml:space="preserve"><value>{0}. On which day? Press a button or send the date, such as 1405/10/08.</value></data>
+  <data name="AskFund" xml:space="preserve"><value>Which fund does it belong to?</value></data>
+  <data name="AskPayee" xml:space="preserve"><value>Who was paid? Send the name of the person or the shop.</value></data>
+  <data name="AskDescription.Expense" xml:space="preserve"><value>What was it for? Send a short description.</value></data>
+  <data name="AskDescription.OtherIncome" xml:space="preserve"><value>What was it for? Send a short description.</value></data>
+  <data name="AskReason" xml:space="preserve"><value>What is the reason? The payer reads it.</value></data>
+  <data name="AskMoneyAccount.Expense" xml:space="preserve"><value>What was it paid from?</value></data>
+  <data name="AskMoneyAccount.OtherIncome" xml:space="preserve"><value>Where did the money come in?</value></data>
+  <data name="MoneyAccount.Bank" xml:space="preserve"><value>Bank account</value></data>
+  <data name="MoneyAccount.CashBox" xml:space="preserve"><value>Cash box</value></data>
+  <data name="MoneyAccount.Manager" xml:space="preserve"><value>My own money</value></data>
+  <data name="AskInvoice" xml:space="preserve"><value>Send the receipt or the invoice: a photo or a PDF file.</value></data>
+  <data name="CorrectionSummary" xml:space="preserve"><value>Approve this payment with another amount?
+{0}
+The payer wrote: {1}, paid on {2}
+Received: {3}
+Reason: {4}
+The oldest debts are paid first; to choose debts, use the site.</value></data>
+  <data name="RejectionSummary" xml:space="preserve"><value>Reject this payment?
+{0}
+{1}, paid on {2}
+Reason: {3}</value></data>
+  <data name="ExpenseSummary" xml:space="preserve"><value>Record this expense?
+Category: {0}
+Fund: {1}
+Amount: {2}
+Day: {3}
+Paid to: {4}
+For: {5}
+Paid from: {6}
+Receipt: {7}
+It is for the whole building; for one block or a saved provider, use the site.</value></data>
+  <data name="CashSummary" xml:space="preserve"><value>Record this cash payment?
+{0}
+Amount: {1}
+Day: {2}
+The money goes into the cash box. The oldest debts are paid first; to choose debts, use the site.</value></data>
+  <data name="IncomeSummary" xml:space="preserve"><value>Record this income?
+Kind: {0}
+Fund: {1}
+Amount: {2}
+Day: {3}
+For: {4}
+Received in: {5}
+Receipt: {6}</value></data>
+  <data name="Send.Correction" xml:space="preserve"><value>Approve this amount</value></data>
+  <data name="Send.Rejection" xml:space="preserve"><value>Reject the payment</value></data>
+  <data name="Send.Expense" xml:space="preserve"><value>Record the expense</value></data>
+  <data name="Send.CashPayment" xml:space="preserve"><value>Record the payment</value></data>
+  <data name="Send.OtherIncome" xml:space="preserve"><value>Record the income</value></data>
+  <data name="ClaimsToReview" xml:space="preserve"><value>Payments to review</value></data>
+  <data name="ClaimsToReviewTitle" xml:space="preserve"><value>Payments to review in {0}: {1}, together {2}. The oldest is first.</value></data>
+  <data name="NoClaimsToReview" xml:space="preserve"><value>No payment waits for a review in {0}.</value></data>
+  <data name="ClaimButton" xml:space="preserve"><value>{0}: {1}, {2}</value></data>
+  <data name="NoManagedBuildings" xml:space="preserve"><value>You do not manage or audit a building here.</value></data>
+  <data name="OtherAmount" xml:space="preserve"><value>Other amount</value></data>
+  <data name="OpenClaimOnSite" xml:space="preserve"><value>Receipt and choice of debts on the site</value></data>
+  <data name="Reference" xml:space="preserve"><value>Reference: {0}</value></data>
+  <data name="MeantFor" xml:space="preserve"><value>Meant for: {0}</value></data>
+  <data name="ReceiptLine" xml:space="preserve"><value>Receipt: {0}</value></data>
+  <data name="OwnClaimWarning" xml:space="preserve"><value>This is a payment of your own apartment.</value></data>
+  <data name="SimilarWarning" xml:space="preserve"><value>This may be the same money as another payment of this apartment: {0}</value></data>
+  <data name="ReviewApproved" xml:space="preserve"><value>The payment is approved.</value></data>
+  <data name="ReviewRejected" xml:space="preserve"><value>The payment is rejected.</value></data>
+  <data name="Refused.Reviewed" xml:space="preserve"><value>This payment was already reviewed or withdrawn.</value></data>
+  <data name="Refused.YearClosed" xml:space="preserve"><value>This day is in a closed fiscal year. Record it on the site, where you choose the day of the entry.</value></data>
+  <data name="Refused.NoBankAccount" xml:space="preserve"><value>The building has no bank account yet. Add it on the site first.</value></data>
+  <data name="Refused.NoPaymentDetails" xml:space="preserve"><value>The building does not know where to pay you back. Add your payment details on the site first.</value></data>
+  <data name="Refused.BalanceTooLow" xml:space="preserve"><value>There is not enough money for this.</value></data>
+  <data name="Refused.Other" xml:space="preserve"><value>This could not be done. Use the site, which says why.</value></data>
+  <data name="FundMoney" xml:space="preserve"><value>Fund balances</value></data>
+  <data name="FundLine" xml:space="preserve"><value>• {0}: {1} (bank {2}, cash {3})</value></data>
+  <data name="OwedToManagers" xml:space="preserve"><value>Owed to managers: {0}</value></data>
+  <data name="Unpaid" xml:space="preserve"><value>Overdue debts</value></data>
+  <data name="UnpaidTitle" xml:space="preserve"><value>Overdue in {0}: {1} payers, together {2}</value></data>
+  <data name="NobodyOverdue" xml:space="preserve"><value>Nobody has an overdue debt in {0}.</value></data>
+  <data name="RecordExpense" xml:space="preserve"><value>Record an expense</value></data>
+  <data name="RecordCash" xml:space="preserve"><value>Record cash received</value></data>
+  <data name="RecordIncome" xml:space="preserve"><value>Record other income</value></data>
+  <data name="ChooseCategory" xml:space="preserve"><value>What kind of expense is it?</value></data>
+  <data name="ChooseIncomeAccount" xml:space="preserve"><value>What kind of income is it?</value></data>
+  <data name="NothingToChoose" xml:space="preserve"><value>There is nothing to choose from. Set it up on the site first.</value></data>
+  <data name="ExpenseRecorded" xml:space="preserve"><value>The expense is recorded: {0}, {1}, {2}, paid to {3}.</value></data>
+  <data name="ExpenseWarning.NoAttachment" xml:space="preserve"><value>It has no receipt; you can add one on the site.</value></data>
+  <data name="ExpenseWarning.BlockShort" xml:space="preserve"><value>The block has spent {0} more than was charged to it.</value></data>
+  <data name="ExpenseWarning.FundShort" xml:space="preserve"><value>The fund is short of {0}.</value></data>
+  <data name="CashRecorded" xml:space="preserve"><value>The payment is recorded.
+{0}
+{1}, {2}</value></data>
+  <data name="BecameCredit" xml:space="preserve"><value>{0} of it became credit for later debts.</value></data>
+  <data name="IncomeRecorded" xml:space="preserve"><value>The income is recorded: {0}, {1}, {2}.</value></data>
+  <data name="JournalButton" xml:space="preserve"><value>Journal</value></data>
+  <data name="JournalTitle" xml:space="preserve"><value>Journal of {0}, the last posted first</value></data>
+  <data name="JournalOfTermsTitle" xml:space="preserve"><value>Journal of {0} during your management, the last posted first</value></data>
+  <data name="OwedToYou" xml:space="preserve"><value>The building owes you: {0}</value></data>
+  <data name="NoEntries" xml:space="preserve"><value>No entries.</value></data>
+  <data name="EntryLine" xml:space="preserve"><value>• {0}, {1}, {2}: {3}</value></data>
+  <data name="EntryLineReversed" xml:space="preserve"><value>• {0}, {1}, {2} (reversed): {3}</value></data>
+  <data name="ClaimReceived" xml:space="preserve"><value>{0}, apartment {1}: a payment of {2} on {3} waits for your review. To see it, send /claims.</value></data>
+  <data name="EntryKind.Charge" xml:space="preserve"><value>Charge</value></data>
+  <data name="EntryKind.Payment" xml:space="preserve"><value>Payment</value></data>
+  <data name="EntryKind.Expense" xml:space="preserve"><value>Expense</value></data>
+  <data name="EntryKind.CashDeposit" xml:space="preserve"><value>Cash deposit</value></data>
+  <data name="EntryKind.Adjusting" xml:space="preserve"><value>Adjusting</value></data>
+  <data name="EntryKind.Reversal" xml:space="preserve"><value>Reversal</value></data>
+  <data name="EntryKind.YearClose" xml:space="preserve"><value>Year close</value></data>
+  <data name="EntryKind.OtherIncome" xml:space="preserve"><value>Other income</value></data>
+  <data name="EntryKind.Reimbursement" xml:space="preserve"><value>Reimbursement</value></data>
+  <data name="EntryKind.FundTransfer" xml:space="preserve"><value>Between funds</value></data>
+  <data name="EntryKind.AccountTransfer" xml:space="preserve"><value>To the new bank account</value></data>
+  <data name="EntryKind.CreditApplication" xml:space="preserve"><value>Credit used</value></data>
+  <data name="EntryKind.Refund" xml:space="preserve"><value>Credit paid back</value></data>
+  <data name="EntryKind.CreditTransfer" xml:space="preserve"><value>Credit transferred</value></data>
+  <data name="EntryKind.WriteOff" xml:space="preserve"><value>Debts written off</value></data>
+  <data name="EntryKind.DebtMove" xml:space="preserve"><value>Debts moved to another person</value></data>
+  <data name="EntryKind.Opening" xml:space="preserve"><value>Opening balance</value></data>
 </root>

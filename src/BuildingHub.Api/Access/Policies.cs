@@ -1,3 +1,4 @@
+using BuildingHub.Application.Access;
 using BuildingHub.Domain.Access;
 using Microsoft.AspNetCore.Authorization;
 
@@ -44,15 +45,15 @@ internal static class Policies
     public const string AccountSupport = "AccountSupport";
 
     /// <summary>The roles each role policy accepts, in the order used to pick the acting role of audit events.</summary>
-    private static readonly Dictionary<string, Role[]> RolesByPolicy = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, IReadOnlyList<Role>> RolesByPolicy = new(StringComparer.Ordinal)
     {
         [Administration] = [Role.Administrator],
         [BuildingConfiguration] = [Role.Manager],
-        [Management] = [Role.Manager],
-        [ManagementRead] = [Role.Manager, Role.Auditor, Role.Administrator],
+        [Management] = BuildingRoles.Management,
+        [ManagementRead] = BuildingRoles.ManagementRead,
         [ScopedRead] = [Role.Manager, Role.Auditor, Role.PastManager, Role.Owner, Role.Resident, Role.Administrator],
-        [OwnTenures] = [Role.Owner, Role.Resident],
-        [LedgerRead] = [Role.Manager, Role.Auditor, Role.PastManager, Role.Administrator],
+        [OwnTenures] = BuildingRoles.OwnTenures,
+        [LedgerRead] = BuildingRoles.LedgerRead,
         [AccountSupport] = [Role.Administrator],
     };
 

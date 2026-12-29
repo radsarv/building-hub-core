@@ -1,3 +1,4 @@
+using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Audit;
 using BuildingHub.Domain.Platform;
 
@@ -42,6 +43,18 @@ public sealed class BotActor
 
     public AuditChannel Channel { get; private set; }
 
+    /// <summary>The roles in the building the bot works in for the person, and the one it uses; none outside a building.</summary>
+    public IReadOnlySet<Role> Roles { get; private set; } = new HashSet<Role>();
+
+    public Role? ActingRole { get; private set; }
+
+    /// <summary>Acts with these roles until the result is disposed (<see cref="BotVisits"/>).</summary>
+    internal IDisposable As(IReadOnlySet<Role> roles, Role acting)
+    {
+        (Roles, ActingRole) = (roles, acting);
+        return new Leave(this);
+    }
+
     public void Act(Messenger messenger, long? userId)
     {
         Active = true;
@@ -52,5 +65,10 @@ public sealed class BotActor
             Messenger.Telegram => AuditChannel.Telegram,
             _ => AuditChannel.System,
         };
+    }
+
+    private sealed class Leave(BotActor actor) : IDisposable
+    {
+        public void Dispose() => (actor.Roles, actor.ActingRole) = (new HashSet<Role>(), null);
     }
 }

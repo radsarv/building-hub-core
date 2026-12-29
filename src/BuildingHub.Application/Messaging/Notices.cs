@@ -65,6 +65,23 @@ public sealed class Notices(IAppDb db, IUserAccounts users, TimeProvider clock)
             cancellationToken);
     }
 
+    /// <summary>Tells the active manager that a payer sent a claim (R-0021 FR-11), unless they sent it themselves. Runs in the
+    /// building.</summary>
+    internal async Task ClaimSentAsync(PaymentClaim claim, CancellationToken cancellationToken)
+    {
+        var manager = await db.ManagementTerms.AsNoTracking().Where(t => t.EndedAt == null).Select(t => (long?)t.UserId).SingleOrDefaultAsync(cancellationToken);
+        if (claim.IsRecordedByManager || manager is not { } userId || userId == claim.SentByUserId)
+        {
+            return;
+        }
+
+        var building = await db.Buildings.AsNoTracking().Select(b => b.Name).SingleAsync(cancellationToken);
+        var tenure = await db.Tenures.AsNoTracking().SingleAsync(t => t.Id == claim.TenureId, cancellationToken);
+        var apartment = (await ApartmentsAsync([tenure], cancellationToken))[tenure.Id];
+        await TellMembersAsync(
+            [userId], (_, text) => text.Format("ClaimReceived", building, apartment, text.Rials(claim.AmountRials), BotText.Day(claim.PaidOn)), cancellationToken);
+    }
+
     /// <summary>Tells the one who sent the claim that the manager approved it, perhaps with another amount, or rejected it. A
     /// claim the manager recorded for a payer, or reviewed as their own, tells nobody. Runs in the building.</summary>
     internal async Task ClaimReviewedAsync(PaymentClaim claim, ClaimReview review, CancellationToken cancellationToken)

@@ -33,7 +33,7 @@ internal sealed class RequestContext(IHttpContextAccessor accessor, BotActor bot
         {
             if (bot.Active)
             {
-                return null;
+                return bot.ActingRole;
             }
 
             var context = accessor.HttpContext;
@@ -54,7 +54,7 @@ internal sealed class RequestContext(IHttpContextAccessor accessor, BotActor bot
     public AuditChannel Channel => bot.Active ? bot.Channel : accessor.HttpContext is null ? AuditChannel.System : AuditChannel.Web;
 
     public IReadOnlySet<Role> Roles => bot.Active
-        ? new HashSet<Role>()
+        ? bot.Roles
         : accessor.HttpContext?.User.FindAll(ClaimTypes.Role)
             .Select(c => Enum.TryParse<Role>(c.Value, out var role) ? role : (Role?)null)
             .OfType<Role>()

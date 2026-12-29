@@ -49,8 +49,13 @@ internal sealed class ConversationConfiguration : IEntityTypeConfiguration<Conve
         entity.Property(c => c.FirstName).HasMaxLength(Domain.People.BuildingParty.NameMaxLength);
         entity.Property(c => c.LastName).HasMaxLength(Domain.People.BuildingParty.NameMaxLength);
         entity.Property(c => c.PendingData).HasMaxLength(Conversation.PendingDataMaxLength);
-        entity.MapNullableEnumAsText(c => c.ClaimMethod, nameof(Conversation.ClaimMethod));
-        entity.Property(c => c.ClaimReceiptText).HasMaxLength(Domain.Payments.PaymentClaim.ReceiptTextMaxLength);
+        entity.MapNullableEnumAsText(c => c.Form, nameof(Conversation.Form));
+        entity.MapNullableEnumAsText(c => c.FormMethod, nameof(Conversation.FormMethod));
+        entity.MapNullableEnumAsText(c => c.FormFund, nameof(Conversation.FormFund));
+        entity.MapNullableEnumAsText(c => c.FormMoneyAccount, nameof(Conversation.FormMoneyAccount));
+        entity.Property(c => c.FormPayee).HasMaxLength(Domain.Treasury.Expense.PayeeNameMaxLength);
+        entity.Property(c => c.FormText).HasMaxLength(Domain.Ledger.JournalEntry.DescriptionMaxLength);
+        entity.Property(c => c.FormReceiptText).HasMaxLength(Domain.Payments.PaymentClaim.ReceiptTextMaxLength);
     }
 }
 

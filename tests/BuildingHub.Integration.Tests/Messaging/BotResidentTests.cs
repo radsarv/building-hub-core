@@ -138,7 +138,7 @@ public sealed class BotResidentTests(DatabaseFixture database) : IAsyncLifetime
 
         await PressAsync(Resident, $"c:{_tenant}:{_tenure}");
         var asked = Edited();
-        Assert.Contains(Say["AskClaimAmount"], asked.Text, StringComparison.Ordinal);
+        Assert.Contains(Say["AskAmount.Claim"], asked.Text, StringComparison.Ordinal);
         Assert.Contains(Buttons(asked), b => b.Text == Say.Rials(1_500_000));
         await TypeAsync("۱٬۲۰۰٬۰۰۰");
         Assert.Contains(Say.Rials(1_200_000), Sent().Text, StringComparison.Ordinal);
@@ -374,7 +374,7 @@ public sealed class BotResidentTests(DatabaseFixture database) : IAsyncLifetime
     private async Task AnswerAsync(string answer) => await PressAsync(Resident, $"v:{await ClaimIdAsync()}:{answer}");
 
     private async Task<string> ClaimIdAsync() => (await _host.WithDbAsync(
-        db => db.Conversations.Where(c => c.ChatId == Resident).Select(c => c.ClaimUpdateId).SingleAsync(_token)))!.Value.ToString(CultureInfo.InvariantCulture);
+        db => db.Conversations.Where(c => c.ChatId == Resident).Select(c => c.FormUpdateId).SingleAsync(_token)))!.Value.ToString(CultureInfo.InvariantCulture);
 
     private async Task SendAsync(string update)
     {
