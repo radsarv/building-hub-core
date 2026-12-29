@@ -61,7 +61,8 @@ public static class BotApiUpdates
                 callback["id"]?.ToString(),
                 callback["data"]?.GetValue<string>(),
                 false,
-                callback["message"]?["message_id"]?.GetValue<long>());
+                callback["message"]?["message_id"]?.GetValue<long>(),
+                SenderHandle: from["username"]?.GetValue<string>());
         }
 
         if (update["message"] is not JsonObject message || message["from"] is not JsonObject sender || message["chat"] is not JsonObject chatOf)
@@ -94,7 +95,8 @@ public static class BotApiUpdates
             message["message_id"]?.GetValue<long>(),
             FileOf(message),
             message["caption"]?.GetValue<string>(),
-            message["media_group_id"]?.ToString());
+            message["media_group_id"]?.ToString(),
+            sender["username"]?.GetValue<string>());
     }
 
     /// <summary>The photo or document of a message. Bale sends a photo as both, with the same bytes; of several sizes

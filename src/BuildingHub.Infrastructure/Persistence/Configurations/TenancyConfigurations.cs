@@ -69,6 +69,9 @@ internal sealed class PlatformSettingsConfiguration : IEntityTypeConfiguration<P
         entity.Property(s => s.MaxBuildingsPerUser).HasDefaultValue(PlatformSettings.DefaultMaxBuildingsPerUser);
         entity.ToTable(t => t.HasCheckConstraint(
             "CK_PlatformSettings_MaxBuildingsPerUser", $"\"MaxBuildingsPerUser\" BETWEEN 0 AND {PlatformSettings.MaxBuildingsLimit}"));
+        entity.Property(s => s.StepUpMinutes).HasDefaultValue(PlatformSettings.DefaultStepUpMinutes);
+        entity.ToTable(t => t.HasCheckConstraint(
+            "CK_PlatformSettings_StepUpMinutes", $"\"StepUpMinutes\" BETWEEN 0 AND {PlatformSettings.MaxStepUpMinutes}"));
     }
 }
 

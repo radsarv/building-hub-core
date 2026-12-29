@@ -317,11 +317,5 @@ public sealed class PersonMerges(
         _ => 0,
     };
 
-    private async Task NotifyAsync(long personId, string text, DateTimeOffset now, CancellationToken token)
-    {
-        foreach (var link in await db.MessengerAccounts.Where(a => a.PersonId == personId && a.EndedAt == null).ToListAsync(token))
-        {
-            db.OutboundMessages.Add(OutboundMessage.Queue(link.Messenger, link.ChatId, text, now));
-        }
-    }
+    private Task<int> NotifyAsync(long personId, string text, DateTimeOffset now, CancellationToken token) => db.NotifyPersonAsync(personId, text, now, token);
 }

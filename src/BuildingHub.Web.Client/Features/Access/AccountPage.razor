@@ -12,7 +12,8 @@
 @inject BrowserPage Browser
 
 @* My settings (R-0003 FR-6; R-0018 FR-1 to FR-4; ADR 0019), from prototypes/m1/account.html: display preferences,
-   each of which may follow the building default, and a password change. Saved preferences reload the page, since
+   each of which may follow the building default, the person's name and messengers (AccountMessengersCard), and a password
+   change. Saved preferences reload the page, since
    the language, digits and calendar are chosen at startup. *@
 <PageTitle>@L["NavAccount"]</PageTitle>
 <h1>@L["NavAccount"]</h1>
@@ -38,6 +39,8 @@
     <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SavePreferencesAsync" Loading="_savingPrefs" Disabled="_savingPrefs">@L["Save"]</FluentButton>
   </div>
 </section>
+
+<AccountMessengersCard />
 
 <section class="card" aria-labelledby="buildings-title">
   <h2 id="buildings-title" class="dialog-title">@L["MyBuildingsTitle"]</h2>

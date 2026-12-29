@@ -2351,4 +2351,40 @@
   <data name="OfferDenied" xml:space="preserve"><value>You did not accept. Nothing was added to your debts.</value></data>
   <data name="OfferClaimPending" xml:space="preserve"><value>The manager is still checking a payment that could pay this debt. Answer again once that is done.</value></data>
   <data name="OfferNoReceiver" xml:space="preserve"><value>This answer cannot be recorded now, because nobody can take the debt over. Talk to the manager.</value></data>
+  <data name="MyName" xml:space="preserve"><value>My name</value></data>
+  <data name="MyNameNote" xml:space="preserve"><value>Every building you belong to uses this name and sees a change for 30 days.</value></data>
+  <data name="SaveName" xml:space="preserve"><value>Save the name</value></data>
+  <data name="NameSaved" xml:space="preserve"><value>Your name is saved.</value></data>
+  <data name="MyMessengers" xml:space="preserve"><value>My messengers</value></data>
+  <data name="NoMessengers" xml:space="preserve"><value>No messenger is linked. Open the bot and share your number to link one.</value></data>
+  <data name="MessengerColumn" xml:space="preserve"><value>Messenger</value></data>
+  <data name="LinkedSince" xml:space="preserve"><value>Linked on</value></data>
+  <data name="MessengerActive" xml:space="preserve"><value>Linked</value></data>
+  <data name="MessengerSuspended" xml:space="preserve"><value>Waiting for your new number</value></data>
+  <data name="MessengerSuspendedNote" xml:space="preserve"><value>Your mobile number changed after this chat was linked. It shows nothing until you share the new number there.</value></data>
+  <data name="Disconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="DisconnectNow" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="DisconnectTitle" xml:space="preserve"><value>Disconnect this messenger?</value></data>
+  <data name="DisconnectText" xml:space="preserve"><value>The bot stops sending you notices there, shows nothing of your account, and its sign-in links stop working. To link it again, share your number in the bot.</value></data>
+  <data name="MessengerDisconnected" xml:space="preserve"><value>The messenger is disconnected.</value></data>
+  <data name="LinkCodeIntro" xml:space="preserve"><value>This messenger cannot share your number. To link a chat, get a code here and send it to the bot.</value></data>
+  <data name="GetLinkCode" xml:space="preserve"><value>Get a code</value></data>
+  <data name="LinkCodeTitle" xml:space="preserve"><value>Code to link a chat</value></data>
+  <data name="LinkCodeText" xml:space="preserve"><value>Send this code to the bot within 15 minutes. It works once and is shown only now. Give it to nobody.</value></data>
+  <data name="AskForName" xml:space="preserve"><value>Ask to correct the name</value></data>
+  <data name="NameAsked" xml:space="preserve"><value>The bot asked the person to check their name.</value></data>
+  <data name="NameAskedAt" xml:space="preserve"><value>Asked to check the name: {0}</value></data>
+  <data name="LinkedOn" xml:space="preserve"><value>linked on {0}</value></data>
+  <data name="PersonHasNoChat" xml:space="preserve"><value>The bot has no chat with this person, so its notices do not reach them.</value></data>
+  <data name="NameChangedNotice" xml:space="preserve"><value>This person changed their name on {1}. It was {0}.</value></data>
+  <data name="FormerName" xml:space="preserve"><value>(was {0})</value></data>
+  <data name="StepUpMinutes" xml:space="preserve"><value>Minutes a TOTP code lasts in the bot</value></data>
+  <data name="StepUpMinutesHint" xml:space="preserve"><value>0 to 60. After this time the bot asks for a new code before a financial action; 0 asks before every one.</value></data>
+  <data name="Error.messaging.link_code_expired" xml:space="preserve"><value>This code has expired. Get a new one.</value></data>
+  <data name="Error.messaging.link_code_invalid" xml:space="preserve"><value>This code is not right. Get a new one.</value></data>
+  <data name="Error.messaging.link_code_not_needed" xml:space="preserve"><value>The bot's messenger shares your number, so no code is needed. Open the bot and share your contact.</value></data>
+  <data name="Error.messaging.step_up_period_out_of_range" xml:space="preserve"><value>Enter 0 to 60 minutes.</value></data>
+  <data name="Error.messaging.no_linked_chat" xml:space="preserve"><value>The person has no chat with the bot, so it cannot ask them.</value></data>
+  <data name="Error.identity.not_verified" xml:space="preserve"><value>This account has no verified mobile number yet.</value></data>
+  <data name="Error.parties.name_requested_recently" xml:space="preserve"><value>The person was already asked in the last day.</value></data>
 </root>

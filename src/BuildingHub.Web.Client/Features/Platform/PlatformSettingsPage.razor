@@ -12,7 +12,7 @@
 
 @* The installation's settings (R-0023 FR-2, FR-6, FR-11; R-0021 FR-1), from prototypes/m1t/platform.html: the
    platform bot's token and proxy, which are stored encrypted and never shown again (owner's decision at the start of
-   step T.3b), its connection, the managers' daily lookup limit and how many buildings a user may create. *@
+   step T.3b), its connection, the managers' daily lookup limit, how many buildings a user may create, and how long a TOTP code covers financial actions in the bot. *@
 <PageTitle>@L["NavPlatformSettings"]</PageTitle>
 <RequireRole Roles="[Role.Administrator]">
   <h1>@L["NavPlatformSettings"]</h1>
@@ -131,6 +131,8 @@
             <TextField Label="@L["MaxBuildingsPerUser"]" @bind-Value="_maxBuildings" Ltr="true" InputMode="TextInputMode.Numeric" Id="max-buildings" Required="true"
                        Hint="@L["MaxBuildingsPerUserHint"]" Error="@(ProblemText.Required(_settingsTried, _maxBuildings, L) ?? ProblemText.ForField(_settingsProblem, "maxBuildingsPerUser", L))" />
           </div>
+          <TextField Label="@L["StepUpMinutes"]" @bind-Value="_stepUp" Ltr="true" InputMode="TextInputMode.Numeric" Id="step-up-minutes" Required="true"
+                     Hint="@L["StepUpMinutesHint"]" Error="@(ProblemText.Required(_settingsTried, _stepUp, L) ?? ProblemText.ForField(_settingsProblem, "stepUpMinutes", L))" />
           <div class="actions" style="justify-content: start">
             <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="_busy">@L["Save"]</FluentButton>
           </div>
@@ -149,6 +151,7 @@
     private string? _userName;
     private string? _lookupLimit;
     private string? _maxBuildings;
+    private string? _stepUp;
     private string? _token;
     private string? _proxy;
     private string? _message;
@@ -190,13 +193,14 @@
         _userName = settings.BotUserName;
         _lookupLimit = NumberText.Format(settings.LookupLimitPerDay);
         _maxBuildings = NumberText.Format(settings.MaxBuildingsPerUser);
+        _stepUp = NumberText.Format(settings.StepUpMinutes);
     }
 
     private async Task SaveSettingsAsync()
     {
         _settingsTried = true;
         _message = null;
-        if (_busy || string.IsNullOrWhiteSpace(_lookupLimit) || string.IsNullOrWhiteSpace(_maxBuildings))
+        if (_busy || string.IsNullOrWhiteSpace(_lookupLimit) || string.IsNullOrWhiteSpace(_maxBuildings) || string.IsNullOrWhiteSpace(_stepUp))
         {
             return;
         }
@@ -212,6 +216,11 @@
             errors.Add(new FieldError("maxBuildingsPerUser", ErrorCodes.InvalidFormat));
         }
 
+        if (!NumberText.TryParseInt(_stepUp, out var stepUp))
+        {
+            errors.Add(new FieldError("stepUpMinutes", ErrorCodes.InvalidFormat));
+        }
+
         if (errors.Count > 0)
         {
             _settingsProblem = new ApiProblem(0, ErrorCodes.InvalidRequest, errors, null);
@@ -220,7 +229,7 @@
 
         _busy = true;
         var result = await Api.UpdatePlatformSettingsAsync(new UpdatePlatformSettingsRequest(
-            lookupLimit, _messenger, string.IsNullOrWhiteSpace(_userName) ? null : _userName.Trim(), maxBuildings));
+            lookupLimit, _messenger, string.IsNullOrWhiteSpace(_userName) ? null : _userName.Trim(), maxBuildings, stepUp));
         _busy = false;
         _settingsProblem = result.Problem;
         if (result.Value is { } saved)

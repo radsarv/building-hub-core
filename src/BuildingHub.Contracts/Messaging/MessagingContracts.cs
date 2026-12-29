@@ -44,3 +44,19 @@ public sealed record ResetLinkRequest(string? Token, string? NewPassword);
 
 /// <summary>A link that opens the platform bot for the signed-in account, valid 15 minutes, used once.</summary>
 public sealed record ConnectLinkResponse(string Link, DateTimeOffset ExpiresAt);
+
+/// <summary>The signed-in account's verified person and messengers (R-0021 FR-7, FR-14). The names are null for an account
+/// that belongs to no verified person. <c>LinkCodes</c> says that the bot's messenger cannot share contacts, so a chat is
+/// linked with a code from <c>POST access/account/link-code</c> (FR-4).</summary>
+public sealed record AccountMessengersResponse(string? FirstName, string? LastName, IReadOnlyList<AccountMessenger> Messengers, bool LinkCodes);
+
+/// <summary>A chat linked to the account. <c>Handle</c> is the user name the messenger last gave, without <c>@</c>: only a
+/// hint to recognise it by. <c>Suspended</c>: the account's mobile changed since, and the chat shows nothing until its
+/// holder shares the new number there (FR-6).</summary>
+public sealed record AccountMessenger(long Id, Tenancy.Messenger Messenger, string? Handle, DateTimeOffset LinkedAt, bool Suspended);
+
+/// <summary>The person's new name; the buildings they are linked to see the change for 30 days (R-0023 FR-9b).</summary>
+public sealed record ChangeNameRequest(string? FirstName, string? LastName);
+
+/// <summary>A code to type in the chat with the bot, valid 15 minutes, used once and shown once (R-0021 FR-4).</summary>
+public sealed record LinkCodeResponse(string Code, DateTimeOffset ExpiresAt);

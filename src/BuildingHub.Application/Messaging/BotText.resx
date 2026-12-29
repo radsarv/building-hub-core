@@ -105,4 +105,24 @@ Failed items: {2}
 ID in the log: {3}
 
 What to do is in the jobs runbook of the deployment guide.</value></data>
+  <data name="MenuApartments" xml:space="preserve"><value>My apartments</value></data>
+  <data name="MenuName" xml:space="preserve"><value>Change my name</value></data>
+  <data name="MyApartments" xml:space="preserve"><value>Your apartments:</value></data>
+  <data name="ApartmentLine" xml:space="preserve"><value>• {0}, apartment {1} ({2})</value></data>
+  <data name="NoApartments" xml:space="preserve"><value>You have no apartment here yet. If a building invited you, answer the invitation first.</value></data>
+  <data name="AskNewFirstName" xml:space="preserve"><value>Your name here is {0}. What is your first name?</value></data>
+  <data name="AskNewLastName" xml:space="preserve"><value>And your last name?</value></data>
+  <data name="ConfirmName" xml:space="preserve"><value>Change your name from {0} to {1}? Your buildings see the change for 30 days.</value></data>
+  <data name="NameYes" xml:space="preserve"><value>Yes, change it</value></data>
+  <data name="NameNo" xml:space="preserve"><value>No</value></data>
+  <data name="NameChanged" xml:space="preserve"><value>Your name is now {0}.</value></data>
+  <data name="NameKept" xml:space="preserve"><value>Your name stays {0}.</value></data>
+  <data name="NameRequestedByBuilding" xml:space="preserve"><value>The manager of {0} asks you to check your name. It is {1} now. To correct it, send /name; if it is right, do nothing.</value></data>
+  <data name="NameRequestedByPlatform" xml:space="preserve"><value>The administrator asks you to check your name. It is {0} now. To correct it, send /name; if it is right, do nothing.</value></data>
+  <data name="ShareNewNumber" xml:space="preserve"><value>Your mobile number has changed. Share your new number with the button below to use this chat again.</value></data>
+  <data name="NotTheNewNumber" xml:space="preserve"><value>This is not the number your account has now. This chat opens again only with that number; you can also disconnect it on the site, in your account.</value></data>
+  <data name="LinkEnded" xml:space="preserve"><value>This chat was disconnected from your account on the site. To use it again, send /start.</value></data>
+  <data name="AskLinkCode" xml:space="preserve"><value>To link this chat, sign in to the site, get a code in your account, and send it here. It works for 15 minutes.</value></data>
+  <data name="LinkCodeExpired" xml:space="preserve"><value>This code has expired. Get a new one on the site, in your account.</value></data>
+  <data name="LinkCodeInvalid" xml:space="preserve"><value>This code is not right. Get a new one on the site, in your account.</value></data>
 </root>

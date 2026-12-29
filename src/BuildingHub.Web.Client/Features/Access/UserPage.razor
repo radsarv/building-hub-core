@@ -43,6 +43,10 @@
             {
               <FluentButton OnClick="OpenVerify" Disabled="_busy">@L["VerifyMobile"]</FluentButton>
             }
+            else
+            {
+              <FluentButton OnClick="AskForNameAsync" Disabled="_busy">@L["AskForName"]</FluentButton>
+            }
           </div>
           @* How many buildings this user may create (R-0023 FR-2; owner's decision at the start of step T.3c). *@
           <form @onsubmit="SaveLimitAsync" @onsubmit:preventDefault>
@@ -256,6 +260,17 @@
         _busy = false;
         _accountProblem = result.Problem;
         _code = result.Value;
+    }
+
+    /// <summary>Only the person changes their name (R-0021 FR-14); the bot asks them to.</summary>
+    private async Task AskForNameAsync()
+    {
+        _busy = true;
+        (_message, _accountProblem) = (null, null);
+        var result = await Api.AskUserForNameAsync(Id);
+        _busy = false;
+        _accountProblem = result.Problem;
+        _message = result.IsSuccess ? L["NameAsked"].Value : null;
     }
 
     private void OpenVerify()

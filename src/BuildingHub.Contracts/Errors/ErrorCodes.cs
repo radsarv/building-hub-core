@@ -124,6 +124,27 @@ public static class ErrorCodes
     /// <summary>The messenger refused the token or could not be reached.</summary>
     public const string BotUnreachable = "messaging.bot_unreachable";
 
+    /// <summary>The link code is older than 15 minutes (R-0021 AC-7); said in the bot.</summary>
+    public const string LinkCodeExpired = "messaging.link_code_expired";
+
+    /// <summary>The link code is unknown, used or replaced; said in the bot.</summary>
+    public const string LinkCodeInvalid = "messaging.link_code_invalid";
+
+    /// <summary>The bot's messenger shares contacts, so no link code is needed (R-0021 FR-4).</summary>
+    public const string LinkCodeNotNeeded = "messaging.link_code_not_needed";
+
+    /// <summary>The step-up period is not 0 to 60 minutes (R-0021 AC-9).</summary>
+    public const string StepUpPeriodOutOfRange = "messaging.step_up_period_out_of_range";
+
+    /// <summary>The person has no chat with the platform bot.</summary>
+    public const string NoLinkedChat = "messaging.no_linked_chat";
+
+    /// <summary>The account belongs to no verified person.</summary>
+    public const string NotVerified = "identity.not_verified";
+
+    /// <summary>The manager asked the person to correct their name less than a day ago.</summary>
+    public const string NameRequestedRecently = "parties.name_requested_recently";
+
     /// <summary>The sign-in or reset link is unknown, used, revoked or expired.</summary>
     public const string LinkInvalid = "access.link_invalid";
 

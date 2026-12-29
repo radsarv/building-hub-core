@@ -132,4 +132,44 @@ public sealed class MessagingTests
         Assert.False(settings.Update(60, Messenger.Bale, null, 1001).IsSuccess);
         Assert.False(settings.Update(60, Messenger.Bale, null, -1).IsSuccess);
     }
+
+    [Theory]
+    [Trait("AC", "R-0021.AC-8")]
+    [InlineData(15, 15, false)]
+    [InlineData(15, 16, true)]
+    [InlineData(0, 0, true)]
+    public void A_totp_code_covers_financial_actions_for_the_step_up_period(int period, int minutesLater, bool needsCode)
+    {
+        var link = MessengerAccount.Link(Messenger.Bale, 1, 1, 1, "+989120000501", Now);
+        Assert.True(link.NeedsTotp(TimeSpan.FromMinutes(period), Now));
+
+        link.NoteTotp(Now);
+
+        Assert.Equal(needsCode, link.NeedsTotp(TimeSpan.FromMinutes(period), Now.AddMinutes(minutesLater)));
+    }
+
+    [Fact]
+    public void A_handle_is_kept_without_its_at_sign_and_only_when_it_is_usable()
+    {
+        var link = MessengerAccount.Link(Messenger.Bale, 1, 1, 1, "+989120000501", Now);
+
+        Assert.False(link.NoteHandle(null));
+        Assert.True(link.NoteHandle("@sample_person"));
+        Assert.Equal("sample_person", link.Handle);
+        Assert.False(link.NoteHandle("sample_person"));
+        Assert.True(link.NoteHandle(new string('a', MessengerAccount.HandleMaxLength + 1)));
+        Assert.Null(link.Handle);
+    }
+
+    [Fact]
+    [Trait("AC", "R-0021.AC-7")]
+    public void A_link_code_lasts_15_minutes_and_is_found_by_its_hash()
+    {
+        var (code, text) = AccessCode.Issue(7, AccessCodePurpose.MessengerLink, Now);
+
+        Assert.Equal(Now.AddMinutes(15), code.ExpiresAt);
+        Assert.Equal(code.CodeHash, AccessCode.HashOf(" " + text.ToLowerInvariant() + " "));
+        Assert.Null(AccessCode.HashOf("/start"));
+        Assert.Null(AccessCode.HashOf(null));
+    }
 }

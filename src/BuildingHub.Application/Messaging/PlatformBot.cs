@@ -24,7 +24,10 @@ namespace BuildingHub.Application.Messaging;
 /// and password reset links. Bot actions are audited with the messenger as their channel (R-0021 NFR-1). Step T.3c adds
 /// a TOTP code before an account with TOTP is linked (R-0021 FR-5), the person's confirmation of a merge of two verified
 /// persons (ADR 0021 point 9), and a link to the site's page for creating a building (R-0023 FR-2). Step 3.5b takes the
-/// answers to approval requests from the site (R-0021 FR-16).
+/// answers to approval requests from the site (R-0021 FR-16). Step B.3 adds the person's change of their own name (FR-14),
+/// their apartments (AC-1), codes from the site where the messenger shares no contacts (FR-4), and TOTP again before a
+/// financial action (FR-5, <see cref="BotStepUp"/>). A link verified with a mobile the person no longer has is suspended:
+/// the chat is only asked for the new number (FR-6, AC-4).
 /// </summary>
 public sealed class PlatformBot(
     IAppDb db,
@@ -33,6 +36,10 @@ public sealed class PlatformBot(
     OneTimeLinks links,
     PersonMerges merges,
     Approvals approvals,
+    MessengerLinks messengers,
+    PersonNameChanges names,
+    BotApartments apartments,
+    BotStepUp stepUp,
     UserRoles roles,
     TenantScope tenant,
     AuditLog audit,
@@ -59,6 +66,10 @@ public sealed class PlatformBot(
     private const string InvitationsData = "i";
     private const string SignInData = "s";
     private const string ResetData = "r";
+    private const string NameData = "n";
+    private const string NameYesData = "n:y";
+    private const string NameNoData = "n:n";
+    private const string ApartmentsData = "h";
     private const string AcceptPrefix = "a:";
     private const string DeclinePrefix = "d:";
 
@@ -85,12 +96,24 @@ public sealed class PlatformBot(
         var chat = new Chat(channel, messenger, update, BotText.For(update.LanguageCode));
         var link = await OpenLinkAsync(messenger, update.SenderId, cancellationToken);
         var person = link is null ? null : await db.VerifiedPersons.AsNoTracking().SingleAsync(p => p.Id == link.PersonId, cancellationToken);
-        actor.Act(messenger, person?.UserAccountId);
+        // The chat acts for nobody while its number is not the person's (R-0021 AC-4).
+        var suspended = link is not null && link.VerifiedMobile != person!.Mobile;
+        actor.Act(messenger, suspended ? null : person?.UserAccountId);
         var conversation = await ConversationAsync(messenger, update, cancellationToken);
+        if (link?.NoteHandle(update.SenderHandle) == true)
+        {
+            await db.SaveAsync(cancellationToken);
+        }
 
-        if (update.Contact is not null)
+        if (update.Contact is not null && channel.Capabilities.ContactSharing)
         {
             await OnContactAsync(chat, update.Contact, cancellationToken);
+            return;
+        }
+
+        if (suspended)
+        {
+            await OnSuspendedAsync(chat, conversation, cancellationToken);
             return;
         }
 
@@ -131,8 +154,38 @@ public sealed class PlatformBot(
 
         if (person is null || person.UserAccountId is not { } userId)
         {
-            await chat.AskContactAsync(chat.Text["Welcome"], cancellationToken);
+            if (!await OnLinkCodeAsync(chat, text, cancellationToken))
+            {
+                await chat.AskContactAsync(chat.Text["Welcome"], cancellationToken);
+            }
+
             return;
+        }
+
+        if (conversation.Step == ConversationStep.AwaitingStepUp && update.CallbackData is null && !text.StartsWith('/'))
+        {
+            await OnStepUpAsync(chat, conversation, link!, userId, text, cancellationToken);
+            return;
+        }
+
+        if (conversation.Step is ConversationStep.AwaitingNewFirstName or ConversationStep.AwaitingNewLastName && update.CallbackData is null && !text.StartsWith('/'))
+        {
+            await OnNewNameAsync(chat, conversation, person, text, cancellationToken);
+            return;
+        }
+
+        if (conversation.Step == ConversationStep.AwaitingNameConfirmation && update.CallbackData is NameYesData or NameNoData)
+        {
+            await OnNameAnswerAsync(chat, conversation, person, userId, update.CallbackData == NameYesData, cancellationToken);
+            return;
+        }
+
+        if (conversation.Step is ConversationStep.AwaitingStepUp or ConversationStep.AwaitingNewFirstName
+            or ConversationStep.AwaitingNewLastName or ConversationStep.AwaitingNameConfirmation)
+        {
+            // The person did something else instead: a later text answers no old question.
+            conversation.Reset(clock.GetUtcNow());
+            await db.SaveAsync(cancellationToken);
         }
 
         var choice = update.CallbackData ?? text switch
@@ -140,9 +193,176 @@ public sealed class PlatformBot(
             "/invitations" => InvitationsData,
             "/signin" => SignInData,
             "/reset" => ResetData,
+            "/name" => NameData,
+            "/apartments" => ApartmentsData,
             _ => MenuData,
         };
+        if (choice == NameData)
+        {
+            conversation.AskNewFirstName(clock.GetUtcNow());
+            await db.SaveAsync(cancellationToken);
+            await chat.SendAsync(chat.Text.Format("AskNewFirstName", person.DisplayName), new SuggestionKeyboard([person.FirstName]), cancellationToken);
+            return;
+        }
+
         await OnChoiceAsync(chat, userId, choice, cancellationToken);
+    }
+
+    /// <summary>The person's mobile changed since this chat was linked: it shows nothing until its holder proves the new
+    /// number (R-0021 AC-4), and a TOTP code after that when the account has TOTP.</summary>
+    private async Task OnSuspendedAsync(Chat chat, Conversation conversation, CancellationToken cancellationToken)
+    {
+        var text = chat.Update.Text?.Trim() ?? "";
+        if (conversation.Step == ConversationStep.AwaitingTotp && chat.Update.CallbackData is null && !text.StartsWith('/'))
+        {
+            await OnTotpAsync(chat, conversation, text, cancellationToken);
+        }
+        else if (!await OnLinkCodeAsync(chat, text, cancellationToken))
+        {
+            await chat.AskContactAsync(chat.Text["ShareNewNumber"], cancellationToken);
+        }
+    }
+
+    /// <summary>A code from the site, typed in the chat of a messenger that shares no contacts (R-0021 FR-4, AC-7). False when
+    /// the text is not one, or the messenger links with the contact button.</summary>
+    private async Task<bool> OnLinkCodeAsync(Chat chat, string text, CancellationToken cancellationToken)
+    {
+        if (chat.Channel.Capabilities.ContactSharing || Domain.Access.AccessCode.HashOf(text) is null)
+        {
+            return false;
+        }
+
+        var used = await messengers.UseCodeAsync(text, cancellationToken);
+        if (!used.IsSuccess)
+        {
+            await chat.SendAsync(chat.Text[used.Errors[0].Code == MessagingErrors.LinkCodeExpired ? "LinkCodeExpired" : "LinkCodeInvalid"], null, cancellationToken);
+            return true;
+        }
+
+        var mobile = await db.VerifiedPersons.Where(p => p.UserAccountId == used.Value).Select(p => p.Mobile).SingleOrDefaultAsync(cancellationToken);
+        if (mobile is null)
+        {
+            // The number moved away after the code was issued.
+            await chat.SendAsync(chat.Text["LinkCodeInvalid"], null, cancellationToken);
+            return true;
+        }
+
+        var outcome = await db.InTransactionAsync<VerifyOutcome>(token => LinkByCodeAsync(chat, mobile, false, token), cancellationToken);
+        await ReplyAsync(chat, outcome.IsSuccess ? outcome.Value : VerifyOutcome.Refused, mobile, cancellationToken);
+        return true;
+    }
+
+    /// <summary>Links the chat to the person who holds <paramref name="mobile"/> and got the code on the site, in place of an
+    /// older link of theirs on this messenger and of the chat's own.</summary>
+    private async Task<Result<VerifyOutcome>> LinkByCodeAsync(Chat chat, string mobile, bool totpPassed, CancellationToken token)
+    {
+        var now = clock.GetUtcNow();
+        var update = chat.Update;
+        var conversation = await db.Conversations.SingleAsync(c => c.Messenger == chat.Messenger && c.ChatId == update.ChatId, token);
+        var person = await db.VerifiedPersons.SingleAsync(p => p.Mobile == mobile, token);
+        if (await TotpGateAsync(conversation, person.UserAccountId, mobile, totpPassed, token, byCode: true) is { } gate)
+        {
+            return gate;
+        }
+
+        foreach (var old in await db.MessengerAccounts
+            .Where(a => a.Messenger == chat.Messenger && a.EndedAt == null && (a.PersonId == person.Id || a.ProviderUserId == update.SenderId))
+            .ToListAsync(token))
+        {
+            old.End(now);
+        }
+
+        await db.SaveAsync(token);
+        await LinkAsync(chat, conversation, person, mobile, totpPassed, now, token);
+        return VerifyOutcome.Linked;
+    }
+
+    /// <summary>Adds the chat's link to <paramref name="person"/>, audits it, and acts for them from now on.</summary>
+    private async Task LinkAsync(Chat chat, Conversation conversation, VerifiedPerson person, string mobile, bool totpPassed, DateTimeOffset now, CancellationToken token)
+    {
+        db.MessengerAccounts.Add(NewLink(chat, person.Id, mobile, totpPassed, now));
+        audit.Record("messaging.linked", nameof(VerifiedPerson), person.Id, new { Messenger = chat.Messenger.ToString(), Mobile = AccountRules.MaskPhone(mobile) }, person.UserAccountId);
+        conversation.Reset(now);
+        await db.SaveAsync(token);
+        actor.Act(chat.Messenger, person.UserAccountId);
+    }
+
+    private static MessengerAccount NewLink(Chat chat, long personId, string mobile, bool totpPassed, DateTimeOffset now)
+    {
+        var link = MessengerAccount.Link(chat.Messenger, chat.Update.SenderId, chat.Update.ChatId, personId, mobile, now);
+        link.NoteHandle(chat.Update.SenderHandle);
+        if (totpPassed)
+        {
+            link.NoteTotp(now);
+        }
+
+        return link;
+    }
+
+    /// <summary>A code typed before a financial action (R-0021 FR-5): when it is right, the bot goes on with the action.</summary>
+    private async Task OnStepUpAsync(Chat chat, Conversation conversation, MessengerAccount link, long userId, string text, CancellationToken cancellationToken)
+    {
+        var pending = conversation.PendingData ?? MenuData;
+        var check = await CheckTotpAsync(chat, conversation, userId, text, cancellationToken);
+        if (check is TotpCheck.Invalid or TotpCheck.LockedOut)
+        {
+            return;
+        }
+
+        var now = clock.GetUtcNow();
+        if (check != TotpCheck.Valid)
+        {
+            // TOTP was turned off meanwhile: no code can confirm the action.
+            conversation.Reset(now);
+            await db.SaveAsync(cancellationToken);
+            await chat.SendAsync(chat.Text["EnrolTotpFirst"], null, cancellationToken);
+            return;
+        }
+
+        link.NoteTotp(now);
+        conversation.Reset(now);
+        await db.SaveAsync(cancellationToken);
+        await OnChoiceAsync(chat, userId, pending, cancellationToken);
+    }
+
+    /// <summary>The person's new name, one part at a time (R-0021 FR-14).</summary>
+    private async Task OnNewNameAsync(Chat chat, Conversation conversation, VerifiedPerson person, string text, CancellationToken cancellationToken)
+    {
+        var errors = new List<DomainError>();
+        var name = TextRules.RequiredText(text, BuildingParty.NameMaxLength, "name", errors);
+        if (errors.Count > 0)
+        {
+            await chat.SendAsync(chat.Text.Format("NameInvalid", BuildingParty.NameMaxLength.ToString(CultureInfo.InvariantCulture)), null, cancellationToken);
+            return;
+        }
+
+        var now = clock.GetUtcNow();
+        if (conversation.Step == ConversationStep.AwaitingNewFirstName)
+        {
+            conversation.AskNewLastName(name, now);
+            await db.SaveAsync(cancellationToken);
+            await chat.SendAsync(chat.Text["AskNewLastName"], new SuggestionKeyboard([person.LastName]), cancellationToken);
+            return;
+        }
+
+        conversation.AskNameConfirmation(name, now);
+        await db.SaveAsync(cancellationToken);
+        await chat.SendAsync(chat.Text.Format("ConfirmName", person.DisplayName, $"{conversation.FirstName} {name}"), new ChoiceKeyboard(
+        [
+            [new Choice(chat.Text["NameYes"], NameYesData), new Choice(chat.Text["NameNo"], NameNoData)],
+        ]), cancellationToken);
+    }
+
+    private async Task OnNameAnswerAsync(Chat chat, Conversation conversation, VerifiedPerson person, long userId, bool confirmed, CancellationToken cancellationToken)
+    {
+        var (first, last) = (conversation.FirstName, conversation.LastName);
+        conversation.Reset(clock.GetUtcNow());
+        await db.SaveAsync(cancellationToken);
+        var changed = confirmed ? await names.ChangeAsync(userId, first, last, cancellationToken) : null;
+        await chat.SendAsync(
+            changed is { IsSuccess: true } ? chat.Text.Format("NameChanged", changed.Value) : chat.Text.Format("NameKept", person.DisplayName),
+            new RemoveKeyboard(),
+            cancellationToken);
     }
 
     private async Task<bool> FirstTimeAsync(Messenger messenger, long updateId, CancellationToken cancellationToken)
@@ -273,6 +493,9 @@ public sealed class PlatformBot(
         Refused,
         AskTotp,
         EnrolTotpFirst,
+
+        /// <summary>A suspended chat shared a number that is not the person's either.</summary>
+        NotTheNewNumber,
     }
 
     /// <summary>What the contact share does. An account with TOTP is linked only after a current code
@@ -284,6 +507,26 @@ public sealed class PlatformBot(
         var conversation = await db.Conversations.SingleAsync(c => c.Messenger == chat.Messenger && c.ChatId == update.ChatId, token);
         var senderLink = await OpenLinkAsync(chat.Messenger, update.SenderId, token);
         var senderPerson = senderLink is null ? null : await db.VerifiedPersons.SingleAsync(p => p.Id == senderLink.PersonId, token);
+        if (senderPerson is not null && senderLink!.VerifiedMobile != senderPerson.Mobile)
+        {
+            // Suspended: only the person's current number opens the chat again (R-0021 AC-4). Another one is no change of
+            // number, or an old messenger account would undo the change the person made elsewhere.
+            if (senderPerson.Mobile != mobile)
+            {
+                return VerifyOutcome.NotTheNewNumber;
+            }
+
+            if (await TotpGateAsync(conversation, senderPerson.UserAccountId, mobile, totpPassed, token) is { } gate)
+            {
+                return gate;
+            }
+
+            senderLink.End(now);
+            await db.SaveAsync(token);
+            await LinkAsync(chat, conversation, senderPerson, mobile, totpPassed, now, token);
+            return VerifyOutcome.Linked;
+        }
+
         var holder = await db.VerifiedPersons.SingleOrDefaultAsync(p => p.Mobile == mobile, token);
         if (holder is not null && holder.Id == senderPerson?.Id)
         {
@@ -293,19 +536,17 @@ public sealed class PlatformBot(
         if (holder is not null)
         {
             var holderLinks = await db.MessengerAccounts.Where(a => a.PersonId == holder.Id && a.EndedAt == null).ToListAsync(token);
-            if (holderLinks.Count == 0 && senderPerson is null && conversation.ConnectUserId is null)
+            if (holderLinks.Count == 0 && senderPerson is null && conversation.ConnectUserId is null
+                && !await ProvedByAnotherAsync(chat, holder.Id, mobile, token))
             {
-                // A person the administrator verified by hand uses the bot for the first time.
+                // A person the administrator verified by hand uses the bot for the first time, or one who disconnected this
+                // chat on the site comes back to it.
                 if (await TotpGateAsync(conversation, holder.UserAccountId, mobile, totpPassed, token) is { } gate)
                 {
                     return gate;
                 }
 
-                db.MessengerAccounts.Add(MessengerAccount.Link(chat.Messenger, update.SenderId, update.ChatId, holder.Id, mobile, now));
-                audit.Record("messaging.linked", nameof(VerifiedPerson), holder.Id, new { Messenger = chat.Messenger.ToString(), Mobile = AccountRules.MaskPhone(mobile) }, holder.UserAccountId);
-                conversation.Reset(now);
-                await db.SaveAsync(token);
-                actor.Act(chat.Messenger, holder.UserAccountId);
+                await LinkAsync(chat, conversation, holder, mobile, totpPassed, now, token);
                 return VerifyOutcome.Linked;
             }
 
@@ -318,7 +559,7 @@ public sealed class PlatformBot(
             senderPerson.VerifyMobile(mobile, now, VerificationMethod.Messenger);
             senderLink.End(now);
             await db.SaveAsync(token);
-            db.MessengerAccounts.Add(MessengerAccount.Link(chat.Messenger, update.SenderId, update.ChatId, senderPerson.Id, mobile, now));
+            db.MessengerAccounts.Add(NewLink(chat, senderPerson.Id, mobile, false, now));
             if (senderPerson.UserAccountId is { } userId)
             {
                 var marked = await users.MarkVerifiedAsync(userId, mobile, senderPerson.DisplayName, token);
@@ -354,7 +595,7 @@ public sealed class PlatformBot(
                 // The person whose number moved verifies their new one (ADR 0021 point 7).
                 targetPerson.VerifyMobile(mobile, now, VerificationMethod.Messenger);
                 await db.SaveAsync(token);
-                db.MessengerAccounts.Add(MessengerAccount.Link(chat.Messenger, update.SenderId, update.ChatId, targetPerson.Id, mobile, now));
+                db.MessengerAccounts.Add(NewLink(chat, targetPerson.Id, mobile, totpPassed, now));
                 var marked = await users.MarkVerifiedAsync(target, mobile, targetPerson.DisplayName, token);
                 if (!marked.IsSuccess)
                 {
@@ -379,6 +620,16 @@ public sealed class PlatformBot(
         return VerifyOutcome.AskNames;
     }
 
+    /// <summary>True when the person proved <paramref name="mobile"/> in the bot before, and never from this messenger account:
+    /// then the number has gone to someone else, although the person disconnected their chat meanwhile, and it moves instead
+    /// of opening the person's account (ADR 0021 point 7, fault 5).</summary>
+    private async Task<bool> ProvedByAnotherAsync(Chat chat, long personId, string mobile, CancellationToken token)
+    {
+        var proofs = db.MessengerAccounts.Where(a => a.PersonId == personId && a.VerifiedMobile == mobile);
+        return await proofs.AnyAsync(token)
+            && !await proofs.AnyAsync(a => a.Messenger == chat.Messenger && a.ProviderUserId == chat.Update.SenderId, token);
+    }
+
     /// <summary>An account that has <paramref name="mobile"/> but never verified it (the first administrator, accounts
     /// from M1); not one whose verified person lost the number in a move, which keeps its account apart.</summary>
     private async Task<long?> UnverifiedHolderAsync(string mobile, CancellationToken token) =>
@@ -389,7 +640,13 @@ public sealed class PlatformBot(
 
     /// <summary>Null when <paramref name="userId"/> may be linked now. An account with TOTP waits for a code; one that
     /// must have TOTP and has not set it up is sent to the site first (ADR 0018).</summary>
-    private async Task<VerifyOutcome?> TotpGateAsync(Conversation conversation, long? userId, string mobile, bool totpPassed, CancellationToken token)
+    private async Task<VerifyOutcome?> TotpGateAsync(
+        Conversation conversation,
+        long? userId,
+        string mobile,
+        bool totpPassed,
+        CancellationToken token,
+        bool byCode = false)
     {
         if (totpPassed || userId is not { } id)
         {
@@ -398,7 +655,7 @@ public sealed class PlatformBot(
 
         if ((await users.FindAsync(id, token))?.TotpEnabled == true)
         {
-            conversation.AskTotp(mobile, clock.GetUtcNow());
+            conversation.AskTotp(mobile, clock.GetUtcNow(), byCode);
             await db.SaveAsync(token);
             return VerifyOutcome.AskTotp;
         }
@@ -413,15 +670,28 @@ public sealed class PlatformBot(
         return null;
     }
 
-    /// <summary>A code sent while the bot waits for TOTP. The message is deleted from the chat whatever it holds; a
-    /// wrong code counts as a failed sign-in and is audited, so the account locks out as on the site.</summary>
-    private async Task OnTotpAsync(Chat chat, Conversation conversation, string text, CancellationToken cancellationToken)
+    /// <summary>Checks a typed code and says so when it is wrong (<see cref="BotStepUp.CheckAsync"/>). The message is deleted
+    /// from the chat whatever it holds.</summary>
+    private async Task<TotpCheck> CheckTotpAsync(Chat chat, Conversation conversation, long userId, string text, CancellationToken cancellationToken)
     {
-        if (chat.Update.MessageId is { } messageId)
+        await DeleteAsync(chat, cancellationToken);
+        var check = await stepUp.CheckAsync(conversation, userId, text, cancellationToken);
+        if (check is TotpCheck.Invalid or TotpCheck.LockedOut)
         {
-            await chat.Channel.DeleteMessageAsync(chat.Update.ChatId, messageId, cancellationToken);
+            await chat.SendAsync(chat.Text[check == TotpCheck.LockedOut ? "TotpLockedOut" : "TotpWrong"], null, cancellationToken);
         }
 
+        return check;
+    }
+
+    private static Task DeleteAsync(Chat chat, CancellationToken cancellationToken) => chat.Update.MessageId is { } messageId
+        ? chat.Channel.DeleteMessageAsync(chat.Update.ChatId, messageId, cancellationToken)
+        : Task.CompletedTask;
+
+    /// <summary>A code sent while the bot waits for TOTP to link the chat.</summary>
+    private async Task OnTotpAsync(Chat chat, Conversation conversation, string text, CancellationToken cancellationToken)
+    {
+        var byCode = conversation.PendingData == Conversation.LinkByCode;
         var mobile = conversation.ProvedMobile;
         var userId = mobile is null ? null
             : conversation.ConnectUserId
@@ -429,27 +699,22 @@ public sealed class PlatformBot(
                 ?? await UnverifiedHolderAsync(mobile, cancellationToken);
         if (userId is not { } id)
         {
+            await DeleteAsync(chat, cancellationToken);
             conversation.Reset(clock.GetUtcNow());
             await db.SaveAsync(cancellationToken);
             await chat.AskContactAsync(chat.Text["Welcome"], cancellationToken);
             return;
         }
 
-        var check = await users.CheckTotpAsync(id, text, cancellationToken);
+        var check = await CheckTotpAsync(chat, conversation, id, text, cancellationToken);
         if (check is TotpCheck.Invalid or TotpCheck.LockedOut)
         {
-            audit.Record("access.totp_failed", "UserAccount", id, new { Messenger = chat.Messenger.ToString(), LockedOut = check == TotpCheck.LockedOut }, id);
-            if (check == TotpCheck.LockedOut)
-            {
-                conversation.Reset(clock.GetUtcNow());
-            }
-
-            await db.SaveAsync(cancellationToken);
-            await chat.SendAsync(chat.Text[check == TotpCheck.LockedOut ? "TotpLockedOut" : "TotpWrong"], null, cancellationToken);
             return;
         }
 
-        var outcome = await db.InTransactionAsync<VerifyOutcome>(token => VerifyAsync(chat, mobile!, check == TotpCheck.Valid, token), cancellationToken);
+        var passed = check == TotpCheck.Valid;
+        var outcome = await db.InTransactionAsync<VerifyOutcome>(
+            token => byCode ? LinkByCodeAsync(chat, mobile!, passed, token) : VerifyAsync(chat, mobile!, passed, token), cancellationToken);
         await ReplyAsync(chat, outcome.IsSuccess ? outcome.Value : VerifyOutcome.Refused, mobile!, cancellationToken);
     }
 
@@ -642,7 +907,7 @@ public sealed class PlatformBot(
         person.AttachAccount(userId);
         db.VerifiedPersons.Add(person);
         await db.SaveAsync(token);
-        db.MessengerAccounts.Add(MessengerAccount.Link(chat.Messenger, update.SenderId, update.ChatId, person.Id, mobile, now));
+        db.MessengerAccounts.Add(NewLink(chat, person.Id, mobile, false, now));
         conversation.Reset(now);
         actor.Act(chat.Messenger, userId);
         audit.Record("identity.verified", nameof(VerifiedPerson), person.Id, new
@@ -680,6 +945,9 @@ public sealed class PlatformBot(
             case VerifyOutcome.ConnectMismatch:
                 await chat.AskContactAsync(chat.Text["ConnectMismatch"], cancellationToken);
                 return;
+            case VerifyOutcome.NotTheNewNumber:
+                await chat.AskContactAsync(chat.Text["NotTheNewNumber"], cancellationToken);
+                return;
             case VerifyOutcome.Refused:
                 await chat.AskContactAsync(chat.Text["ContactNotAccepted"], cancellationToken);
                 return;
@@ -702,7 +970,27 @@ public sealed class PlatformBot(
         var userId = link is null ? null : await db.VerifiedPersons.Where(p => p.Id == link.PersonId).Select(p => p.UserAccountId).SingleAsync(cancellationToken);
         if (userId is { } id)
         {
+            if (outcome == VerifyOutcome.Linked)
+            {
+                // What the person came for (R-0021 AC-1); nothing is said when there is none yet.
+                await ShowApartmentsAsync(chat, id, false, cancellationToken);
+            }
+
             await OnChoiceAsync(chat, id, MenuData, cancellationToken);
+        }
+    }
+
+    private async Task ShowApartmentsAsync(Chat chat, long userId, bool sayNone, CancellationToken cancellationToken)
+    {
+        var own = await apartments.ListAsync(userId, cancellationToken);
+        if (own.Count > 0)
+        {
+            var lines = own.Select(a => chat.Text.Format("ApartmentLine", a.Building, a.Apartment, chat.Text["Role." + (a.Kind == TenureKind.Ownership ? "Owner" : "Resident")]));
+            await chat.SendAsync(chat.Text["MyApartments"] + "\n" + string.Join('\n', lines), null, cancellationToken);
+        }
+        else if (sayNone)
+        {
+            await chat.SendAsync(chat.Text["NoApartments"], null, cancellationToken);
         }
     }
 
@@ -711,6 +999,10 @@ public sealed class PlatformBot(
         if (choice == InvitationsData)
         {
             await ListInvitationsAsync(chat, userId, cancellationToken);
+        }
+        else if (choice == ApartmentsData)
+        {
+            await ShowApartmentsAsync(chat, userId, true, cancellationToken);
         }
         else if (choice == SignInData || choice == ResetData)
         {
@@ -738,9 +1030,11 @@ public sealed class PlatformBot(
         {
             List<IReadOnlyList<Choice>> rows =
             [
+                [new Choice(chat.Text["MenuApartments"], ApartmentsData)],
                 [new Choice(chat.Text["MenuInvitations"], InvitationsData)],
                 [new Choice(chat.Text["MenuSignIn"], SignInData)],
                 [new Choice(chat.Text["MenuReset"], ResetData)],
+                [new Choice(chat.Text["MenuName"], NameData)],
             ];
             if (site.PublicBaseUrl is { } baseUrl)
             {
@@ -837,7 +1131,10 @@ public sealed class PlatformBot(
         public Task<ChannelResult<bool>> SendAsync(string text, Keyboard? keyboard, CancellationToken cancellationToken) =>
             Channel.SendAsync(new OutgoingMessage(Update.ChatId, text, keyboard), cancellationToken);
 
-        public Task<ChannelResult<bool>> AskContactAsync(string text, CancellationToken cancellationToken) =>
-            SendAsync(text, new ContactRequestKeyboard(Text["ShareContactButton"]), cancellationToken);
+        /// <summary>Asks for the sender's own contact, or for a code from the site where the messenger shares none (R-0021
+        /// FR-4).</summary>
+        public Task<ChannelResult<bool>> AskContactAsync(string text, CancellationToken cancellationToken) => Channel.Capabilities.ContactSharing
+            ? SendAsync(text, new ContactRequestKeyboard(Text["ShareContactButton"]), cancellationToken)
+            : SendAsync(Text["AskLinkCode"], null, cancellationToken);
     }
 }

@@ -74,11 +74,12 @@ public sealed record ArchiveBuildingRequest(int RetentionYears);
 
 /// <summary>The installation's settings (R-0023 FR-6, FR-11). <c>BotLink</c> is the link users open to start the
 /// platform bot, or null while no bot user name is set.</summary>
-public sealed record PlatformSettingsResponse(int LookupLimitPerDay, Messenger BotMessenger, string? BotUserName, string? BotLink, int MaxBuildingsPerUser = 3);
+public sealed record PlatformSettingsResponse(int LookupLimitPerDay, Messenger BotMessenger, string? BotUserName, string? BotLink, int MaxBuildingsPerUser = 3, int StepUpMinutes = 15);
 
 /// <summary>Changes the installation's settings. <c>LookupLimitPerDay</c> is 1 to 1000; <c>BotUserName</c> is the
-/// bot's messenger user name, with or without <c>@</c>, or null.</summary>
-public sealed record UpdatePlatformSettingsRequest(int LookupLimitPerDay, Messenger BotMessenger, string? BotUserName, int? MaxBuildingsPerUser = null);
+/// bot's messenger user name, with or without <c>@</c>, or null. <c>StepUpMinutes</c>, 0 to 60, is how long a TOTP code
+/// typed in the bot covers financial actions there (R-0021 FR-5); 0 asks for one before each. Null keeps it.</summary>
+public sealed record UpdatePlatformSettingsRequest(int LookupLimitPerDay, Messenger BotMessenger, string? BotUserName, int? MaxBuildingsPerUser = null, int? StepUpMinutes = null);
 
 /// <summary>The buildings the signed-in user created and may create (R-0023 FR-2).</summary>
 public sealed record BuildingAllowanceResponse(bool Verified, int Created, int Limit);

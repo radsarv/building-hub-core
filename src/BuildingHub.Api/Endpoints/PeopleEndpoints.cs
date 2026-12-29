@@ -1,4 +1,5 @@
 using BuildingHub.Api.Access;
+using BuildingHub.Application.Access;
 using BuildingHub.Application.People;
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.People;
@@ -91,6 +92,19 @@ internal static class PeopleEndpoints
             .Produces<PartyInvitationResponse>()
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
+
+        // The person linked to the record is asked in the bot to correct their name (R-0021 FR-14).
+        parties.MapPost("/{id:long}/ask-name", async (long id, PersonNameChanges names, PartyInvitations service, CancellationToken cancellationToken) =>
+            {
+                var asked = await names.AskForPartyAsync(id, cancellationToken);
+                return asked.IsSuccess ? Problems.From(await service.GetAsync(id, cancellationToken)) : Problems.From(asked.Errors);
+            })
+            .RequirePolicy(Policies.Management)
+            .WithName("AskPartyForName")
+            .Produces<PartyInvitationResponse>()
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
 
         parties.MapPost("/{id:long}/invite-again", async (long id, PartyInvitations service, CancellationToken cancellationToken) =>
                 Problems.From(await service.InviteAgainAsync(id, cancellationToken)))

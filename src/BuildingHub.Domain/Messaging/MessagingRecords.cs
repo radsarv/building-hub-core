@@ -44,6 +44,19 @@ public enum ConversationStep
     /// <summary>A merge link from the site was opened: the bot asked the person to confirm that the old account and
     /// the chat's verified person are one (ADR 0021 point 9).</summary>
     AwaitingMergeConfirmation,
+
+    /// <summary>The verified person changes their name (R-0021 FR-14): the bot asked for the first name.</summary>
+    AwaitingNewFirstName,
+
+    /// <summary>The bot asked for the last name.</summary>
+    AwaitingNewLastName,
+
+    /// <summary>The bot showed the new name and asked to confirm it.</summary>
+    AwaitingNameConfirmation,
+
+    /// <summary>A financial action waits for a TOTP code (R-0021 FR-5); <see cref="Conversation.PendingData"/> is the
+    /// choice to go on with.</summary>
+    AwaitingStepUp,
 }
 
 /// <summary>
@@ -55,6 +68,12 @@ public sealed class Conversation
 {
     /// <summary>A step left unanswered for this long starts over.</summary>
     public static readonly TimeSpan StepLifetime = TimeSpan.FromMinutes(30);
+
+    /// <summary>The longest button data (64 bytes in every messenger).</summary>
+    public const int PendingDataMaxLength = 64;
+
+    /// <summary>The <see cref="PendingData"/> of a chat that sent a right link code and still needs a TOTP code.</summary>
+    public const string LinkByCode = "link-code";
 
     private Conversation()
     {
@@ -80,6 +99,13 @@ public sealed class Conversation
 
     public string? FirstName { get; private set; }
 
+    /// <summary>With <see cref="FirstName"/>, the new name that waits for the person's confirmation.</summary>
+    public string? LastName { get; private set; }
+
+    /// <summary>What the bot goes on with after a TOTP code: the data of the button that was pressed, or
+    /// <see cref="LinkByCode"/>.</summary>
+    public string? PendingData { get; private set; }
+
     /// <summary>The account a connect link from the site named (one-time, consumed when the link was opened).</summary>
     public long? ConnectUserId { get; private set; }
 
@@ -101,11 +127,12 @@ public sealed class Conversation
         UpdatedAt = now;
     }
 
-    public void AskTotp(string provedMobile, DateTimeOffset now)
+    public void AskTotp(string provedMobile, DateTimeOffset now, bool byCode = false)
     {
         Step = ConversationStep.AwaitingTotp;
         ProvedMobile = provedMobile;
         FirstName = null;
+        PendingData = byCode ? LinkByCode : null;
         UpdatedAt = now;
     }
 
@@ -126,11 +153,40 @@ public sealed class Conversation
         UpdatedAt = now;
     }
 
+    public void AskNewFirstName(DateTimeOffset now)
+    {
+        Reset(now);
+        Step = ConversationStep.AwaitingNewFirstName;
+    }
+
+    public void AskNewLastName(string firstName, DateTimeOffset now)
+    {
+        Step = ConversationStep.AwaitingNewLastName;
+        FirstName = firstName;
+        UpdatedAt = now;
+    }
+
+    public void AskNameConfirmation(string lastName, DateTimeOffset now)
+    {
+        Step = ConversationStep.AwaitingNameConfirmation;
+        LastName = lastName;
+        UpdatedAt = now;
+    }
+
+    public void AskStepUp(string pendingData, DateTimeOffset now)
+    {
+        Reset(now);
+        Step = ConversationStep.AwaitingStepUp;
+        PendingData = pendingData;
+    }
+
     public void Reset(DateTimeOffset now)
     {
         Step = ConversationStep.Idle;
         ProvedMobile = null;
         FirstName = null;
+        LastName = null;
+        PendingData = null;
         ConnectUserId = null;
         UpdatedAt = now;
     }
@@ -224,4 +280,20 @@ public static class MessagingErrors
 
     /// <summary>The messenger refused the token or could not be reached.</summary>
     public const string BotUnreachable = "messaging.bot_unreachable";
+
+    /// <summary>The link code is older than 15 minutes (R-0021 AC-7).</summary>
+    public const string LinkCodeExpired = "messaging.link_code_expired";
+
+    /// <summary>The link code is unknown, used or replaced by a newer one.</summary>
+    public const string LinkCodeInvalid = "messaging.link_code_invalid";
+
+    /// <summary>The bot's messenger shares contacts, so a chat is linked with the contact button and not with a code
+    /// (R-0021 FR-4).</summary>
+    public const string LinkCodeNotNeeded = "messaging.link_code_not_needed";
+
+    /// <summary>The step-up period is not 0 to 60 minutes (R-0021 AC-9).</summary>
+    public const string StepUpPeriodOutOfRange = "messaging.step_up_period_out_of_range";
+
+    /// <summary>The person has no chat with the bot that could receive the message.</summary>
+    public const string NoLinkedChat = "messaging.no_linked_chat";
 }

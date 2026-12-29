@@ -64,13 +64,20 @@ public enum PartyInvitationStatus
 
 /// <summary>A record's invitation for its manager. <c>BotLink</c> is the platform bot's link to send to the person,
 /// carrying only the building's route as a greeting hint, null while the bot is not set up. The verified names are
-/// given only while an acceptance waits for confirmation, beside the recorded name the manager already has.</summary>
+/// given only while an acceptance waits for confirmation, beside the recorded name the manager already has. For a linked
+/// record, <c>Messengers</c> are the person's chats that the bot reaches, without their user names, and
+/// <c>NameRequestedAt</c> is when the manager last asked the person to correct their name.</summary>
 public sealed record PartyInvitationResponse(
     long PartyId,
     PartyInvitationStatus Status,
     string? BotLink,
     string? VerifiedFirstName,
-    string? VerifiedLastName);
+    string? VerifiedLastName,
+    IReadOnlyList<LinkedChat>? Messengers = null,
+    DateTimeOffset? NameRequestedAt = null);
+
+/// <summary>A chat of a linked person with the platform bot, as the building's manager sees it (R-0021 FR-6).</summary>
+public sealed record LinkedChat(Messenger Messenger, DateTimeOffset LinkedAt);
 
 /// <summary>"This number no longer belongs to this person" (R-0023 FR-7, AC-6): <c>NewMobile</c> is the new number,
 /// or empty when it is not known.</summary>

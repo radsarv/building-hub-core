@@ -96,7 +96,65 @@ internal static class MessagingEndpoints
             .WithName("CreateMergeLink")
             .Produces<ConnectLinkResponse>()
             .ProducesProblem(StatusCodes.Status409Conflict);
+
+        MapOwnMessengers(api.MapGroup("/access/account").WithTags("Access"));
         return api;
+    }
+
+    /// <summary>The signed-in person's own name and linked messengers (R-0021 FR-4, FR-7, FR-14).</summary>
+    private static void MapOwnMessengers(RouteGroupBuilder account)
+    {
+        account.MapGet("/messengers", async (IRequestContext request, MessengerLinks service, CancellationToken cancellationToken) =>
+                TypedResults.Ok(await service.GetAsync(request.UserId!.Value, cancellationToken)))
+            .RequirePolicy(Policies.Authenticated)
+            .WithName("GetAccountMessengers")
+            .Produces<AccountMessengersResponse>();
+
+        account.MapPost("/messengers/{id:long}/disconnect", async (long id, IRequestContext request, MessengerLinks service, CancellationToken cancellationToken) =>
+                Problems.From(await service.DisconnectAsync(request.UserId!.Value, id, cancellationToken)))
+            .RequirePolicy(Policies.Authenticated)
+            .WithName("DisconnectMessenger")
+            .Produces<AccountMessengersResponse>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        account.MapPost("/link-code", async (IRequestContext request, MessengerLinks service, CancellationToken cancellationToken) =>
+                Problems.From(await service.IssueCodeAsync(request.UserId!.Value, cancellationToken)))
+            .RequirePolicy(Policies.Authenticated)
+            .RequireRateLimiting(RateLimitingPolicies.Sensitive)
+            .WithName("CreateLinkCode")
+            .Produces<LinkCodeResponse>()
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        // The session shows the name, so it is refreshed; other sessions follow at their next check.
+        account.MapPost("/name", async (
+                ChangeNameRequest body,
+                HttpContext context,
+                IRequestContext request,
+                PersonNameChanges names,
+                MessengerLinks service,
+                UserManager<UserAccount> users,
+                SignInManager<UserAccount> signIn,
+                CancellationToken cancellationToken) =>
+            {
+                var userId = request.UserId!.Value;
+                var result = await names.ChangeAsync(userId, body.FirstName, body.LastName, cancellationToken);
+                if (!result.IsSuccess)
+                {
+                    return Problems.From(result.Errors);
+                }
+
+                if (await users.GetUserAsync(context.User) is { } user)
+                {
+                    await signIn.RefreshSignInAsync(user);
+                }
+
+                return Results.Ok(await service.GetAsync(userId, cancellationToken));
+            })
+            .RequirePolicy(Policies.Authenticated)
+            .WithName("ChangeOwnName")
+            .Produces<AccountMessengersResponse>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status409Conflict);
     }
 
     /// <summary>The messenger's webhook (ADR 0018). The secret path segment is the only proof the call comes from the
