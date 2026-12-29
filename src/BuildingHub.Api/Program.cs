@@ -80,7 +80,12 @@ app.MapHealthChecks("/health/ready", new() { Predicate = check => check.Tags.Con
 app.MapBuildingHubApi();
 app.MapStaticAssets();
 // Client-side routes get index.html; unknown API and health paths stay 404 problems, and wrong methods stay 405.
-app.MapFallbackToFile("/", "index.html");
-app.MapFallbackToFile("{*path:regex(^(?!api/|health/)):nonfile}", "index.html");
+// It names the other client files, so browsers ask for it again each time; the ETag keeps an unchanged page a 304.
+var clientPage = new StaticFileOptions
+{
+    OnPrepareResponse = file => file.Context.Response.Headers.CacheControl = "no-cache",
+};
+app.MapFallbackToFile("/", "index.html", clientPage);
+app.MapFallbackToFile("{*path:regex(^(?!api/|health/)):nonfile}", "index.html", clientPage);
 
 await app.RunAsync();
