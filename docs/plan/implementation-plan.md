@@ -20,6 +20,7 @@ The design details live in the linked documents; this plan states the decisions,
 - **[C]** Added 2026-12-23: the building's bank account with its details, the reserve that belongs to its holder, and personal use that is allowed and made visible (R-0029, ADR 0024). Projects and several accounts come after release 1.0 (R-0031).
 - **[C]** After release 1.0 (owner's decision, 2026-12-23): what release 1.0 does not need, listed under M8. It includes charge estimates, the Telegram bot and ClamAV, which were planned before it.
 - **[C]** Added 2026-12-13: a deploy tool in the source that installs and upgrades the Windows package on the shared host from the operator's computer (R-0022 FR-9).
+- **[C]** Added 2026-12-29: a demo menu that opens a final prototype of the finished application, so visitors can look around without an account (M7).
 - **[C]** Out of scope: payment gateways, SMS and paid notifications, commercial reporting or automation, other proprietary integrations, OCR, late fees and early-payment discounts, online payment of subscription fees, multiple currencies, MariaDB and MySQL, Linux shared hosting.
 - **[C]** Priority: finance first (ledger, charges, claims, payments, reports), then handover, import and export.
 
@@ -318,6 +319,15 @@ Verified by: snapshot equals ledger; import of a 5-year sample workbook, before 
 ### M7 — Hardening and 1.0 release (M) **[R]** — R-0019
 
 Consistency and audit-chain jobs with alerts; host cron script, posting to Bale instead of Telegram; removal of the unused ClamAV service and settings from `deploy/`; backup verification screen; System page with capabilities and overdue-job warning (R-0022 FR-3, FR-6); user documentation fa and en, including bot use and the Windows install guide; ASVS checklist including the bots; performance run on both targets (R-0022 NFR-1, NFR-2); manual accessibility pass; production deployment on the server; full R-0022 AC-1 on a Windows shared host; test report `docs/test-reports/v1.0.0.md`.
+
+Demo menu **[C]**, owner's request, 2026-12-29. The details below are **[A]** until the owner reviews the prototype; its requirement is written and agreed before the work starts:
+
+- **Final prototype first (UX-01).** One clickable prototype in `prototypes/final/` replaces the separate sets of M1 to M6 for this purpose: the finished screens as they were built, joined by the real menu of each role, in one invented building with the same people and amounts on every page. Persian and English, phone and desktop. It starts after the last screens of M6, so that it is drawn once.
+- **Menu.** An entry "Demo" on the sign-in page and in the main menu, with a choice of role: manager, owner, resident, auditor. The administrator can turn it off.
+- **Separate from the product (UX-03).** Static pages under `/demo`, served by the application itself, without calls to the API, accounts, a database or anything saved. Every page says that it is a demo with invented data. No code is shared with the client.
+- **To do with it.** `demo` becomes a reserved building route (R-0023 FR-3), before any real building can take it. The pages are not part of the client's first download, and the size budget of `ci.sh` still has to pass. Both packages, container and Windows, contain them.
+
+Verified by: owner's review of the prototype (UX-04); every link works for each role, in both languages; axe on every page; a test that `/demo` answers without signing in and that no page calls the API; `demo` refused as a route.
 
 ### M8 — After release 1.0 **[C]** — postponed by the owner, 2026-12-23
 
