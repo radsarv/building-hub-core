@@ -23,13 +23,16 @@ server {
         proxy_read_timeout 120s;
     }
 
-    # Fingerprinted client files never change.
-    location /_framework/ {
+    # Client files with a fingerprint in their name (dotnet.native.brtyf2p7t5.wasm) never change. Every other file, such
+    # as blazor.webassembly.js, keeps the app's "no-cache", so that browsers ask for it again after an update.
+    location ~ "^/_framework/.+\.[a-z0-9]{10}\.[a-z]+$" {
         proxy_pass http://127.0.0.1:8085;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
-        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        # Replaces the app's header. Without "always", so that an error is never kept.
+        proxy_hide_header Cache-Control;
+        add_header Cache-Control "public, max-age=31536000, immutable";
         add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
     }
 }
