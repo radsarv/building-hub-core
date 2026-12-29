@@ -297,6 +297,7 @@ public sealed class PaymentClaims(
             HasReceiptText = claim.ReceiptText is not null,
             claim.IsRecordedByManager,
         });
+        await notices.ClaimSentAsync(claim, token);
         await db.SaveAsync(token);
         return Result.Success(claim.Id);
     }

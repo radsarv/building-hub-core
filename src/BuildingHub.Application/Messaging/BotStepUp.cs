@@ -32,6 +32,20 @@ public sealed class BotStepUp(IAppDb db, IUserAccounts users, AuditLog audit, Ti
         return false;
     }
 
+    /// <summary>Asks for the code the chat now waits for (<see cref="AllowsAsync"/>), with a button that goes <paramref name="back"/>.
+    /// Without TOTP on the account no code can come: then nothing is waited for. The caller did not save yet.</summary>
+    internal async Task AskAsync(BotChat chat, Conversation conversation, long userId, Choice back, CancellationToken cancellationToken)
+    {
+        var enabled = (await users.FindAsync(userId, cancellationToken))?.TotpEnabled == true;
+        if (!enabled)
+        {
+            conversation.Reset(clock.GetUtcNow());
+        }
+
+        await db.SaveAsync(cancellationToken);
+        await chat.ShowAsync(chat.Text[enabled ? "AskStepUp" : "EnrolTotpFirst"], new ChoiceKeyboard([[back]]), cancellationToken);
+    }
+
     /// <summary>Checks a code typed in the chat. A wrong one counts as a failed sign-in and is audited, so the account
     /// locks out as on the site; a lockout ends what the chat was doing.</summary>
     public async Task<TotpCheck> CheckAsync(Conversation conversation, long userId, string text, CancellationToken cancellationToken)

@@ -2,7 +2,7 @@
 
 BuildingHub Core is open-source software for running a residential building or community: managers collect contributions from owners and residents, record common expenses and reserve funds, and publish clear financial reports. Every amount is kept in a double-entry ledger, so the books always balance and every change can be traced.
 
-> **Status: before the first release.** Milestones M0 to M4 of the [plan](docs/plan/implementation-plan.md) are complete, and M4B, the bot for the messenger Bale, is in progress.
+> **Status: before the first release.** Milestones M0 to M4B of the [plan](docs/plan/implementation-plan.md) are complete, the last being the bot for the messenger Bale.
 >
 > **Do not keep a real building's data in it yet.** Until release 1.0 data is not converted between versions, so an update may need a new, empty database.
 
@@ -15,14 +15,13 @@ BuildingHub Core is open-source software for running a residential building or c
 - **Payments:** owners and residents claim payments with a receipt; the manager approves, corrects or rejects them; overpayments become credit; debts left behind are moved, written off or deactivated.
 - **Spending:** expenses, other income, service providers, the bank account and the cash box.
 - **Accounting:** a standard chart of accounts, a double-entry general ledger with funds (owner, resident operating, reserve, shortfall coverage), opening balances, and financial years on the Solar Hijri calendar.
-- **Bot, in progress:** people verify their mobile number, answer invitations, get sign-in links and approve sign-ins in Bale.
+- **Bot for Bale:** people verify their mobile number, answer invitations, get sign-in links and approve sign-ins. Owners and residents read their balance and debts and claim payments with a receipt; managers approve, correct or reject claims and record expenses, cash and other income after an authenticator code; auditors and past managers read; messages tell of new charges, new claims and their outcome.
 - **Persian first:** right-to-left Persian and English interface, Jalali and Gregorian dates.
 
 ## Planned for 1.0
 
-- **Bot:** balances, payment claims, their review by the manager, and notifications (M4B).
 - **Statements and reports:** each apartment's debts as a messenger-friendly image, an A4 PDF, text or CSV; financial reports for any period (M5).
-- **Bank data:** import of the building bank account's statements; pasted bank SMS messages become expenses and payments (M5).
+- **Bank data:** import of the building bank account's statements; bank SMS messages pasted on the site or in the bot become expenses and payments (M5).
 - **Handover:** a signed-off snapshot of every balance when management changes (M6).
 - **Import, export and backup:** history from earlier years, export of all data, backup and restore of one building (M6).
 - **Toman display** (amounts are shown in rials today) and a **user guide** in Persian and English.

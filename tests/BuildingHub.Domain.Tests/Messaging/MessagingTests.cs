@@ -2,6 +2,7 @@ using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Identity;
 using BuildingHub.Domain.Messaging;
 using BuildingHub.Domain.Platform;
+using BuildingHub.Domain.Treasury;
 
 namespace BuildingHub.Domain.Tests.Messaging;
 
@@ -171,5 +172,49 @@ public sealed class MessagingTests
         Assert.Equal(code.CodeHash, AccessCode.HashOf(" " + text.ToLowerInvariant() + " "));
         Assert.Null(AccessCode.HashOf("/start"));
         Assert.Null(AccessCode.HashOf(null));
+    }
+
+    [Fact]
+    [Trait("Requirement", "R-0021.FR-9")]
+    public void A_form_asks_its_questions_in_order_and_takes_no_answer_twice()
+    {
+        var conversation = new Conversation(Messenger.Bale, 1, 1);
+        conversation.StartForm(BotForm.Expense, 11, 2, 3, Now);
+        Assert.Equal((ConversationStep.AwaitingAmount, (long?)11, (long?)2, (long?)3), (conversation.Step, conversation.FormUpdateId, conversation.FormTenantId, conversation.FormSubjectId));
+
+        conversation.AnswerAmount(1_000, Now);
+        Assert.Throws<InvalidOperationException>(() => conversation.AnswerAmount(2_000, Now));
+        conversation.AnswerDate(new DateOnly(2026, 12, 21), Now);
+        conversation.AnswerPayee("Sample Shop", Now);
+        conversation.AnswerText("Lamp", Now);
+        conversation.AnswerMoneyAccount(PaidFrom.CashBox, Now);
+        Assert.Equal(ConversationStep.AwaitingReceipt, conversation.Step);
+        conversation.AnswerReceipt(null, null, Now);
+        Assert.Equal((ConversationStep.AwaitingConfirmation, (long?)1_000), (conversation.Step, conversation.FormRials));
+
+        conversation.Reset(Now);
+        Assert.Equal((ConversationStep.Idle, null, null, null, null), (conversation.Step, conversation.Form, conversation.FormRials, conversation.FormPayee, conversation.FormMoneyAccount));
+    }
+
+    [Fact]
+    [Trait("Requirement", "R-0021.FR-5")]
+    public void A_form_keeps_its_answers_while_a_code_is_asked()
+    {
+        var conversation = new Conversation(Messenger.Bale, 1, 1);
+        conversation.StartForm(BotForm.Rejection, 11, 2, 3, Now);
+        conversation.AnswerText("No such transfer", Now);
+
+        conversation.AskStepUp("send", Now);
+        Assert.Equal((ConversationStep.AwaitingStepUp, "send", "No such transfer"), (conversation.Step, conversation.PendingData, conversation.FormText));
+        Assert.True(conversation.IsStale(Now + Conversation.StepLifetime + TimeSpan.FromSeconds(1)));
+        conversation.LeaveStepUp(Now);
+        Assert.Equal((ConversationStep.AwaitingConfirmation, null), (conversation.Step, conversation.PendingData));
+        Assert.False(conversation.IsStale(Now + Conversation.StepLifetime + TimeSpan.FromSeconds(1)));
+
+        // Without a form the chat waits for nothing afterwards.
+        conversation.Reset(Now);
+        conversation.AskStepUp("approve", Now);
+        conversation.LeaveStepUp(Now);
+        Assert.Equal(ConversationStep.Idle, conversation.Step);
     }
 }

@@ -162,7 +162,7 @@
   <data name="PaymentMethod.BankTransfer" xml:space="preserve"><value>انتقال بانکی</value></data>
   <data name="PaymentMethod.Card" xml:space="preserve"><value>کارت به کارت</value></data>
   <data name="PaymentMethod.Cash" xml:space="preserve"><value>نقد</value></data>
-  <data name="AskClaimAmount" xml:space="preserve"><value>چه مبلغی پرداخت کردید؟ مبلغ را به ریال بفرستید، نه تومان.</value></data>
+  <data name="AskAmount.Claim" xml:space="preserve"><value>چه مبلغی پرداخت کردید؟ مبلغ را به ریال بفرستید، نه تومان.</value></data>
   <data name="ClaimAmountInvalid" xml:space="preserve"><value>این مبلغ درست نیست. فقط عددی کامل به ریال بفرستید.</value></data>
   <data name="AskClaimDate" xml:space="preserve"><value>{0}. در چه روزی پرداخت کردید؟ دکمه‌ای را بزنید یا تاریخ را بفرستید، مانند 1405/10/08.</value></data>
   <data name="ClaimDateInvalid" xml:space="preserve"><value>این تاریخ درست نیست.</value></data>
@@ -190,13 +190,13 @@
   <data name="Receipt.File" xml:space="preserve"><value>فایل</value></data>
   <data name="Receipt.Text" xml:space="preserve"><value>پیام بانک</value></data>
   <data name="Receipt.None" xml:space="preserve"><value>ندارد</value></data>
-  <data name="SendClaim" xml:space="preserve"><value>فرستادن برای مدیر</value></data>
+  <data name="Send.Claim" xml:space="preserve"><value>فرستادن برای مدیر</value></data>
   <data name="ClaimSent" xml:space="preserve"><value>برای مدیر فرستاده شد. بدهی شما پس از تأیید کم می‌شود.</value></data>
   <data name="ClaimNotSent" xml:space="preserve"><value>پرداخت فرستاده نشد. از صفحهٔ واحد دوباره شروع کنید.</value></data>
   <data name="ClaimCancelled" xml:space="preserve"><value>چیزی فرستاده نشد.</value></data>
   <data name="ClaimClosed" xml:space="preserve"><value>این پرسش دیگر باز نیست.</value></data>
   <data name="FileOutsideClaim" xml:space="preserve"><value>برای فرستادن رسید، نخست واحد را انتخاب کنید و «پرداخت کرده‌ام» را بزنید.</value></data>
-  <data name="MenuBuildings" xml:space="preserve"><value>قاعده‌ها و پول ساختمان</value></data>
+  <data name="MenuBuildings" xml:space="preserve"><value>ساختمان‌های من</value></data>
   <data name="NoBuildings" xml:space="preserve"><value>هنوز عضو ساختمانی نیستید.</value></data>
   <data name="ChooseBuilding" xml:space="preserve"><value>کدام ساختمان؟</value></data>
   <data name="RulesButton" xml:space="preserve"><value>قاعده‌های جاری</value></data>
@@ -218,7 +218,7 @@
   <data name="Fund.Reserve" xml:space="preserve"><value>صندوق ذخیره</value></data>
   <data name="Fund.ShortfallCoverage" xml:space="preserve"><value>ذخیرهٔ پوشش کسری</value></data>
   <data name="MenuSettings" xml:space="preserve"><value>تنظیمات</value></data>
-  <data name="SettingsNoticesOn" xml:space="preserve"><value>این گفتگو پیام شارژهای تازه و پرداخت‌های فرستاده‌شدهٔ شما را می‌گیرد.</value></data>
+  <data name="SettingsNoticesOn" xml:space="preserve"><value>این گفتگو پیام شارژهای تازه و پرداخت‌های فرستاده‌شدهٔ شما را می‌گیرد؛ و اگر مدیر باشید، پرداخت‌هایی را که در انتظار بررسی شماست.</value></data>
   <data name="SettingsNoticesOff" xml:space="preserve"><value>این گفتگو پیام شارژ و پرداخت نمی‌گیرد. پیام‌های مربوط به حساب شما همچنان می‌آید.</value></data>
   <data name="TurnNoticesOn" xml:space="preserve"><value>روشن کردن این پیام‌ها</value></data>
   <data name="TurnNoticesOff" xml:space="preserve"><value>خاموش کردن این پیام‌ها</value></data>
@@ -230,4 +230,135 @@
 دلیل: {5}</value></data>
   <data name="ClaimRejected" xml:space="preserve"><value>{2}، واحد {3}: مدیر پرداخت {0} شما در {1} را رد کرد.
 دلیل: {5}</value></data>
+  <data name="AskStepUp" xml:space="preserve"><value>کد فعلی برنامهٔ رمزساز خود را بفرستید. ربات پس از آن ادامه می‌دهد و پیام کد را پاک می‌کند.</value></data>
+  <data name="FormCancelled" xml:space="preserve"><value>چیزی ثبت نشد.</value></data>
+  <data name="TextInvalid" xml:space="preserve"><value>متنی از ۱ تا {0} نویسه بفرستید.</value></data>
+  <data name="Payer" xml:space="preserve"><value>واحد {0} ({1}): {2}</value></data>
+  <data name="PayerUnnamed" xml:space="preserve"><value>واحد {0} ({1})</value></data>
+  <data name="PayerOwes" xml:space="preserve"><value>بدهی کنونی: {0}</value></data>
+  <data name="AskPayer" xml:space="preserve"><value>چه کسی پرداخت کرد؟ شمارهٔ واحد یا نام را بفرستید.</value></data>
+  <data name="ChoosePayer" xml:space="preserve"><value>کدام‌یک؟</value></data>
+  <data name="PayerMany" xml:space="preserve"><value>این‌ها فقط چند مورد اول‌اند. یکی را انتخاب کنید یا بخش بیشتری از نام یا شماره را بفرستید.</value></data>
+  <data name="PayerNotFound" xml:space="preserve"><value>کسی پیدا نشد. شمارهٔ واحد یا نام را دوباره بفرستید.</value></data>
+  <data name="AskAmount.Correction" xml:space="preserve"><value>در واقع چه مبلغی رسیده است؟ مبلغ را به ریال بفرستید، نه تومان.</value></data>
+  <data name="AskAmount.Expense" xml:space="preserve"><value>چه مبلغی هزینه شد؟ مبلغ را به ریال بفرستید، نه تومان.</value></data>
+  <data name="AskAmount.CashPayment" xml:space="preserve"><value>چه مبلغی نقد گرفتید؟ مبلغ را به ریال بفرستید، نه تومان.</value></data>
+  <data name="AskAmount.OtherIncome" xml:space="preserve"><value>چه مبلغی دریافت شد؟ مبلغ را به ریال بفرستید، نه تومان.</value></data>
+  <data name="SameAmount" xml:space="preserve"><value>این همان مبلغی است که پرداخت‌کننده نوشته است. برای تأیید آن، انصراف دهید و «تأیید» را بزنید، یا مبلغ دیگری بفرستید.</value></data>
+  <data name="AskDay" xml:space="preserve"><value>{0}. در چه روزی؟ یک دکمه را بزنید یا تاریخ را بفرستید، مانند 1405/10/08.</value></data>
+  <data name="AskFund" xml:space="preserve"><value>به کدام صندوق تعلق دارد؟</value></data>
+  <data name="AskPayee" xml:space="preserve"><value>به چه کسی پرداخت شد؟ نام شخص یا فروشگاه را بفرستید.</value></data>
+  <data name="AskDescription.Expense" xml:space="preserve"><value>بابت چه بود؟ شرح کوتاهی بفرستید.</value></data>
+  <data name="AskDescription.OtherIncome" xml:space="preserve"><value>بابت چه بود؟ شرح کوتاهی بفرستید.</value></data>
+  <data name="AskReason" xml:space="preserve"><value>دلیل چیست؟ پرداخت‌کننده آن را می‌خواند.</value></data>
+  <data name="AskMoneyAccount.Expense" xml:space="preserve"><value>از کجا پرداخت شد؟</value></data>
+  <data name="AskMoneyAccount.OtherIncome" xml:space="preserve"><value>پول به کجا وارد شد؟</value></data>
+  <data name="MoneyAccount.Bank" xml:space="preserve"><value>حساب بانکی</value></data>
+  <data name="MoneyAccount.CashBox" xml:space="preserve"><value>صندوق نقدی</value></data>
+  <data name="MoneyAccount.Manager" xml:space="preserve"><value>پول خودم</value></data>
+  <data name="AskInvoice" xml:space="preserve"><value>رسید یا فاکتور را بفرستید: عکس یا فایل PDF.</value></data>
+  <data name="CorrectionSummary" xml:space="preserve"><value>این پرداخت با مبلغ دیگری تأیید شود؟
+{0}
+نوشتهٔ پرداخت‌کننده: {1}، در {2}
+دریافت‌شده: {3}
+دلیل: {4}
+ابتدا قدیمی‌ترین بدهی‌ها پرداخت می‌شود؛ برای انتخاب بدهی‌ها از سایت استفاده کنید.</value></data>
+  <data name="RejectionSummary" xml:space="preserve"><value>این پرداخت رد شود؟
+{0}
+{1}، در {2}
+دلیل: {3}</value></data>
+  <data name="ExpenseSummary" xml:space="preserve"><value>این هزینه ثبت شود؟
+سرفصل: {0}
+صندوق: {1}
+مبلغ: {2}
+روز: {3}
+پرداخت به: {4}
+بابت: {5}
+پرداخت از: {6}
+رسید: {7}
+هزینه برای کل ساختمان ثبت می‌شود؛ برای یک بلوک یا یک ارائه‌دهندهٔ ثبت‌شده از سایت استفاده کنید.</value></data>
+  <data name="CashSummary" xml:space="preserve"><value>این پرداخت نقدی ثبت شود؟
+{0}
+مبلغ: {1}
+روز: {2}
+پول وارد صندوق نقدی می‌شود. ابتدا قدیمی‌ترین بدهی‌ها پرداخت می‌شود؛ برای انتخاب بدهی‌ها از سایت استفاده کنید.</value></data>
+  <data name="IncomeSummary" xml:space="preserve"><value>این درآمد ثبت شود؟
+نوع: {0}
+صندوق: {1}
+مبلغ: {2}
+روز: {3}
+بابت: {4}
+دریافت در: {5}
+رسید: {6}</value></data>
+  <data name="Send.Correction" xml:space="preserve"><value>تأیید با این مبلغ</value></data>
+  <data name="Send.Rejection" xml:space="preserve"><value>رد پرداخت</value></data>
+  <data name="Send.Expense" xml:space="preserve"><value>ثبت هزینه</value></data>
+  <data name="Send.CashPayment" xml:space="preserve"><value>ثبت پرداخت</value></data>
+  <data name="Send.OtherIncome" xml:space="preserve"><value>ثبت درآمد</value></data>
+  <data name="ClaimsToReview" xml:space="preserve"><value>پرداخت‌های در انتظار بررسی</value></data>
+  <data name="ClaimsToReviewTitle" xml:space="preserve"><value>پرداخت‌های در انتظار بررسی در {0}: {1} مورد، در مجموع {2}. قدیمی‌ترین، اول است.</value></data>
+  <data name="NoClaimsToReview" xml:space="preserve"><value>در {0} پرداختی در انتظار بررسی نیست.</value></data>
+  <data name="ClaimButton" xml:space="preserve"><value>{0}: {1}، {2}</value></data>
+  <data name="NoManagedBuildings" xml:space="preserve"><value>شما در اینجا مدیر یا حسابرس ساختمانی نیستید.</value></data>
+  <data name="OtherAmount" xml:space="preserve"><value>مبلغ دیگر</value></data>
+  <data name="OpenClaimOnSite" xml:space="preserve"><value>رسید و انتخاب بدهی‌ها در سایت</value></data>
+  <data name="Reference" xml:space="preserve"><value>شمارهٔ پیگیری: {0}</value></data>
+  <data name="MeantFor" xml:space="preserve"><value>بابت: {0}</value></data>
+  <data name="ReceiptLine" xml:space="preserve"><value>رسید: {0}</value></data>
+  <data name="OwnClaimWarning" xml:space="preserve"><value>این پرداخت مربوط به واحد خود شماست.</value></data>
+  <data name="SimilarWarning" xml:space="preserve"><value>شاید این همان پولِ پرداخت دیگری از این واحد باشد: {0}</value></data>
+  <data name="ReviewApproved" xml:space="preserve"><value>پرداخت تأیید شد.</value></data>
+  <data name="ReviewRejected" xml:space="preserve"><value>پرداخت رد شد.</value></data>
+  <data name="Refused.Reviewed" xml:space="preserve"><value>این پرداخت پیش‌تر بررسی یا پس گرفته شده است.</value></data>
+  <data name="Refused.YearClosed" xml:space="preserve"><value>این روز در سال مالی بسته‌شده است. آن را در سایت ثبت کنید تا روز سند را انتخاب کنید.</value></data>
+  <data name="Refused.NoBankAccount" xml:space="preserve"><value>ساختمان هنوز حساب بانکی ندارد. ابتدا آن را در سایت اضافه کنید.</value></data>
+  <data name="Refused.NoPaymentDetails" xml:space="preserve"><value>ساختمان نمی‌داند پول شما را به کجا برگرداند. ابتدا مشخصات پرداخت خود را در سایت اضافه کنید.</value></data>
+  <data name="Refused.BalanceTooLow" xml:space="preserve"><value>پول کافی برای این کار نیست.</value></data>
+  <data name="Refused.Other" xml:space="preserve"><value>این کار انجام نشد. از سایت استفاده کنید؛ آنجا دلیل گفته می‌شود.</value></data>
+  <data name="FundMoney" xml:space="preserve"><value>موجودی صندوق‌ها</value></data>
+  <data name="FundLine" xml:space="preserve"><value>• {0}: {1} (بانک {2}، نقد {3})</value></data>
+  <data name="OwedToManagers" xml:space="preserve"><value>بدهی به مدیران: {0}</value></data>
+  <data name="Unpaid" xml:space="preserve"><value>بدهی‌های سررسید گذشته</value></data>
+  <data name="UnpaidTitle" xml:space="preserve"><value>سررسید گذشته در {0}: {1} پرداخت‌کننده، در مجموع {2}</value></data>
+  <data name="NobodyOverdue" xml:space="preserve"><value>در {0} کسی بدهی سررسید گذشته ندارد.</value></data>
+  <data name="RecordExpense" xml:space="preserve"><value>ثبت هزینه</value></data>
+  <data name="RecordCash" xml:space="preserve"><value>ثبت دریافت نقدی</value></data>
+  <data name="RecordIncome" xml:space="preserve"><value>ثبت درآمد دیگر</value></data>
+  <data name="ChooseCategory" xml:space="preserve"><value>هزینه از چه نوعی است؟</value></data>
+  <data name="ChooseIncomeAccount" xml:space="preserve"><value>درآمد از چه نوعی است؟</value></data>
+  <data name="NothingToChoose" xml:space="preserve"><value>چیزی برای انتخاب نیست. ابتدا آن را در سایت تعریف کنید.</value></data>
+  <data name="ExpenseRecorded" xml:space="preserve"><value>هزینه ثبت شد: {0}، {1}، {2}، پرداخت به {3}.</value></data>
+  <data name="ExpenseWarning.NoAttachment" xml:space="preserve"><value>رسید ندارد؛ می‌توانید آن را در سایت اضافه کنید.</value></data>
+  <data name="ExpenseWarning.BlockShort" xml:space="preserve"><value>این بلوک {0} بیشتر از شارژ خود هزینه کرده است.</value></data>
+  <data name="ExpenseWarning.FundShort" xml:space="preserve"><value>صندوق {0} کسری دارد.</value></data>
+  <data name="CashRecorded" xml:space="preserve"><value>پرداخت ثبت شد.
+{0}
+{1}، {2}</value></data>
+  <data name="BecameCredit" xml:space="preserve"><value>{0} از آن پیش‌پرداخت بدهی‌های بعدی شد.</value></data>
+  <data name="IncomeRecorded" xml:space="preserve"><value>درآمد ثبت شد: {0}، {1}، {2}.</value></data>
+  <data name="JournalButton" xml:space="preserve"><value>دفتر روزنامه</value></data>
+  <data name="JournalTitle" xml:space="preserve"><value>دفتر روزنامهٔ {0}، آخرین ثبت در ابتدا</value></data>
+  <data name="JournalOfTermsTitle" xml:space="preserve"><value>دفتر روزنامهٔ {0} در دورهٔ مدیریت شما، آخرین ثبت در ابتدا</value></data>
+  <data name="OwedToYou" xml:space="preserve"><value>بدهی ساختمان به شما: {0}</value></data>
+  <data name="NoEntries" xml:space="preserve"><value>سندی نیست.</value></data>
+  <data name="EntryLine" xml:space="preserve"><value>• {0}، {1}، {2}: {3}</value></data>
+  <data name="EntryLineReversed" xml:space="preserve"><value>• {0}، {1}، {2} (برگشت خورده): {3}</value></data>
+  <data name="ClaimReceived" xml:space="preserve"><value>{0}، واحد {1}: پرداخت {2} در {3} در انتظار بررسی شماست. برای دیدن آن /claims را بفرستید.</value></data>
+  <data name="EntryKind.Charge" xml:space="preserve"><value>شارژ</value></data>
+  <data name="EntryKind.Payment" xml:space="preserve"><value>پرداخت</value></data>
+  <data name="EntryKind.Expense" xml:space="preserve"><value>هزینه</value></data>
+  <data name="EntryKind.CashDeposit" xml:space="preserve"><value>واریز نقدی</value></data>
+  <data name="EntryKind.Adjusting" xml:space="preserve"><value>اصلاحی</value></data>
+  <data name="EntryKind.Reversal" xml:space="preserve"><value>برگشتی</value></data>
+  <data name="EntryKind.YearClose" xml:space="preserve"><value>بستن سال</value></data>
+  <data name="EntryKind.OtherIncome" xml:space="preserve"><value>درآمد دیگر</value></data>
+  <data name="EntryKind.Reimbursement" xml:space="preserve"><value>بازپرداخت به مدیر</value></data>
+  <data name="EntryKind.FundTransfer" xml:space="preserve"><value>جابه‌جایی بین صندوق‌ها</value></data>
+  <data name="EntryKind.AccountTransfer" xml:space="preserve"><value>انتقال به حساب بانکی جدید</value></data>
+  <data name="EntryKind.CreditApplication" xml:space="preserve"><value>به کار بردن پیش‌پرداخت</value></data>
+  <data name="EntryKind.Refund" xml:space="preserve"><value>پس دادن پیش‌پرداخت</value></data>
+  <data name="EntryKind.CreditTransfer" xml:space="preserve"><value>انتقال پیش‌پرداخت</value></data>
+  <data name="EntryKind.WriteOff" xml:space="preserve"><value>بخشیدن بدهی</value></data>
+  <data name="EntryKind.DebtMove" xml:space="preserve"><value>انتقال بدهی</value></data>
+  <data name="EntryKind.Opening" xml:space="preserve"><value>ماندهٔ آغازین</value></data>
 </root>

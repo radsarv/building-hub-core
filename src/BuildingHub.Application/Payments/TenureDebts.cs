@@ -84,6 +84,21 @@ public sealed class TenureDebts(IAppDb db, TreasuryPosting treasury, IUserAccoun
             found.Sum(b => b.Deactivated));
     }
 
+    /// <summary>Who can pay now, also in advance: tenures that run, and ended ones that still owe something or have credit. By
+    /// apartment; an apartment with exactly this number comes first.</summary>
+    internal async Task<IReadOnlyList<PayerBalance>> FindPayersAsync(string? search, int take, CancellationToken cancellationToken)
+    {
+        var balances = await BalancesAsync(null, cancellationToken);
+        var today = await treasury.TodayAsync(cancellationToken);
+        var running = await db.Tenures.AsNoTracking().Where(t => t.FromDate <= today && (t.ToDate == null || t.ToDate >= today)).Select(t => t.Id).ToListAsync(cancellationToken);
+        var key = PersianText.SearchKey(search);
+        return [.. (await PayersAsync(running.Union(balances.Keys), cancellationToken)).Select(p => p.Reference)
+            .Where(p => key.Length == 0 || p.Payers.Append(p.Apartment).Any(text => PersianText.SearchKey(text).Contains(key, StringComparison.Ordinal)))
+            .OrderByDescending(p => key.Length > 0 && PersianText.SearchKey(p.Apartment) == key)
+            .Take(take)
+            .Select(p => (balances.GetValueOrDefault(p.TenureId) ?? new Balance()).Of(p))];
+    }
+
     /// <summary>The debts and the credit of one tenure, also when it has none.</summary>
     public async Task<Result<PayerAccount>> GetAsync(long tenureId, CancellationToken cancellationToken) =>
         (await AccountsAsync([tenureId], cancellationToken)).SingleOrDefault() is { } account ? account : new DomainError(ErrorCodes.NotFound);

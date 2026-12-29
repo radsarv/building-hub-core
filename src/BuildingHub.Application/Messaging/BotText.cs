@@ -1,12 +1,13 @@
 using System.Globalization;
 using System.Resources;
+using System.Text.RegularExpressions;
 using BuildingHub.Domain.Calendar;
 using BuildingHub.Domain.Common;
 
 namespace BuildingHub.Application.Messaging;
 
 /// <summary>The bot's text in Persian and English, from <c>BotText.resx</c> and <c>BotText.fa.resx</c> (FE-19).</summary>
-public sealed class BotText(bool persian)
+public sealed partial class BotText(bool persian)
 {
     private static readonly ResourceManager Resources = new("BuildingHub.Application.Messaging.BotText", typeof(BotText).Assembly);
     private static readonly CultureInfo Persian = CultureInfo.GetCultureInfo("fa");
@@ -29,6 +30,13 @@ public sealed class BotText(bool persian)
 
     /// <summary>What people wrote in both languages, or in Persian only.</summary>
     public string Pick(string persianText, string? englishText) => persian || string.IsNullOrEmpty(englishText) ? persianText : englishText;
+
+    /// <summary>What someone wrote, without the long numbers that may be in it: cards, accounts, IBANs and phones keep their last
+    /// four digits (docs/security). Amounts with separators and dates stay.</summary>
+    public static string HideNumbers(string text) => LongNumber().Replace(text, m => "…" + string.Concat(m.Value.Where(char.IsDigit).TakeLast(4)));
+
+    [GeneratedRegex(@"\d(?:[\s\-\u200C\u200E\u200F]?\d){9,}")]
+    private static partial Regex LongNumber();
 
     /// <summary>A business date in a message, in the Solar Hijri calendar.</summary>
     public static string Day(DateOnly date) => SolarHijriCalendar.FromGregorian(date).ToString();

@@ -27,7 +27,8 @@ namespace BuildingHub.Application.Messaging;
 /// answers to approval requests from the site (R-0021 FR-16). Step B.3 adds the person's change of their own name (FR-14),
 /// their apartments (AC-1), codes from the site where the messenger shares no contacts (FR-4), and TOTP again before a
 /// financial action (FR-5, <see cref="BotStepUp"/>). Step B.4 adds what owners and residents read (FR-8, <see cref="BotResidents"/>),
-/// their claims (<see cref="BotClaims"/>) and the settings of the chat (<see cref="BotPreferences"/>). A link verified with a
+/// their claims (<see cref="BotClaims"/>) and the settings of the chat (<see cref="BotPreferences"/>). Step B.5 adds the work of
+/// managers and what auditors and past managers read (FR-9, FR-10, <see cref="BotStaff"/>, <see cref="BotManagerForms"/>). A link verified with a
 /// mobile the person no longer has is suspended: the chat is only asked for the new number (FR-6, AC-4).
 /// </summary>
 public sealed class PlatformBot(
@@ -40,7 +41,10 @@ public sealed class PlatformBot(
     MessengerLinks messengers,
     PersonNameChanges names,
     BotResidents residents,
+    BotForms forms,
     BotClaims claims,
+    BotStaff staff,
+    BotManagerForms managerForms,
     BotPreferences preferences,
     BotStepUp stepUp,
     UserRoles roles,
@@ -185,9 +189,9 @@ public sealed class PlatformBot(
             return;
         }
 
-        if (BotClaims.IsWriting(conversation) && update.CallbackData is null && !text.StartsWith('/'))
+        if (conversation.Form is not null && update.CallbackData is null && !text.StartsWith('/'))
         {
-            await claims.OnMessageAsync(chat, conversation, userId, text, cancellationToken);
+            await forms.OnMessageAsync(chat, conversation, userId, text, cancellationToken);
             return;
         }
 
@@ -197,9 +201,10 @@ public sealed class PlatformBot(
             return;
         }
 
-        if (conversation.Step is ConversationStep.AwaitingStepUp or ConversationStep.AwaitingNewFirstName
-            or ConversationStep.AwaitingNewLastName or ConversationStep.AwaitingNameConfirmation
-            || (BotClaims.IsWriting(conversation) && !BotClaims.IsAnswer(update.CallbackData)))
+        if (conversation.Form is null
+            ? conversation.Step is ConversationStep.AwaitingStepUp or ConversationStep.AwaitingNewFirstName
+                or ConversationStep.AwaitingNewLastName or ConversationStep.AwaitingNameConfirmation
+            : !BotForms.IsAnswer(update.CallbackData))
         {
             // The person did something else instead: a later text answers no old question.
             conversation.Reset(clock.GetUtcNow());
@@ -214,6 +219,7 @@ public sealed class PlatformBot(
             "/name" => NameData,
             "/apartments" => BotResidents.ApartmentsData,
             "/building" => BotResidents.BuildingsData,
+            "/claims" => BotStaff.ClaimsData,
             "/settings" => BotPreferences.MenuData,
             _ => MenuData,
         };
@@ -225,8 +231,30 @@ public sealed class PlatformBot(
             return;
         }
 
+        await OnFlowAsync(chat, conversation, link!, userId, choice, false, cancellationToken);
+    }
+
+    /// <summary>Gives a button to the flow it belongs to. <paramref name="codePassed"/> is true when it waited for a TOTP code that
+    /// was right: also with a step-up period of 0 it goes on without another (R-0021 AC-8).</summary>
+    private async Task OnFlowAsync(
+        BotChat chat, Conversation conversation, MessengerAccount link, long userId, string choice, bool codePassed, CancellationToken cancellationToken)
+    {
+        switch (await forms.HandleAsync(chat, conversation, userId, choice, cancellationToken))
+        {
+            case FormAnswer.Handled:
+                return;
+            case FormAnswer.Send when conversation.Form == BotForm.Claim:
+                await claims.SendAsync(chat, conversation, userId, cancellationToken);
+                return;
+            case FormAnswer.Send:
+                await managerForms.SendAsync(chat, conversation, link, userId, codePassed, cancellationToken);
+                return;
+        }
+
         if (!await claims.HandleAsync(chat, conversation, userId, choice, cancellationToken)
-            && !await preferences.HandleAsync(chat, link!, userId, choice, cancellationToken))
+            && !await staff.HandleAsync(chat, conversation, link, userId, choice, codePassed, cancellationToken)
+            && !await managerForms.HandleAsync(chat, conversation, link, userId, choice, cancellationToken)
+            && !await preferences.HandleAsync(chat, link, userId, choice, cancellationToken))
         {
             await OnChoiceAsync(chat, userId, choice, cancellationToken);
         }
@@ -344,9 +372,9 @@ public sealed class PlatformBot(
         }
 
         link.NoteTotp(now);
-        conversation.Reset(now);
+        conversation.LeaveStepUp(now);
         await db.SaveAsync(cancellationToken);
-        await OnChoiceAsync(chat, userId, pending, cancellationToken);
+        await OnFlowAsync(chat, conversation, link, userId, pending, true, cancellationToken);
     }
 
     /// <summary>The person's new name, one part at a time (R-0021 FR-14).</summary>
