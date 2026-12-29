@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Overdue debts — BuildingHub (prototype)">بدهی‌های سررسیدگذشته — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="../m3/m3.css">
+<link rel="stylesheet" href="../m4/m4.css">
+<link rel="stylesheet" href="m5.css">
+<script src="../m2/m2.js"></script>
+<script src="../m3/m3.js"></script>
+<script src="../m4/m4.js"></script>
+<script src="m5.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="unpaid.html" data-menu="reports.html" data-role="manager" data-as-member="allowed allowed-none refused">
+<div class="proto-bar" data-states="view empty allowed allowed-none refused loading error reader" data-label-view="گزارش" data-label-empty="بی بدهی" data-label-allowed="ساکن، با قاعده" data-label-allowed-none="ساکن، بی بدهکار" data-label-refused="ساکن، بی قاعده" data-label-loading="بارگیری" data-label-error="خطا" data-label-reader="حسابرس"></div>
+<main>
+<div class="proto-note">R-0014 FR-3، FR-6، AC-3؛ R-0011 FR-10؛ R-0004 AC-1. همیشه وضع امروز است و دوره ندارد (پرسش 3). بدهی غیرفعال سطر جدای خودش را دارد و در جمع نیست. ساکن و مالک فقط با قاعده‌ای جاری آن را می‌بینند، و فقط شمارهٔ واحدهایی را که گزارششان را کامل می‌بینند (پاسخ 4). بدهی ساکنان و مالکان پیشین در نمای اعضا شمرده نمی‌شود: واحد 4 را فقط ساکن پیشینش بدهکار کرده و نباید ساکن کنونی آن بدهکار به نظر برسد (پرسش 7).</div>
+<p class="back no-print"><a href="reports.html" data-en="← Reports">→ گزارش‌ها</a></p>
+<div class="toolbar"><h1 data-state="view reader loading error empty" class="grow" data-en="Overdue debts">بدهی‌های سررسیدگذشته</h1><span class="no-print"><span data-state="view reader"><button type="button" data-en="Print">چاپ</button></span></span></div>
+<h1 data-state="allowed allowed-none refused" data-en="Apartments with overdue debts">واحدهای دارای بدهی سررسیدگذشته</h1><div data-state="loading"><p role="status" class="sr-only" data-en="Loading">در حال بارگیری</p>
+<div class="card loading" aria-hidden="true"><span></span><span></span><span></span></div></div>
+<div class="message error" role="alert" data-state="error"><p data-en="The page could not be loaded. Check your connection.">صفحه بارگیری نشد. اتصال خود را بررسی کنید.</p><button type="button" data-go="view" data-en="Try again">تلاش دوباره</button></div>
+<div data-state="view reader empty"><p class="muted"><span data-en="As of today,">وضع امروز،</span> <span class="date">1405/10/20</span></p></div><div data-state="view reader"><div class="toolbar no-print"><div data-blocks="many"><div class="field"><label for="f46" data-en="Block">بلوک</label><select id="f46"><option selected data-en="All">همه</option><option data-en="Records of the whole building">رکوردهای کل ساختمان</option><option data-en="Block A">بلوک الف</option><option data-en="Block B">بلوک ب</option></select></div></div><div><div class="field"><label for="f47" data-en="Who">چه کسانی</label><select id="f47"><option selected data-en="Everyone">همه</option><option data-en="Residents">ساکنان</option><option data-en="Owners">مالکان</option><option data-en="Former ones">پیشین‌ها</option></select></div></div><div><div class="field"><label for="f48" data-en="Order">ترتیب</label><select id="f48"><option data-en="Oldest first">دیرینه‌ترین</option><option data-en="Largest first">بیشترین</option><option selected data-en="Apartment">واحد</option></select></div></div></div>
+<div class="sum"><div><span class="muted" data-en="Overdue">سررسید گذشته</span><strong><span data-en="15,700,000 IRR">15,700,000 ریال</span></strong></div>
+<div><span class="muted" data-en="Payers">چند نفر</span><strong>5</strong></div>
+</div>
+<table class="responsive"><caption class="sr-only" data-en="Overdue debts">بدهی‌های سررسیدگذشته</caption><thead><tr><th scope="col" data-en="Apartment and payer">واحد و پرداخت‌کننده</th><th scope="col" data-en="Since">از</th><th scope="col" data-en="Late">گذشته</th><th scope="col" class=num data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr><td><a href="../m4/tenure.html"><span data-blocks="one">1</span><span data-blocks="many" data-en="A-1">الف-1</span> · <span data-en="Sara Sample">سارا نمونه</span> <span class="muted small"><span data-en="Resident">ساکن</span></span></a></td><td><span class="date">1405/10/11</span></td><td><span data-en="9 days">9 روز</span></td><td class="num">5,000,000</td></tr>
+<tr><td><a href="../m4/tenure.html"><span data-blocks="one">2</span><span data-blocks="many" data-en="A-2">الف-2</span> · <span data-en="Amir Farzi">امیر فرضی</span> <span class="muted small"><span data-en="Resident">ساکن</span></span></a></td><td><span class="date">1405/10/11</span></td><td><span data-en="9 days">9 روز</span></td><td class="num">800,000</td></tr>
+<tr><td><a href="../m4/tenure.html"><span data-blocks="one">3</span><span data-blocks="many" data-en="A-3">الف-3</span> · <span data-en="Naser Sample and Maryam Sample">ناصر نمونه و مریم نمونه</span> <span class="muted small"><span data-en="Owner">مالک</span></span></a></td><td><span class="date">1405/10/11</span></td><td><span data-en="9 days">9 روز</span></td><td class="num">3,200,000</td></tr>
+<tr><td><a href="../m4/settle.html"><span data-blocks="one">4</span><span data-blocks="many" data-en="B-1">ب-1</span> · <span data-en="Nima Azmayeshi">نیما آزمایشی</span> <span class="muted small"><span data-en="Former resident">ساکن پیشین</span></span></a></td><td><span class="date">1405/08/11</span></td><td><span data-en="69 days">69 روز</span></td><td class="num">3,500,000</td></tr>
+<tr><td><a href="../m4/tenure.html"><span data-blocks="one">5</span><span data-blocks="many" data-en="B-2">ب-2</span> · <span data-en="Hassan Farzi">حسن فرضی</span> <span class="muted small"><span data-en="Resident">ساکن</span></span></a></td><td><span class="date">1405/10/11</span></td><td><span data-en="9 days">9 روز</span></td><td class="num">3,200,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td></td><td></td><td class="num">15,700,000</td></tr>
+<tr><td><span data-en="Deactivated debts, not in the total">بدهی غیرفعال، جدا از جمع</span> <span class="muted small"><span data-en="1 payer">1 نفر</span></span></td><td></td><td></td><td class="num">1,500,000</td></tr></tbody></table>
+</div><div data-state="empty"><div class="card"><p data-en="There are no overdue debts.">هیچ بدهی سررسیدگذشته‌ای نیست.</p></div>
+</div><div data-state="allowed"><p class="muted"><span data-en="As of today,">وضع امروز،</span> <span class="date">1405/10/20</span></p><div class="card"><div data-blocks="one"><p><strong data-en="1, 2, 3, 5">1، 2، 3، 5</strong></p></div><div data-blocks="many"><p><strong data-en="A-1, A-2, A-3">الف-1، الف-2، الف-3</strong></p><p class="muted small" data-en="Your block. Apartments of other blocks are not listed here.">بلوک شما. واحدهای بلوک‌های دیگر اینجا نمی‌آید.</p></div><p class="small"><span data-en="Names and amounts are not shown. A rule of the building opens this list:">نام و مبلغ نشان داده نمی‌شود. این فهرست به قاعدهٔ ساختمان باز است:</span> <a href="../m2/active-rules.html" data-en="Knowing about debts">آگاهی از بدهی‌ها</a></p></div>
+</div><div data-state="allowed-none"><div class="card"><p data-en="No apartment has overdue debts.">هیچ واحدی بدهی سررسیدگذشته ندارد.</p></div>
+</div><div data-state="refused"><div class="card"><p data-en="This list is not open to owners and residents. Only a rule of the building can open it.">این فهرست برای مالکان و ساکنان باز نیست. فقط یک قاعدهٔ ساختمان می‌تواند آن را باز کند.</p><a href="../m2/active-rules.html" data-en="Rules in force">قواعد جاری</a></div>
+</div></main>
+</body>
+</html>

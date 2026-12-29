@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Building settings — BuildingHub (prototype)">تنظیمات ساختمان — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="../m3/m3.css">
+<link rel="stylesheet" href="../m4/m4.css">
+<link rel="stylesheet" href="m5.css">
+<script src="../m2/m2.js"></script>
+<script src="../m3/m3.js"></script>
+<script src="../m4/m4.js"></script>
+<script src="m5.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="settings.html" data-menu="../m3/settings.html" data-role="manager">
+<div class="proto-bar" data-states="closed saved ruled loading error" data-label-closed="بسته، پیش‌فرض" data-label-saved="باز شد" data-label-ruled="با قاعدهٔ بدهکاران" data-label-loading="بارگیری" data-label-error="خطا"></div>
+<main>
+<div class="proto-note">R-0028 FR-10؛ R-0014 FR-5، FR-6. فقط بخش تازهٔ این صفحه نشان داده شده است؛ بقیه در <a href="../m3/settings.html">نمونهٔ M3</a> است. گزینهٔ بلوک‌ها فقط در ساختمان چندبلوکی دیده می‌شود. فهرست بدهکاران اینجا کلید ندارد، چون به قاعده و تصمیم نیاز دارد (پاسخ 4)؛ این سطر فقط وضعش را می‌گوید.</div>
+<h1 data-en="Building settings">تنظیمات ساختمان</h1>
+<div data-state="loading"><p role="status" class="sr-only" data-en="Loading">در حال بارگیری</p>
+<div class="card loading" aria-hidden="true"><span></span><span></span><span></span></div></div>
+<div class="message error" role="alert" data-state="error"><p data-en="The page could not be loaded. Check your connection.">صفحه بارگیری نشد. اتصال خود را بررسی کنید.</p><button type="button" data-go="closed" data-en="Try again">تلاش دوباره</button></div>
+<div data-state="saved" data-blocks="many"><div class="message success" role="status"><span data-en="Saved. It is visible from now on.">ذخیره شد. از همین حالا دیده می‌شود.</span></div>
+</div><div data-state="closed"><div class="card"><h2 style="margin-block-start: 0" data-en="What owners and residents see">آنچه مالکان و ساکنان می‌بینند</h2><p data-en="Everyone sees the reports of the whole building, without the names of payers.">همه گزارش‌های کل ساختمان را بی نام پرداخت‌کنندگان می‌بینند.</p><div data-blocks="many"><label class="checkbox"><input type="checkbox"> <span data-en="Owners and residents see the reports of other blocks in full too">مالکان و ساکنان گزارش بلوک‌های دیگر را هم کامل ببینند</span></label><p class="hint" data-en="When off, they see only the total per cost category of other blocks. When on, they also see the expenses of those blocks one by one, and how much was collected. The names of debtors are never opened.">اگر خاموش باشد، از بلوک‌های دیگر فقط جمع هر دستهٔ هزینه را می‌بینند. روشن، هزینه‌های آن بلوک‌ها را هم یکی‌یکی و وصولی‌شان را جمعی می‌بینند. نام بدهکاران در هیچ حالتی باز نمی‌شود.</p><div class="actions start"><button type="button" class="primary" data-go="saved" data-en="Save">ذخیره</button></div></div><h3 data-en="Which apartments have overdue debts">واحدهای دارای بدهی سررسیدگذشته</h3><p><span data-en="Hidden from members. Only a rule of the building opens it.">از اعضا پنهان است. فقط یک قاعدهٔ ساختمان آن را باز می‌کند.</span> <a href="rule.html" data-en="New rule">قاعدهٔ تازه</a></p></div>
+</div><div data-state="saved"><div class="card"><h2 style="margin-block-start: 0" data-en="What owners and residents see">آنچه مالکان و ساکنان می‌بینند</h2><p data-en="Everyone sees the reports of the whole building, without the names of payers.">همه گزارش‌های کل ساختمان را بی نام پرداخت‌کنندگان می‌بینند.</p><div data-blocks="many"><label class="checkbox"><input type="checkbox" checked> <span data-en="Owners and residents see the reports of other blocks in full too">مالکان و ساکنان گزارش بلوک‌های دیگر را هم کامل ببینند</span></label><p class="hint" data-en="When off, they see only the total per cost category of other blocks. When on, they also see the expenses of those blocks one by one, and how much was collected. The names of debtors are never opened.">اگر خاموش باشد، از بلوک‌های دیگر فقط جمع هر دستهٔ هزینه را می‌بینند. روشن، هزینه‌های آن بلوک‌ها را هم یکی‌یکی و وصولی‌شان را جمعی می‌بینند. نام بدهکاران در هیچ حالتی باز نمی‌شود.</p><div class="actions start"><button type="button" class="primary" data-go="saved" data-en="Save">ذخیره</button></div></div><h3 data-en="Which apartments have overdue debts">واحدهای دارای بدهی سررسیدگذشته</h3><p><span data-en="Hidden from members. Only a rule of the building opens it.">از اعضا پنهان است. فقط یک قاعدهٔ ساختمان آن را باز می‌کند.</span> <a href="rule.html" data-en="New rule">قاعدهٔ تازه</a></p></div>
+</div><div data-state="ruled"><div class="card"><h2 style="margin-block-start: 0" data-en="What owners and residents see">آنچه مالکان و ساکنان می‌بینند</h2><p data-en="Everyone sees the reports of the whole building, without the names of payers.">همه گزارش‌های کل ساختمان را بی نام پرداخت‌کنندگان می‌بینند.</p><div data-blocks="many"><label class="checkbox"><input type="checkbox"> <span data-en="Owners and residents see the reports of other blocks in full too">مالکان و ساکنان گزارش بلوک‌های دیگر را هم کامل ببینند</span></label><p class="hint" data-en="When off, they see only the total per cost category of other blocks. When on, they also see the expenses of those blocks one by one, and how much was collected. The names of debtors are never opened.">اگر خاموش باشد، از بلوک‌های دیگر فقط جمع هر دستهٔ هزینه را می‌بینند. روشن، هزینه‌های آن بلوک‌ها را هم یکی‌یکی و وصولی‌شان را جمعی می‌بینند. نام بدهکاران در هیچ حالتی باز نمی‌شود.</p><div class="actions start"><button type="button" class="primary" data-go="saved" data-en="Save">ذخیره</button></div></div><h3 data-en="Which apartments have overdue debts">واحدهای دارای بدهی سررسیدگذشته</h3><p><span data-en="Members see the apartment numbers. Since 1405/11/01, by the rule">اعضا شمارهٔ واحدها را می‌بینند. از 1405/11/01، به قاعدهٔ</span> <a href="rule.html?state=added" data-en="Knowing about debts">آگاهی از بدهی‌ها</a></p></div>
+</div></main>
+</body>
+</html>

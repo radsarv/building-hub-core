@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Statements for all — BuildingHub (prototype)">صورت‌حساب همه — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="../m3/m3.css">
+<link rel="stylesheet" href="../m4/m4.css">
+<link rel="stylesheet" href="m5.css">
+<script src="../m2/m2.js"></script>
+<script src="../m3/m3.js"></script>
+<script src="../m4/m4.js"></script>
+<script src="m5.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="statements.html" data-role="manager">
+<div class="proto-bar" data-states="new none running interrupted done failed loading error" data-label-new="تازه" data-label-none="نخستین بار" data-label-running="در حال ساختن" data-label-interrupted="پس از راه‌اندازی دوباره" data-label-done="آماده" data-label-failed="ناتمام" data-label-loading="بارگیری" data-label-error="خطا"></div>
+<main>
+<div class="proto-note">R-0014 FR-7، NFR-1؛ R-0022 FR-5. زبان فارسی، واحد پول ساختمان، نگه‌داری 7 روزه و اینکه چه کسانی می‌آیند: پاسخ 7. نام پروندهٔ هر تصویر شمارهٔ واحد و نقش را دارد، نه نام شخص را: «1-resident.png». حسابرس این صفحه را ندارد.</div>
+<div class="toolbar"><h1 class="grow" data-en="Statements for all">صورت‌حساب همه</h1><span class="no-print"></span></div>
+<div data-state="loading"><p role="status" class="sr-only" data-en="Loading">در حال بارگیری</p>
+<div class="card loading" aria-hidden="true"><span></span><span></span><span></span></div></div>
+<div class="message error" role="alert" data-state="error"><p data-en="The page could not be loaded. Check your connection.">صفحه بارگیری نشد. اتصال خود را بررسی کنید.</p><button type="button" data-go="new" data-en="Try again">تلاش دوباره</button></div>
+<div data-state="new none"><div class="card"><p data-en="Makes one picture for each resident and owner to send in a messenger, and one PDF with all of them to print. It shows today&#x27;s debts, in Persian and in rials.">برای هر ساکن و مالک یک تصویر می‌سازد تا در پیام‌رسان بفرستید، و یک PDF با همهٔ آنها برای چاپ. وضع امروز است، به فارسی و به ریال.</p><div data-blocks="many"><div class="field"><label for="f2" data-en="Apartments of">واحدهای</label><select id="f2"><option selected data-en="All blocks">همهٔ بلوک‌ها</option><option data-en="Block A">بلوک الف</option><option data-en="Block B">بلوک ب</option></select></div></div><fieldset><legend data-en="For">برای</legend><div class="choices"><label><input type="radio" name="who" checked> <span data-en="Everyone, 12 payers">همه، 12 نفر</span></label><label><input type="radio" name="who"> <span data-en="Only who owes, 9 payers">فقط بدهکاران، 9 نفر</span></label></div></fieldset><p class="muted small" data-en="10 current residents and owners, and 2 former residents who still owe or have credit. 1 former resident whose debt is deactivated is left out.">10 ساکن و مالک کنونی، و 2 ساکن پیشین که بدهی یا پیش‌پرداخت دارند. 1 ساکن پیشین که بدهی‌اش غیرفعال است در آن نیست.</p><div class="actions start"><button type="button" class="primary" data-go="running" data-en="Make them">ساختن</button></div></div>
+</div><div data-state="running"><div class="card"><p role="status"><span data-en="7 of 12 made.">7 از 12 ساخته شد.</span></p><progress max="12" value="7" aria-label="پیشرفت" data-en-aria-label="Progress"></progress><p class="muted small" data-en="You may close the page; the work goes on and the result stays here.">می‌توانید صفحه را ببندید؛ ساختن ادامه می‌یابد و نتیجه اینجا می‌ماند.</p><div class="actions start"><button type="button" data-go="new" data-en="Stop">متوقف کردن</button></div></div>
+</div><div data-state="interrupted"><div class="card"><p role="status"><span data-en="7 of 12 made.">7 از 12 ساخته شد.</span></p><progress max="12" value="7" aria-label="پیشرفت" data-en-aria-label="Progress"></progress><p class="muted small" data-en="The system was restarted. The work goes on from where it was.">سامانه دوباره راه افتاد. ساختن از همان‌جا که مانده بود ادامه می‌یابد.</p></div>
+</div><div data-state="done"><div class="message success" role="status"><p data-en="12 statements were made. They stay here until 1405/10/27.">12 صورت‌حساب ساخته شد. تا 1405/10/27 اینجا می‌ماند.</p><div class="actions start"><button type="button" class="primary" data-en="Pictures (zip, 3.1 MB)">تصویرها (zip، 3.1 مگابایت)</button><button type="button" data-en="One PDF (0.9 MB)">PDF یکجا (0.9 مگابایت)</button></div></div>
+</div><div data-state="failed"><div class="message error" role="alert"><p data-en="The statements were not finished: 7 of 12. Nothing in the accounts was changed.">ساختن صورت‌حساب‌ها ناتمام ماند: 7 از 12. چیزی در حساب‌ها تغییر نکرده است.</p><button type="button" data-go="running" data-en="Continue">ادامه دادن</button></div>
+</div><div data-state="new running interrupted done failed"><h2 data-en="Made before">ساخته‌های پیشین</h2><div data-state="done"><table class="responsive"><caption class="sr-only" data-en="Earlier batches">ساخته‌های پیشین</caption><thead><tr><th scope="col" data-en="Made">ساخته شد</th><th scope="col" class=num data-en="Statements">صورت‌حساب‌ها</th><th scope="col" data-en="Kept until">تا</th><th scope="col"><span class="sr-only" data-en="Actions">کارها</span></th></tr></thead><tbody><tr><td><span class="date">1405/10/20</span></td><td class="num">12</td><td><span class="date">1405/10/27</span></td><td><button type="button" data-en="Pictures (zip)">تصویرها (zip)</button> <button type="button" data-en="One PDF">PDF یکجا</button></td></tr>
+<tr><td><span class="date">1405/10/15</span></td><td class="num">12</td><td><span class="date">1405/10/22</span></td><td><button type="button" data-en="Pictures (zip)">تصویرها (zip)</button> <button type="button" data-en="One PDF">PDF یکجا</button></td></tr>
+<tr><td><span class="date">1405/09/02</span></td><td class="num">12</td><td><span class="muted" data-en="Deleted">پاک شد</span></td><td></td></tr></tbody></table>
+</div><div data-state="new running interrupted failed"><table class="responsive"><caption class="sr-only" data-en="Earlier batches">ساخته‌های پیشین</caption><thead><tr><th scope="col" data-en="Made">ساخته شد</th><th scope="col" class=num data-en="Statements">صورت‌حساب‌ها</th><th scope="col" data-en="Kept until">تا</th><th scope="col"><span class="sr-only" data-en="Actions">کارها</span></th></tr></thead><tbody><tr><td><span class="date">1405/10/15</span></td><td class="num">12</td><td><span class="date">1405/10/22</span></td><td><button type="button" data-en="Pictures (zip)">تصویرها (zip)</button> <button type="button" data-en="One PDF">PDF یکجا</button></td></tr>
+<tr><td><span class="date">1405/09/02</span></td><td class="num">12</td><td><span class="muted" data-en="Deleted">پاک شد</span></td><td></td></tr></tbody></table>
+</div><p class="muted small" data-en="They are deleted after 7 days. Only the current manager sees and downloads them.">پس از 7 روز پاک می‌شوند. فقط مدیر کنونی آنها را می‌بیند و می‌گیرد.</p></div></main>
+</body>
+</html>

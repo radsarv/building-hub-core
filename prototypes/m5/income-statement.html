@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Income statement — BuildingHub (prototype)">صورت درآمد و هزینه — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="../m3/m3.css">
+<link rel="stylesheet" href="../m4/m4.css">
+<link rel="stylesheet" href="m5.css">
+<script src="../m2/m2.js"></script>
+<script src="../m3/m3.js"></script>
+<script src="../m4/m4.js"></script>
+<script src="m5.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="income-statement.html" data-menu="reports.html" data-role="manager" data-as-member="member">
+<div class="proto-bar" data-states="view closed-year block-a member empty loading error reader" data-label-view="گزارش" data-label-closed-year="سال بسته" data-label-block-a="یک بلوک" data-label-member="ساکن یا مالک" data-label-empty="خالی" data-label-loading="بارگیری" data-label-error="خطا" data-label-reader="حسابرس"></div>
+<main>
+<div class="proto-note">R-0014 FR-3 تا FR-5؛ R-0012 AC-3؛ R-0028 FR-9. هزینه‌های جاری و اساسی جدا هستند. سندهای بستن سال در آن نمی‌آیند، پس سال بستهٔ 1404 هم درآمد و هزینهٔ خود را نشان می‌دهد. برای مدیر و حسابرس هر حساب به گردش آن در همین دوره می‌رسد. حالت «یک بلوک» را با «چند بلوک» ببینید؛ ساکن در فهرست بلوک‌ها فقط بلوک خودش را دارد.</div>
+<p class="back no-print"><a href="reports.html" data-en="← Reports">→ گزارش‌ها</a></p>
+<div class="toolbar"><h1 class="grow" data-en="Income statement">صورت درآمد و هزینه</h1><span class="no-print"><span data-state="view reader member closed-year block-a"><button type="button" data-en="Print">چاپ</button></span></span></div>
+<div data-state="loading"><p role="status" class="sr-only" data-en="Loading">در حال بارگیری</p>
+<div class="card loading" aria-hidden="true"><span></span><span></span><span></span></div></div>
+<div class="message error" role="alert" data-state="error"><p data-en="The page could not be loaded. Check your connection.">صفحه بارگیری نشد. اتصال خود را بررسی کنید.</p><button type="button" data-go="view" data-en="Try again">تلاش دوباره</button></div>
+<div data-state="view reader member"><div class="period"><div class="what"><strong data-en="Fiscal year 1405">سال مالی 1405</strong><span class="muted small"><span class="date">1405/01/01</span> <span data-en="to">تا</span> <span class="date">1405/10/20</span> <span data-en="(today)">(امروز)</span></span></div><div class="steps no-print"><button type="button" data-en="Previous period">دورهٔ پیشین</button><button type="button" disabled data-en="Next period">دورهٔ بعدی</button><a href="period.html" class="button" data-en="Change period">تغییر دوره</a></div></div>
+<div data-state="view reader"><div class="toolbar no-print"><div data-blocks="many"><div class="field"><label for="f28" data-en="Block">بلوک</label><select id="f28"><option selected data-en="All">همه</option><option data-en="Records of the whole building">رکوردهای کل ساختمان</option><option data-en="Block A">بلوک الف</option><option data-en="Block B">بلوک ب</option></select></div></div><div><div class="field"><label for="f29" data-en="Fund">صندوق</label><select id="f29"><option selected data-en="All">همه</option><option data-en="Owner fund">صندوق مالکان</option><option data-en="Resident operating fund">صندوق جاری ساکنان</option><option data-en="Reserve fund">صندوق ذخیره</option><option data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</option></select></div></div></div>
+</div><div data-state="member"><div class="toolbar no-print"><div data-blocks="many"><div class="field"><label for="f30" data-en="Block">بلوک</label><select id="f30"><option selected data-en="All">همه</option><option data-en="Records of the whole building">رکوردهای کل ساختمان</option><option data-en="Block A">بلوک الف</option></select></div></div><div><div class="field"><label for="f31" data-en="Fund">صندوق</label><select id="f31"><option selected data-en="All">همه</option><option data-en="Owner fund">صندوق مالکان</option><option data-en="Resident operating fund">صندوق جاری ساکنان</option><option data-en="Reserve fund">صندوق ذخیره</option><option data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</option></select></div></div></div>
+</div></div><div data-state="closed-year"><div class="period"><div class="what"><strong data-en="Fiscal year 1404">سال مالی 1404</strong><span class="muted small"><span class="date">1404/01/01</span> <span data-en="to">تا</span> <span class="date">1404/12/29</span></span></div><div class="steps no-print"><button type="button" data-en="Previous period">دورهٔ پیشین</button><button type="button" data-en="Next period">دورهٔ بعدی</button><a href="period.html" class="button" data-en="Change period">تغییر دوره</a></div></div>
+<div class="toolbar no-print"><div data-blocks="many"><div class="field"><label for="f32" data-en="Block">بلوک</label><select id="f32"><option selected data-en="All">همه</option><option data-en="Records of the whole building">رکوردهای کل ساختمان</option><option data-en="Block A">بلوک الف</option><option data-en="Block B">بلوک ب</option></select></div></div><div><div class="field"><label for="f33" data-en="Fund">صندوق</label><select id="f33"><option selected data-en="All">همه</option><option data-en="Owner fund">صندوق مالکان</option><option data-en="Resident operating fund">صندوق جاری ساکنان</option><option data-en="Reserve fund">صندوق ذخیره</option><option data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</option></select></div></div></div>
+</div><div data-state="block-a"><div class="period"><div class="what"><strong data-en="Fiscal year 1405">سال مالی 1405</strong><span class="muted small"><span class="date">1405/01/01</span> <span data-en="to">تا</span> <span class="date">1405/10/20</span> <span data-en="(today)">(امروز)</span></span></div><div class="steps no-print"><button type="button" data-en="Previous period">دورهٔ پیشین</button><button type="button" disabled data-en="Next period">دورهٔ بعدی</button><a href="period.html" class="button" data-en="Change period">تغییر دوره</a></div></div>
+<div class="toolbar no-print"><div data-blocks="many"><div class="field"><label for="f34" data-en="Block">بلوک</label><select id="f34"><option data-en="All">همه</option><option data-en="Records of the whole building">رکوردهای کل ساختمان</option><option selected data-en="Block A">بلوک الف</option><option data-en="Block B">بلوک ب</option></select></div></div><div><div class="field"><label for="f35" data-en="Fund">صندوق</label><select id="f35"><option selected data-en="All">همه</option><option data-en="Owner fund">صندوق مالکان</option><option data-en="Resident operating fund">صندوق جاری ساکنان</option><option data-en="Reserve fund">صندوق ذخیره</option><option data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</option></select></div></div></div>
+<div data-blocks="many"><div class="message info" role="note"><span data-en="Only the records of block A. Its part of the costs of the whole building is not included.">فقط رکوردهای مخصوص بلوک الف. سهم این بلوک از هزینه‌های کل ساختمان در آن نیست.</span></div>
+</div></div><div data-state="view reader"><table class="responsive"><caption class="sr-only" data-en="All funds">همهٔ صندوق‌ها</caption><thead><tr><th scope="col" data-en="Fund">صندوق</th><th scope="col" class=num data-en="Income">درآمد</th><th scope="col" class=num data-en="Running costs">جاری</th><th scope="col" class=num data-en="Major and exceptional">اساسی و استثنایی</th><th scope="col" class=num data-en="Income less costs (IRR)">درآمد منهای هزینه (ریال)</th></tr></thead><tbody><tr><td><span data-en="Owner fund">صندوق مالکان</span></td><td class="num">54,000,000</td><td class="num zero">0</td><td class="num">34,400,000</td><td class="num">19,600,000</td></tr>
+<tr><td><span data-en="Resident operating fund">صندوق جاری ساکنان</span></td><td class="num">405,978,000</td><td class="num">375,256,000</td><td class="num zero">0</td><td class="num">30,722,000</td></tr>
+<tr><td><span data-en="Reserve fund">صندوق ذخیره</span></td><td class="num">39,300,000</td><td class="num zero">0</td><td class="num zero">0</td><td class="num">39,300,000</td></tr>
+<tr><td><span data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</span></td><td class="num">3,012,000</td><td class="num zero">0</td><td class="num">1,200,000</td><td class="num">1,812,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">502,290,000</td><td class="num">375,256,000</td><td class="num">35,600,000</td><td class="num">91,434,000</td></tr></tbody></table>
+<h2 data-en="Owner fund">صندوق مالکان</h2>
+<table class="responsive figures"><caption class="sr-only" data-en="Income statement, Owner fund">صورت درآمد و هزینهٔ صندوق مالکان</caption><thead><tr><th scope="col" data-en="Account">حساب</th><th scope="col" class=num data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr class="group"><th scope="colgroup" colspan="2"><span data-en="Income">درآمد</span></th></tr>
+<tr><td><a href="account-ledger.html" data-en="Owner contributions for major works">سهم مالکان در کارهای اساسی</a></td><td class="num">24,000,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Other income">درآمدهای دیگر</a></td><td class="num">30,000,000</td></tr>
+<tr class="total"><td><span data-en="Total income">جمع درآمد</span></td><td class="num">54,000,000</td></tr>
+<tr class="group"><th scope="colgroup" colspan="2"><span data-en="Major and exceptional costs">هزینه‌های اساسی و استثنایی</span></th></tr>
+<tr><td><a href="account-ledger.html" data-en="Major repairs">تعمیرهای اساسی</a></td><td class="num">10,400,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Equipment">تجهیزات</a></td><td class="num">24,000,000</td></tr>
+<tr class="total"><td><span data-en="Total major and exceptional costs">جمع هزینه‌های اساسی و استثنایی</span></td><td class="num">34,400,000</td></tr>
+<tr class="result"><td><span data-en="Income less costs">درآمد منهای هزینه</span></td><td class="num">19,600,000</td></tr></tbody></table>
+<h2 data-en="Resident operating fund">صندوق جاری ساکنان</h2>
+<table class="responsive figures"><caption class="sr-only" data-en="Income statement, Resident operating fund">صورت درآمد و هزینهٔ صندوق جاری ساکنان</caption><thead><tr><th scope="col" data-en="Account">حساب</th><th scope="col" class=num data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr class="group"><th scope="colgroup" colspan="2"><span data-en="Income">درآمد</span></th></tr>
+<tr><td><a href="account-ledger.html" data-en="Fixed monthly charges">شارژ ماهانهٔ ثابت</a></td><td class="num">194,400,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Water recovery">سهم آب</a></td><td class="num">60,108,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Gas recovery">سهم گاز</a></td><td class="num">88,870,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Other shared-cost recovery">سهم هزینه‌های مشترک دیگر</a></td><td class="num">62,600,000</td></tr>
+<tr class="total"><td><span data-en="Total income">جمع درآمد</span></td><td class="num">405,978,000</td></tr>
+<tr class="group"><th scope="colgroup" colspan="2"><span data-en="Running costs">هزینه‌های جاری</span></th></tr>
+<tr><td><a href="account-ledger.html" data-en="Water">آب</a></td><td class="num">55,680,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Gas">گاز</a></td><td class="num">95,026,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Electricity">برق</a></td><td class="num">29,000,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Cleaning">نظافت</a></td><td class="num">72,000,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Elevator maintenance">نگه‌داری آسانسور</a></td><td class="num">59,500,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Minor repairs">تعمیرهای جزئی</a></td><td class="num">7,750,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Caretaker and staff">سرایدار و کارکنان</a></td><td class="num">56,000,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Bank fees">کارمزد بانکی</a></td><td class="num">300,000</td></tr>
+<tr class="total"><td><span data-en="Total running costs">جمع هزینه‌های جاری</span></td><td class="num">375,256,000</td></tr>
+<tr class="result"><td><span data-en="Income less costs">درآمد منهای هزینه</span></td><td class="num">30,722,000</td></tr></tbody></table>
+<h2 data-en="Reserve fund">صندوق ذخیره</h2>
+<table class="responsive figures"><caption class="sr-only" data-en="Income statement, Reserve fund">صورت درآمد و هزینهٔ صندوق ذخیره</caption><thead><tr><th scope="col" data-en="Account">حساب</th><th scope="col" class=num data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr class="group"><th scope="colgroup" colspan="2"><span data-en="Income">درآمد</span></th></tr>
+<tr><td><a href="account-ledger.html" data-en="Reserve contributions">واریز به صندوق ذخیره</a></td><td class="num">33,000,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Other income">درآمدهای دیگر</a></td><td class="num">6,300,000</td></tr>
+<tr class="total"><td><span data-en="Total income">جمع درآمد</span></td><td class="num">39,300,000</td></tr>
+<tr class="result"><td><span data-en="Income less costs">درآمد منهای هزینه</span></td><td class="num">39,300,000</td></tr></tbody></table>
+<h2 data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</h2>
+<table class="responsive figures"><caption class="sr-only" data-en="Income statement, Shortfall coverage reserve">صورت درآمد و هزینهٔ ذخیرهٔ پوشش کسری</caption><thead><tr><th scope="col" data-en="Account">حساب</th><th scope="col" class=num data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr class="group"><th scope="colgroup" colspan="2"><span data-en="Income">درآمد</span></th></tr>
+<tr><td><a href="account-ledger.html" data-en="Collection buffer contributions">افزودهٔ پوشش کسری</a></td><td class="num">3,012,000</td></tr>
+<tr class="total"><td><span data-en="Total income">جمع درآمد</span></td><td class="num">3,012,000</td></tr>
+<tr class="group"><th scope="colgroup" colspan="2"><span data-en="Major and exceptional costs">هزینه‌های اساسی و استثنایی</span></th></tr>
+<tr><td><a href="account-ledger.html" data-en="Write-offs of uncollectable debts">بدهی‌های بخشیده</a></td><td class="num">1,200,000</td></tr>
+<tr class="total"><td><span data-en="Total major and exceptional costs">جمع هزینه‌های اساسی و استثنایی</span></td><td class="num">1,200,000</td></tr>
+<tr class="result"><td><span data-en="Income less costs">درآمد منهای هزینه</span></td><td class="num">1,812,000</td></tr></tbody></table>
+</div><div data-state="member"><table class="responsive"><caption class="sr-only" data-en="All funds">همهٔ صندوق‌ها</caption><thead><tr><th scope="col" data-en="Fund">صندوق</th><th scope="col" class=num data-en="Income">درآمد</th><th scope="col" class=num data-en="Running costs">جاری</th><th scope="col" class=num data-en="Major and exceptional">اساسی و استثنایی</th><th scope="col" class=num data-en="Income less costs (IRR)">درآمد منهای هزینه (ریال)</th></tr></thead><tbody><tr><td><span data-en="Owner fund">صندوق مالکان</span></td><td class="num">54,000,000</td><td class="num zero">0</td><td class="num">34,400,000</td><td class="num">19,600,000</td></tr>
+<tr><td><span data-en="Resident operating fund">صندوق جاری ساکنان</span></td><td class="num">405,978,000</td><td class="num">375,256,000</td><td class="num zero">0</td><td class="num">30,722,000</td></tr>
+<tr><td><span data-en="Reserve fund">صندوق ذخیره</span></td><td class="num">39,300,000</td><td class="num zero">0</td><td class="num zero">0</td><td class="num">39,300,000</td></tr>
+<tr><td><span data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</span></td><td class="num">3,012,000</td><td class="num zero">0</td><td class="num">1,200,000</td><td class="num">1,812,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">502,290,000</td><td class="num">375,256,000</td><td class="num">35,600,000</td><td class="num">91,434,000</td></tr></tbody></table>
+<h2 data-en="Owner fund">صندوق مالکان</h2>
+<table class="responsive figures"><caption class="sr-only" data-en="Income statement, Owner fund">صورت درآمد و هزینهٔ صندوق مالکان</caption><thead><tr><th scope="col" data-en="Account">حساب</th><th scope="col" class=num data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr class="group"><th scope="colgroup" colspan="2"><span data-en="Income">درآمد</span></th></tr>
+<tr><td><span data-en="Owner contributions for major works">سهم مالکان در کارهای اساسی</span></td><td class="num">24,000,000</td></tr>
+<tr><td><span data-en="Other income">درآمدهای دیگر</span></td><td class="num">30,000,000</td></tr>
+<tr class="total"><td><span data-en="Total income">جمع درآمد</span></td><td class="num">54,000,000</td></tr>
+<tr class="group"><th scope="colgroup" colspan="2"><span data-en="Major and exceptional costs">هزینه‌های اساسی و استثنایی</span></th></tr>
+<tr><td><span data-en="Major repairs">تعمیرهای اساسی</span></td><td class="num">10,400,000</td></tr>
+<tr><td><span data-en="Equipment">تجهیزات</span></td><td class="num">24,000,000</td></tr>
+<tr class="total"><td><span data-en="Total major and exceptional costs">جمع هزینه‌های اساسی و استثنایی</span></td><td class="num">34,400,000</td></tr>
+<tr class="result"><td><span data-en="Income less costs">درآمد منهای هزینه</span></td><td class="num">19,600,000</td></tr></tbody></table>
+<h2 data-en="Resident operating fund">صندوق جاری ساکنان</h2>
+<table class="responsive figures"><caption class="sr-only" data-en="Income statement, Resident operating fund">صورت درآمد و هزینهٔ صندوق جاری ساکنان</caption><thead><tr><th scope="col" data-en="Account">حساب</th><th scope="col" class=num data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr class="group"><th scope="colgroup" colspan="2"><span data-en="Income">درآمد</span></th></tr>
+<tr><td><span data-en="Fixed monthly charges">شارژ ماهانهٔ ثابت</span></td><td class="num">194,400,000</td></tr>
+<tr><td><span data-en="Water recovery">سهم آب</span></td><td class="num">60,108,000</td></tr>
+<tr><td><span data-en="Gas recovery">سهم گاز</span></td><td class="num">88,870,000</td></tr>
+<tr><td><span data-en="Other shared-cost recovery">سهم هزینه‌های مشترک دیگر</span></td><td class="num">62,600,000</td></tr>
+<tr class="total"><td><span data-en="Total income">جمع درآمد</span></td><td class="num">405,978,000</td></tr>
+<tr class="group"><th scope="colgroup" colspan="2"><span data-en="Running costs">هزینه‌های جاری</span></th></tr>
+<tr><td><span data-en="Water">آب</span></td><td class="num">55,680,000</td></tr>
+<tr><td><span data-en="Gas">گاز</span></td><td class="num">95,026,000</td></tr>
+<tr><td><span data-en="Electricity">برق</span></td><td class="num">29,000,000</td></tr>
+<tr><td><span data-en="Cleaning">نظافت</span></td><td class="num">72,000,000</td></tr>
+<tr><td><span data-en="Elevator maintenance">نگه‌داری آسانسور</span></td><td class="num">59,500,000</td></tr>
+<tr><td><span data-en="Minor repairs">تعمیرهای جزئی</span></td><td class="num">7,750,000</td></tr>
+<tr><td><span data-en="Caretaker and staff">سرایدار و کارکنان</span></td><td class="num">56,000,000</td></tr>
+<tr><td><span data-en="Bank fees">کارمزد بانکی</span></td><td class="num">300,000</td></tr>
+<tr class="total"><td><span data-en="Total running costs">جمع هزینه‌های جاری</span></td><td class="num">375,256,000</td></tr>
+<tr class="result"><td><span data-en="Income less costs">درآمد منهای هزینه</span></td><td class="num">30,722,000</td></tr></tbody></table>
+<h2 data-en="Reserve fund">صندوق ذخیره</h2>
+<table class="responsive figures"><caption class="sr-only" data-en="Income statement, Reserve fund">صورت درآمد و هزینهٔ صندوق ذخیره</caption><thead><tr><th scope="col" data-en="Account">حساب</th><th scope="col" class=num data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr class="group"><th scope="colgroup" colspan="2"><span data-en="Income">درآمد</span></th></tr>
+<tr><td><span data-en="Reserve contributions">واریز به صندوق ذخیره</span></td><td class="num">33,000,000</td></tr>
+<tr><td><span data-en="Other income">درآمدهای دیگر</span></td><td class="num">6,300,000</td></tr>
+<tr class="total"><td><span data-en="Total income">جمع درآمد</span></td><td class="num">39,300,000</td></tr>
+<tr class="result"><td><span data-en="Income less costs">درآمد منهای هزینه</span></td><td class="num">39,300,000</td></tr></tbody></table>
+<h2 data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</h2>
+<table class="responsive figures"><caption class="sr-only" data-en="Income statement, Shortfall coverage reserve">صورت درآمد و هزینهٔ ذخیرهٔ پوشش کسری</caption><thead><tr><th scope="col" data-en="Account">حساب</th><th scope="col" class=num data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr class="group"><th scope="colgroup" colspan="2"><span data-en="Income">درآمد</span></th></tr>
+<tr><td><span data-en="Collection buffer contributions">افزودهٔ پوشش کسری</span></td><td class="num">3,012,000</td></tr>
+<tr class="total"><td><span data-en="Total income">جمع درآمد</span></td><td class="num">3,012,000</td></tr>
+<tr class="group"><th scope="colgroup" colspan="2"><span data-en="Major and exceptional costs">هزینه‌های اساسی و استثنایی</span></th></tr>
+<tr><td><span data-en="Write-offs of uncollectable debts">بدهی‌های بخشیده</span></td><td class="num">1,200,000</td></tr>
+<tr class="total"><td><span data-en="Total major and exceptional costs">جمع هزینه‌های اساسی و استثنایی</span></td><td class="num">1,200,000</td></tr>
+<tr class="result"><td><span data-en="Income less costs">درآمد منهای هزینه</span></td><td class="num">1,812,000</td></tr></tbody></table>
+</div><div data-state="closed-year"><table class="responsive"><caption class="sr-only" data-en="All funds">همهٔ صندوق‌ها</caption><thead><tr><th scope="col" data-en="Fund">صندوق</th><th scope="col" class=num data-en="Income">درآمد</th><th scope="col" class=num data-en="Running costs">جاری</th><th scope="col" class=num data-en="Major and exceptional">اساسی و استثنایی</th><th scope="col" class=num data-en="Income less costs (IRR)">درآمد منهای هزینه (ریال)</th></tr></thead><tbody><tr><td><span data-en="Owner fund">صندوق مالکان</span></td><td class="num">29,520,000</td><td class="num zero">0</td><td class="num zero">0</td><td class="num">29,520,000</td></tr>
+<tr><td><span data-en="Resident operating fund">صندوق جاری ساکنان</span></td><td class="num">373,248,000</td><td class="num">407,832,000</td><td class="num zero">0</td><td class="num"><span class="ltr">−34,584,000</span></td></tr>
+<tr><td><span data-en="Reserve fund">صندوق ذخیره</span></td><td class="num">39,888,000</td><td class="num zero">0</td><td class="num zero">0</td><td class="num">39,888,000</td></tr>
+<tr><td><span data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</span></td><td class="num">2,864,000</td><td class="num zero">0</td><td class="num zero">0</td><td class="num">2,864,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">445,520,000</td><td class="num">407,832,000</td><td class="num zero">0</td><td class="num">37,688,000</td></tr></tbody></table>
+<h2 data-en="Owner fund">صندوق مالکان</h2>
+<table class="responsive figures"><caption class="sr-only" data-en="Income statement, Owner fund">صورت درآمد و هزینهٔ صندوق مالکان</caption><thead><tr><th scope="col" data-en="Account">حساب</th><th scope="col" class=num data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr class="group"><th scope="colgroup" colspan="2"><span data-en="Income">درآمد</span></th></tr>
+<tr><td><a href="account-ledger.html" data-en="Other income">درآمدهای دیگر</a></td><td class="num">29,520,000</td></tr>
+<tr class="total"><td><span data-en="Total income">جمع درآمد</span></td><td class="num">29,520,000</td></tr>
+<tr class="result"><td><span data-en="Income less costs">درآمد منهای هزینه</span></td><td class="num">29,520,000</td></tr></tbody></table>
+<h2 data-en="Resident operating fund">صندوق جاری ساکنان</h2>
+<table class="responsive figures"><caption class="sr-only" data-en="Income statement, Resident operating fund">صورت درآمد و هزینهٔ صندوق جاری ساکنان</caption><thead><tr><th scope="col" data-en="Account">حساب</th><th scope="col" class=num data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr class="group"><th scope="colgroup" colspan="2"><span data-en="Income">درآمد</span></th></tr>
+<tr><td><a href="account-ledger.html" data-en="Fixed monthly charges">شارژ ماهانهٔ ثابت</a></td><td class="num">158,400,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Water recovery">سهم آب</a></td><td class="num">57,268,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Gas recovery">سهم گاز</a></td><td class="num">102,580,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Other shared-cost recovery">سهم هزینه‌های مشترک دیگر</a></td><td class="num">55,000,000</td></tr>
+<tr class="total"><td><span data-en="Total income">جمع درآمد</span></td><td class="num">373,248,000</td></tr>
+<tr class="group"><th scope="colgroup" colspan="2"><span data-en="Running costs">هزینه‌های جاری</span></th></tr>
+<tr><td><a href="account-ledger.html" data-en="Water">آب</a></td><td class="num">61,696,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Gas">گاز</a></td><td class="num">119,506,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Electricity">برق</a></td><td class="num">28,208,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Cleaning">نظافت</a></td><td class="num">78,720,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Elevator maintenance">نگه‌داری آسانسور</a></td><td class="num">59,400,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Minor repairs">تعمیرهای جزئی</a></td><td class="num">4,838,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Caretaker and staff">سرایدار و کارکنان</a></td><td class="num">55,104,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Bank fees">کارمزد بانکی</a></td><td class="num">360,000</td></tr>
+<tr class="total"><td><span data-en="Total running costs">جمع هزینه‌های جاری</span></td><td class="num">407,832,000</td></tr>
+<tr class="result"><td><span data-en="Income less costs">درآمد منهای هزینه</span></td><td class="num"><span class="ltr">−34,584,000</span></td></tr></tbody></table>
+<h2 data-en="Reserve fund">صندوق ذخیره</h2>
+<table class="responsive figures"><caption class="sr-only" data-en="Income statement, Reserve fund">صورت درآمد و هزینهٔ صندوق ذخیره</caption><thead><tr><th scope="col" data-en="Account">حساب</th><th scope="col" class=num data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr class="group"><th scope="colgroup" colspan="2"><span data-en="Income">درآمد</span></th></tr>
+<tr><td><a href="account-ledger.html" data-en="Reserve contributions">واریز به صندوق ذخیره</a></td><td class="num">33,000,000</td></tr>
+<tr><td><a href="account-ledger.html" data-en="Other income">درآمدهای دیگر</a></td><td class="num">6,888,000</td></tr>
+<tr class="total"><td><span data-en="Total income">جمع درآمد</span></td><td class="num">39,888,000</td></tr>
+<tr class="result"><td><span data-en="Income less costs">درآمد منهای هزینه</span></td><td class="num">39,888,000</td></tr></tbody></table>
+<h2 data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</h2>
+<table class="responsive figures"><caption class="sr-only" data-en="Income statement, Shortfall coverage reserve">صورت درآمد و هزینهٔ ذخیرهٔ پوشش کسری</caption><thead><tr><th scope="col" data-en="Account">حساب</th><th scope="col" class=num data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr class="group"><th scope="colgroup" colspan="2"><span data-en="Income">درآمد</span></th></tr>
+<tr><td><a href="account-ledger.html" data-en="Collection buffer contributions">افزودهٔ پوشش کسری</a></td><td class="num">2,864,000</td></tr>
+<tr class="total"><td><span data-en="Total income">جمع درآمد</span></td><td class="num">2,864,000</td></tr>
+<tr class="result"><td><span data-en="Income less costs">درآمد منهای هزینه</span></td><td class="num">2,864,000</td></tr></tbody></table>
+</div><div data-state="block-a"><div data-blocks="many"><div data-state="block-a"><table class="responsive"><caption class="sr-only" data-en="All funds">همهٔ صندوق‌ها</caption><thead><tr><th scope="col" data-en="Fund">صندوق</th><th scope="col" class=num data-en="Income">درآمد</th><th scope="col" class=num data-en="Running costs">جاری</th><th scope="col" class=num data-en="Major and exceptional">اساسی و استثنایی</th><th scope="col" class=num data-en="Income less costs (IRR)">درآمد منهای هزینه (ریال)</th></tr></thead><tbody><tr><td><span data-en="Owner fund">صندوق مالکان</span></td><td class="num">12,000,000</td><td class="num zero">0</td><td class="num">10,400,000</td><td class="num">1,600,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">12,000,000</td><td class="num zero">0</td><td class="num">10,400,000</td><td class="num">1,600,000</td></tr></tbody></table>
+<h2 data-en="Owner fund">صندوق مالکان</h2>
+<table class="responsive figures"><caption class="sr-only" data-en="Income statement, Owner fund">صورت درآمد و هزینهٔ صندوق مالکان</caption><thead><tr><th scope="col" data-en="Account">حساب</th><th scope="col" class=num data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr class="group"><th scope="colgroup" colspan="2"><span data-en="Income">درآمد</span></th></tr>
+<tr><td><a href="account-ledger.html" data-en="Owner contributions for major works">سهم مالکان در کارهای اساسی</a></td><td class="num">12,000,000</td></tr>
+<tr class="total"><td><span data-en="Total income">جمع درآمد</span></td><td class="num">12,000,000</td></tr>
+<tr class="group"><th scope="colgroup" colspan="2"><span data-en="Major and exceptional costs">هزینه‌های اساسی و استثنایی</span></th></tr>
+<tr><td><a href="account-ledger.html" data-en="Major repairs">تعمیرهای اساسی</a></td><td class="num">10,400,000</td></tr>
+<tr class="total"><td><span data-en="Total major and exceptional costs">جمع هزینه‌های اساسی و استثنایی</span></td><td class="num">10,400,000</td></tr>
+<tr class="result"><td><span data-en="Income less costs">درآمد منهای هزینه</span></td><td class="num">1,600,000</td></tr></tbody></table>
+</div></div><div data-blocks="one"><div class="card"><span data-en="This building has no such state.">این حالت در این ساختمان نیست.</span></div>
+</div></div><div data-state="empty"><div class="period"><div class="what"><strong data-en="Farvardin 1406">فروردین 1406</strong><span class="muted small"><span class="date">1406/01/01</span> <span data-en="to">تا</span> <span class="date">1406/01/31</span></span></div><div class="steps no-print"><button type="button" data-en="Previous period">دورهٔ پیشین</button><button type="button" data-en="Next period">دورهٔ بعدی</button><a href="period.html" class="button" data-en="Change period">تغییر دوره</a></div></div>
+<div class="card"><p data-en="There is no income or cost in this period.">در این دوره درآمد و هزینه‌ای نیست.</p><button type="button" data-go="view" data-en="Current year">سال جاری</button></div>
+</div></main>
+</body>
+</html>
