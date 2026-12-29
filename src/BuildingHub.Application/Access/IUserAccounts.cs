@@ -33,6 +33,9 @@ public interface IUserAccounts
     /// <summary>The verified person changed their name; the account shows it, and its sessions go on.</summary>
     Task RenameAsync(long userId, string displayName, CancellationToken cancellationToken);
 
+    /// <summary>The user chose <c>fa</c> or <c>en</c> for the site and the bot (R-0021 FR-8).</summary>
+    Task SetLanguageAsync(long userId, string language, CancellationToken cancellationToken);
+
     /// <summary>The account's mobile moved to another messenger account (ADR 0021 point 7): the phone stays on the
     /// account but is no longer confirmed, so another account may verify it, and the account's sessions end.</summary>
     Task ReleasePhoneAsync(long userId, CancellationToken cancellationToken);
@@ -62,7 +65,8 @@ public interface IUserAccounts
     Task InvalidateSessionsAsync(long userId, CancellationToken cancellationToken);
 }
 
-/// <summary>What use cases need to know about an account.</summary>
+/// <summary>What use cases need to know about an account. <c>Language</c> is <c>fa</c>, <c>en</c>, or null when the user chose
+/// none.</summary>
 public sealed record AccountInfo(
     long Id,
     string DisplayName,
@@ -75,7 +79,8 @@ public sealed record AccountInfo(
     bool IsLockedOut,
     DateTimeOffset? LastSignInAt,
     int? MaxBuildings = null,
-    long? MergedIntoId = null);
+    long? MergedIntoId = null,
+    string? Language = null);
 
 public enum TotpCheck
 {

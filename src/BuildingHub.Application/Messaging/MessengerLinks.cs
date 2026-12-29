@@ -19,26 +19,13 @@ public static class MessengerLinkQueries
         ArgumentNullException.ThrowIfNull(db);
         return db.MessengerAccounts.Where(a => a.EndedAt == null && db.VerifiedPersons.Any(p => p.Id == a.PersonId && p.Mobile == a.VerifiedMobile));
     }
-
-    /// <summary>Queues <paramref name="text"/> for every chat of the person that the bot reaches; returns how many. The
-    /// caller saves.</summary>
-    internal static async Task<int> NotifyPersonAsync(this IAppDb db, long personId, string text, DateTimeOffset now, CancellationToken cancellationToken)
-    {
-        var chats = await db.ActiveLinks().AsNoTracking().Where(a => a.PersonId == personId).Select(a => new { a.Messenger, a.ChatId }).ToListAsync(cancellationToken);
-        foreach (var chat in chats)
-        {
-            db.OutboundMessages.Add(OutboundMessage.Queue(chat.Messenger, chat.ChatId, text, now));
-        }
-
-        return chats.Count;
-    }
 }
 
 /// <summary>
 /// The signed-in user's own messengers on the site (R-0021 FR-4, FR-7): the linked chats, disconnecting one, and a code
-/// that links a chat where the messenger cannot share contacts. Audited in the platform chain.
+/// that links a chat where the messenger cannot share contacts, and whether a chat gets notices (FR-11). Audited in the platform chain.
 /// </summary>
-public sealed class MessengerLinks(IAppDb db, MessengerChannels channels, OneTimeLinks links, AuditLog audit, TimeProvider clock)
+public sealed class MessengerLinks(IAppDb db, IUserAccounts users, MessengerChannels channels, OneTimeLinks links, AuditLog audit, TimeProvider clock)
 {
     public async Task<AccountMessengersResponse> GetAsync(long userId, CancellationToken cancellationToken)
     {
@@ -54,7 +41,8 @@ public sealed class MessengerLinks(IAppDb db, MessengerChannels channels, OneTim
                 (Contracts.Tenancy.Messenger)(int)a.Messenger,
                 a.Handle,
                 a.LinkedAt,
-                a.VerifiedMobile != person!.Mobile))],
+                a.VerifiedMobile != person!.Mobile,
+                a.WantsNotices))],
             person?.Mobile is not null && await UsesCodesAsync(cancellationToken));
     }
 
@@ -76,9 +64,32 @@ public sealed class MessengerLinks(IAppDb db, MessengerChannels channels, OneTim
                 var conversation = await db.Conversations.SingleOrDefaultAsync(c => c.Messenger == link.Messenger && c.ChatId == link.ChatId, token);
                 conversation?.Reset(now);
                 await links.RevokeAllAsync(userId, token);
-                db.OutboundMessages.Add(OutboundMessage.Queue(link.Messenger, link.ChatId, BotText.For(null)["LinkEnded"], now));
+                db.OutboundMessages.Add(OutboundMessage.Queue(link.Messenger, link.ChatId, BotText.For((await users.FindAsync(userId, token))?.Language)["LinkEnded"], now));
                 audit.Record("messaging.unlinked", nameof(MessengerAccount), link.Id, new { Messenger = link.Messenger.ToString() });
                 await db.SaveAsync(token);
+                return await GetAsync(userId, token);
+            },
+            cancellationToken);
+
+    /// <summary>Turns the notices about charges and claims on or off for one of the user's chats (FR-11).</summary>
+    public Task<Result<AccountMessengersResponse>> SetNoticesAsync(long userId, long id, bool wanted, CancellationToken cancellationToken) =>
+        db.InTransactionAsync<AccountMessengersResponse>(
+            async token =>
+            {
+                var link = await db.MessengerAccounts.SingleOrDefaultAsync(
+                    a => a.Id == id && a.EndedAt == null && db.VerifiedPersons.Any(p => p.Id == a.PersonId && p.UserAccountId == userId), token);
+                if (link is null)
+                {
+                    return new DomainError(Contracts.Errors.ErrorCodes.NotFound);
+                }
+
+                if (link.WantsNotices != wanted)
+                {
+                    link.ChooseNotices(wanted);
+                    audit.Record("messaging.notices_chosen", nameof(MessengerAccount), link.Id, new { Messenger = link.Messenger.ToString(), Wanted = wanted });
+                    await db.SaveAsync(token);
+                }
+
                 return await GetAsync(userId, token);
             },
             cancellationToken);

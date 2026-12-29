@@ -110,6 +110,7 @@ An ASVS 5.0 level 2 checklist in this folder is walked through for each minor re
 - Only the person changes their name. Audit events name the changed fields, never the names.
 - Webhook updates are accepted only with the provider's secret; unknown or disabled providers return 404; updates are de-duplicated and rate limited per chat.
 - Bots answer only in private chats with linked accounts; group messages are ignored except the alerts channel. Phone numbers and full bank identifiers are never sent to chats. Alerts name a job and a correlation ID, never the error text or a person. Files from a chat are limited by size while they are downloaded, and their type is read from the content, never from what the messenger says.
+- What a button carries (building, tenure, page) is never trusted: every press checks the membership, the building's suspension and the person's own tenures again, and "not yours" and "does not exist" get the same answer. The account to pay into is a link to the site, not a message.
 - Every bot action uses the API's use cases, policies, data scopes and idempotency; audit events record the channel.
 
 ## Shared hosting (R-0022, ADR 0017)

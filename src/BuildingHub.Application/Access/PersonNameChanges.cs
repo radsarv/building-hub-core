@@ -16,7 +16,7 @@ namespace BuildingHub.Application.Access;
 /// change for 30 days. A manager or the administrator can only ask the person, in their chat, to correct it. Audited in the
 /// platform chain and in the chain of each building, without the names.
 /// </summary>
-public sealed class PersonNameChanges(IAppDb db, IUserAccounts users, AuditLog audit, TenantScope tenant, TimeProvider clock)
+public sealed class PersonNameChanges(IAppDb db, IUserAccounts users, Notices notices, AuditLog audit, TenantScope tenant, TimeProvider clock)
 {
     /// <summary>Changes the name of the person who owns <paramref name="userId"/> and returns it as it is now.</summary>
     public Task<Result<string>> ChangeAsync(long userId, string? firstName, string? lastName, CancellationToken cancellationToken) =>
@@ -98,7 +98,7 @@ public sealed class PersonNameChanges(IAppDb db, IUserAccounts users, AuditLog a
                 }
 
                 var building = await db.Buildings.AsNoTracking().Select(b => b.Name).SingleAsync(token);
-                if (await db.NotifyPersonAsync(personId, BotText.For(null).Format("NameRequestedByBuilding", building, party.DisplayName), now, token) == 0)
+                if (await notices.TellPersonAsync(personId, text => text.Format("NameRequestedByBuilding", building, party.DisplayName), token) == 0)
                 {
                     return new DomainError(MessagingErrors.NoLinkedChat);
                 }
@@ -122,7 +122,7 @@ public sealed class PersonNameChanges(IAppDb db, IUserAccounts users, AuditLog a
 
                 var person = await db.VerifiedPersons.AsNoTracking().SingleOrDefaultAsync(p => p.UserAccountId == userId && p.MergedIntoId == null, token);
                 if (person is null
-                    || await db.NotifyPersonAsync(person.Id, BotText.For(null).Format("NameRequestedByPlatform", person.DisplayName), clock.GetUtcNow(), token) == 0)
+                    || await notices.TellPersonAsync(person.Id, text => text.Format("NameRequestedByPlatform", person.DisplayName), token) == 0)
                 {
                     return new DomainError(MessagingErrors.NoLinkedChat);
                 }

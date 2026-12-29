@@ -25,7 +25,7 @@ public sealed record ChargeFilter(long? FiscalYearId, Contracts.Charges.ChargeBa
 /// category changes in between.
 /// </summary>
 public sealed class ChargeBatches(
-    IAppDb db, ChargeLines lines, ChargeCalculator calculator, TreasuryPosting treasury, Idempotency idempotency, AuditLog audit, IUserAccounts users)
+    IAppDb db, ChargeLines lines, ChargeCalculator calculator, TreasuryPosting treasury, Idempotency idempotency, AuditLog audit, IUserAccounts users, Messaging.Notices notices)
 {
     /// <summary>Charges, the latest made first, or sorted by <c>period</c> or <c>due</c>.</summary>
     public async Task<Result<PagedList<ChargeItem>>> ListAsync(
@@ -258,6 +258,7 @@ public sealed class ChargeBatches(
             batch.RecurringChargeId,
             batch.JournalEntryId,
         });
+        await notices.ChargeIssuedAsync(batch, debts.Value, token);
         await db.SaveAsync(token);
         return Result.Success(batch.Id);
     }

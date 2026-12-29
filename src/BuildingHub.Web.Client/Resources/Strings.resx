@@ -2387,4 +2387,6 @@
   <data name="Error.messaging.no_linked_chat" xml:space="preserve"><value>The person has no chat with the bot, so it cannot ask them.</value></data>
   <data name="Error.identity.not_verified" xml:space="preserve"><value>This account has no verified mobile number yet.</value></data>
   <data name="Error.parties.name_requested_recently" xml:space="preserve"><value>The person was already asked in the last day.</value></data>
+  <data name="MessengerNotices" xml:space="preserve"><value>Messages about charges and payments</value></data>
+  <data name="MessengerNoticesNote" xml:space="preserve"><value>Messages about the account itself, such as a new sign-in, are always sent.</value></data>
 </root>

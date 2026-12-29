@@ -2387,4 +2387,6 @@
   <data name="Error.messaging.no_linked_chat" xml:space="preserve"><value>این شخص گفتگویی با ربات ندارد؛ پس ربات نمی‌تواند از او بخواهد.</value></data>
   <data name="Error.identity.not_verified" xml:space="preserve"><value>این حساب هنوز شماره همراه تأییدشده ندارد.</value></data>
   <data name="Error.parties.name_requested_recently" xml:space="preserve"><value>در یک روز گذشته از این شخص درخواست شده است.</value></data>
+  <data name="MessengerNotices" xml:space="preserve"><value>پیام‌های شارژ و پرداخت</value></data>
+  <data name="MessengerNoticesNote" xml:space="preserve"><value>پیام‌های مربوط به خود حساب، مانند ورود تازه، همیشه فرستاده می‌شود.</value></data>
 </root>

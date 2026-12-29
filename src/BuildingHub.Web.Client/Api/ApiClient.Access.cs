@@ -80,6 +80,9 @@ public sealed partial class ApiClient
     public Task<ApiResult<AccountMessengersResponse>> DisconnectMessengerAsync(long id) =>
         PostAsync<AccountMessengersResponse>($"access/account/messengers/{id}/disconnect");
 
+    public Task<ApiResult<AccountMessengersResponse>> ChooseNoticesAsync(long id, bool notices) =>
+        PostAsync<AccountMessengersResponse>($"access/account/messengers/{id}/notices", new ChooseNoticesRequest(notices));
+
     public Task<ApiResult<LinkCodeResponse>> CreateLinkCodeAsync() =>
         PostAsync<LinkCodeResponse>("access/account/link-code");
 

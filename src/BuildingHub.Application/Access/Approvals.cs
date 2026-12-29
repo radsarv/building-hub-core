@@ -266,8 +266,7 @@ public sealed class Approvals(
             return Result.Failure<ApprovalResponse>(created.Errors);
         }
 
-        // Like the bot's other notices, in Persian: the messenger tells no language outside an update.
-        var sent = await channel.SendAsync(message(BotText.For(null), created.Value) with { ChatId = chat.ChatId }, cancellationToken);
+        var sent = await channel.SendAsync(message(BotText.For(account.Language), created.Value) with { ChatId = chat.ChatId }, cancellationToken);
         var approval = await db.ApprovalRequests.SingleAsync(r => r.Id == created.Value, cancellationToken);
         if (sent.Ok)
         {

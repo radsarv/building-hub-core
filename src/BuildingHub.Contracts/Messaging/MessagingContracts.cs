@@ -52,8 +52,11 @@ public sealed record AccountMessengersResponse(string? FirstName, string? LastNa
 
 /// <summary>A chat linked to the account. <c>Handle</c> is the user name the messenger last gave, without <c>@</c>: only a
 /// hint to recognise it by. <c>Suspended</c>: the account's mobile changed since, and the chat shows nothing until its
-/// holder shares the new number there (FR-6).</summary>
-public sealed record AccountMessenger(long Id, Tenancy.Messenger Messenger, string? Handle, DateTimeOffset LinkedAt, bool Suspended);
+/// holder shares the new number there (FR-6). <c>Notices</c>: the chat gets messages about charges and claims (FR-11).</summary>
+public sealed record AccountMessenger(long Id, Tenancy.Messenger Messenger, string? Handle, DateTimeOffset LinkedAt, bool Suspended, bool Notices);
+
+/// <summary>Whether a chat gets messages about charges and claims; those about the account are always sent.</summary>
+public sealed record ChooseNoticesRequest(bool Notices);
 
 /// <summary>The person's new name; the buildings they are linked to see the change for 30 days (R-0023 FR-9b).</summary>
 public sealed record ChangeNameRequest(string? FirstName, string? LastName);

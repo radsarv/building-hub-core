@@ -1,4 +1,5 @@
 using BuildingHub.Domain.Common;
+using BuildingHub.Domain.Payments;
 using BuildingHub.Domain.Platform;
 
 namespace BuildingHub.Domain.Messaging;
@@ -57,6 +58,21 @@ public enum ConversationStep
     /// <summary>A financial action waits for a TOTP code (R-0021 FR-5); <see cref="Conversation.PendingData"/> is the
     /// choice to go on with.</summary>
     AwaitingStepUp,
+
+    /// <summary>The person tells of a payment (R-0021 FR-8): the bot asked how much.</summary>
+    AwaitingClaimAmount,
+
+    /// <summary>The bot asked on which day.</summary>
+    AwaitingClaimDate,
+
+    /// <summary>The bot asked how it was paid.</summary>
+    AwaitingClaimMethod,
+
+    /// <summary>The bot asked for the receipt: a photo, a PDF or the bank's message.</summary>
+    AwaitingClaimReceipt,
+
+    /// <summary>The bot showed the claim and waits for the button that sends it.</summary>
+    AwaitingClaimConfirmation,
 }
 
 /// <summary>
@@ -68,6 +84,10 @@ public sealed class Conversation
 {
     /// <summary>A step left unanswered for this long starts over.</summary>
     public static readonly TimeSpan StepLifetime = TimeSpan.FromMinutes(30);
+
+    /// <summary>The same for a claim: people look for the receipt, and a slow upload arrives long after the question. Shorter
+    /// than the day an uploaded file is kept without a record.</summary>
+    public static readonly TimeSpan ClaimLifetime = TimeSpan.FromHours(12);
 
     /// <summary>The longest button data (64 bytes in every messenger).</summary>
     public const int PendingDataMaxLength = 64;
@@ -109,9 +129,30 @@ public sealed class Conversation
     /// <summary>The account a connect link from the site named (one-time, consumed when the link was opened).</summary>
     public long? ConnectUserId { get; private set; }
 
+    /// <summary>The update that started the claim being written in the chat, or null when none is. Its buttons carry it, so
+    /// that those of an earlier claim do nothing, and the claim's idempotency key comes from it (ADR 0018).</summary>
+    public long? ClaimUpdateId { get; private set; }
+
+    /// <summary>The building and the tenure the claim is for. They are checked again whenever they are used.</summary>
+    public long? ClaimTenantId { get; private set; }
+
+    public long? ClaimTenureId { get; private set; }
+
+    public long? ClaimRials { get; private set; }
+
+    public DateOnly? ClaimPaidOn { get; private set; }
+
+    public PaymentMethod? ClaimMethod { get; private set; }
+
+    /// <summary>The bank's message, as the person sent it.</summary>
+    public string? ClaimReceiptText { get; private set; }
+
+    /// <summary>The uploaded receipt, which belongs to no record yet.</summary>
+    public long? ClaimReceiptFileId { get; private set; }
+
     public DateTimeOffset UpdatedAt { get; private set; }
 
-    public bool IsStale(DateTimeOffset now) => now - UpdatedAt > StepLifetime;
+    public bool IsStale(DateTimeOffset now) => now - UpdatedAt > (ClaimUpdateId is null ? StepLifetime : ClaimLifetime);
 
     public void Connect(long userId, DateTimeOffset now)
     {
@@ -180,6 +221,50 @@ public sealed class Conversation
         PendingData = pendingData;
     }
 
+    /// <summary>The person begins to tell of a payment for a tenure, in place of anything else asked in the chat.</summary>
+    public void StartClaim(long updateId, long tenantId, long tenureId, DateTimeOffset now)
+    {
+        Reset(now);
+        Step = ConversationStep.AwaitingClaimAmount;
+        (ClaimUpdateId, ClaimTenantId, ClaimTenureId) = (updateId, tenantId, tenureId);
+    }
+
+    public void AnswerClaimAmount(long rials, DateTimeOffset now)
+    {
+        Answer(ConversationStep.AwaitingClaimAmount, ConversationStep.AwaitingClaimDate, now);
+        ClaimRials = rials;
+    }
+
+    public void AnswerClaimDate(DateOnly paidOn, DateTimeOffset now)
+    {
+        Answer(ConversationStep.AwaitingClaimDate, ConversationStep.AwaitingClaimMethod, now);
+        ClaimPaidOn = paidOn;
+    }
+
+    public void AnswerClaimMethod(PaymentMethod method, DateTimeOffset now)
+    {
+        Answer(ConversationStep.AwaitingClaimMethod, ConversationStep.AwaitingClaimReceipt, now);
+        ClaimMethod = method;
+    }
+
+    /// <summary>The receipt, both null when the person has none.</summary>
+    public void AnswerClaimReceipt(long? fileId, string? text, DateTimeOffset now)
+    {
+        Answer(ConversationStep.AwaitingClaimReceipt, ConversationStep.AwaitingClaimConfirmation, now);
+        (ClaimReceiptFileId, ClaimReceiptText) = (fileId, text);
+    }
+
+    private void Answer(ConversationStep asked, ConversationStep next, DateTimeOffset now)
+    {
+        if (Step != asked)
+        {
+            throw new InvalidOperationException($"The chat is at {Step}, not {asked}.");
+        }
+
+        Step = next;
+        UpdatedAt = now;
+    }
+
     public void Reset(DateTimeOffset now)
     {
         Step = ConversationStep.Idle;
@@ -188,6 +273,14 @@ public sealed class Conversation
         LastName = null;
         PendingData = null;
         ConnectUserId = null;
+        ClaimUpdateId = null;
+        ClaimTenantId = null;
+        ClaimTenureId = null;
+        ClaimRials = null;
+        ClaimPaidOn = null;
+        ClaimMethod = null;
+        ClaimReceiptText = null;
+        ClaimReceiptFileId = null;
         UpdatedAt = now;
     }
 }

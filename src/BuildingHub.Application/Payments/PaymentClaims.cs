@@ -33,6 +33,7 @@ public sealed class PaymentClaims(
     Idempotency idempotency,
     AuditLog audit,
     IUserAccounts users,
+    Messaging.Notices notices,
     DataScopes scopes,
     IRequestContext request,
     TimeProvider clock)
@@ -343,6 +344,7 @@ public sealed class PaymentClaims(
             }
 
             audit.Record(operation, nameof(PaymentClaim), id, new { Amount = claim.AmountRials, ApprovedAmount = review.ApprovedRials, review.Reason, review.IsOwn, PaymentId = paymentId });
+            await notices.ClaimReviewedAsync(claim, review, token);
             await db.SaveAsync(token);
             return Result.Success(id);
         },

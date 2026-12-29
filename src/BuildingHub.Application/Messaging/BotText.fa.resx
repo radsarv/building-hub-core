@@ -125,4 +125,109 @@
   <data name="AskLinkCode" xml:space="preserve"><value>برای پیوند دادن این گفتگو، در سایت وارد شوید، در حساب خود یک کد بگیرید و آن را اینجا بفرستید. کد ۱۵ دقیقه اعتبار دارد.</value></data>
   <data name="LinkCodeExpired" xml:space="preserve"><value>مهلت این کد گذشته است. کد تازه‌ای در سایت، در حساب خود، بگیرید.</value></data>
   <data name="LinkCodeInvalid" xml:space="preserve"><value>این کد درست نیست. کد تازه‌ای در سایت، در حساب خود، بگیرید.</value></data>
+  <data name="Rials" xml:space="preserve"><value>{0} ریال</value></data>
+  <data name="NotAvailable" xml:space="preserve"><value>این دیگر در اینجا در دسترس شما نیست.</value></data>
+  <data name="BuildingReadOnly" xml:space="preserve"><value>این ساختمان اکنون فقط خواندنی است و چیزی نمی‌توان برایش فرستاد.</value></data>
+  <data name="BooksNotStarted" xml:space="preserve"><value>دفترهای این ساختمان هنوز آغاز نشده است.</value></data>
+  <data name="Back" xml:space="preserve"><value>بازگشت</value></data>
+  <data name="NextPage" xml:space="preserve"><value>بعدی</value></data>
+  <data name="PreviousPage" xml:space="preserve"><value>قبلی</value></data>
+  <data name="Cancel" xml:space="preserve"><value>انصراف</value></data>
+  <data name="OpenOnSite" xml:space="preserve"><value>جزئیات در سایت</value></data>
+  <data name="ApartmentButton" xml:space="preserve"><value>{0} ({1})، {2}</value></data>
+  <data name="ApartmentLeftLine" xml:space="preserve"><value>• {0}، واحد {1} ({2}، تا {3})</value></data>
+  <data name="ApartmentTitle" xml:space="preserve"><value>{0}، واحد {1}</value></data>
+  <data name="Owed" xml:space="preserve"><value>بدهی شما: {0}</value></data>
+  <data name="Overdue" xml:space="preserve"><value>سررسید گذشته: {0}</value></data>
+  <data name="Credit" xml:space="preserve"><value>پیش‌پرداخت: {0}</value></data>
+  <data name="OpenDebts" xml:space="preserve"><value>بدهی‌های پرداخت‌نشده:</value></data>
+  <data name="OpeningDebt" xml:space="preserve"><value>بدهی پیش از آغاز دفترها</value></data>
+  <data name="MovedDebt" xml:space="preserve"><value>{0} (منتقل‌شده به شما)</value></data>
+  <data name="DebtLine" xml:space="preserve"><value>• {0}: {1}، سررسید {2}</value></data>
+  <data name="DebtLineOverdue" xml:space="preserve"><value>• {0}: {1}، سررسید {2} (گذشته)</value></data>
+  <data name="MoreDebts" xml:space="preserve"><value>و {0} بدهی دیگر، در سایت</value></data>
+  <data name="TellPayment" xml:space="preserve"><value>پرداخت کرده‌ام</value></data>
+  <data name="WhereToPay" xml:space="preserve"><value>حساب برای پرداخت</value></data>
+  <data name="MyClaims" xml:space="preserve"><value>پرداخت‌های فرستاده‌شده برای مدیر</value></data>
+  <data name="ClaimsTitle" xml:space="preserve"><value>پرداخت‌های فرستاده‌شده برای مدیر، از تازه‌ترین:</value></data>
+  <data name="NoClaims" xml:space="preserve"><value>برای این واحد پرداختی برای مدیر فرستاده نشده است.</value></data>
+  <data name="ClaimLine" xml:space="preserve"><value>{0}، پرداخت در {1}، {2}</value></data>
+  <data name="ClaimState.Submitted" xml:space="preserve"><value>در انتظار مدیر</value></data>
+  <data name="ClaimState.Approved" xml:space="preserve"><value>تأیید شد</value></data>
+  <data name="ClaimState.Corrected" xml:space="preserve"><value>با مبلغ دیگری تأیید شد: {0}</value></data>
+  <data name="ClaimState.Rejected" xml:space="preserve"><value>رد شد</value></data>
+  <data name="ClaimState.Withdrawn" xml:space="preserve"><value>پس گرفته شد</value></data>
+  <data name="ClaimState.Reversed" xml:space="preserve"><value>تأیید شد و سپس برگشت خورد</value></data>
+  <data name="Reason" xml:space="preserve"><value>دلیل: {0}</value></data>
+  <data name="PaymentMethod.BankTransfer" xml:space="preserve"><value>انتقال بانکی</value></data>
+  <data name="PaymentMethod.Card" xml:space="preserve"><value>کارت به کارت</value></data>
+  <data name="PaymentMethod.Cash" xml:space="preserve"><value>نقد</value></data>
+  <data name="AskClaimAmount" xml:space="preserve"><value>چه مبلغی پرداخت کردید؟ مبلغ را به ریال بفرستید، نه تومان.</value></data>
+  <data name="ClaimAmountInvalid" xml:space="preserve"><value>این مبلغ درست نیست. فقط عددی کامل به ریال بفرستید.</value></data>
+  <data name="AskClaimDate" xml:space="preserve"><value>{0}. در چه روزی پرداخت کردید؟ دکمه‌ای را بزنید یا تاریخ را بفرستید، مانند 1405/10/08.</value></data>
+  <data name="ClaimDateInvalid" xml:space="preserve"><value>این تاریخ درست نیست.</value></data>
+  <data name="ClaimDateFuture" xml:space="preserve"><value>این روز هنوز نرسیده است.</value></data>
+  <data name="ClaimDateTooEarly" xml:space="preserve"><value>دفترهای ساختمان از {0} آغاز می‌شود. پرداخت‌های پیش از آن در مانده‌های آغازین است.</value></data>
+  <data name="Today" xml:space="preserve"><value>امروز</value></data>
+  <data name="Yesterday" xml:space="preserve"><value>دیروز</value></data>
+  <data name="AskClaimMethod" xml:space="preserve"><value>چگونه پرداخت کردید؟</value></data>
+  <data name="AskReceipt" xml:space="preserve"><value>رسید را بفرستید: عکس، فایل PDF یا متن پیام بانک.</value></data>
+  <data name="NoReceipt" xml:space="preserve"><value>رسید ندارم</value></data>
+  <data name="ReceiptReceived" xml:space="preserve"><value>فایل رسید و در حال بررسی است.</value></data>
+  <data name="ReceiptTooEarly" xml:space="preserve"><value>نخست به پرسش بالا پاسخ دهید؛ رسید پس از آن است.</value></data>
+  <data name="ReceiptAlreadyKept" xml:space="preserve"><value>هر پرداخت یک رسید دارد و نخستین رسید نگه داشته شد.</value></data>
+  <data name="ReceiptTooLarge" xml:space="preserve"><value>فایل بزرگ است. این ساختمان تا {0} کیلوبایت می‌پذیرد.</value></data>
+  <data name="ReceiptTooMany" xml:space="preserve"><value>فایل‌های به‌کارنرفتهٔ زیادی فرستاده‌اید. فردا دوباره امتحان کنید یا بدون فایل ادامه دهید.</value></data>
+  <data name="ReceiptUnreadable" xml:space="preserve"><value>این فایل خوانده نمی‌شود. عکس (JPEG، PNG یا WebP) یا PDF بفرستید.</value></data>
+  <data name="ReceiptNotDownloaded" xml:space="preserve"><value>فایل از پیام‌رسان گرفته نشد. دوباره بفرستید.</value></data>
+  <data name="ReceiptTextInvalid" xml:space="preserve"><value>این متن بیش از اندازه بلند است. فقط پیام بانک را بفرستید.</value></data>
+  <data name="ClaimSummary" xml:space="preserve"><value>این پرداخت برای مدیر فرستاده شود؟
+مبلغ: {0}
+تاریخ پرداخت: {1}
+روش: {2}
+رسید: {3}
+نخست قدیمی‌ترین بدهی‌ها پرداخت می‌شود؛ برای انتخاب بدهی از سایت استفاده کنید.</value></data>
+  <data name="Receipt.File" xml:space="preserve"><value>فایل</value></data>
+  <data name="Receipt.Text" xml:space="preserve"><value>پیام بانک</value></data>
+  <data name="Receipt.None" xml:space="preserve"><value>ندارد</value></data>
+  <data name="SendClaim" xml:space="preserve"><value>فرستادن برای مدیر</value></data>
+  <data name="ClaimSent" xml:space="preserve"><value>برای مدیر فرستاده شد. بدهی شما پس از تأیید کم می‌شود.</value></data>
+  <data name="ClaimNotSent" xml:space="preserve"><value>پرداخت فرستاده نشد. از صفحهٔ واحد دوباره شروع کنید.</value></data>
+  <data name="ClaimCancelled" xml:space="preserve"><value>چیزی فرستاده نشد.</value></data>
+  <data name="ClaimClosed" xml:space="preserve"><value>این پرسش دیگر باز نیست.</value></data>
+  <data name="FileOutsideClaim" xml:space="preserve"><value>برای فرستادن رسید، نخست واحد را انتخاب کنید و «پرداخت کرده‌ام» را بزنید.</value></data>
+  <data name="MenuBuildings" xml:space="preserve"><value>قاعده‌ها و پول ساختمان</value></data>
+  <data name="NoBuildings" xml:space="preserve"><value>هنوز عضو ساختمانی نیستید.</value></data>
+  <data name="ChooseBuilding" xml:space="preserve"><value>کدام ساختمان؟</value></data>
+  <data name="RulesButton" xml:space="preserve"><value>قاعده‌های جاری</value></data>
+  <data name="TotalsButton" xml:space="preserve"><value>پول ساختمان</value></data>
+  <data name="RulesTitle" xml:space="preserve"><value>قاعده‌های جاری {0}:</value></data>
+  <data name="NoRules" xml:space="preserve"><value>هیچ قاعده‌ای جاری نیست.</value></data>
+  <data name="RuleText" xml:space="preserve"><value>{0}
+
+{1}
+
+جاری از {2}</value></data>
+  <data name="TotalsTitle" xml:space="preserve"><value>پول {0} در اکنون:</value></data>
+  <data name="TotalLine" xml:space="preserve"><value>• {0}: {1}</value></data>
+  <data name="AllFunds" xml:space="preserve"><value>همهٔ صندوق‌ها</value></data>
+  <data name="SpentTitle" xml:space="preserve"><value>هزینه‌ها در سال مالی {0}:</value></data>
+  <data name="NothingSpent" xml:space="preserve"><value>هنوز هیچ.</value></data>
+  <data name="Fund.Owner" xml:space="preserve"><value>صندوق مالکان</value></data>
+  <data name="Fund.ResidentOperating" xml:space="preserve"><value>صندوق جاری ساکنان</value></data>
+  <data name="Fund.Reserve" xml:space="preserve"><value>صندوق ذخیره</value></data>
+  <data name="Fund.ShortfallCoverage" xml:space="preserve"><value>ذخیرهٔ پوشش کسری</value></data>
+  <data name="MenuSettings" xml:space="preserve"><value>تنظیمات</value></data>
+  <data name="SettingsNoticesOn" xml:space="preserve"><value>این گفتگو پیام شارژهای تازه و پرداخت‌های فرستاده‌شدهٔ شما را می‌گیرد.</value></data>
+  <data name="SettingsNoticesOff" xml:space="preserve"><value>این گفتگو پیام شارژ و پرداخت نمی‌گیرد. پیام‌های مربوط به حساب شما همچنان می‌آید.</value></data>
+  <data name="TurnNoticesOn" xml:space="preserve"><value>روشن کردن این پیام‌ها</value></data>
+  <data name="TurnNoticesOff" xml:space="preserve"><value>خاموش کردن این پیام‌ها</value></data>
+  <data name="ChargeIssued" xml:space="preserve"><value>شارژ تازه در {1}: {0}</value></data>
+  <data name="ChargeIssuedLine" xml:space="preserve"><value>• واحد {0}: {1}</value></data>
+  <data name="ChargeIssuedDue" xml:space="preserve"><value>سررسید {0}. برای دیدن بدهی‌ها /apartments را بفرستید.</value></data>
+  <data name="ClaimApproved" xml:space="preserve"><value>{2}، واحد {3}: مدیر پرداخت {0} شما در {1} را تأیید کرد.</value></data>
+  <data name="ClaimCorrected" xml:space="preserve"><value>{2}، واحد {3}: مدیر پرداخت {0} شما در {1} را با مبلغ دیگری تأیید کرد: {4}.
+دلیل: {5}</value></data>
+  <data name="ClaimRejected" xml:space="preserve"><value>{2}، واحد {3}: مدیر پرداخت {0} شما در {1} را رد کرد.
+دلیل: {5}</value></data>
 </root>

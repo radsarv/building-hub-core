@@ -2646,6 +2646,32 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.Property<long>("ChatId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("ClaimMethod")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateOnly?>("ClaimPaidOn")
+                        .HasColumnType("date");
+
+                    b.Property<long?>("ClaimReceiptFileId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ClaimReceiptText")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<long?>("ClaimRials")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("ClaimTenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("ClaimTenureId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("ClaimUpdateId")
+                        .HasColumnType("bigint");
+
                     b.Property<long?>("ConnectUserId")
                         .HasColumnType("bigint");
 
@@ -2680,9 +2706,11 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     b.ToTable("Conversation", "Messaging", t =>
                         {
+                            t.HasCheckConstraint("CK_Conversation_ClaimMethod", "\"ClaimMethod\" IS NULL OR \"ClaimMethod\" IN ('BankTransfer', 'Card', 'Cash')");
+
                             t.HasCheckConstraint("CK_Conversation_Messenger", "\"Messenger\" IN ('Bale', 'Telegram')");
 
-                            t.HasCheckConstraint("CK_Conversation_Step", "\"Step\" IN ('Idle', 'AwaitingFirstName', 'AwaitingLastName', 'AwaitingTotp', 'AwaitingMergeConfirmation', 'AwaitingNewFirstName', 'AwaitingNewLastName', 'AwaitingNameConfirmation', 'AwaitingStepUp')");
+                            t.HasCheckConstraint("CK_Conversation_Step", "\"Step\" IN ('Idle', 'AwaitingFirstName', 'AwaitingLastName', 'AwaitingTotp', 'AwaitingMergeConfirmation', 'AwaitingNewFirstName', 'AwaitingNewLastName', 'AwaitingNameConfirmation', 'AwaitingStepUp', 'AwaitingClaimAmount', 'AwaitingClaimDate', 'AwaitingClaimMethod', 'AwaitingClaimReceipt', 'AwaitingClaimConfirmation')");
                         });
                 });
 
@@ -2743,6 +2771,11 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
+
+                    b.Property<bool>("WantsNotices")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
 
                     b.HasKey("Id");
 
