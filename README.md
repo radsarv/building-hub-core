@@ -2,28 +2,36 @@
 
 BuildingHub Core is open-source software for running a residential building or community: managers collect contributions from owners and residents, record common expenses and reserve funds, and publish clear financial reports. Every amount is kept in a double-entry ledger, so the books always balance and every change can be traced.
 
-> **Status: planning.** There is no application code yet. The accepted plan is in [docs/plan/implementation-plan.md](docs/plan/implementation-plan.md).
+> **Status: before the first release.** Milestones M0 to M4 of the [plan](docs/plan/implementation-plan.md) are complete, and M4B, the bot for the messenger Bale, is in progress.
+>
+> **Do not keep a real building's data in it yet.** Until release 1.0 data is not converted between versions, so an update may need a new, empty database.
 
-## What it does
+## What works today
 
-- **Building and people:** apartments, owners and residents with full history; residents are counted per period rather than listed by name.
+- **Buildings:** one installation serves many buildings, each with its own address, managers, data and subscription. A building may have several blocks.
+- **People:** apartments, owners and residents with full history; residents are counted per period rather than listed by name; roles for managers, auditors, owners and residents.
+- **Rules:** the decisions of the building and the rules that follow from them, with their documents.
 - **Charges:** monthly or custom periods, split equally, by area, by resident count, by custom ratio or as fixed amounts, with vacancy and exemption rules backed by recorded building decisions.
-- **Payments:** owners and residents claim payments with a receipt; the manager approves, corrects or rejects them; overpayments become credit.
-- **Accounting:** a standard chart of accounts, a double-entry general ledger with funds (owner, resident operating, reserve, shortfall coverage), financial years on the Solar Hijri calendar, and reports for any period.
-- **Bank data:** import one building bank account's statements; paste bank SMS messages to create expenses and payments.
-- **Statements:** each apartment's debts as a messenger-friendly image, an A4 PDF, text or CSV.
-- **Handover:** a signed-off snapshot of every balance when management changes.
-- **Persian first:** right-to-left Persian and English interface, Jalali and Gregorian dates, rial or toman display.
+- **Payments:** owners and residents claim payments with a receipt; the manager approves, corrects or rejects them; overpayments become credit; debts left behind are moved, written off or deactivated.
+- **Spending:** expenses, other income, service providers, the bank account and the cash box.
+- **Accounting:** a standard chart of accounts, a double-entry general ledger with funds (owner, resident operating, reserve, shortfall coverage), opening balances, and financial years on the Solar Hijri calendar.
+- **Bot, in progress:** people verify their mobile number, answer invitations, get sign-in links and approve sign-ins in Bale.
+- **Persian first:** right-to-left Persian and English interface, Jalali and Gregorian dates.
 
-One installation serves one building or one independently managed community.
+## Planned for 1.0
+
+- **Bot:** balances, payment claims, their review by the manager, and notifications (M4B).
+- **Statements and reports:** each apartment's debts as a messenger-friendly image, an A4 PDF, text or CSV; financial reports for any period (M5).
+- **Bank data:** import of the building bank account's statements; pasted bank SMS messages become expenses and payments (M5).
+- **Handover:** a signed-off snapshot of every balance when management changes (M6).
+- **Import, export and backup:** history from earlier years, export of all data, backup and restore of one building (M6).
+- **Toman display** (amounts are shown in rials today) and a **user guide** in Persian and English.
 
 ## Technology
 
-ASP.NET Core 10 and EF Core 10 on PostgreSQL; a Blazor WebAssembly client with Fluent UI; Docker Compose for development and production. See [docs/architecture](docs/architecture/README.md).
+ASP.NET Core 10 and EF Core 10 on PostgreSQL or SQL Server; a Blazor WebAssembly client with Fluent UI; Docker Compose for development and production, or Windows shared hosting (IIS). See [docs/architecture](docs/architecture/README.md).
 
 ## Getting started
-
-The project is in milestone 0: the foundation runs, features start in milestone 1.
 
 Requirements: .NET SDK 10.0.405 or later in the 10.0 band, and Docker for integration tests.
 
@@ -45,7 +53,6 @@ Production deployment and releases: [docs/deployment](docs/deployment/README.md)
 | Requirements | [requirements](requirements/README.md) |
 | Architecture, domain, database, API, security, testing, deployment | [docs](docs/README.md) |
 | Decision records | [docs/decisions](docs/decisions/README.md) |
-| User guide (Persian and English) | `user-docs/` (served in the app) |
 
 ## Contributing
 

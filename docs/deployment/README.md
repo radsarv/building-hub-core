@@ -17,7 +17,7 @@ Decisions: ADR 0006, 0007, 0011, 0015, 0017, 0018. Environments: `development` (
 | `compose.yaml` | Production services: `app` (and `clamav` under a profile) |
 | `compose.dev.yaml` | Development overrides: a local PostgreSQL container, SeaweedFS for S3 testing (profile `s3`), Mailpit for email |
 | `.env.example` | Every setting, documented |
-| `nginx/buildinghub.conf.example` | Server block: proxy, security headers, `client_max_body_size 6m`, long cache for `/_framework/` |
+| `nginx/buildinghub.conf.example` | Server block: proxy, security headers, `client_max_body_size 6m`, long cache for the fingerprinted files in `/_framework/` only |
 | `migrate.sh` | Runs the app image once with `--migrate` |
 | `healthcheck-cron.sh` | Host cron script: calls `/health/ready` every minute; emails and posts to Telegram on failure and recovery |
 | `windows/` | The Windows package's `web.config`, settings example, deploy tool site file example and install guide (R-0022) |
