@@ -47,6 +47,10 @@ public sealed class Building : TrackedEntity, ITenantOwned
     /// <summary>The days from issuing a charge to its due date, unless the manager enters another date (R-0008).</summary>
     public int ChargeDueDays { get; private set; } = DefaultChargeDueDays;
 
+    /// <summary>Whether owners and residents see the reports of every block in full, and not only of their own (R-0028
+    /// FR-10).</summary>
+    public bool MembersSeeAllBlocks { get; private set; }
+
     /// <summary>Whether the books started, with confirmed opening balances (R-0032) or with imported history (R-0015). Until
     /// then nothing is posted to the ledger.</summary>
     public bool IsLive { get; private set; }
@@ -101,6 +105,8 @@ public sealed class Building : TrackedEntity, ITenantOwned
     }
 
     public void SetMissingAttachmentWarning(bool warn) => WarnMissingAttachments = warn;
+
+    public void ShowAllBlocksToMembers(bool show) => MembersSeeAllBlocks = show;
 
     public IReadOnlyList<DomainError> SetChargeDueDays(int days)
     {

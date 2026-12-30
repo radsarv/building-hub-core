@@ -1063,6 +1063,9 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                     b.Property<bool>("IsLive")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("MembersSeeAllBlocks")
+                        .HasColumnType("bit");
+
                     b.Property<DateTimeOffset?>("ModifiedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -4893,6 +4896,9 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                     b.Property<DateOnly?>("InUseThrough")
                         .HasColumnType("date");
 
+                    b.Property<bool>("MembersSeeOverdue")
+                        .HasColumnType("bit");
+
                     b.Property<DateTimeOffset?>("ModifiedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -4981,6 +4987,8 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                             t.HasCheckConstraint("CK_RuleVersion_DecidedTo", "(\"DecidedTo\" IS NULL AND \"EndDecisionId\" IS NULL) OR (\"DecidedTo\" IS NOT NULL AND \"EffectiveTo\" IS NOT NULL AND \"EffectiveTo\" <= \"DecidedTo\")");
 
                             t.HasCheckConstraint("CK_RuleVersion_InUseThrough", "\"InUseThrough\" IS NULL OR (\"InUseThrough\" >= \"EffectiveFrom\" AND (\"EffectiveTo\" IS NULL OR \"InUseThrough\" <= \"EffectiveTo\"))");
+
+                            t.HasCheckConstraint("CK_RuleVersion_MembersSeeOverdue", "\"SplitMethod\" IS NULL OR \"MembersSeeOverdue\" = 'false'");
 
                             t.HasCheckConstraint("CK_RuleVersion_Proration", "\"Proration\" IN ('DayBased', 'PeriodEnd')");
 

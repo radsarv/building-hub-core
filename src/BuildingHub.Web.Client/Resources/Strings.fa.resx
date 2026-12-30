@@ -713,7 +713,7 @@
   <data name="Error.billing.period_not_offered" xml:space="preserve"><value>این دوره اکنون پیشنهاد نمی‌شود.</value></data>
   <data name="Field.billing.period_not_offered" xml:space="preserve"><value>این دوره اکنون پیشنهاد نمی‌شود.</value></data>
   <data name="Error.ledger.fund_unbalanced" xml:space="preserve"><value>بدهکار و بستانکار هر صندوق باید برابر باشد.</value></data>
-  <data name="Error.ledger.outside_term" xml:space="preserve"><value>این روزها بیرون از دورهٔ مدیریت شماست.</value></data>
+  <data name="Error.ledger.outside_term" xml:space="preserve"><value>این روزها بیرون از دورهٔ مدیریت، سکونت یا مالکیت شماست.</value></data>
   <data name="Error.ledger.period_closed" xml:space="preserve"><value>سال مالی این تاریخ بسته است.</value></data>
   <data name="Error.ledger.no_fiscal_year" xml:space="preserve"><value>این تاریخ در هیچ سال مالی نیست.</value></data>
   <data name="Error.ledger.account_inactive" xml:space="preserve"><value>این حساب غیرفعال است و سند تازه نمی‌گیرد.</value></data>
@@ -1090,6 +1090,8 @@
   <data name="DepositIbanHint" xml:space="preserve"><value>در صفحهٔ اشتراک به مدیران ساختمان نشان داده می‌شود. برای نشان ندادن حساب، هر دو را خالی بگذارید.</value></data>
   <data name="NoDepositAccount" xml:space="preserve"><value>مدیر سامانه هنوز حسابی تعیین نکرده است؛ از او بپرسید به کجا واریز کنید.</value></data>
   <data name="Error.jobs.busy" xml:space="preserve"><value>این کار اکنون در حال اجراست؛ پس از پایانش دوباره امتحان کنید.</value></data>
+  <data name="Error.reports.block_hidden" xml:space="preserve"><value>از بلوک‌های دیگر فقط جمع هر دستهٔ هزینه را می‌بینید.</value></data>
+  <data name="Error.reports.unpaid_hidden" xml:space="preserve"><value>هیچ قاعدهٔ جاری اجازه نمی‌دهد مالکان و ساکنان ببینند کدام واحدها بدهی سررسیدگذشته دارند.</value></data>
   <data name="Error.rules.rule_in_use" xml:space="preserve"><value>یک پیش‌نویس یا شارژ تکراری از این قاعده پیروی می‌کند. نخست سطرهای آن را تغییر دهید.</value></data>
   <data name="Error.rules.version_in_use" xml:space="preserve"><value>شارژی که صادر شده از این نسخه پیروی می‌کند و دیگر تغییر نمی‌کند. نسخهٔ تازه‌ای بیفزایید.</value></data>
   <data name="Error.rules.decision_in_use" xml:space="preserve"><value>شارژهای صادرشده از این تصمیم پیروی می‌کنند و دیگر تغییر نمی‌کند. هنوز می‌توانید پرونده بیفزایید.</value></data>

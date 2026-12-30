@@ -106,6 +106,11 @@ public static class DependencyInjection
         services.AddScoped<Reports.LedgerBooks>();
         services.AddScoped<Reports.FinancialStatements>();
         services.AddScoped<Reports.TenureLedgers>();
+        services.AddScoped<Reports.ReportReaders>();
+        services.AddScoped<Reports.CostFigureReader>();
+        services.AddScoped<Reports.BuildingReports>();
+        services.AddScoped<Reports.ExpenseReports>();
+        services.AddScoped<Reports.UnpaidDebts>();
         services.AddScoped<Idempotency>();
         services.AddScoped<TotpStepUp>();
         services.AddScoped<Approvals>();

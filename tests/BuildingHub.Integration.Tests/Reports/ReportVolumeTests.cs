@@ -22,7 +22,7 @@ public sealed class ReportVolumeTests(DatabaseFixture database)
     private static readonly string[] Reports =
     [
         "trial-balance", "general-ledger", "accounts/1100", "income-statement", "balance-sheet",
-        "trial-balance?from=2022-03-21&to=2026-12-21", "accounts/1200?period=Month", "income-statement?period=Season",
+        "trial-balance?from=2022-03-21&to=2026-12-21", "accounts/1200?period=Month", "income-statement?period=Season", "summary", "blocks",
     ];
 
     private readonly CancellationToken _token = TestContext.Current.CancellationToken;

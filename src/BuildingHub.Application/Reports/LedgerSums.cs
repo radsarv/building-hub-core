@@ -3,6 +3,7 @@ using BuildingHub.Contracts.Reports;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.Ledger;
 using BuildingHub.Domain.People;
+using BuildingHub.Domain.Treasury;
 using Microsoft.EntityFrameworkCore;
 using JournalEntryKind = BuildingHub.Domain.Ledger.JournalEntryKind;
 
@@ -19,6 +20,24 @@ internal sealed record AccountSum(Account Account, FundCode Fund, bool InPeriod,
     public long Net => Debit - Credit;
 }
 
+/// <summary>What was posted to an account in a fund for a block, or for the whole building.</summary>
+internal sealed record BlockSum(long? BlockId, Account Account, FundCode Fund, long Net);
+
+/// <summary>An entry of an expense, in queries: the one that posted it, or the one that took it back, whose amount is below
+/// zero.</summary>
+internal sealed class ExpenseEntry
+{
+    public required Expense Expense { get; init; }
+
+    public long EntryId { get; init; }
+
+    public DateOnly Date { get; init; }
+
+    public bool IsTakenBack { get; init; }
+
+    public long Rials { get; init; }
+}
+
 /// <summary>A line with the entry it belongs to, in queries.</summary>
 internal sealed class DatedLine
 {
@@ -29,6 +48,8 @@ internal sealed class DatedLine
     public long AccountId { get; init; }
 
     public long FundId { get; init; }
+
+    public long? BlockId { get; init; }
 
     public long Debit { get; init; }
 
@@ -69,6 +90,7 @@ public sealed class LedgerSums(IAppDb db)
             Date = e.EntryDate,
             AccountId = l.AccountId,
             FundId = l.FundId,
+            BlockId = l.BlockId,
             Debit = l.DebitRials,
             Credit = l.CreditRials,
         });
@@ -92,6 +114,34 @@ public sealed class LedgerSums(IAppDb db)
                 .OrderBy(s => s.Account.Code, StringComparer.Ordinal).ThenBy(s => s.Fund),
         ];
     }
+
+    /// <summary>The sums of <paramref name="entries"/> per block, account and fund, by code.</summary>
+    internal async Task<IReadOnlyList<BlockSum>> SumByBlockAsync(IQueryable<JournalEntry> entries, CancellationToken cancellationToken)
+    {
+        var sums = await Lines(entries, new LineFilter())
+            .GroupBy(l => new { l.BlockId, l.AccountId, l.FundId })
+            .Select(g => new { g.Key.BlockId, g.Key.AccountId, g.Key.FundId, Net = g.Sum(l => l.Debit - l.Credit) })
+            .ToListAsync(cancellationToken);
+        var accounts = await db.Accounts.AsNoTracking().ToDictionaryAsync(a => a.Id, cancellationToken);
+        var funds = await FundsAsync(cancellationToken);
+        return [.. sums.Select(s => new BlockSum(s.BlockId, accounts[s.AccountId], funds[s.FundId], s.Net)).OrderBy(s => s.Account.Code, StringComparer.Ordinal)];
+    }
+
+    /// <summary>The expenses that <paramref name="entries"/> posted or took back, with what the line on the account of their
+    /// category says.</summary>
+    internal IQueryable<ExpenseEntry> ExpenseEntries(IQueryable<JournalEntry> entries) =>
+        from entry in entries
+        join expense in db.Expenses.AsNoTracking() on (long?)(entry.ReversesEntryId ?? entry.Id) equals expense.JournalEntryId
+        join category in db.CostCategories on expense.CategoryId equals category.Id
+        join line in db.JournalLines on new { EntryId = entry.Id, AccountId = category.ExpenseAccountId } equals new { EntryId = line.JournalEntryId, AccountId = (long?)line.AccountId }
+        select new ExpenseEntry
+        {
+            Expense = expense,
+            EntryId = entry.Id,
+            Date = entry.EntryDate,
+            IsTakenBack = entry.ReversesEntryId != null,
+            Rials = line.DebitRials - line.CreditRials,
+        };
 
     internal Task<Dictionary<long, FundCode>> FundsAsync(CancellationToken cancellationToken) =>
         db.Funds.AsNoTracking().ToDictionaryAsync(f => f.Id, f => f.Code, cancellationToken);

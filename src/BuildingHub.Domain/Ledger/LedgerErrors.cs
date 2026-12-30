@@ -65,6 +65,7 @@ public static class LedgerErrors
     /// <summary>More of the opening credit was used already (R-0032 FR-9).</summary>
     public const string OpeningCreditUsed = "ledger.opening_credit_used";
 
-    /// <summary>The past manager was not the manager on any day of the period (R-0004 FR-4).</summary>
+    /// <summary>The past manager was not the manager on any day of the period, or the owner or resident had left (R-0004 FR-4,
+    /// FR-5).</summary>
     public const string OutsideTerm = "ledger.outside_term";
 }

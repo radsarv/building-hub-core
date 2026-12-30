@@ -231,7 +231,7 @@ Under `ledger/opening-balances` (R-0032; steps 3.5a and 3.7b). Until the books s
 
 ## Reports
 
-Under `buildings/{route}/reports` (R-0014; step 5.1). "Readers" are the manager, the auditor, the administrator and past managers. Amounts are whole rials, dates Gregorian. Every report answers its `period` and takes the same choice of one:
+Under `buildings/{route}/reports` (R-0014; steps 5.1 and 5.2). "Readers" are the manager, the auditor, the administrator and past managers; "everyone" adds owners and residents. Amounts are whole rials, dates Gregorian. Every report answers its `period` and takes the same choice of one:
 
 | Query | Period |
 | --- | --- |
@@ -239,7 +239,7 @@ Under `buildings/{route}/reports` (R-0014; step 5.1). "Readers" are the manager,
 | `period=FiscalYear\|Month\|Season` with an optional `on` | The one around that day, by default today; a gap-filler period is a fiscal year with `isGap`. Months and seasons are those of the Solar Hijri calendar, whatever day fiscal years start on |
 | `from=&to=` (or `period=Custom`) | Those days, both included |
 
-`from` and `to` of the answer are the days the report covers, and `start` and `end` the whole period: a running month, season or year is shown up to today, and nothing lies before the start of the books or after the last fiscal year that takes entries. `previous` and `next` are a day in the neighbouring periods for `on`, null where there is none. For a past manager the period is cut to their terms, and to the latest one when it touches several (R-0004 AC-2); 403 `ledger.outside_term` when it touches none. Field errors: `validation.required`, `validation.end_before_start`, `validation.not_applicable` for `on` with own dates or the reverse, and `ledger.no_fiscal_year` for days outside the books.
+`from` and `to` of the answer are the days the report covers, and `start` and `end` the whole period: a running month, season or year is shown up to today, and nothing lies before the start of the books or after the last fiscal year that takes entries. `previous` and `next` are a day in the neighbouring periods for `on`, null where there is none. For a past manager the period is cut to their terms, and to the latest one when it touches several (R-0004 AC-2); 403 `ledger.outside_term` when it touches none. The same holds for an owner or resident who left, with the days of their tenures; while a tenure runs they see every period. Field errors: `validation.required`, `validation.end_before_start`, `validation.not_applicable` for `on` with own dates or the reverse, and `ledger.no_fiscal_year` for days outside the books.
 
 `fund` keeps the lines of a fund, `blockId` those of a block and `wholeBuilding=true` those of no block (R-0028 FR-9).
 
@@ -250,8 +250,15 @@ Under `buildings/{route}/reports` (R-0014; step 5.1). "Readers" are the manager,
 | `GET accounts/{code}?fund=&blockId=&wholeBuilding=&page=&pageSize=` | readers | The movements of an account by date, one per entry and fund, with the balance after each, and the payer of an entry that is about one |
 | `GET tenures/{id}?fund=&page=&pageSize=` | readers | What a tenure was charged and paid, and what it owed after each entry; its credit is not part of it. For a past manager only tenures of their terms |
 | `GET own/tenures/{id}?fund=&page=&pageSize=` | owners, residents | The same for one of the user's own tenures, also after they left. Debts the manager deactivated are left out as far as they are unpaid (R-0011 FR-10), and only charges have a `description`: the reasons of other entries can name other people |
-| `GET income-statement?fund=&blockId=&wholeBuilding=` | readers | Income, running costs and major costs (capital and exceptional) apart, per fund and in all (R-0012 AC-3). Closing entries of a year are left out |
-| `GET balance-sheet` | readers | What each fund has, owes and is worth at the end of the period. `worth` tells earlier years, money moved between funds this year and the result of a year that is not closed apart. It has no filter by block or fund |
+| `GET income-statement?fund=&blockId=&wholeBuilding=` | everyone | Income, running costs and major costs (capital and exceptional) apart, per fund and in all (R-0012 AC-3). Closing entries of a year are left out |
+| `GET balance-sheet` | everyone | What each fund has, owes and is worth at the end of the period. `worth` tells earlier years, money moved between funds this year and the result of a year that is not closed apart. It has no filter by block or fund |
+| `GET summary?blockId=&wholeBuilding=` | everyone | What came in and went out by cost category, `uncharged` (per category charged on its own at least once, what was spent since the start of the books and not charged by the end of the period), the `funds` from `start` to `end`, and what is `owed` today. `cameIn` and `wentOut` equal the income statement and the funds end as in the balance sheet. What belongs to no category is told by its `account`. The shortfall coverage fund's `cameIn` and `wentOut` are the reserve collected and used. `funds` and `owed` are null with a filter; `owed` also for past managers and who left |
+| `GET blocks` | everyone | What each block was charged, paid, spent and has left, by fund and by category (R-0028 FR-7); empty with one block. Other blocks have no `funds` for owners and residents, only their categories (FR-10). `wholeBuilding`, the records of no block, is null for owners and residents |
+| `GET expenses?categoryId=&blockId=&wholeBuilding=&page=&pageSize=` | everyone | The expenses, latest first, without receipts, bank numbers and names of people: `company` is set only for a provider that is a company. Expenses of other blocks are only summed, in `otherBlocks`, and are part of `amount` but not of `total`. One taken back in the same period is left out; one of an earlier period is a line below zero with `isTakenBack` |
+| `GET unpaid?show=&blockId=&sort=&dir=&page=&pageSize=` | manager, auditor, administrator | The payers with overdue debts today, no period: `show` is `All`, `Residents`, `Owners` or `Former`; sorts by `since` (default), `amount` or `apartment`. `deactivated` is apart and not in `overdue` (R-0011 FR-10) |
+| `GET unpaid/apartments` | owners, residents | The apartments whose owner or resident of today has overdue debts, without names and amounts, with the `rules` that allow it and the `blocks` covered. 403 `reports.unpaid_hidden` without such a rule in force (AC-3), and for who left |
+
+Owners and residents who ask for a block they do not see in full get 403 `reports.block_hidden`. They see their own block and, when the building setting `membersSeeAllBlocks` is on, all of them (R-0028 FR-10); left out of a settings request, it stays as it is.
 
 The first three show the ledger as it was posted, closing entries included, so that the end of a period is the start of the next.
 
@@ -407,7 +414,7 @@ A building's decisions and rules (R-0006), under `/api/buildinghub/v1/buildings/
 | `POST decisions/{id}/files` | manager | Adds `fileIds`, also to a decision in use; up to 20 files for a decision, none is ever removed |
 | `GET rules`, `GET rules/{id}` | manager, auditor, administrator | Rules with every version, the latest first: its `state` (`Upcoming`, `InForce`, `Ended`), days, texts, settings, decisions and `inUseThrough` |
 | `POST rules` | manager | A rule with its first version. Financial rules need `settings`, the others take none. English name and text are optional. `blockId` makes it a rule of one block, for good (R-0028 FR-6) |
-| `POST rules/{id}/versions` | manager | Adds a version after the latest one, which then ends on the day before (AC-3); field error `rules.start_too_early` when it would start no later than the latest one, or within the days of charges that follow that one |
+| `POST rules/{id}/versions` | manager | Adds a version after the latest one, which then ends on the day before (AC-3); field error `rules.start_too_early` when it would start no later than the latest one, or within the days of charges that follow that one. `membersSeeOverdue` on a version of a non-financial rule lets owners and residents see which apartments have overdue debts (R-0014 FR-6); on a financial rule `validation.not_applicable`; left out of an update, it stays as it is |
 | `POST rules/{id}/versions/{versionId}/update` | manager | Changes a version between its neighbours; 409 `rules.version_in_use` once an issued charge follows it (AC-1) |
 | `POST rules/{id}/versions/{versionId}/delete` | manager | Removes a version no charge follows: the one before it runs on, and a rule goes with its only version, unless a draft or a recurring charge follows it (409 `rules.rule_in_use`). Answers the rules that are left |
 | `POST rules/{id}/end` | manager | Ends the rule without a replacement: `lastDay` and `decisionId`; field error `rules.end_too_early` when charges follow it after that day |

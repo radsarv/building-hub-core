@@ -6,6 +6,7 @@ using BuildingHub.Application.Treasury;
 using BuildingHub.Contracts.Building;
 using BuildingHub.Contracts.Errors;
 using BuildingHub.Contracts.Payments;
+using BuildingHub.Contracts.Reports;
 using BuildingHub.Contracts.Treasury;
 using BuildingHub.Domain.Charges;
 using BuildingHub.Domain.Common;
@@ -82,6 +83,13 @@ public sealed class TenureDebts(IAppDb db, TreasuryPosting treasury, IUserAccoun
             found.Sum(b => b.Overdue),
             found.Sum(b => b.Credit),
             found.Sum(b => b.Deactivated));
+    }
+
+    /// <summary>What all payers together owe and have.</summary>
+    internal async Task<OwedTotals> TotalsAsync(CancellationToken cancellationToken)
+    {
+        var balances = (await BalancesAsync(null, cancellationToken)).Values;
+        return new OwedTotals(balances.Sum(b => b.Owed), balances.Sum(b => b.Overdue), balances.Sum(b => b.Deactivated), balances.Sum(b => b.Credits.Sum(c => c.Rials)));
     }
 
     /// <summary>Who can pay now, also in advance: tenures that run, and ended ones that still owe something or have credit. By

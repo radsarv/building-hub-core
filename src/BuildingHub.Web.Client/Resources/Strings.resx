@@ -713,7 +713,7 @@
   <data name="Error.billing.period_not_offered" xml:space="preserve"><value>This period is not offered now.</value></data>
   <data name="Field.billing.period_not_offered" xml:space="preserve"><value>This period is not offered now.</value></data>
   <data name="Error.ledger.fund_unbalanced" xml:space="preserve"><value>The debits and credits of each fund must be equal.</value></data>
-  <data name="Error.ledger.outside_term" xml:space="preserve"><value>These days are outside your term as manager.</value></data>
+  <data name="Error.ledger.outside_term" xml:space="preserve"><value>These days are outside your term as manager, or outside the time you lived or owned here.</value></data>
   <data name="Error.ledger.period_closed" xml:space="preserve"><value>The fiscal year of this date is closed.</value></data>
   <data name="Error.ledger.no_fiscal_year" xml:space="preserve"><value>No fiscal year covers this date.</value></data>
   <data name="Error.ledger.account_inactive" xml:space="preserve"><value>This account is deactivated and takes no new entries.</value></data>
@@ -1090,6 +1090,8 @@
   <data name="DepositIbanHint" xml:space="preserve"><value>Shown to managers on their subscription page. Leave both fields empty to show no account.</value></data>
   <data name="NoDepositAccount" xml:space="preserve"><value>The administrator has not set an account yet; ask them where to pay.</value></data>
   <data name="Error.jobs.busy" xml:space="preserve"><value>The job is running now; try again when it ends.</value></data>
+  <data name="Error.reports.block_hidden" xml:space="preserve"><value>You see only the totals per cost category of other blocks.</value></data>
+  <data name="Error.reports.unpaid_hidden" xml:space="preserve"><value>No rule in force lets owners and residents see which apartments have overdue debts.</value></data>
   <data name="Error.rules.rule_in_use" xml:space="preserve"><value>A draft or a recurring charge follows this rule. Change its lines first.</value></data>
   <data name="Error.rules.version_in_use" xml:space="preserve"><value>An issued charge follows this version, so it cannot be changed. Add a new version instead.</value></data>
   <data name="Error.rules.decision_in_use" xml:space="preserve"><value>Issued charges follow this decision, so it no longer changes. You can still add files.</value></data>

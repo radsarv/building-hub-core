@@ -283,6 +283,22 @@ public sealed class RuleTests(DatabaseFixture database) : IAsyncLifetime
         Assert.Contains("CK_RuleVersion_BufferPercent", buffer.Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    [Trait("AC", "R-0014.AC-3")]
+    public async Task Only_a_rule_without_settings_opens_the_list_of_overdue_debts_and_a_change_that_does_not_mention_it_keeps_it()
+    {
+        await AssertFieldsAsync(
+            await _manager.PostAsync(Rules, new AddRuleRequest("قبض آب", null, RuleCategory.Financial, Version(First1404, settings: Water) with { MembersSeeOverdue = true })),
+            "version.membersSeeOverdue: validation.not_applicable");
+        var rule = await AddRuleAsync(First1404);
+        Assert.False(rule.Versions[0].MembersSeeOverdue);
+        var version = $"{Rules}/{rule.Id}/versions/{rule.Versions[0].Id}/update";
+
+        Assert.True((await _manager.PostOkAsync<RuleItem>(version, Version(First1404) with { MembersSeeOverdue = true })).Versions[0].MembersSeeOverdue);
+        Assert.True((await _manager.PostOkAsync<RuleItem>(version, Version(First1404, "متن دیگر"))).Versions[0].MembersSeeOverdue);
+        Assert.False((await _manager.PostOkAsync<RuleItem>(version, Version(First1404) with { MembersSeeOverdue = false })).Versions[0].MembersSeeOverdue);
+    }
+
     /// <summary>What issuing a charge will do in M3.</summary>
     private Task<int> UseAsync(long versionId, DateOnly through) => _host.WithDbAsync(db => db.Database.ExecuteSqlInterpolatedAsync(
         $"""UPDATE "Rules"."RuleVersion" SET "InUseThrough" = {through} WHERE "Id" = {versionId}"""));

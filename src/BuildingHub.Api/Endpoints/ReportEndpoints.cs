@@ -7,8 +7,8 @@ namespace BuildingHub.Api.Endpoints;
 
 /// <summary>The reports of a building (R-0014), under <c>/buildings/{route}/reports</c>. Each takes the same period: a
 /// <c>period</c> around the day <c>on</c>, or the days <c>from</c> to <c>to</c>; without any, the current fiscal year. The books are
-/// for the manager, the auditor, the administrator and, within their terms, past managers; owners and residents read the ledger of
-/// their own tenures.</summary>
+/// for the manager, the auditor, the administrator and, within their terms, past managers. Owners and residents read the ledger of
+/// their own tenures and, without the names of payers, the reports of the building (FR-5).</summary>
 internal static class ReportEndpoints
 {
     public static RouteGroupBuilder MapReportEndpoints(this RouteGroupBuilder building)
@@ -27,10 +27,29 @@ internal static class ReportEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound);
         reports.MapGet("/income-statement", async ([AsParameters] PeriodQuery period, [AsParameters] LineQuery lines, FinancialStatements statements, CancellationToken cancellationToken) =>
                 Problems.From(await statements.IncomeAsync(period.Choice, lines.Filter, cancellationToken)))
-            .Reports<IncomeStatement>("GetIncomeStatement", Policies.LedgerRead);
+            .Reports<IncomeStatement>("GetIncomeStatement", Policies.ScopedRead);
         reports.MapGet("/balance-sheet", async ([AsParameters] PeriodQuery period, FinancialStatements statements, CancellationToken cancellationToken) =>
                 Problems.From(await statements.BalanceAsync(period.Choice, cancellationToken)))
-            .Reports<BalanceSheet>("GetBalanceSheet", Policies.LedgerRead);
+            .Reports<BalanceSheet>("GetBalanceSheet", Policies.ScopedRead);
+        reports.MapGet("/summary", async ([AsParameters] PeriodQuery period, long? blockId, bool? wholeBuilding, BuildingReports service, CancellationToken cancellationToken) =>
+                Problems.From(await service.SummaryAsync(period.Choice, blockId, wholeBuilding == true, cancellationToken)))
+            .Reports<BuildingSummary>("GetBuildingSummary", Policies.ScopedRead);
+        reports.MapGet("/blocks", async ([AsParameters] PeriodQuery period, BuildingReports service, CancellationToken cancellationToken) =>
+                Problems.From(await service.BlocksAsync(period.Choice, cancellationToken)))
+            .Reports<BlockSummary>("GetBlockSummary", Policies.ScopedRead);
+        reports.MapGet("/expenses", async (
+                [AsParameters] PeriodQuery period, long? categoryId, long? blockId, bool? wholeBuilding, int? page, int? pageSize, ExpenseReports service, CancellationToken cancellationToken) =>
+                Problems.From(await service.ListAsync(period.Choice, categoryId, blockId, wholeBuilding == true, page, pageSize, cancellationToken)))
+            .Reports<ExpenseReport>("GetExpenseReport", Policies.ScopedRead);
+
+        // Who owes is for those who read everything; members get apartment numbers, and only when a rule allows it (FR-6).
+        reports.MapGet("/unpaid", async (
+                UnpaidShown? show, long? blockId, string? sort, string? dir, int? page, int? pageSize, UnpaidDebts service, CancellationToken cancellationToken) =>
+                Problems.From(await service.ListAsync(show ?? UnpaidShown.All, blockId, sort, dir, page, pageSize, cancellationToken)))
+            .Reports<UnpaidList>("GetUnpaidDebts", Policies.ManagementRead);
+        reports.MapGet("/unpaid/apartments", async (UnpaidDebts service, CancellationToken cancellationToken) =>
+                Problems.From(await service.ApartmentsAsync(cancellationToken)))
+            .Reports<UnpaidApartments>("GetUnpaidApartments", Policies.OwnTenures);
         reports.MapGet("/tenures/{tenureId:long}", async (
                 long tenureId, [AsParameters] PeriodQuery period, FundCode? fund, int? page, int? pageSize, TenureLedgers ledgers, CancellationToken cancellationToken) =>
                 Problems.From(await ledgers.GetAsync(tenureId, period.Choice, fund, page, pageSize, cancellationToken)))

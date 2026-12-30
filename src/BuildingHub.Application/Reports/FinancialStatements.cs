@@ -4,8 +4,9 @@ using BuildingHub.Domain.Ledger;
 
 namespace BuildingHub.Application.Reports;
 
-/// <summary>The income statement and the balance sheet, per fund (R-0014 FR-3).</summary>
-public sealed class FinancialStatements(ReportPeriods periods, LedgerSums ledger)
+/// <summary>The income statement and the balance sheet, per fund (R-0014 FR-3), for everyone who reads reports: they name accounts,
+/// not payers (FR-5).</summary>
+public sealed class FinancialStatements(ReportReaders readers, ReportPeriods periods, LedgerSums ledger)
 {
     /// <summary>Income, running costs and major costs of the period, apart (R-0012 AC-3). The closing entries of a year are left
     /// out, so a closed year shows what it earned and spent.</summary>
@@ -16,10 +17,16 @@ public sealed class FinancialStatements(ReportPeriods periods, LedgerSums ledger
             return refused;
         }
 
-        var found = await periods.ForBooksAsync(choice, cancellationToken);
+        var reader = await readers.GetAsync(cancellationToken);
+        var found = await periods.ForReportsAsync(choice, reader, cancellationToken);
         if (!found.IsSuccess)
         {
             return Result.Failure<IncomeStatement>(found.Errors);
+        }
+
+        if (reader.Check(filter.BlockId, found.Value) is { } hidden)
+        {
+            return hidden;
         }
 
         var from = found.Value.From;
@@ -44,7 +51,7 @@ public sealed class FinancialStatements(ReportPeriods periods, LedgerSums ledger
     /// shared (ADR 0023).</summary>
     public async Task<Result<BalanceSheet>> BalanceAsync(PeriodChoice choice, CancellationToken cancellationToken)
     {
-        var found = await periods.ForBooksAsync(choice, cancellationToken);
+        var found = await periods.ForReportsAsync(choice, await readers.GetAsync(cancellationToken), cancellationToken);
         if (!found.IsSuccess)
         {
             return Result.Failure<BalanceSheet>(found.Errors);

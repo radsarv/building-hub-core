@@ -1042,6 +1042,9 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.Property<bool>("IsLive")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("MembersSeeAllBlocks")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTimeOffset?>("ModifiedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -4809,6 +4812,9 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.Property<DateOnly?>("InUseThrough")
                         .HasColumnType("date");
 
+                    b.Property<bool>("MembersSeeOverdue")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTimeOffset?>("ModifiedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -4896,6 +4902,8 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                             t.HasCheckConstraint("CK_RuleVersion_DecidedTo", "(\"DecidedTo\" IS NULL AND \"EndDecisionId\" IS NULL) OR (\"DecidedTo\" IS NOT NULL AND \"EffectiveTo\" IS NOT NULL AND \"EffectiveTo\" <= \"DecidedTo\")");
 
                             t.HasCheckConstraint("CK_RuleVersion_InUseThrough", "\"InUseThrough\" IS NULL OR (\"InUseThrough\" >= \"EffectiveFrom\" AND (\"EffectiveTo\" IS NULL OR \"InUseThrough\" <= \"EffectiveTo\"))");
+
+                            t.HasCheckConstraint("CK_RuleVersion_MembersSeeOverdue", "\"SplitMethod\" IS NULL OR \"MembersSeeOverdue\" = 'false'");
 
                             t.HasCheckConstraint("CK_RuleVersion_Proration", "\"Proration\" IN ('DayBased', 'PeriodEnd')");
 

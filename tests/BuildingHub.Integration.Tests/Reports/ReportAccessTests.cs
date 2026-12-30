@@ -19,7 +19,8 @@ public sealed class ReportAccessTests(DatabaseFixture database) : IAsyncLifetime
     private static readonly DateOnly FirstTermEnd = new(2024, 9, 21);
     private static readonly DateOnly SecondTermStart = new(2024, 10, 22);
     private static readonly DateOnly SecondTermEnd = new(2024, 12, 20);
-    private static readonly string[] BookReports = ["trial-balance", "general-ledger", "accounts/1100", "income-statement", "balance-sheet"];
+    private static readonly string[] BookReports = ["trial-balance", "general-ledger", "accounts/1100"];
+    private static readonly string[] SharedReports = ["income-statement", "balance-sheet", "summary", "blocks", "expenses"];
 
     private AppHost _host = null!;
     private ApiClient _manager = null!;
@@ -77,13 +78,16 @@ public sealed class ReportAccessTests(DatabaseFixture database) : IAsyncLifetime
         using var resident = await PayerAsync(_host, _person, Phone);
         using var anonymous = _host.CreateClient();
         const HttpStatusCode Ok = HttpStatusCode.OK, Forbidden = HttpStatusCode.Forbidden, NotFound = HttpStatusCode.NotFound, Unknown = HttpStatusCode.Unauthorized;
-        foreach (var (name, client, books, own) in new[]
+        foreach (var (name, client, books, shared, unpaid, own) in new[]
         {
-            ("manager", _manager, Ok, Forbidden), ("auditor", auditor, Ok, Forbidden), ("admin", admin, Ok, Forbidden), ("past", past, Ok, Forbidden),
-            ("resident", resident, Forbidden, Ok), ("plain", plain, NotFound, NotFound), ("anonymous", anonymous, Unknown, Unknown),
+            ("manager", _manager, Ok, Ok, Ok, Forbidden), ("auditor", auditor, Ok, Ok, Ok, Forbidden), ("admin", admin, Ok, Ok, Ok, Forbidden),
+            ("past", past, Ok, Ok, Forbidden, Forbidden), ("resident", resident, Forbidden, Ok, Forbidden, Ok),
+            ("plain", plain, NotFound, NotFound, NotFound, NotFound), ("anonymous", anonymous, Unknown, Unknown, Unknown, Unknown),
         })
         {
-            foreach (var (report, status) in BookReports.Append($"tenures/{_tenure}").Select(r => (r, books)).Append(($"own/tenures/{_tenure}", own)))
+            // No rule allows the list of apartments here, so members are refused like everyone else.
+            foreach (var (report, status) in BookReports.Append($"tenures/{_tenure}").Select(r => (r, books)).Concat(SharedReports.Select(r => (r, shared)))
+                .Append(("unpaid", unpaid)).Append(("unpaid/apartments", own == Ok ? Forbidden : own)).Append(($"own/tenures/{_tenure}", own)))
             {
                 using var response = await client.GetAsync($"{LedgerReports}/{report}");
                 Assert.True(status == response.StatusCode, $"{name} {report}: {(int)response.StatusCode}");
@@ -122,9 +126,13 @@ public sealed class ReportAccessTests(DatabaseFixture database) : IAsyncLifetime
             Assert.Equal((to, -before - spent), (sheet.AsOf, sheet.Totals.Assets));
             var tenure = await ReadAsync<TenureLedger>($"tenures/{_tenure}", query);
             Assert.Equal((from, to), (tenure.Period.From, tenure.Period.To));
+            var summary = await ReadAsync<BuildingSummary>("summary", query);
+            Assert.Equal((from, to, spent, -before - spent, true), (summary.Period.From, summary.Period.To, summary.WentOut, summary.Funds!.Sum(f => f.End), summary.Owed is null));
+            Assert.Equal((from, to), await ReadAsync<BlockSummary>("blocks", query) is var blocks ? (blocks.Period.From, blocks.Period.To) : default);
+            Assert.Equal((from, to), await ReadAsync<ExpenseReport>("expenses", query) is var expenses ? (expenses.Period.From, expenses.Period.To) : default);
         }
 
-        foreach (var report in BookReports.Append($"tenures/{_tenure}"))
+        foreach (var report in BookReports.Concat(SharedReports).Append($"tenures/{_tenure}"))
         {
             await AssertRefusedAsync(await past.GetAsync($"{LedgerReports}/{report}?from=2024-12-21&to=2026-12-21"), HttpStatusCode.Forbidden, "ledger.outside_term");
             await AssertRefusedAsync(await past.GetAsync($"{LedgerReports}/{report}?period=Month&on=2024-10-01"), HttpStatusCode.Forbidden, "ledger.outside_term");
@@ -139,7 +147,7 @@ public sealed class ReportAccessTests(DatabaseFixture database) : IAsyncLifetime
     [Fact]
     public async Task Every_report_refuses_a_wrong_choice_the_same_way()
     {
-        foreach (var report in BookReports.Append($"tenures/{_tenure}"))
+        foreach (var report in BookReports.Concat(SharedReports).Append($"tenures/{_tenure}"))
         {
             await RefusedAsync("from=2024-05-01", "to: validation.required");
             await RefusedAsync("period=Custom", "from: validation.required", "to: validation.required");
@@ -151,7 +159,7 @@ public sealed class ReportAccessTests(DatabaseFixture database) : IAsyncLifetime
             Task RefusedAsync(string query, params string[] errors) => CheckAsync($"{LedgerReports}/{report}?{query}", errors);
         }
 
-        foreach (var report in new[] { "trial-balance", "general-ledger", "accounts/1100", "income-statement" })
+        foreach (var report in new[] { "trial-balance", "general-ledger", "accounts/1100", "income-statement", "summary", "expenses" })
         {
             await CheckAsync($"{LedgerReports}/{report}?blockId=0", "blockId: validation.unknown_reference");
         }

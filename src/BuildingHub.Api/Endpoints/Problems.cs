@@ -92,6 +92,8 @@ internal static class Problems
         [ErrorCodes.OpeningBalancesChanged] = StatusCodes.Status409Conflict,
         [ErrorCodes.OutsideTerm] = StatusCodes.Status403Forbidden,
         [ErrorCodes.RuleInUse] = StatusCodes.Status409Conflict,
+        [ErrorCodes.ReportBlockHidden] = StatusCodes.Status403Forbidden,
+        [ErrorCodes.UnpaidHidden] = StatusCodes.Status403Forbidden,
         [ErrorCodes.RuleVersionInUse] = StatusCodes.Status409Conflict,
         [ErrorCodes.DecisionInUse] = StatusCodes.Status409Conflict,
         [ErrorCodes.OneActiveBankAccount] = StatusCodes.Status409Conflict,
