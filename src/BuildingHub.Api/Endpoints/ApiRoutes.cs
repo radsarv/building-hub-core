@@ -35,6 +35,7 @@ internal static class ApiRoutes
         building.MapChargeEndpoints();
         building.MapTreasuryEndpoints();
         building.MapPaymentEndpoints();
+        building.MapReportEndpoints();
         building.MapBuildingFileEndpoints();
         return app;
     }

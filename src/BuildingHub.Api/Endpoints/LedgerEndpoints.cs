@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace BuildingHub.Api.Endpoints;
 
 /// <summary>A building's ledger (R-0007), under <c>/buildings/{route}/ledger</c>: the chart of accounts, fiscal years,
-/// the start of the books, the journal and the trial balance. Its manager changes it. POSTs that post entries need an <c>Idempotency-Key</c>
+/// the start of the books and the journal. Its manager changes it. POSTs that post entries need an <c>Idempotency-Key</c>
 /// header (ADR 0010).</summary>
 internal static class LedgerEndpoints
 {
@@ -21,13 +21,6 @@ internal static class LedgerEndpoints
         MapFiscalYears(ledger.MapGroup("/fiscal-years"));
         MapOpeningBalances(ledger.MapGroup("/opening-balances"));
         MapEntries(ledger.MapGroup("/entries"));
-
-        ledger.MapGet("/trial-balance", async (DateOnly? from, DateOnly? to, TrialBalances balances, CancellationToken cancellationToken) =>
-                Problems.From(await balances.GetAsync(from, to, cancellationToken)))
-            .RequirePolicy(Policies.ManagementRead)
-            .WithName("GetTrialBalance")
-            .Produces<TrialBalanceResponse>()
-            .ProducesProblem(StatusCodes.Status400BadRequest);
         return ledger;
     }
 

@@ -171,35 +171,6 @@ public sealed class LedgerPostingTests(DatabaseFixture database) : IAsyncLifetim
         Assert.Equal([Farvardin1405], await YearStartsAsync());
     }
 
-    [Fact]
-    public async Task The_trial_balance_sums_accounts_per_fund_within_the_period_and_is_zero_per_fund()
-    {
-        await PostAsync(Cleaning(Farvardin1405, 100));
-        await PostAsync(Cleaning(Farvardin31Of1405, 50));
-        await PostAsync(Cleaning(Ordibehesht1Of1405, 7));
-        await PostAsync(Entry(
-            Farvardin1405,
-            Debit("1100", FundCode.ResidentOperating, Rials(1_000)), Credit("4600", FundCode.ResidentOperating, Rials(1_000)),
-            Debit("1100", FundCode.Reserve, Rials(300)), Credit("4400", FundCode.Reserve, Rials(300))));
-
-        await using var scope = await ScopeAsync();
-        var balances = scope.ServiceProvider.GetRequiredService<TrialBalances>();
-        var month = await balances.GetAsync(new DateRange(Farvardin1405, Farvardin31Of1405), _token);
-        var year = await balances.GetAsync(new DateRange(Farvardin1405, Esfand29Of1405), _token);
-
-        Assert.Equal(
-            [
-                ("1100", FundCode.ResidentOperating, 1_000L, 150L),
-                ("1100", FundCode.Reserve, 300L, 0L),
-                ("4400", FundCode.Reserve, 0L, 300L),
-                ("4600", FundCode.ResidentOperating, 0L, 1_000L),
-                ("5200", FundCode.ResidentOperating, 150L, 0L),
-            ],
-            month.Rows.Select(r => (r.AccountCode, r.Fund, r.Debit.Rials, r.Credit.Rials)));
-        Assert.Equal(157, year.Rows.Single(r => r.AccountCode == "5200").Balance.Rials);
-        Assert.All(Enum.GetValues<FundCode>(), f => Assert.Equal((Money.Zero, Money.Zero), (month.BalanceOf(f), year.BalanceOf(f))));
-    }
-
     private async Task<Result<JournalEntry>> PostAsync(JournalEntryDraft draft)
     {
         await using var scope = await ScopeAsync();

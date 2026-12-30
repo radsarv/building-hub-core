@@ -11,6 +11,7 @@ namespace BuildingHub.Integration.Tests.Ledger;
 internal static class LedgerData
 {
     public const string Root = "buildings/sample-tower/ledger";
+    public const string LedgerReports = "buildings/sample-tower/reports";
 
     public static readonly DateOnly First1403 = new(2024, 3, 20);
     public static readonly DateOnly Bahman10Of1403 = new(2025, 1, 29);

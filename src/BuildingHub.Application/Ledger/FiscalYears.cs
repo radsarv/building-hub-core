@@ -88,6 +88,19 @@ public sealed class FiscalYears(IAppDb db, ILedgerLocks locks, TimeProvider cloc
         }
     }
 
+    /// <summary>Every period that has entries or takes them now (<see cref="ForDateAsync"/>), from the first one on: the
+    /// <paramref name="opened"/> years, and those that would open by themselves.</summary>
+    internal static IReadOnlyList<DateRange> TakingEntries(IReadOnlyList<DateRange> opened, Building building, DateOnly today)
+    {
+        var periods = opened.ToList();
+        while (periods[^1].Start <= today)
+        {
+            periods.Add(FiscalYear.PeriodAfter(periods[^1].End, building.FiscalYearStartMonth, building.FiscalYearStartDay));
+        }
+
+        return periods;
+    }
+
     /// <summary>True when the period after <paramref name="lastEnd"/> is a gap-filler period.</summary>
     internal static bool HasPlannedStart(DateOnly lastEnd, Building building) =>
         FiscalYear.StartOf(lastEnd.AddDays(1)) != (building.FiscalYearStartMonth, building.FiscalYearStartDay);

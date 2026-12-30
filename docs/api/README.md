@@ -214,7 +214,6 @@ The building's ledger (R-0007; step 2.2), under `buildings/{route}/ledger`. Amou
 | `GET entries/{id}` | readers | An entry with its lines and the entries it is linked to. Lines of the bank and the cash box name their `moneyAccount` (R-0029 FR-5), and lines of an apartment's debt or credit name their `apartment` and whether its `Owner` or `Resident` owes it. `description` is empty for deposits, reimbursements and a replaced account without a note, and for opening balances: the kind says it |
 | `POST entries` | manager, key | An adjusting entry with a reason (FR-9). Receivables, advances, the payable to the manager and fund balances are refused by line (`ledger.account_not_allowed`), because their own forms keep them equal to the records behind them |
 | `POST entries/{id}/reverse` | manager, key | Reverses an adjusting entry once, with a reason and a date on or after the entry's (FR-3, AC-2). 409 `ledger.already_reversed`, `ledger.entry_not_reversible` for the other kinds, whose own forms take them back |
-| `GET trial-balance?from=&to=` | manager, auditor, administrator | Debits and credits per account and fund of any period (FR-6) |
 
 "TOTP" needs a current code in `totpCode` (field error `access.totp_invalid`; it counts towards the lockout, 423) or the `approvalId` of an approval in the bot (see "Approval in the bot"); "key" needs an `Idempotency-Key` (see Idempotency). A date in a closed year answers 409 `ledger.period_closed` (AC-4).
 
@@ -229,6 +228,32 @@ Under `ledger/opening-balances` (R-0032; steps 3.5a and 3.7b). Until the books s
 | `POST confirm` | manager, TOTP, key | Starts the books with the figures shown (`fingerprint`): one entry per fund on the start day, and the opening debts. 409 `ledger.opening_bank_differs` with `difference`, `ledger.opening_balances_changed`, `ledger.books_started`, `treasury.bank_account_required`; field error on `startDate` when it is after today, or, with `apartments`, before a debt or a tenure of the figures |
 | `POST correct` | manager, TOTP, key | Corrects confirmed figures while the initial period is open: all `figures`, a `reason`, the `fingerprint` it started from and, when it was wrong too, `bankBuildingBalance`. The entry of each fund that changes is reversed and posted anew on the start day. Field errors `ledger.opening_debt_paid` and `treasury.more_than_owed` below what was paid already (for a debt also what was written off), and `ledger.opening_credit_used` below what was used of a credit; 409 `ledger.period_closed` |
 | `GET own` | every member | The opening debts and credits of the user's own tenures, whatever other roles they have (FR-8, AC-5): `kind` (`Debt`, `Credit`), fund, `amount`, `paid`, `writtenOff`, `owedSince`, and `correction` with the `date` of the last correction and the amount `before` it. `before` is 0 for a figure a correction added, `amount` 0 for one it took back. The reason is not given, and a deactivated debt is left out. Empty until the books start |
+
+## Reports
+
+Under `buildings/{route}/reports` (R-0014; step 5.1). "Readers" are the manager, the auditor, the administrator and past managers. Amounts are whole rials, dates Gregorian. Every report answers its `period` and takes the same choice of one:
+
+| Query | Period |
+| --- | --- |
+| none | The current fiscal year, up to today |
+| `period=FiscalYear\|Month\|Season` with an optional `on` | The one around that day, by default today; a gap-filler period is a fiscal year with `isGap`. Months and seasons are those of the Solar Hijri calendar, whatever day fiscal years start on |
+| `from=&to=` (or `period=Custom`) | Those days, both included |
+
+`from` and `to` of the answer are the days the report covers, and `start` and `end` the whole period: a running month, season or year is shown up to today, and nothing lies before the start of the books or after the last fiscal year that takes entries. `previous` and `next` are a day in the neighbouring periods for `on`, null where there is none. For a past manager the period is cut to their terms, and to the latest one when it touches several (R-0004 AC-2); 403 `ledger.outside_term` when it touches none. Field errors: `validation.required`, `validation.end_before_start`, `validation.not_applicable` for `on` with own dates or the reverse, and `ledger.no_fiscal_year` for days outside the books.
+
+`fund` keeps the lines of a fund, `blockId` those of a block and `wholeBuilding=true` those of no block (R-0028 FR-9).
+
+| Endpoint | Who | Purpose |
+| --- | --- | --- |
+| `GET trial-balance?fund=&blockId=&wholeBuilding=` | readers | Opening, debits, credits and closing per account and fund (R-0007 FR-6); balances are debits less credits. With a block the lines need not balance: money and funds have no block |
+| `GET general-ledger?fund=&blockId=&wholeBuilding=` | readers | The same per account, funds together, for the accounts that moved |
+| `GET accounts/{code}?fund=&blockId=&wholeBuilding=&page=&pageSize=` | readers | The movements of an account by date, one per entry and fund, with the balance after each, and the payer of an entry that is about one |
+| `GET tenures/{id}?fund=&page=&pageSize=` | readers | What a tenure was charged and paid, and what it owed after each entry; its credit is not part of it. For a past manager only tenures of their terms |
+| `GET own/tenures/{id}?fund=&page=&pageSize=` | owners, residents | The same for one of the user's own tenures, also after they left. Debts the manager deactivated are left out as far as they are unpaid (R-0011 FR-10), and only charges have a `description`: the reasons of other entries can name other people |
+| `GET income-statement?fund=&blockId=&wholeBuilding=` | readers | Income, running costs and major costs (capital and exceptional) apart, per fund and in all (R-0012 AC-3). Closing entries of a year are left out |
+| `GET balance-sheet` | readers | What each fund has, owes and is worth at the end of the period. `worth` tells earlier years, money moved between funds this year and the result of a year that is not closed apart. It has no filter by block or fund |
+
+The first three show the ledger as it was posted, closing entries included, so that the end of a period is the start of the next.
 
 ## Money accounts and spending
 

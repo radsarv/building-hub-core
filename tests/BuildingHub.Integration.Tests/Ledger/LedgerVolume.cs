@@ -55,8 +55,8 @@ internal static class LedgerVolume
                     INSERT INTO "Ledger"."JournalLine" ("TenantId", "JournalEntryId", "AccountId", "FundId", "Debit", "Credit", "MoneyAccountId")
                     SELECT l."TenantId", copy."Id", l."AccountId", l."FundId", l."Debit", l."Credit", l."MoneyAccountId"
                     FROM "Ledger"."JournalLine" l
-                    JOIN "Ledger"."JournalEntry" source ON source."Id" = l."JournalEntryId"
-                    JOIN "Ledger"."JournalEntry" copy ON copy."FiscalYearId" = {year.Id} AND copy."Number" = source."Number" + {shift}
+                    JOIN "Ledger"."JournalEntry" source ON source."TenantId" = l."TenantId" AND source."Id" = l."JournalEntryId"
+                    JOIN "Ledger"."JournalEntry" copy ON copy."TenantId" = l."TenantId" AND copy."FiscalYearId" = {year.Id} AND copy."Number" = source."Number" + {shift}
                     WHERE source."FiscalYearId" = {first} AND source."Number" BETWEEN 2 AND {perMonth + 1}
                     """, token);
                 await transaction.CommitAsync(token);
@@ -64,6 +64,13 @@ internal static class LedgerVolume
 
             var nextNumber = (12 * perMonth) + (isFirst ? 2 : 1);
             await db.Database.ExecuteSqlAsync($"""UPDATE "Ledger"."EntryNumberCounter" SET "NextNumber" = {nextNumber} WHERE "FiscalYearId" = {year.Id}""", token);
+        }
+
+        // PostgreSQL tidies up and gathers statistics in the background, which would fall in the middle of a measurement. SQL
+        // Server gathers them when a query needs them.
+        if (db.Database.IsNpgsql())
+        {
+            await db.Database.ExecuteSqlAsync($"""VACUUM ANALYZE "Ledger"."JournalEntry", "Ledger"."JournalLine" """, token);
         }
 
         return await db.JournalLines.CountAsync(token);

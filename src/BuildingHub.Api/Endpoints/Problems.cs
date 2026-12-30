@@ -90,6 +90,7 @@ internal static class Problems
         [ErrorCodes.BooksStarted] = StatusCodes.Status409Conflict,
         [ErrorCodes.OpeningBankDiffers] = StatusCodes.Status409Conflict,
         [ErrorCodes.OpeningBalancesChanged] = StatusCodes.Status409Conflict,
+        [ErrorCodes.OutsideTerm] = StatusCodes.Status403Forbidden,
         [ErrorCodes.RuleInUse] = StatusCodes.Status409Conflict,
         [ErrorCodes.RuleVersionInUse] = StatusCodes.Status409Conflict,
         [ErrorCodes.DecisionInUse] = StatusCodes.Status409Conflict,
