@@ -58,13 +58,14 @@ internal sealed partial class InProcessJobTimer(JobRunner runner, JobsOptions op
 /// </summary>
 public sealed partial class JobCatchUp(JobRunner runner, JobsOptions options, TimeProvider clock, IHostApplicationLifetime lifetime, ILogger<JobCatchUp> logger)
 {
-    private long _lastTicks = long.MinValue;
+    // Not long.MinValue: the time since then would overflow, and the check would never run.
+    private long _lastTicks;
     private int _running;
 
     /// <summary>Starts the check now, whatever the time since the last, as when migrate-at-start has finished.</summary>
     public void PokeNow()
     {
-        Interlocked.Exchange(ref _lastTicks, long.MinValue);
+        Interlocked.Exchange(ref _lastTicks, 0);
         Poke();
     }
 
@@ -84,6 +85,8 @@ public sealed partial class JobCatchUp(JobRunner runner, JobsOptions options, Ti
             return;
         }
 
+        // Without the context of the request, or the job would act as whoever happened to visit.
+        using var alone = ExecutionContext.SuppressFlow();
         _ = Task.Run(async () =>
         {
             try
