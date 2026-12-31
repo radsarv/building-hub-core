@@ -1,0 +1,127 @@
+@page "/{Building}/reports/summary"
+@inherits ReportPage<BuildingSummary>
+
+@* Where the building's money came from, where it went and what is left (R-0014 FR-3, FR-5; R-0008 FR-13), from
+   prototypes/m5/summary.html. Of some records only there are no funds and no debts, which the blocks share. *@
+<ReportFrame Page="this" Title="@L["Report.Summary"]" IsEmpty="@(Report is { Income.Count: 0, Spending.Count: 0, Uncharged.Count: 0 } && Report.Funds is not { Count: > 0 })">
+  <Filters>@if (Session.Blocks.Count > 0) { <ReportFilters Query="Query" OnShow="Show" /> }</Filters>
+  <ChildContent>
+    <div class="sum">
+      <div><span class="muted">@L["CameIn"]</span><strong>@L["AmountInRials", MoneyText.Format(Report!.CameIn)]</strong><span class="muted">@L["CameInHint"]</span></div>
+      <div><span class="muted">@L["WentOut"]</span><strong>@L["AmountInRials", MoneyText.Format(Report.WentOut)]</strong><span class="muted">@L["WentOutHint"]</span></div>
+      @if (Report.Funds is { } money)
+      {
+        <div><span class="muted">@L["BuildingsMoney"]</span><strong>@L["AmountInRials", MoneyText.Format(money.Sum(f => f.Money))]</strong><span class="muted">@L["BuildingsMoneyHint", DateText.Format(Report.Period.To)]</span></div>
+      }
+    </div>
+    <h2>@L["WhereFrom"]</h2>
+    <CategoryTable Items="Report.Income" Total="Report.CameIn" Caption="@L["IncomeByCategory"]" Query="Query" />
+    <h2>@L["WhereTo"]</h2>
+    <CategoryTable Items="Report.Spending" Total="Report.WentOut" Caption="@L["SpendingByCategory"]" Query="Query" />
+    @if (Report.Spending.Count > 0)
+    {
+      <p class="small no-print"><ExpensesLink Period="Report.Period" Query="Query" /></p>
+    }
+    @if (Report.Funds is { Count: > 0 } funds)
+    {
+      <h2>@L["Funds"]</h2>
+      <table class="data responsive">
+        <caption class="sr-only">@L["FundBalances"]</caption>
+        <thead>
+          <tr>
+            <th scope="col">@L["Fund"]</th>
+            <th scope="col" class="num">@L["PeriodStart"]</th>
+            <th scope="col" class="num">@L["CameIn"]</th>
+            <th scope="col" class="num">@L["WentOut"]</th>
+            <th scope="col" class="num">@L["MovedBetweenFunds"]</th>
+            <th scope="col" class="num">@L["PeriodEnd"]</th>
+            <th scope="col" class="num">@L["OfItMoneyRials"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var fund in funds)
+          {
+            <tr>
+              <th scope="row">@L["Fund." + fund.Fund]</th>
+              @FundRow(fund.Start, fund.CameIn, fund.WentOut, fund.Moved, fund.End, fund.Money)
+            </tr>
+          }
+          <tr class="total">
+            <th scope="row">@L["Total"]</th>
+            @FundRow(funds.Sum(f => f.Start), funds.Sum(f => f.CameIn), funds.Sum(f => f.WentOut), funds.Sum(f => f.Moved), funds.Sum(f => f.End), funds.Sum(f => f.Money))
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted small">@L["FundsNote"]</p>
+    }
+    @if (Report.Uncharged.Count > 0)
+    {
+      <h2>@L["PaidNotCharged"]</h2>
+      <p class="muted small">@L["PaidNotChargedNote"]</p>
+      <table class="data responsive">
+        <caption class="sr-only">@L["PaidNotCharged"]</caption>
+        <thead>
+          <tr>
+            <th scope="col">@L["Category"]</th>
+            <th scope="col" class="num">@L["Spent"]</th>
+            <th scope="col" class="num">@L["Charged"]</th>
+            <th scope="col" class="num">@L["LeftRials"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var cost in Report.Uncharged)
+          {
+            <tr>
+              <th scope="row">@ReportText.Category(cost.Category, null)</th>
+              <Amount Label="@L["Spent"]" Value="cost.Spent" />
+              <Amount Label="@L["Charged"]" Value="cost.Charged" />
+              <Amount Label="@L["LeftRials"]" Value="cost.Left" />
+            </tr>
+          }
+          <tr class="total">
+            <th scope="row" colspan="3">@L["Total"]</th>
+            <Amount Label="@L["LeftRials"]" Value="Report.Uncharged.Sum(c => c.Left)" />
+          </tr>
+        </tbody>
+      </table>
+    }
+    @if (Report.Funds?.FirstOrDefault(f => f.Fund == FundCode.ShortfallCoverage) is { } shortfall)
+    {
+      <h2>@L["Fund.ShortfallCoverage"]</h2>
+      <div class="sum">
+        <div><span class="muted">@L["ShortfallCollected"]</span><strong>@L["AmountInRials", MoneyText.Format(shortfall.CameIn)]</strong></div>
+        <div><span class="muted">@L["ShortfallUsed"]</span><strong>@L["AmountInRials", MoneyText.Format(shortfall.WentOut)]</strong><span class="muted">@L["ShortfallUsedHint"]</span></div>
+        <div><span class="muted">@L["Left"]</span><strong>@L["AmountInRials", MoneyText.Format(shortfall.End)]</strong></div>
+      </div>
+    }
+    @if (Report.Owed is { } owed)
+    {
+      <h2>@L["OwedToBuilding"]</h2>
+      <p class="muted small">@L["OwedToday"]</p>
+      <div class="sum">
+        <div><span class="muted">@L["OwedByAll"]</span><strong>@L["AmountInRials", MoneyText.Format(owed.Owed)]</strong></div>
+        <div>
+          <span class="muted">@L["Overdue"]</span><strong>@L["AmountInRials", MoneyText.Format(owed.Overdue)]</strong>
+          @if (Session.HasAny(TreasuryText.Readers)) { <a class="small no-print" href="@Session.Href("reports/unpaid")">@L["WhoOwesThis"]</a> }
+        </div>
+        <div><span class="muted">@L["DeactivatedDebts"]</span><strong>@L["AmountInRials", MoneyText.Format(owed.Deactivated)]</strong><span class="muted">@L["NotInOwed"]</span></div>
+        <div><span class="muted">@L["Prepayment"]</span><strong>@L["AmountInRials", MoneyText.Format(owed.Credit)]</strong><span class="muted">@L["CreditKeptHint"]</span></div>
+      </div>
+    }
+  </ChildContent>
+</ReportFrame>
+
+@code {
+    protected override Task<ApiResult<BuildingSummary>> FetchAsync(ReportQuery query) => Api.GetBuildingSummaryAsync(query);
+
+    protected override ReportPeriod PeriodOf(BuildingSummary report) => report.Period;
+
+    private RenderFragment FundRow(long start, long cameIn, long wentOut, long moved, long end, long money) => @<text>
+      <Amount Label="@L["PeriodStart"]" Value="start" HideZero="true" />
+      <Amount Label="@L["CameIn"]" Value="cameIn" HideZero="true" />
+      <Amount Label="@L["WentOut"]" Value="wentOut" HideZero="true" />
+      <Amount Label="@L["MovedBetweenFunds"]" Value="moved" HideZero="true" />
+      <Amount Label="@L["PeriodEnd"]" Value="end" />
+      <Amount Label="@L["OfItMoneyRials"]" Value="money" />
+    </text>;
+}

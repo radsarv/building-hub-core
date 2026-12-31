@@ -1,0 +1,53 @@
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* The period of a report: what is shown, one step back or forward, and the choice of another (R-0014 FR-4), from
+   prototypes/m5/period.html. A report of one day shows that day and has no steps. *@
+<div class="period">
+  <div class="what" aria-live="polite">
+    @if (Period is { } period)
+    {
+      @if (OneDay)
+      {
+        <span class="muted small">@L["AtTheEndOf"]</span>
+        <strong>@(period.To == Today ? L["DayToday", DateText.Format(period.To)] : DateText.Format(period.To))</strong>
+      }
+      else
+      {
+        <strong>@ReportText.Name(period, Session.Building?.GoLiveDate, L)</strong>
+        <span class="muted small">@ReportText.Days(period, Today, L)</span>
+      }
+    }
+  </div>
+  <div class="steps no-print">
+    @if (!OneDay && Period is { Kind: not ReportPeriodKind.Custom } steps)
+    {
+      <FluentButton Disabled="@(steps.Previous is null)" OnClick="@(() => Step(steps.Kind, steps.Previous))">@L["PreviousPeriod"]</FluentButton>
+      <FluentButton Disabled="@(steps.Next is null)" OnClick="@(() => Step(steps.Kind, steps.Next))">@L["NextPeriodButton"]</FluentButton>
+    }
+    <FluentButton Id="change-period" OnClick="@(() => _choosing = true)">@L["ChangePeriod"]</FluentButton>
+  </div>
+</div>
+<ReportPeriodDialog Open="_choosing" Period="Period" Query="Query" OnClose="@(() => _choosing = false)" OnShow="ShowAsync" />
+
+@code {
+    private bool _choosing;
+
+    [Parameter] public ReportPeriod? Period { get; set; }
+
+    [Parameter, EditorRequired] public ReportQuery Query { get; set; } = new();
+
+    [Parameter] public EventCallback<ReportQuery> OnShow { get; set; }
+
+    [Parameter] public bool OneDay { get; set; }
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    private Task Step(ReportPeriodKind kind, DateOnly? day) => day is { } on ? OnShow.InvokeAsync(Query.Around(kind, on)) : Task.CompletedTask;
+
+    private Task ShowAsync(ReportQuery query)
+    {
+        _choosing = false;
+        return OnShow.InvokeAsync(query);
+    }
+}

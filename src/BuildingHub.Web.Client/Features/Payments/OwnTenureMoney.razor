@@ -15,6 +15,7 @@
     </FluentMessageBar>
   </div>
 }
+<p><a href="@Session.Href($"statements/{Account.Balance.Payer.TenureId}")" aria-label="@L["StatementOf", Title]">@L["Statement"]</a> <span class="muted small">@L["Report.MyStatement.Hint"]</span></p>
 <h4>@L["Debts"]</h4>
 @if (Open.Count > 0)
 {

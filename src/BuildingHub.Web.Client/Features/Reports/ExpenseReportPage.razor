@@ -1,0 +1,92 @@
+@page "/{Building}/reports/expenses"
+@using BuildingHub.Contracts.Errors
+@inherits ReportPage<ExpenseReport>
+
+@* The expenses one by one as owners and residents see them (R-0014 FR-5; R-0028 FR-10, AC-6), from prototypes/m5/expenses.html:
+   no receipts, no bank numbers and no names of people. Of blocks that are not theirs they see one sum. *@
+@if (Problem?.Code == ErrorCodes.ReportBlockHidden)
+{
+  <PageTitle>@Title</PageTitle>
+  <p><a href="@(Session.Href("reports") + Query.PeriodOnly)">@L["BackToReports"]</a></p>
+  <h1>@Title</h1>
+  <div class="card">
+    <p>@L["BlockExpensesHidden", Session.Blocks.FirstOrDefault(b => b.Id == Query.BlockId)?.Name ?? string.Empty]</p>
+    <a href="@Href("blocks")">@L["Report.Blocks"]</a>
+  </div>
+}
+else
+{
+  <ReportFrame Page="this" Title="@Title" EmptyText="@L["NoExpensesInPeriod"]" IsEmpty="@(Report is { Total: 0, OtherBlocks.Count: 0 })">
+    <Filters>
+      <div><ChoiceField TValue="long" Label="@L["Category"]" Value="@(Query.CategoryId ?? None)" ValueChanged="@(c => Show(Query with { CategoryId = c == None ? null : c, Page = 1 }))" Items="@_categories.Keys.Prepend(None)" Text="@(c => c == None ? L["All"] : _categories[c])" Id="report-category" /></div>
+      <ReportFilters Query="Query" OnShow="Show" />
+    </Filters>
+    <ChildContent>
+      <table class="data responsive">
+        <caption class="sr-only">@Title</caption>
+        <thead>
+          <tr>
+            <th scope="col">@L["Date"]</th>
+            <th scope="col">@L["Description"]</th>
+            <th scope="col">@L["Category"]</th>
+            <th scope="col">@L["PaidTo"]</th>
+            <th scope="col" class="num">@L["AmountRials"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var expense in Report!.Items)
+          {
+            <tr>
+              <td data-label="@L["Date"]">@DateText.Format(expense.Date)</td>
+              <td data-label="@L["Description"]">
+                <span>
+                  <bdi>@expense.Description</bdi>@(" ")<BlockBadge Block="expense.Block" />
+                  @if (expense.IsTakenBack) { @(" ")<span class="badge off">@L["TakenBack"]</span> }
+                </span>
+              </td>
+              <td data-label="@L["Category"]">@ReportText.Category(expense.Category, null)</td>
+              <td data-label="@L["PaidTo"]">@if (expense.Company is { } company) { <bdi>@company</bdi> } else { <span class="muted">@L["APerson"]</span> }</td>
+              <Amount Label="@L["AmountRials"]" Value="expense.Amount" />
+            </tr>
+          }
+          @foreach (var other in Report.OtherBlocks)
+          {
+            <tr>
+              <td colspan="4"><span>@L["OtherBlockTotal", other.Block.Name] · <a href="@Href("blocks")">@L["Report.Blocks"]</a></span></td>
+              <Amount Label="@L["AmountRials"]" Value="other.Amount" />
+            </tr>
+          }
+          <tr class="total">
+            <td colspan="4">@L["Total"]</td>
+            <Amount Label="@L["AmountRials"]" Value="Report.Amount" />
+          </tr>
+        </tbody>
+      </table>
+      <Pager Page="Report.Page" PageSize="Report.PageSize" Total="Report.Total" PageChanged="@(page => Show(Query with { Page = page }))" />
+    </ChildContent>
+  </ReportFrame>
+}
+
+@code {
+    private const long None = 0;
+
+    private IReadOnlyDictionary<long, string> _categories = new Dictionary<long, string>();
+
+    private string Title => L["Report.Expenses"];
+
+    protected override async Task<ApiResult<ExpenseReport>> FetchAsync(ReportQuery query)
+    {
+        var result = await Api.GetExpenseReportAsync(query);
+        var categories = (result.Value?.Categories ?? []).ToDictionary(c => c.Id, c => ReportText.Category(c, null));
+        if (query.CategoryId is { } chosen)
+        {
+            // It stays in the list in a period that has none of it.
+            categories.TryAdd(chosen, _categories.GetValueOrDefault(chosen) ?? L["ChosenCategory"]);
+        }
+
+        _categories = categories;
+        return result;
+    }
+
+    protected override ReportPeriod PeriodOf(ExpenseReport report) => report.Period;
+}

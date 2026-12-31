@@ -1,0 +1,23 @@
+@page "/{Building}/reports/general-ledger"
+@inherits ReportPage<GeneralLedger>
+
+@* Every account with movements in the period (R-0014 FR-3, FR-5; R-0004 AC-2; R-0028 FR-9), from
+   prototypes/m5/general-ledger.html. The movements of an account are loaded when it is opened. *@
+<ReportFrame Page="this" Title="@L["Report.GeneralLedger"]" IsEmpty="@(Report is { Accounts.Count: 0 })">
+  <Filters><ReportFilters Query="Query" OnShow="Show" WithFund="true" /></Filters>
+  <ChildContent>
+    <p class="muted small">@L["GeneralLedgerNote"]</p>
+    @foreach (var account in Report!.Accounts)
+    {
+      <LedgerAccount @key="(account.Account.Code, Query)" Item="account" Query="Query" />
+    }
+  </ChildContent>
+</ReportFrame>
+
+@code {
+    public override Role[] Readers => LedgerText.Readers;
+
+    protected override Task<ApiResult<GeneralLedger>> FetchAsync(ReportQuery query) => Api.GetGeneralLedgerAsync(query);
+
+    protected override ReportPeriod PeriodOf(GeneralLedger report) => report.Period;
+}

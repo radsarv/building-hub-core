@@ -296,7 +296,7 @@ ol.steps li[aria-current="step"] { border-color: var(--colorBrandStroke1); color
   white-space: nowrap;
 }
 
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
   .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   nav.side { display: flex; overflow-x: auto; padding: 0; border-inline-end: none; border-block-end: 1px solid var(--colorNeutralStroke2); }
   nav.side .group { display: none; }
@@ -351,7 +351,7 @@ fluent-textarea::part(control) { min-block-size: 5.5rem; }
 section > ol.thread { margin-block-end: 1rem; }
 
 /* Accounting and rules (M2), from prototypes/m2/m2.css. */
-@media (max-width: 720px) { table.data.inputs td[data-label]::before { flex: 0 0 6.5rem; } }
+@media screen and (max-width: 720px) { table.data.inputs td[data-label]::before { flex: 0 0 6.5rem; } }
 .nowrap { white-space: nowrap; }
 .toolbar h1 { margin: 0; }
 .dialog.wide { inline-size: min(46rem, 92vw); }
@@ -390,7 +390,7 @@ ul.entry-lines li > * { min-inline-size: 0; }
 ul.entry-lines li > .link-button { margin-block-start: 1.9rem; }
 .balance { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; align-items: center; padding: 0.5rem 0.75rem; background: var(--colorNeutralBackground2); border-radius: var(--borderRadiusMedium); }
 
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
   .row.stack > * { flex-basis: 100%; }
   ul.entry-lines li, ul.entry-lines.with-block li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: 1px solid var(--colorNeutralStroke2); border-radius: 6px; padding: 0.6rem; }
   ul.entry-lines li > .wide, ul.entry-lines li > .link-button { grid-column: 1 / -1; }
@@ -430,7 +430,7 @@ table.data td.row-actions .link-button + .link-button { margin-inline-start: 0.7
 ul.notices { list-style: none; padding: 0; margin: 0; }
 ul.notices li + li { margin-block-start: 0.35rem; }
 
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
   .sum { gap: 0.5rem; }
   .sum > div { flex: 1 1 9rem; padding: 0.5rem 0.75rem; }
 }
@@ -458,7 +458,7 @@ table.data.inputs { table-layout: auto; }
 table.data.inputs td { vertical-align: middle; }
 table.data.inputs fluent-text-input, table.data.inputs .field { inline-size: 100%; min-inline-size: 8rem; }
 table.data.inputs label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (max-width: 720px) { table.data.inputs td[data-label]::before { flex: 0 0 6.5rem; } }
+@media screen and (max-width: 720px) { table.data.inputs td[data-label]::before { flex: 0 0 6.5rem; } }
 .nowrap { white-space: nowrap; }
 .narrow { max-inline-size: 20rem; }
 .own-opening { border-block-start: 1px solid var(--colorNeutralStroke2); margin-block-start: 0.75rem; }
@@ -476,7 +476,7 @@ table.data.inputs label { position: absolute; inline-size: 1px; block-size: 1px;
 img.receipt { display: block; inline-size: 100%; max-block-size: 20rem; object-fit: contain; background: var(--colorNeutralBackground3); border-radius: var(--borderRadiusMedium); }
 /* Over the border of reboot.css, which follows the page and not the direction of the pasted text. */
 blockquote.pasted, [dir="rtl"] blockquote.pasted { margin: 0 0 0.75rem; border: none; font-style: normal; padding: 0.5rem 0.75rem; background: var(--colorNeutralBackground2); border-inline-start: 3px solid var(--colorNeutralStroke1); white-space: pre-line; overflow-wrap: anywhere; }
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
   .review { grid-template-columns: minmax(0, 1fr); }
   /* In the long list of payers only what somebody owes or has is shown. */
   table.data.responsive td.zero { display: none; }
@@ -496,8 +496,75 @@ details.headcounts { margin-block-start: 1rem; }
 .quick button:disabled { color: var(--colorNeutralForegroundDisabled); cursor: default; }
 details.pay-into { margin-block-end: 0.75rem; }
 details.pay-into > dl { margin-block-start: 0.5rem; }
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
   /* The main action of a payer is as wide as the phone. */
   .pay-row > * { flex: 1 1 100%; }
 }
 .under-actions { margin-top: 16px; }
+
+/* Reports: the bar with the period, the list of reports, and tables in which the first cell of a line is its heading. */
+.period { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; background: var(--colorNeutralBackground1); border-radius: var(--borderRadiusMedium); box-shadow: var(--shadow4); padding: 0.6rem 1rem; margin-block-end: 0.75rem; }
+.period > .what { flex: 1 1 14rem; min-block-size: 2.5rem; }
+.period strong { display: block; }
+.period .steps { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.report-list { list-style: none; padding: 0; margin: 0; }
+.report-list li { padding-block: 0.6rem; border-block-end: 1px solid var(--colorNeutralStroke2); }
+.report-list li:last-child { border-block-end: none; padding-block-end: 0; }
+.report-list p { margin: 0; }
+table.data tbody th[scope="row"] { color: inherit; font-size: inherit; font-weight: 400; }
+table.data tr.total th[scope="row"] { font-weight: 600; border-block-start: 1px solid var(--colorNeutralStrokeAccessible); }
+table.data tr.result th[scope="row"], table.data tr.result td { font-weight: 700; border-block-start: 2px solid var(--colorNeutralStrokeAccessible); }
+table.data.figures { max-inline-size: 44rem; }
+table.data td.num, table.data tr.total td.num { white-space: nowrap; }
+details.account { background: var(--colorNeutralBackground1); border-radius: var(--borderRadiusMedium); box-shadow: var(--shadow4); margin-block-end: 0.5rem; }
+details.account > summary { padding: 0.6rem 1rem; }
+details.account > summary .end { float: inline-end; font-variant-numeric: tabular-nums; }
+progress { inline-size: 100%; block-size: 0.6rem; accent-color: var(--colorBrandBackground); }
+.plain-text { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--colorNeutralBackground2); border: 1px solid var(--colorNeutralStroke2); border-radius: var(--borderRadiusMedium); padding: 0.75rem; margin: 0; font: inherit; }
+img.statement-picture { display: block; inline-size: 100%; min-block-size: 10rem; background: #fff; border: 1px solid var(--colorNeutralStroke2); }
+/* A download looks like the buttons beside it, but stays a link: the browser saves what the server sends. */
+.button-link { display: inline-flex; align-items: center; gap: 0.35rem; min-block-size: 2rem; box-sizing: border-box; padding: 0 0.75rem; border: 1px solid var(--colorNeutralStroke1); border-radius: var(--borderRadiusMedium); background: var(--colorNeutralBackground1); color: var(--colorNeutralForeground1); font-weight: 600; text-decoration: none; }
+.button-link:hover { background: var(--colorNeutralBackground1Hover); }
+.button-link:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: 2px; }
+.print-only { display: none; }
+
+@media screen and (max-width: 720px) {
+  .period .steps { inline-size: 100%; }
+  .period .steps > * { flex: 1 1 auto; }
+  table.data.responsive tbody th[scope="row"] { display: block; border: none; padding-block: 0.15rem; font-weight: 600; }
+  table.data.responsive tr.total th[scope="row"], table.data.responsive tr.result th[scope="row"], table.data.responsive tr.result td { border-block-start: none; }
+  table.data.responsive tr.result { border-block-start: 2px solid var(--colorNeutralStrokeAccessible); }
+  table.data.responsive td.zero { display: none; }
+  /* The lines of a ledger: what and how much, with the day, the number and the balance below. */
+  table.data.ledger-lines tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.1rem 0.6rem; padding: 0.5rem 0.75rem; }
+  table.data.ledger-lines td { padding: 0; }
+  table.data.ledger-lines td:nth-child(1), table.data.ledger-lines td:nth-child(2) { color: var(--colorNeutralForeground3); font-size: 12px; grid-row: 2; justify-content: start; }
+  table.data.ledger-lines td:nth-child(3) { grid-area: 1 / 1 / 2 / 3; display: block; }
+  table.data.ledger-lines td:nth-child(4), table.data.ledger-lines td:nth-child(5) { grid-area: 1 / 3; gap: 0.35rem; }
+  table.data.ledger-lines td:nth-child(6) { grid-area: 2 / 3; gap: 0.35rem; color: var(--colorNeutralForeground3); font-size: 12px; }
+  /* The last line has both sums, one below the other. */
+  table.data.ledger-lines tr.total td:nth-child(5) { grid-area: 2 / 3; }
+  table.data.ledger-lines tr.total td:nth-child(6) { grid-area: 3 / 3; font-size: inherit; color: inherit; }
+}
+
+/* On paper: the report without the menu and the buttons, on A4, black on white, with the headings of a long table on every
+   page. A page of paper is as narrow as a large phone, so the rules for phones above are for screens only. */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body, .page, .card, .sum > div, .period, details.account, table.data { background: none; box-shadow: none; color: #000; }
+  .top-bar, nav.side, .no-print, .skip-link, .pager { display: none !important; }
+  .print-only { display: block; }
+  .layout { display: block; }
+  .page { padding: 0; max-inline-size: none; }
+  .period { padding: 0; }
+  .muted, table.data th { color: #444; }
+  .sum { gap: 0.25rem 1rem; }
+  .sum > div { border: 1px solid #999; padding: 0.3rem 0.6rem; }
+  .page a:any-link { color: inherit; text-decoration: none; }
+  table.data { font-size: 9.5pt; }
+  table.data.wide-figures { font-size: 8pt; }
+  table.data th, table.data td { padding: 0.2rem 0.35rem; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  h2 { break-after: avoid; }
+}

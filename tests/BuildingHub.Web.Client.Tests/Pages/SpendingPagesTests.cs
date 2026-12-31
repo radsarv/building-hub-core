@@ -317,4 +317,17 @@ public sealed class SpendingPagesTests : FormTestContext
             Assert.Contains(href, links);
         }
     }
+
+    [Fact]
+    public async Task A_report_opens_the_expenses_of_its_days()
+    {
+        await SignInAsync(1, Role.Manager);
+        Api.WithTreasury();
+        Open("sample-tower/expenses?from=2025-03-21&to=2026-03-20");
+
+        Render<ExpensesPage>();
+
+        Assert.Contains(Api.Requests, r => r.Path.StartsWith($"{InBuilding}treasury/expenses?", StringComparison.Ordinal)
+            && r.Path.Contains("from=2025-03-21", StringComparison.Ordinal) && r.Path.Contains("to=2026-03-20", StringComparison.Ordinal));
+    }
 }

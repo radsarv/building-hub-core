@@ -1,0 +1,44 @@
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+
+@* One account of the general ledger: its closing balance, and its movements once it is opened. *@
+<details class="account" @ontoggle="ToggleAsync">
+  <summary><span class="muted">@Item.Account.Code</span> @LocalText.Of(Item.Account.NameFa, Item.Account.NameEn) <span class="end ltr">@MoneyText.Format(Item.Closing)</span></summary>
+  @if (_open)
+  {
+    <LoadView Loading="_loading" Problem="_problem" OnRetry="@(() => LoadAsync(_page))">
+      @if (_ledger is { } ledger) { <MovementsTable Ledger="ledger" ShowFund="@(Query.Fund is null)" OnPage="LoadAsync" /> }
+    </LoadView>
+  }
+</details>
+
+@code {
+    private bool _open;
+    private bool _loading;
+    private int _page = 1;
+    private ApiProblem? _problem;
+    private AccountLedger? _ledger;
+
+    [Parameter, EditorRequired] public GeneralLedgerAccount Item { get; set; } = null!;
+
+    [Parameter, EditorRequired] public ReportQuery Query { get; set; } = new();
+
+    // The first toggle opens it; what was loaded stays when it is closed again.
+    private Task ToggleAsync()
+    {
+        if (_open)
+        {
+            return Task.CompletedTask;
+        }
+
+        _open = true;
+        return LoadAsync(1);
+    }
+
+    private async Task LoadAsync(int page)
+    {
+        (_page, _loading) = (page, true);
+        var result = await Api.GetAccountLedgerAsync(Item.Account.Code, Query with { Page = page });
+        (_loading, _problem, _ledger) = (false, result.Problem, result.Value);
+    }
+}

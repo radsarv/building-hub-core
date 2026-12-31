@@ -2396,4 +2396,245 @@
   <data name="Error.parties.name_requested_recently" xml:space="preserve"><value>در یک روز گذشته از این شخص درخواست شده است.</value></data>
   <data name="MessengerNotices" xml:space="preserve"><value>پیام‌های شارژ و پرداخت</value></data>
   <data name="MessengerNoticesNote" xml:space="preserve"><value>پیام‌های مربوط به خود حساب، مانند ورود تازه، همیشه فرستاده می‌شود.</value></data>
+  <data name="MenuReports" xml:space="preserve"><value>گزارش</value></data>
+  <data name="NavReports" xml:space="preserve"><value>گزارش‌ها</value></data>
+  <data name="NavAllReports" xml:space="preserve"><value>همهٔ گزارش‌ها</value></data>
+  <data name="NavStatements" xml:space="preserve"><value>صورت‌حساب‌ها</value></data>
+  <data name="BackToReports" xml:space="preserve"><value>→ گزارش‌ها</value></data>
+  <data name="BackToStatement" xml:space="preserve"><value>→ صورت‌حساب</value></data>
+  <data name="ReportsOfBuilding" xml:space="preserve"><value>ساختمان</value></data>
+  <data name="ReportsOfMine" xml:space="preserve"><value>واحد من</value></data>
+  <data name="ReportsOfPeople" xml:space="preserve"><value>اشخاص</value></data>
+  <data name="ReportsOfBooks" xml:space="preserve"><value>دفترها</value></data>
+  <data name="Report.Summary" xml:space="preserve"><value>خلاصهٔ ساختمان</value></data>
+  <data name="Report.Summary.Hint" xml:space="preserve"><value>پول از کجا آمد، به کجا رفت و چقدر در هر صندوق مانده است</value></data>
+  <data name="Report.Blocks" xml:space="preserve"><value>خلاصهٔ بلوک‌ها</value></data>
+  <data name="Report.Blocks.Hint" xml:space="preserve"><value>شارژ، وصول و هزینهٔ هر بلوک</value></data>
+  <data name="Report.IncomeStatement" xml:space="preserve"><value>صورت درآمد و هزینه</value></data>
+  <data name="Report.IncomeStatement.Hint" xml:space="preserve"><value>درآمد، هزینه‌های جاری و هزینه‌های اساسی هر صندوق</value></data>
+  <data name="Report.BalanceSheet" xml:space="preserve"><value>ترازنامه</value></data>
+  <data name="Report.BalanceSheet.Hint" xml:space="preserve"><value>دارایی، بدهی و ماندهٔ هر صندوق در یک روز</value></data>
+  <data name="Report.Expenses" xml:space="preserve"><value>فهرست هزینه‌ها</value></data>
+  <data name="Report.Expenses.Hint" xml:space="preserve"><value>هزینه‌های ساختمان یکی‌یکی، بی رسید و نام اشخاص</value></data>
+  <data name="Report.UnpaidApartments" xml:space="preserve"><value>واحدهای دارای بدهی سررسیدگذشته</value></data>
+  <data name="Report.UnpaidApartments.Hint" xml:space="preserve"><value>فقط شمارهٔ واحدها؛ قاعده‌ای در ساختمان آن را باز کرده است</value></data>
+  <data name="Report.MyStatement" xml:space="preserve"><value>صورت‌حساب من</value></data>
+  <data name="Report.MyStatement.Hint" xml:space="preserve"><value>آنچه امروز بدهکارید، تصویر و نسخهٔ چاپی آن</value></data>
+  <data name="Report.Unpaid" xml:space="preserve"><value>بدهی‌های سررسیدگذشته</value></data>
+  <data name="Report.Unpaid.Hint" xml:space="preserve"><value>چه کسی، چقدر و از چه روزی</value></data>
+  <data name="Report.TenureLedger" xml:space="preserve"><value>گردش حساب یک نفر</value></data>
+  <data name="Report.TenureLedger.Hint" xml:space="preserve"><value>شارژها و پرداخت‌های یک ساکن یا مالک</value></data>
+  <data name="Report.Statements" xml:space="preserve"><value>صورت‌حساب همه</value></data>
+  <data name="Report.Statements.Hint" xml:space="preserve"><value>یک تصویر برای هر نفر و یک PDF برای چاپ</value></data>
+  <data name="Report.GeneralLedger" xml:space="preserve"><value>دفتر کل</value></data>
+  <data name="Report.GeneralLedger.Hint" xml:space="preserve"><value>همهٔ حساب‌ها با گردششان</value></data>
+  <data name="Report.AccountLedger" xml:space="preserve"><value>گردش یک حساب</value></data>
+  <data name="Report.AccountLedger.Hint" xml:space="preserve"><value>یک حساب با مانده پس از هر سند</value></data>
+  <data name="Report.TrialBalance" xml:space="preserve"><value>تراز آزمایشی</value></data>
+  <data name="Report.TrialBalance.Hint" xml:space="preserve"><value>مانده و گردش حساب‌های هر صندوق</value></data>
+  <data name="Report.Journal" xml:space="preserve"><value>دفتر روزنامه</value></data>
+  <data name="Report.Journal.Hint" xml:space="preserve"><value>سندها به ترتیب تاریخ</value></data>
+  <data name="ReportsUntilTermEnd" xml:space="preserve"><value>گزارش‌ها را تا {0}، پایان دورهٔ مدیریت خود، می‌بینید.</value></data>
+  <data name="ReportsUntilYouLeft" xml:space="preserve"><value>تا {0} ساکن یا مالک بودید؛ گزارش‌ها را تا همان روز می‌بینید.</value></data>
+  <data name="FiscalYearN" xml:space="preserve"><value>سال مالی {0}</value></data>
+  <data name="PeriodDays" xml:space="preserve"><value>{0} تا {1}</value></data>
+  <data name="PeriodDaysToday" xml:space="preserve"><value>{0} تا {1} (امروز)</value></data>
+  <data name="AtTheEndOf" xml:space="preserve"><value>در پایان روز</value></data>
+  <data name="DayToday" xml:space="preserve"><value>{0} (امروز)</value></data>
+  <data name="PreviousPeriod" xml:space="preserve"><value>دورهٔ پیشین</value></data>
+  <data name="ChangePeriod" xml:space="preserve"><value>تغییر دوره</value></data>
+  <data name="NothingInPeriod" xml:space="preserve"><value>در این دوره چیزی ثبت نشده است.</value></data>
+  <data name="PeriodOfReport" xml:space="preserve"><value>دورهٔ گزارش</value></data>
+  <data name="KindOfPeriod" xml:space="preserve"><value>نوع دوره</value></data>
+  <data name="PeriodChoice.Month" xml:space="preserve"><value>ماه</value></data>
+  <data name="PeriodChoice.Season" xml:space="preserve"><value>فصل</value></data>
+  <data name="PeriodChoice.FiscalYear" xml:space="preserve"><value>سال مالی</value></data>
+  <data name="PeriodChoice.Custom" xml:space="preserve"><value>تاریخ دلخواه</value></data>
+  <data name="YearLabel" xml:space="preserve"><value>سال</value></data>
+  <data name="YearOrPeriod" xml:space="preserve"><value>سال یا دوره</value></data>
+  <data name="YearIsCurrent" xml:space="preserve"><value>{0}، سال جاری</value></data>
+  <data name="Season1" xml:space="preserve"><value>بهار</value></data>
+  <data name="Season2" xml:space="preserve"><value>تابستان</value></data>
+  <data name="Season3" xml:space="preserve"><value>پاییز</value></data>
+  <data name="Season4" xml:space="preserve"><value>زمستان</value></data>
+  <data name="SeasonOfYear" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="SeasonDays" xml:space="preserve"><value>{0}، {1} و {2}: {3}</value></data>
+  <data name="BooksStartHint" xml:space="preserve"><value>دفترها از {0} آغاز شده‌اند. گزارش از همان روز است.</value></data>
+  <data name="BeforeTheBooks" xml:space="preserve"><value>دفترها از {0} آغاز شده‌اند، پس از این دوره. دورهٔ دیرتری انتخاب کنید.</value></data>
+  <data name="ShowReport" xml:space="preserve"><value>نمایش</value></data>
+  <data name="WholeBuildingRecords" xml:space="preserve"><value>رکوردهای کل ساختمان</value></data>
+  <data name="CameIn" xml:space="preserve"><value>آمد</value></data>
+  <data name="CameInHint" xml:space="preserve"><value>شارژهای صادرشده و درآمدهای دیگر</value></data>
+  <data name="WentOut" xml:space="preserve"><value>رفت</value></data>
+  <data name="WentOutHint" xml:space="preserve"><value>همهٔ هزینه‌ها</value></data>
+  <data name="BuildingsMoney" xml:space="preserve"><value>پول ساختمان</value></data>
+  <data name="BuildingsMoneyHint" xml:space="preserve"><value>بانک و صندوق نقدی در {0}</value></data>
+  <data name="WhereFrom" xml:space="preserve"><value>پول از کجا آمد</value></data>
+  <data name="WhereTo" xml:space="preserve"><value>به کجا رفت</value></data>
+  <data name="IncomeByCategory" xml:space="preserve"><value>درآمد هر دسته</value></data>
+  <data name="SpendingByCategory" xml:space="preserve"><value>هزینهٔ هر دسته</value></data>
+  <data name="ExpensesOneByOne" xml:space="preserve"><value>هزینه‌ها یکی‌یکی</value></data>
+  <data name="Funds" xml:space="preserve"><value>صندوق‌ها</value></data>
+  <data name="FundBalances" xml:space="preserve"><value>ماندهٔ صندوق‌ها</value></data>
+  <data name="PeriodStart" xml:space="preserve"><value>ماندهٔ آغاز</value></data>
+  <data name="PeriodEnd" xml:space="preserve"><value>ماندهٔ پایان</value></data>
+  <data name="MovedBetweenFunds" xml:space="preserve"><value>جابه‌جایی</value></data>
+  <data name="OfItMoneyRials" xml:space="preserve"><value>از آن پول (ریال)</value></data>
+  <data name="FundsNote" xml:space="preserve"><value>بخشی از ماندهٔ هر صندوق هنوز نزد بدهکاران است؛ ستون آخر پولی است که در بانک یا صندوق نقدی هست. جابه‌جایی میان صندوق‌ها با تصمیم ساختمان است.</value></data>
+  <data name="PaidNotCharged" xml:space="preserve"><value>پرداخت‌شده و هنوز شارژنشده</value></data>
+  <data name="PaidNotChargedNote" xml:space="preserve"><value>قبض‌ها و هزینه‌هایی که ساختمان پرداخته و هنوز در شارژی نیامده، از آغاز دفترها.</value></data>
+  <data name="SpentRials" xml:space="preserve"><value>هزینه شده (ریال)</value></data>
+  <data name="Left" xml:space="preserve"><value>مانده</value></data>
+  <data name="ShortfallCollected" xml:space="preserve"><value>جمع شده</value></data>
+  <data name="ShortfallUsed" xml:space="preserve"><value>به کار رفته</value></data>
+  <data name="ShortfallUsedHint" xml:space="preserve"><value>برای بدهی‌های بخشیده</value></data>
+  <data name="OwedToday" xml:space="preserve"><value>وضع امروز است، نه پایان دوره.</value></data>
+  <data name="OwedByAll" xml:space="preserve"><value>بدهی همه</value></data>
+  <data name="WhoOwesThis" xml:space="preserve"><value>چه کسانی</value></data>
+  <data name="NotInOwed" xml:space="preserve"><value>در بدهی همه نیست</value></data>
+  <data name="CreditKeptHint" xml:space="preserve"><value>پول پرداخت‌کنندگان نزد ساختمان</value></data>
+  <data name="BlocksNote" xml:space="preserve"><value>پول بلوک‌ها در یک حساب است. اینجا فقط رکوردهای مخصوص هر بلوک در این دوره شمرده می‌شود. «مانده» شارژ منهای هزینه است، چه وصول شده باشد چه نه.</value></data>
+  <data name="NoBlockRecords" xml:space="preserve"><value>در این دوره رکوردی فقط برای یک بلوک ثبت نشده است.</value></data>
+  <data name="YourBlock" xml:space="preserve"><value>بلوک شما</value></data>
+  <data name="CategoriesOfBlock" xml:space="preserve"><value>دسته‌های بلوک {0}</value></data>
+  <data name="OtherBlocksNote" xml:space="preserve"><value>از بلوک‌های دیگر فقط جمع هر دسته را می‌بینید.</value></data>
+  <data name="OnlyBlockRecords" xml:space="preserve"><value>فقط رکوردهای مخصوص بلوک {0}. سهم این بلوک از هزینه‌های کل ساختمان در آن نیست.</value></data>
+  <data name="AllFunds" xml:space="preserve"><value>همهٔ صندوق‌ها</value></data>
+  <data name="RunningCosts" xml:space="preserve"><value>هزینه‌های جاری</value></data>
+  <data name="MajorCosts" xml:space="preserve"><value>اساسی و استثنایی</value></data>
+  <data name="ResultRials" xml:space="preserve"><value>درآمد منهای هزینه (ریال)</value></data>
+  <data name="IncomeLessCosts" xml:space="preserve"><value>درآمد منهای هزینه</value></data>
+  <data name="TotalIncome" xml:space="preserve"><value>جمع درآمد</value></data>
+  <data name="TotalRunningCosts" xml:space="preserve"><value>جمع هزینه‌های جاری</value></data>
+  <data name="TotalMajorCosts" xml:space="preserve"><value>جمع هزینه‌های اساسی و استثنایی</value></data>
+  <data name="TitleOfFund" xml:space="preserve"><value>{0}، {1}</value></data>
+  <data name="TotalAssets" xml:space="preserve"><value>جمع دارایی‌ها</value></data>
+  <data name="TotalLiabilities" xml:space="preserve"><value>جمع بدهی‌ها</value></data>
+  <data name="WorthEarlierYears" xml:space="preserve"><value>از سال‌های پیش</value></data>
+  <data name="WorthMoved" xml:space="preserve"><value>جابه‌جایی میان صندوق‌ها در این سال</value></data>
+  <data name="WorthResult" xml:space="preserve"><value>نتیجهٔ این سال</value></data>
+  <data name="TotalFundBalances" xml:space="preserve"><value>جمع ماندهٔ صندوق‌ها</value></data>
+  <data name="LiabilitiesAndFunds" xml:space="preserve"><value>بدهی‌ها و ماندهٔ صندوق‌ها</value></data>
+  <data name="ReceivablesNote" xml:space="preserve"><value>بدهی ساکنان و مالکان همهٔ بدهی‌ها را دارد، چه سررسیدشان گذشته باشد چه نه، و بدهی‌های غیرفعال هم در آن است.</value></data>
+  <data name="TrialBalanceOfBlock" xml:space="preserve"><value>سندها در هر صندوق تراز می‌شوند، نه در هر بلوک؛ پس اینجا دو طرف شاید برابر نباشند.</value></data>
+  <data name="StartDebit" xml:space="preserve"><value>آغاز، بدهکار</value></data>
+  <data name="StartCredit" xml:space="preserve"><value>آغاز، بستانکار</value></data>
+  <data name="Debits" xml:space="preserve"><value>گردش بدهکار</value></data>
+  <data name="Credits" xml:space="preserve"><value>گردش بستانکار</value></data>
+  <data name="EndDebit" xml:space="preserve"><value>پایان، بدهکار</value></data>
+  <data name="EndCreditRials" xml:space="preserve"><value>پایان، بستانکار (ریال)</value></data>
+  <data name="GeneralLedgerNote" xml:space="preserve"><value>هر حساب را باز کنید تا گردشش را ببینید. عددِ کنار نام، ماندهٔ پایان دوره است؛ منفی یعنی بستانکار.</value></data>
+  <data name="MovementsOf" xml:space="preserve"><value>گردش {0}</value></data>
+  <data name="BalanceBefore" xml:space="preserve"><value>مانده از پیش</value></data>
+  <data name="MovementsAndClosing" xml:space="preserve"><value>جمع گردش و ماندهٔ پایان</value></data>
+  <data name="ChooseAnAccount" xml:space="preserve"><value>یک حساب انتخاب کنید</value></data>
+  <data name="NoMovements" xml:space="preserve"><value>این حساب در این دوره گردشی ندارد.</value></data>
+  <data name="OpeningBalance" xml:space="preserve"><value>ماندهٔ آغاز</value></data>
+  <data name="ClosingBalance" xml:space="preserve"><value>ماندهٔ پایان</value></data>
+  <data name="OwnTenureLedger" xml:space="preserve"><value>شارژها و پرداخت‌های شما</value></data>
+  <data name="ChooseAPayer" xml:space="preserve"><value>یک پرداخت‌کننده انتخاب کنید</value></data>
+  <data name="NoTenureMovements" xml:space="preserve"><value>در این دوره شارژ و پرداختی نیست.</value></data>
+  <data name="UntilDay" xml:space="preserve"><value>تا {0}</value></data>
+  <data name="OwedAtStart" xml:space="preserve"><value>بدهی آغاز دوره</value></data>
+  <data name="OwedAtEnd" xml:space="preserve"><value>بدهی پایان دوره</value></data>
+  <data name="PaidLabel" xml:space="preserve"><value>پرداخت شده</value></data>
+  <data name="OwedBefore" xml:space="preserve"><value>بدهی از پیش</value></data>
+  <data name="ChargesAndPayments" xml:space="preserve"><value>شارژها و پرداخت‌ها</value></data>
+  <data name="BlockExpensesHidden" xml:space="preserve"><value>هزینه‌های بلوک {0} را فقط اعضای همان بلوک یکی‌یکی می‌بینند.</value></data>
+  <data name="NoExpensesInPeriod" xml:space="preserve"><value>در این دوره هزینه‌ای نیست.</value></data>
+  <data name="APerson" xml:space="preserve"><value>یک شخص</value></data>
+  <data name="OtherBlockTotal" xml:space="preserve"><value>بلوک {0}، جمع همهٔ دسته‌ها</value></data>
+  <data name="ChosenCategory" xml:space="preserve"><value>دستهٔ انتخاب‌شده</value></data>
+  <data name="AsOfToday" xml:space="preserve"><value>وضع امروز، {0}</value></data>
+  <data name="WhoLabel" xml:space="preserve"><value>چه کسانی</value></data>
+  <data name="OrderLabel" xml:space="preserve"><value>ترتیب</value></data>
+  <data name="UnpaidShown.All" xml:space="preserve"><value>همه</value></data>
+  <data name="UnpaidShown.Residents" xml:space="preserve"><value>ساکنان</value></data>
+  <data name="UnpaidShown.Owners" xml:space="preserve"><value>مالکان</value></data>
+  <data name="UnpaidShown.Former" xml:space="preserve"><value>پیشین‌ها</value></data>
+  <data name="UnpaidOrder.Oldest" xml:space="preserve"><value>دیرینه‌ترین</value></data>
+  <data name="UnpaidOrder.Largest" xml:space="preserve"><value>بیشترین</value></data>
+  <data name="UnpaidOrder.Apartment" xml:space="preserve"><value>واحد</value></data>
+  <data name="NoOverdueDebts" xml:space="preserve"><value>هیچ بدهی سررسیدگذشته‌ای نیست.</value></data>
+  <data name="PayersLabel" xml:space="preserve"><value>چند نفر</value></data>
+  <data name="SinceLabel" xml:space="preserve"><value>از</value></data>
+  <data name="LateLabel" xml:space="preserve"><value>گذشته</value></data>
+  <data name="LeftLabel" xml:space="preserve"><value>رفته</value></data>
+  <data name="DaysN" xml:space="preserve"><value>{0} روز</value></data>
+  <data name="DeactivatedNotInTotal" xml:space="preserve"><value>بدهی غیرفعال، جدا از جمع</value></data>
+  <data name="NoApartmentOwes" xml:space="preserve"><value>هیچ واحدی بدهی سررسیدگذشته ندارد.</value></data>
+  <data name="OnlyBlocksListed" xml:space="preserve"><value>فقط {0}. واحدهای بلوک‌های دیگر اینجا نمی‌آید.</value></data>
+  <data name="OpenedByRule" xml:space="preserve"><value>نام و مبلغ نشان داده نمی‌شود. این فهرست به قاعدهٔ ساختمان باز است:</value></data>
+  <data name="UnpaidNotOpen" xml:space="preserve"><value>این فهرست برای مالکان و ساکنان باز نیست. فقط یک قاعدهٔ ساختمان می‌تواند آن را باز کند.</value></data>
+  <data name="Statement" xml:space="preserve"><value>صورت‌حساب</value></data>
+  <data name="StatementOf" xml:space="preserve"><value>صورت‌حساب {0}</value></data>
+  <data name="MakingThePicture" xml:space="preserve"><value>تصویر ساخته می‌شود…</value></data>
+  <data name="PictureDownloaded" xml:space="preserve"><value>این مرورگر آن را به برنامه‌های دیگر نمی‌فرستد؛ تصویر بارگیری شد.</value></data>
+  <data name="PictureNotMade" xml:space="preserve"><value>تصویر ساخته نشد. چیزی تغییر نکرده است.</value></data>
+  <data name="SharePicture" xml:space="preserve"><value>فرستادن تصویر</value></data>
+  <data name="SeePicture" xml:space="preserve"><value>دیدن تصویر</value></data>
+  <data name="PdfToPrint" xml:space="preserve"><value>PDF برای چاپ</value></data>
+  <data name="AsText" xml:space="preserve"><value>متن</value></data>
+  <data name="ClaimNotTakenOff" xml:space="preserve"><value>{0} ریال که در {1} پرداخت کرده‌اید در انتظار بررسی مدیر است و هنوز از این بدهی کم نشده است.</value></data>
+  <data name="DueNow" xml:space="preserve"><value>اکنون پرداختنی</value></data>
+  <data name="Upcoming" xml:space="preserve"><value>سررسید نشده</value></data>
+  <data name="FirstDue" xml:space="preserve"><value>نخستین مهلت {0}</value></data>
+  <data name="NothingDue" xml:space="preserve"><value>چیزی سررسید نشده است.</value></data>
+  <data name="LastPayments" xml:space="preserve"><value>پرداخت‌های اخیر</value></data>
+  <data name="AllOfAPeriod" xml:space="preserve"><value>همهٔ شارژها و پرداخت‌ها در یک دوره</value></data>
+  <data name="StatementPicture" xml:space="preserve"><value>تصویر صورت‌حساب</value></data>
+  <data name="StatementPictureAlt" xml:space="preserve"><value>صورت‌حساب به شکل تصویر. همین در صفحهٔ پشت آن و به شکل متن هم هست.</value></data>
+  <data name="StatementText" xml:space="preserve"><value>متن صورت‌حساب</value></data>
+  <data name="TextNotCopied" xml:space="preserve"><value>مرورگر اجازهٔ رونوشت نداد؛ متن را انتخاب و رونوشت کنید.</value></data>
+  <data name="StatementDenied" xml:space="preserve"><value>این صورت‌حساب مال شما نیست، یا دیگر به آن دسترسی ندارید.</value></data>
+  <data name="LinesAndRules" xml:space="preserve"><value>{0} سطر، با قاعدهٔ هر کدام</value></data>
+  <data name="BufferPart" xml:space="preserve"><value>{0}٪ همین سهم</value></data>
+  <data name="RuleAndVersion" xml:space="preserve"><value>قاعدهٔ «{0}»، نسخهٔ {1}</value></data>
+  <data name="ManagersDecision" xml:space="preserve"><value>بی قاعده، تصمیم مدیر</value></data>
+  <data name="PaidPart" xml:space="preserve"><value>{0} پرداخت‌شده</value></data>
+  <data name="StatementsIntro" xml:space="preserve"><value>برای هر ساکن و مالک یک تصویر می‌سازد تا در پیام‌رسان بفرستید، و یک PDF با همهٔ آنها برای چاپ. وضع امروز است، به فارسی و به واحد پول ساختمان.</value></data>
+  <data name="ApartmentsOf" xml:space="preserve"><value>واحدهای</value></data>
+  <data name="AllBlocks" xml:space="preserve"><value>همهٔ بلوک‌ها</value></data>
+  <data name="EveryPayer" xml:space="preserve"><value>همه</value></data>
+  <data name="OnlyWhoOwes" xml:space="preserve"><value>فقط بدهکاران</value></data>
+  <data name="EveryPayerN" xml:space="preserve"><value>همه، {0} نفر</value></data>
+  <data name="OnlyOwingN" xml:space="preserve"><value>فقط بدهکاران، {0} نفر</value></data>
+  <data name="CurrentPayers" xml:space="preserve"><value>ساکن و مالک کنونی: {0}.</value></data>
+  <data name="FormerPayers" xml:space="preserve"><value>پیشین، با بدهی یا پیش‌پرداخت: {0}.</value></data>
+  <data name="LeftOutPayers" xml:space="preserve"><value>بیرون از فهرست، چون همهٔ بدهی‌شان غیرفعال است: {0}.</value></data>
+  <data name="MakeThem" xml:space="preserve"><value>ساختن</value></data>
+  <data name="MadeOfTotal" xml:space="preserve"><value>{0} از {1} ساخته شد.</value></data>
+  <data name="Progress" xml:space="preserve"><value>پیشرفت</value></data>
+  <data name="BatchGoesOn" xml:space="preserve"><value>می‌توانید صفحه را ببندید؛ ساختن ادامه می‌یابد و نتیجه اینجا می‌ماند.</value></data>
+  <data name="BatchNotFinished" xml:space="preserve"><value>ساختن صورت‌حساب‌ها ناتمام ماند: {0} از {1}. چیزی در حساب‌ها تغییر نکرده است.</value></data>
+  <data name="ContinueBatch" xml:space="preserve"><value>ادامه دادن</value></data>
+  <data name="StatementsMade" xml:space="preserve"><value>{0} صورت‌حساب ساخته شد.</value></data>
+  <data name="KeptHereUntil" xml:space="preserve"><value>تا {0} اینجا می‌ماند.</value></data>
+  <data name="PicturesZip" xml:space="preserve"><value>تصویرها (zip)</value></data>
+  <data name="OnePdf" xml:space="preserve"><value>PDF یکجا</value></data>
+  <data name="MadeBefore" xml:space="preserve"><value>ساخته‌های پیشین</value></data>
+  <data name="MadeOn" xml:space="preserve"><value>ساخته شد</value></data>
+  <data name="KeptUntil" xml:space="preserve"><value>تا</value></data>
+  <data name="NOfM" xml:space="preserve"><value>{0} از {1}</value></data>
+  <data name="BatchState.Stopped" xml:space="preserve"><value>متوقف شد</value></data>
+  <data name="BatchState.Failed" xml:space="preserve"><value>ناتمام</value></data>
+  <data name="DeletedFiles" xml:space="preserve"><value>پاک شد</value></data>
+  <data name="StatementsKeptNote" xml:space="preserve"><value>پس از 7 روز پاک می‌شوند. فقط مدیر کنونی آنها را می‌بیند و می‌گیرد.</value></data>
+  <data name="WhatMembersSee" xml:space="preserve"><value>آنچه مالکان و ساکنان می‌بینند</value></data>
+  <data name="MembersSeeReports" xml:space="preserve"><value>همه گزارش‌های کل ساختمان را بی نام پرداخت‌کنندگان می‌بینند.</value></data>
+  <data name="MembersSeeAllBlocks" xml:space="preserve"><value>مالکان و ساکنان گزارش بلوک‌های دیگر را هم کامل ببینند</value></data>
+  <data name="MembersSeeAllBlocksHint" xml:space="preserve"><value>اگر خاموش باشد، از بلوک‌های دیگر فقط جمع هر دستهٔ هزینه را می‌بینند. روشن، هزینه‌های آن بلوک‌ها را هم یکی‌یکی و وصولی‌شان را جمعی می‌بینند. نام بدهکاران در هیچ حالتی باز نمی‌شود.</value></data>
+  <data name="SaveMembersSee" xml:space="preserve"><value>ذخیرهٔ آنچه مالکان و ساکنان می‌بینند</value></data>
+  <data name="MembersSeeSaved" xml:space="preserve"><value>ذخیره شد. از همین حالا دیده می‌شود.</value></data>
+  <data name="OverdueHidden" xml:space="preserve"><value>از اعضا پنهان است. فقط یک قاعدهٔ ساختمان آن را باز می‌کند.</value></data>
+  <data name="OverdueOpenedSince" xml:space="preserve"><value>اعضا شمارهٔ واحدها را می‌بینند. از {0}، به قاعدهٔ</value></data>
+  <data name="MembersMaySeeOverdue" xml:space="preserve"><value>اعضا ببینند کدام واحدها بدهی سررسیدگذشته دارند</value></data>
+  <data name="MembersMaySeeOverdueHint" xml:space="preserve"><value>فقط شمارهٔ واحدها، بی نام و مبلغ، تا وقتی این نسخه جاری است. بدهی ساکنان و مالکان پیشین شمرده نمی‌شود.</value></data>
+  <data name="MembersSeeLabel" xml:space="preserve"><value>اعضا می‌بینند</value></data>
+  <data name="MembersSeeOverdueFact" xml:space="preserve"><value>کدام واحدها بدهی سررسیدگذشته دارند</value></data>
+  <data name="MembersReadDescription" xml:space="preserve"><value>مالکان و ساکنان این شرح را می‌خوانند؛ نام اشخاص را در آن ننویسید.</value></data>
+  <data name="NextPeriodButton" xml:space="preserve"><value>دورهٔ بعدی</value></data>
+  <data name="ShowCurrentYear" xml:space="preserve"><value>سال جاری</value></data>
+  <data name="YearThatIsClosed" xml:space="preserve"><value>{0}، بسته</value></data>
+  <data name="OwedAfterRials" xml:space="preserve"><value>بدهی (ریال)</value></data>
 </root>

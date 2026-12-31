@@ -1,0 +1,42 @@
+@inject IStringLocalizer<Strings> L
+
+@* Amounts by cost category with their total (R-0014 FR-3). What belongs to no category leads to its account. *@
+@if (Items.Count == 0)
+{
+  <p class="muted">@L["NothingInPeriod"]</p>
+}
+else
+{
+  <table class="data figures">
+    <caption class="sr-only">@Caption</caption>
+    <thead>
+      <tr>
+        <th scope="col">@L["Category"]</th>
+        <th scope="col" class="num">@L["AmountRials"]</th>
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var item in Items)
+      {
+        <tr>
+          <th scope="row">@if (item.Account is { } account) { <AccountName Account="account" Query="Query" /> } else { @ReportText.Category(item.Category, null) }</th>
+          <Amount Label="@L["AmountRials"]" Value="item.Amount" />
+        </tr>
+      }
+      <tr class="total">
+        <th scope="row">@L["Total"]</th>
+        <Amount Label="@L["AmountRials"]" Value="Total" />
+      </tr>
+    </tbody>
+  </table>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<CategoryAmount> Items { get; set; } = [];
+
+    [Parameter] public long Total { get; set; }
+
+    [Parameter, EditorRequired] public string Caption { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public ReportQuery Query { get; set; } = new();
+}

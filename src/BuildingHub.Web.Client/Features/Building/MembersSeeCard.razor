@@ -1,0 +1,90 @@
+@using BuildingHub.Contracts.Building
+@using BuildingHub.Contracts.Rules
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* What owners and residents see of the reports (R-0028 FR-10; R-0014 FR-5, FR-6), from prototypes/m5/settings.html. The reports
+   of other blocks are a setting; the list of overdue debts has no switch, because it needs a rule and a decision. *@
+<div class="card" id="members-see">
+  <h2>@L["WhatMembersSee"]</h2>
+  <UnsavedChangesGuard Dirty="IsDirty" />
+  <p>@L["MembersSeeReports"]</p>
+  @if (Session.Blocks.Count > 0)
+  {
+    <ProblemBar Problem="_problem" />
+    @if (_done && !IsDirty) { <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@L["MembersSeeSaved"]</FluentMessageBar></div> }
+    <FluentCheckbox @bind-Value="_allBlocks" Label="@L["MembersSeeAllBlocks"]" />
+    <p class="small muted">@L["MembersSeeAllBlocksHint"]</p>
+    <div class="actions start"><FluentButton OnClick="SaveAsync" Loading="_busy" Disabled="@(_busy || !IsDirty)" AdditionalAttributes="@(new Dictionary<string, object> { ["aria-label"] = L["SaveMembersSee"].Value })">@L["Save"]</FluentButton></div>
+  }
+  <h3>@L["Report.UnpaidApartments"]</h3>
+  @if (_openedBy is { Count: > 0 } rules)
+  {
+    @foreach (var rule in rules)
+    {
+      <p>@L["OverdueOpenedSince", DateText.Format(rule.Current!.EffectiveFrom)] <a href="@Session.Href($"rules/{rule.Id}")" lang="@LocalText.LanguageOf(rule.NameEn)">@LocalText.Of(rule.NameFa, rule.NameEn)</a> <BlockBadge Block="rule.Block" /></p>
+    }
+  }
+  else if (_openedBy is not null)
+  {
+    <p>@L["OverdueHidden"] <a href="@Session.Href("rules")">@L["NavRules"]</a></p>
+  }
+</div>
+
+@code {
+    private bool _allBlocks;
+    private bool _busy;
+    private bool _done;
+    private ApiProblem? _problem;
+    private IReadOnlyList<MemberRule>? _openedBy;
+    private BuildingResponse? _shown;
+
+    /// <summary>The settings as saved. They are sent along, because the building's settings are saved as a whole.</summary>
+    [Parameter, EditorRequired] public BuildingResponse Settings { get; set; } = null!;
+
+    [Parameter] public EventCallback<BuildingResponse> OnSaved { get; set; }
+
+    private bool IsDirty => _allBlocks != Settings.MembersSeeAllBlocks;
+
+    protected override void OnParametersSet()
+    {
+        if (_shown?.MembersSeeAllBlocks != Settings.MembersSeeAllBlocks)
+        {
+            _allBlocks = Settings.MembersSeeAllBlocks;
+        }
+
+        _shown = Settings;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Without an answer the card only says nothing about the list.
+        if ((await Api.GetRulesInForceAsync()).Value is { } rules)
+        {
+            _openedBy = [.. rules.InForce.Where(r => r.Current?.MembersSeeOverdue == true)];
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        (_busy, _done) = (true, false);
+        var result = await Api.SaveBuildingSettingsAsync(new UpdateBuildingSettingsRequest(
+            Settings.Name, Settings.Address, Settings.TimeZone, Settings.GoLiveDate, Settings.DefaultCurrencyUnit, Settings.DefaultDigits, MembersSeeAllBlocks: _allBlocks));
+        (_busy, _problem) = (false, result.Problem);
+        if (result.Value is { } building)
+        {
+            _done = true;
+            await OnSaved.InvokeAsync(building);
+        }
+    }
+}

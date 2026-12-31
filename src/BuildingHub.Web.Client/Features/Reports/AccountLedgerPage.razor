@@ -1,0 +1,70 @@
+@page "/{Building}/reports/accounts"
+@page "/{Building}/reports/accounts/{Code}"
+@inherits ReportPage<AccountLedger>
+
+@* One account with the balance after each entry (R-0014 FR-3, FR-5; R-0028 FR-9), from prototypes/m5/account-ledger.html. *@
+<ReportFrame Page="this" Title="@L["Report.AccountLedger"]" EmptyText="@L["NoMovements"]" IsEmpty="@(Report is { Total: 0, Opening: 0 })">
+  <Choice>
+    <div class="toolbar no-print">
+      <div class="grow">
+        <ChoiceField TValue="string" Label="@L["Account"]" Value="@(Code ?? None)" ValueChanged="Choose" Items="@_accounts.Keys.Prepend(None)" Text="@(c => c == None ? L["ChooseAnAccount"] : _accounts[c])" Id="ledger-account" />
+      </div>
+    </div>
+    @if (Report is { } shown)
+    {
+      <p class="print-only"><strong>@LedgerText.Account(shown.Account.Code, shown.Account.NameFa, shown.Account.NameEn)</strong></p>
+    }
+  </Choice>
+  <Filters>@if (CanLoad) { <ReportFilters Query="Query" OnShow="Show" WithFund="true" /> }</Filters>
+  <ChildContent>
+    <div class="sum">
+      <div><span class="muted">@L["OpeningBalance"]</span><strong>@Rials(Report!.Opening)</strong></div>
+      <div><span class="muted">@L["Debits"]</span><strong>@Rials(Report.Debit)</strong></div>
+      <div><span class="muted">@L["Credits"]</span><strong>@Rials(Report.Credit)</strong></div>
+      <div><span class="muted">@L["ClosingBalance"]</span><strong>@Rials(Report.Closing)</strong></div>
+    </div>
+    <MovementsTable Ledger="Report" ShowFund="@(Query.Fund is null)" OnPage="@(page => Show(Query with { Page = page }))" />
+  </ChildContent>
+</ReportFrame>
+
+@code {
+    private const string None = "";
+
+    private IReadOnlyDictionary<string, string> _accounts = new Dictionary<string, string>();
+
+    [Parameter] public string? Code { get; set; }
+
+    public override Role[] Readers => LedgerText.Readers;
+
+    protected override object? Subject => Code;
+
+    public override bool CanLoad => Code is not null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Code is not null)
+        {
+            // Until the list arrives, the field shows what the address says.
+            _accounts = new Dictionary<string, string> { [Code] = Code };
+        }
+
+        if (Session.HasAny(Readers) && (await Api.ListAccountsAsync(null)).Value is { } accounts)
+        {
+            var names = accounts.Items.ToDictionary(a => a.Code, a => LedgerText.Account(a.Code, a.NameFa, a.NameEn));
+            if (Code is not null)
+            {
+                names.TryAdd(Code, Code);
+            }
+
+            _accounts = names;
+        }
+    }
+
+    protected override Task<ApiResult<AccountLedger>> FetchAsync(ReportQuery query) => Api.GetAccountLedgerAsync(Code!, query);
+
+    protected override ReportPeriod PeriodOf(AccountLedger report) => report.Period;
+
+    private void Choose(string? code) => Navigation.NavigateTo(Session.Href(string.IsNullOrEmpty(code) ? "reports/accounts" : $"reports/accounts/{code}") + (Query with { Page = 1 }));
+
+    private RenderFragment Rials(long amount) => @<text>@L["AmountInRials", "\u2066" + MoneyText.Format(amount) + "\u2069"]</text>;
+}

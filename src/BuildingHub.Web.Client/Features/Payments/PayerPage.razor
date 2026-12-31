@@ -73,6 +73,8 @@
         </div>
       }
 
+      <p><a href="@Session.Href($"statements/{TenureId}")">@L["Statement"]</a> · <a href="@Session.Href($"reports/tenures/{TenureId}")">@L["AllOfAPeriod"]</a></p>
+
       <h2>@L["Debts"]</h2>
       @if (Open.Count > 0)
       {

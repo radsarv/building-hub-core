@@ -104,6 +104,11 @@ public sealed partial class ApiClient(HttpClient http)
                     return ApiResult.Success<T>(default!);
                 }
 
+                if (typeof(T) == typeof(byte[]))
+                {
+                    return ApiResult.Success((T)(object)await response.Content.ReadAsByteArrayAsync(timeout.Token));
+                }
+
                 var value = await response.Content.ReadFromJsonAsync<T>(Json, timeout.Token);
                 return value is null
                     ? ApiResult.Failure<T>(ApiProblem.Client(ClientCodes.InvalidResponse))
@@ -147,7 +152,7 @@ public sealed partial class ApiClient(HttpClient http)
         return new ApiProblem(status, code, body?.Errors ?? [], body?.CorrelationId ?? correlationId, body?.Reason, body?.Apartments);
     }
 
-    private static string Query(params (string Name, object? Value)[] values)
+    internal static string Query(params (string Name, object? Value)[] values)
     {
         var parts = values
             .Where(v => v.Value is not null)

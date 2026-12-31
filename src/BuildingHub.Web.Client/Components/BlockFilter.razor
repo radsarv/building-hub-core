@@ -8,7 +8,7 @@
 @if (Session.Blocks.Count > 0)
 {
   <div>
-    <ChoiceField TValue="long" Label="@L["Block"]" Value="Value" ValueChanged="ValueChanged" Items="@Session.Blocks.Select(b => b.Id).Prepend(WholeBuilding).Prepend(AllBlocks)" Text="Name" Id="@Id" />
+    <ChoiceField TValue="long" Label="@L["Block"]" Value="Value" ValueChanged="ValueChanged" Items="Items" Text="Name" Id="@Id" />
   </div>
 }
 
@@ -21,6 +21,15 @@
     [Parameter] public EventCallback<long> ValueChanged { get; set; }
 
     [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+
+    /// <summary>The blocks to choose from; all of them when null.</summary>
+    [Parameter] public IReadOnlyCollection<long>? Only { get; set; }
+
+    /// <summary>False where everything belongs to a block, such as apartments and who lives in them.</summary>
+    [Parameter] public bool WithWholeBuilding { get; set; } = true;
+
+    private IEnumerable<long> Items =>
+        [AllBlocks, .. WithWholeBuilding ? [WholeBuilding] : Array.Empty<long>(), .. Session.Blocks.Select(b => b.Id).Where(id => Only?.Contains(id) != false)];
 
     /// <summary>The block chosen, or null.</summary>
     public static long? IdOf(long value) => value > 0 ? value : null;

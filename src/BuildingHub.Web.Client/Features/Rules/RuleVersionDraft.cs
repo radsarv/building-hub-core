@@ -33,6 +33,10 @@ public sealed class RuleVersionDraft
 
     public string? BufferPercent { get; set; } = "0";
 
+    /// <summary>Whether owners and residents see which apartments have overdue debts while the version is in force (R-0014 FR-6);
+    /// for non-financial rules only.</summary>
+    public bool MembersSeeOverdue { get; set; }
+
     public bool HasBuffer => NumberText.TryParseDecimal(BufferPercent, out var percent) && percent is >= 0 and <= MaxBufferPercent;
 
     /// <summary>Nothing and everything are treatments of their own, so the percentage is between them.</summary>
@@ -57,6 +61,7 @@ public sealed class RuleVersionDraft
             To = version.DecidedTo,
             TextFa = version.TextFa,
             TextEn = version.TextEn,
+            MembersSeeOverdue = version.MembersSeeOverdue,
         };
         if (version.Settings is { } settings)
         {
@@ -82,7 +87,7 @@ public sealed class RuleVersionDraft
 
     /// <summary>The request, once <see cref="IsComplete"/>.</summary>
     public SaveRuleVersionRequest ToRequest(bool financial) =>
-        new(Decision!.Id, From!.Value, To, TextFa!.Trim(), string.IsNullOrWhiteSpace(TextEn) ? null : TextEn.Trim(), financial ? Settings() : null);
+        new(Decision!.Id, From!.Value, To, TextFa!.Trim(), string.IsNullOrWhiteSpace(TextEn) ? null : TextEn.Trim(), financial ? Settings() : null, financial ? null : MembersSeeOverdue);
 
     private void Take(RuleSettings settings) =>
         (Split, Vacancy, VacancyPercent, Proration, RoundingUnit, BufferPercent) = (

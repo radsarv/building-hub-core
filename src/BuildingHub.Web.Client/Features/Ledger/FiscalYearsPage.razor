@@ -291,7 +291,7 @@
     {
         (_results, _resultsProblem) = (null, null);
         var year = _year!;
-        var result = await Api.GetTrialBalanceAsync(year.StartDate, year.EndDate);
+        var result = await Api.GetTrialBalanceAsync(new ReportQuery().Between(year.StartDate, year.EndDate));
         if (year == _year)
         {
             (_results, _resultsProblem) = (result.Value is { } balance ? YearResult.From(balance) : null, result.Problem);

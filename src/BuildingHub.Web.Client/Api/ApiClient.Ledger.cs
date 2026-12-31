@@ -1,10 +1,9 @@
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.Ledger;
-using BuildingHub.Contracts.Reports;
 
 namespace BuildingHub.Web.Client.Api;
 
-/// <summary>The ledger of the building entered (R-0007): its accounts, fiscal years, journal and trial balance, and the start of the books (R-0032).</summary>
+/// <summary>The ledger of the building entered (R-0007): its accounts, fiscal years and journal, and the start of the books (R-0032).</summary>
 public sealed partial class ApiClient
 {
     /// <summary>The chart with the balances of a year; the current one when <paramref name="fiscalYearId"/> is null.</summary>
@@ -52,9 +51,6 @@ public sealed partial class ApiClient
 
     public Task<ApiResult<JournalEntryDetails>> ReverseEntryAsync(long id, ReverseEntryRequest request, Guid key) =>
         PostOnceAsync<JournalEntryDetails>(InBuilding($"ledger/entries/{id}/reverse"), request, key);
-
-    public Task<ApiResult<TrialBalanceResponse>> GetTrialBalanceAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
-        GetAsync<TrialBalanceResponse>(InBuilding("reports/trial-balance") + Query(("from", from), ("to", to)), cancellationToken);
 
     public Task<ApiResult<OpeningBalancesResponse>> GetOpeningBalancesAsync(CancellationToken cancellationToken = default) =>
         GetAsync<OpeningBalancesResponse>(InBuilding("ledger/opening-balances"), cancellationToken);

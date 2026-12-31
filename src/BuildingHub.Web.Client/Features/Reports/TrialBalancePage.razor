@@ -1,0 +1,68 @@
+@page "/{Building}/reports/trial-balance"
+@inherits ReportPage<TrialBalanceResponse>
+
+@* The balances and movements of the accounts of each fund (R-0014 FR-3, FR-5; R-0007 FR-3), from
+   prototypes/m5/trial-balance.html. In each pair of columns the debits and the credits of a fund are equal. *@
+<ReportFrame Page="this" Title="@Title" IsEmpty="@(Report is { Items.Count: 0 })">
+  <Filters><ReportFilters Query="Query" OnShow="Show" WithFund="true" /></Filters>
+  <ChildContent>
+    @if (Query.BlockId is not null || Query.WholeBuilding)
+    {
+      <p class="muted small">@L["TrialBalanceOfBlock"]</p>
+    }
+    @foreach (var fund in Report!.Items.GroupBy(i => i.Fund).OrderBy(g => g.Key))
+    {
+      <h2>@L["Fund." + fund.Key]</h2>
+      <table class="data responsive wide-figures">
+        <caption class="sr-only">@L["TitleOfFund", Title, L["Fund." + fund.Key].Value]</caption>
+        <thead>
+          <tr>
+            <th scope="col">@L["Account"]</th>
+            <th scope="col" class="num">@L["StartDebit"]</th>
+            <th scope="col" class="num">@L["StartCredit"]</th>
+            <th scope="col" class="num">@L["Debits"]</th>
+            <th scope="col" class="num">@L["Credits"]</th>
+            <th scope="col" class="num">@L["EndDebit"]</th>
+            <th scope="col" class="num">@L["EndCreditRials"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var item in fund)
+          {
+            <tr>
+              <th scope="row"><AccountName Account="@(new AccountReference(item.AccountCode, item.NameFa, item.NameEn, item.Type))" Query="@(Query with { Fund = fund.Key })" WithCode="true" /></th>
+              @Cells(DebitOf(item.Opening), CreditOf(item.Opening), item.Debit, item.Credit, DebitOf(item.Closing), CreditOf(item.Closing))
+            </tr>
+          }
+          <tr class="total">
+            <th scope="row">@L["Total"]</th>
+            @Cells(fund.Sum(i => DebitOf(i.Opening)), fund.Sum(i => CreditOf(i.Opening)), fund.Sum(i => i.Debit), fund.Sum(i => i.Credit), fund.Sum(i => DebitOf(i.Closing)), fund.Sum(i => CreditOf(i.Closing)))
+          </tr>
+        </tbody>
+      </table>
+    }
+  </ChildContent>
+</ReportFrame>
+
+@code {
+    public override Role[] Readers => LedgerText.Readers;
+
+    private string Title => L["Report.TrialBalance"];
+
+    protected override Task<ApiResult<TrialBalanceResponse>> FetchAsync(ReportQuery query) => Api.GetTrialBalanceAsync(query);
+
+    protected override ReportPeriod PeriodOf(TrialBalanceResponse report) => report.Period;
+
+    private static long DebitOf(long balance) => Math.Max(balance, 0);
+
+    private static long CreditOf(long balance) => Math.Max(-balance, 0);
+
+    private RenderFragment Cells(long startDebit, long startCredit, long debit, long credit, long endDebit, long endCredit) => @<text>
+      <Amount Label="@L["StartDebit"]" Value="startDebit" HideZero="true" />
+      <Amount Label="@L["StartCredit"]" Value="startCredit" HideZero="true" />
+      <Amount Label="@L["Debits"]" Value="debit" HideZero="true" />
+      <Amount Label="@L["Credits"]" Value="credit" HideZero="true" />
+      <Amount Label="@L["EndDebit"]" Value="endDebit" HideZero="true" />
+      <Amount Label="@L["EndCreditRials"]" Value="endCredit" HideZero="true" />
+    </text>;
+}

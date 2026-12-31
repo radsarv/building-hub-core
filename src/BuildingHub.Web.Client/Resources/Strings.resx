@@ -2396,4 +2396,245 @@
   <data name="Error.parties.name_requested_recently" xml:space="preserve"><value>The person was already asked in the last day.</value></data>
   <data name="MessengerNotices" xml:space="preserve"><value>Messages about charges and payments</value></data>
   <data name="MessengerNoticesNote" xml:space="preserve"><value>Messages about the account itself, such as a new sign-in, are always sent.</value></data>
+  <data name="MenuReports" xml:space="preserve"><value>Reports</value></data>
+  <data name="NavReports" xml:space="preserve"><value>Reports</value></data>
+  <data name="NavAllReports" xml:space="preserve"><value>All reports</value></data>
+  <data name="NavStatements" xml:space="preserve"><value>Statements</value></data>
+  <data name="BackToReports" xml:space="preserve"><value>← Reports</value></data>
+  <data name="BackToStatement" xml:space="preserve"><value>← Statement</value></data>
+  <data name="ReportsOfBuilding" xml:space="preserve"><value>The building</value></data>
+  <data name="ReportsOfMine" xml:space="preserve"><value>My apartment</value></data>
+  <data name="ReportsOfPeople" xml:space="preserve"><value>People</value></data>
+  <data name="ReportsOfBooks" xml:space="preserve"><value>The books</value></data>
+  <data name="Report.Summary" xml:space="preserve"><value>Building summary</value></data>
+  <data name="Report.Summary.Hint" xml:space="preserve"><value>Where the money came from, where it went, and what is left in each fund</value></data>
+  <data name="Report.Blocks" xml:space="preserve"><value>Block summary</value></data>
+  <data name="Report.Blocks.Hint" xml:space="preserve"><value>What each block was charged, paid and spent</value></data>
+  <data name="Report.IncomeStatement" xml:space="preserve"><value>Income statement</value></data>
+  <data name="Report.IncomeStatement.Hint" xml:space="preserve"><value>Income, running costs and major costs of each fund</value></data>
+  <data name="Report.BalanceSheet" xml:space="preserve"><value>Balance sheet</value></data>
+  <data name="Report.BalanceSheet.Hint" xml:space="preserve"><value>What each fund has, owes and is worth on one day</value></data>
+  <data name="Report.Expenses" xml:space="preserve"><value>Expense list</value></data>
+  <data name="Report.Expenses.Hint" xml:space="preserve"><value>The building's expenses one by one, without receipts or people's names</value></data>
+  <data name="Report.UnpaidApartments" xml:space="preserve"><value>Apartments with overdue debts</value></data>
+  <data name="Report.UnpaidApartments.Hint" xml:space="preserve"><value>Apartment numbers only; a rule of the building allows it</value></data>
+  <data name="Report.MyStatement" xml:space="preserve"><value>My statement</value></data>
+  <data name="Report.MyStatement.Hint" xml:space="preserve"><value>What you owe today, as a picture or on paper</value></data>
+  <data name="Report.Unpaid" xml:space="preserve"><value>Overdue debts</value></data>
+  <data name="Report.Unpaid.Hint" xml:space="preserve"><value>Who, how much and since when</value></data>
+  <data name="Report.TenureLedger" xml:space="preserve"><value>Ledger of one payer</value></data>
+  <data name="Report.TenureLedger.Hint" xml:space="preserve"><value>The charges and payments of one resident or owner</value></data>
+  <data name="Report.Statements" xml:space="preserve"><value>Statements for all</value></data>
+  <data name="Report.Statements.Hint" xml:space="preserve"><value>One picture for each payer and one PDF to print</value></data>
+  <data name="Report.GeneralLedger" xml:space="preserve"><value>General ledger</value></data>
+  <data name="Report.GeneralLedger.Hint" xml:space="preserve"><value>Every account with its movements</value></data>
+  <data name="Report.AccountLedger" xml:space="preserve"><value>Account ledger</value></data>
+  <data name="Report.AccountLedger.Hint" xml:space="preserve"><value>One account with the balance after each entry</value></data>
+  <data name="Report.TrialBalance" xml:space="preserve"><value>Trial balance</value></data>
+  <data name="Report.TrialBalance.Hint" xml:space="preserve"><value>Balances and movements of the accounts of each fund</value></data>
+  <data name="Report.Journal" xml:space="preserve"><value>Journal</value></data>
+  <data name="Report.Journal.Hint" xml:space="preserve"><value>The entries by date</value></data>
+  <data name="ReportsUntilTermEnd" xml:space="preserve"><value>You see the reports up to {0}, the end of your term as manager.</value></data>
+  <data name="ReportsUntilYouLeft" xml:space="preserve"><value>You lived or owned here until {0}; you see the reports up to that day.</value></data>
+  <data name="FiscalYearN" xml:space="preserve"><value>Fiscal year {0}</value></data>
+  <data name="PeriodDays" xml:space="preserve"><value>{0} to {1}</value></data>
+  <data name="PeriodDaysToday" xml:space="preserve"><value>{0} to {1} (today)</value></data>
+  <data name="AtTheEndOf" xml:space="preserve"><value>At the end of</value></data>
+  <data name="DayToday" xml:space="preserve"><value>{0} (today)</value></data>
+  <data name="PreviousPeriod" xml:space="preserve"><value>Previous period</value></data>
+  <data name="ChangePeriod" xml:space="preserve"><value>Change period</value></data>
+  <data name="NothingInPeriod" xml:space="preserve"><value>Nothing was recorded in this period.</value></data>
+  <data name="PeriodOfReport" xml:space="preserve"><value>Period of the report</value></data>
+  <data name="KindOfPeriod" xml:space="preserve"><value>Kind of period</value></data>
+  <data name="PeriodChoice.Month" xml:space="preserve"><value>Month</value></data>
+  <data name="PeriodChoice.Season" xml:space="preserve"><value>Season</value></data>
+  <data name="PeriodChoice.FiscalYear" xml:space="preserve"><value>Fiscal year</value></data>
+  <data name="PeriodChoice.Custom" xml:space="preserve"><value>Own dates</value></data>
+  <data name="YearLabel" xml:space="preserve"><value>Year</value></data>
+  <data name="YearOrPeriod" xml:space="preserve"><value>Year or period</value></data>
+  <data name="YearIsCurrent" xml:space="preserve"><value>{0}, the current year</value></data>
+  <data name="Season1" xml:space="preserve"><value>Spring</value></data>
+  <data name="Season2" xml:space="preserve"><value>Summer</value></data>
+  <data name="Season3" xml:space="preserve"><value>Autumn</value></data>
+  <data name="Season4" xml:space="preserve"><value>Winter</value></data>
+  <data name="SeasonOfYear" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="SeasonDays" xml:space="preserve"><value>{0}, {1} and {2}: {3}</value></data>
+  <data name="BooksStartHint" xml:space="preserve"><value>The books start on {0}. The report starts on that day.</value></data>
+  <data name="BeforeTheBooks" xml:space="preserve"><value>The books start on {0}, after this period. Choose a later one.</value></data>
+  <data name="ShowReport" xml:space="preserve"><value>Show</value></data>
+  <data name="WholeBuildingRecords" xml:space="preserve"><value>Records of the whole building</value></data>
+  <data name="CameIn" xml:space="preserve"><value>Came in</value></data>
+  <data name="CameInHint" xml:space="preserve"><value>Charges issued and other income</value></data>
+  <data name="WentOut" xml:space="preserve"><value>Went out</value></data>
+  <data name="WentOutHint" xml:space="preserve"><value>All expenses</value></data>
+  <data name="BuildingsMoney" xml:space="preserve"><value>The building's money</value></data>
+  <data name="BuildingsMoneyHint" xml:space="preserve"><value>bank and cash box on {0}</value></data>
+  <data name="WhereFrom" xml:space="preserve"><value>Where the money came from</value></data>
+  <data name="WhereTo" xml:space="preserve"><value>Where it went</value></data>
+  <data name="IncomeByCategory" xml:space="preserve"><value>Income by category</value></data>
+  <data name="SpendingByCategory" xml:space="preserve"><value>Spending by category</value></data>
+  <data name="ExpensesOneByOne" xml:space="preserve"><value>The expenses one by one</value></data>
+  <data name="Funds" xml:space="preserve"><value>Funds</value></data>
+  <data name="FundBalances" xml:space="preserve"><value>Fund balances</value></data>
+  <data name="PeriodStart" xml:space="preserve"><value>Start</value></data>
+  <data name="PeriodEnd" xml:space="preserve"><value>End</value></data>
+  <data name="MovedBetweenFunds" xml:space="preserve"><value>Moved</value></data>
+  <data name="OfItMoneyRials" xml:space="preserve"><value>Of it money (rials)</value></data>
+  <data name="FundsNote" xml:space="preserve"><value>Part of each balance is still owed by payers; the last column is what is in the bank or the cash box. Money moves between funds only by a decision of the building.</value></data>
+  <data name="PaidNotCharged" xml:space="preserve"><value>Paid but not charged yet</value></data>
+  <data name="PaidNotChargedNote" xml:space="preserve"><value>Bills and costs that the building has paid and that no charge has asked for yet, since the start of the books.</value></data>
+  <data name="SpentRials" xml:space="preserve"><value>Spent (rials)</value></data>
+  <data name="Left" xml:space="preserve"><value>Left</value></data>
+  <data name="ShortfallCollected" xml:space="preserve"><value>Collected</value></data>
+  <data name="ShortfallUsed" xml:space="preserve"><value>Used</value></data>
+  <data name="ShortfallUsedHint" xml:space="preserve"><value>for debts written off</value></data>
+  <data name="OwedToday" xml:space="preserve"><value>As it is today, whatever the period.</value></data>
+  <data name="OwedByAll" xml:space="preserve"><value>Owed by all</value></data>
+  <data name="WhoOwesThis" xml:space="preserve"><value>Who</value></data>
+  <data name="NotInOwed" xml:space="preserve"><value>not counted in what is owed</value></data>
+  <data name="CreditKeptHint" xml:space="preserve"><value>payers' money kept by the building</value></data>
+  <data name="BlocksNote" xml:space="preserve"><value>The blocks share one account. Only records made for one block in this period are counted here. “Left” is charged less spent, collected or not.</value></data>
+  <data name="NoBlockRecords" xml:space="preserve"><value>No record was made for a single block in this period.</value></data>
+  <data name="YourBlock" xml:space="preserve"><value>Your block</value></data>
+  <data name="CategoriesOfBlock" xml:space="preserve"><value>Categories of block {0}</value></data>
+  <data name="OtherBlocksNote" xml:space="preserve"><value>Of other blocks you see only the total of each category.</value></data>
+  <data name="OnlyBlockRecords" xml:space="preserve"><value>Only the records of block {0}. Its part of the costs of the whole building is not included.</value></data>
+  <data name="AllFunds" xml:space="preserve"><value>All funds</value></data>
+  <data name="RunningCosts" xml:space="preserve"><value>Running costs</value></data>
+  <data name="MajorCosts" xml:space="preserve"><value>Major and exceptional</value></data>
+  <data name="ResultRials" xml:space="preserve"><value>Income less costs (rials)</value></data>
+  <data name="IncomeLessCosts" xml:space="preserve"><value>Income less costs</value></data>
+  <data name="TotalIncome" xml:space="preserve"><value>Total income</value></data>
+  <data name="TotalRunningCosts" xml:space="preserve"><value>Total running costs</value></data>
+  <data name="TotalMajorCosts" xml:space="preserve"><value>Total major and exceptional costs</value></data>
+  <data name="TitleOfFund" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="TotalAssets" xml:space="preserve"><value>Total assets</value></data>
+  <data name="TotalLiabilities" xml:space="preserve"><value>Total liabilities</value></data>
+  <data name="WorthEarlierYears" xml:space="preserve"><value>From earlier years</value></data>
+  <data name="WorthMoved" xml:space="preserve"><value>Moved between funds this year</value></data>
+  <data name="WorthResult" xml:space="preserve"><value>Result of this year</value></data>
+  <data name="TotalFundBalances" xml:space="preserve"><value>Total fund balances</value></data>
+  <data name="LiabilitiesAndFunds" xml:space="preserve"><value>Liabilities and fund balances</value></data>
+  <data name="ReceivablesNote" xml:space="preserve"><value>Receivables hold every debt of residents and owners, overdue or not, and the deactivated ones too.</value></data>
+  <data name="TrialBalanceOfBlock" xml:space="preserve"><value>Entries balance in each fund, not in each block, so the two sides may differ here.</value></data>
+  <data name="StartDebit" xml:space="preserve"><value>Start, debit</value></data>
+  <data name="StartCredit" xml:space="preserve"><value>Start, credit</value></data>
+  <data name="Debits" xml:space="preserve"><value>Debits</value></data>
+  <data name="Credits" xml:space="preserve"><value>Credits</value></data>
+  <data name="EndDebit" xml:space="preserve"><value>End, debit</value></data>
+  <data name="EndCreditRials" xml:space="preserve"><value>End, credit (rials)</value></data>
+  <data name="GeneralLedgerNote" xml:space="preserve"><value>Open an account to see its movements. The number beside the name is its closing balance; below zero means a credit balance.</value></data>
+  <data name="MovementsOf" xml:space="preserve"><value>Movements of {0}</value></data>
+  <data name="BalanceBefore" xml:space="preserve"><value>Balance before</value></data>
+  <data name="MovementsAndClosing" xml:space="preserve"><value>Movements and closing balance</value></data>
+  <data name="ChooseAnAccount" xml:space="preserve"><value>Choose an account</value></data>
+  <data name="NoMovements" xml:space="preserve"><value>This account has no movements in this period.</value></data>
+  <data name="OpeningBalance" xml:space="preserve"><value>Opening balance</value></data>
+  <data name="ClosingBalance" xml:space="preserve"><value>Closing balance</value></data>
+  <data name="OwnTenureLedger" xml:space="preserve"><value>Your charges and payments</value></data>
+  <data name="ChooseAPayer" xml:space="preserve"><value>Choose a payer</value></data>
+  <data name="NoTenureMovements" xml:space="preserve"><value>There are no charges or payments in this period.</value></data>
+  <data name="UntilDay" xml:space="preserve"><value>until {0}</value></data>
+  <data name="OwedAtStart" xml:space="preserve"><value>Owed at the start</value></data>
+  <data name="OwedAtEnd" xml:space="preserve"><value>Owed at the end</value></data>
+  <data name="PaidLabel" xml:space="preserve"><value>Paid</value></data>
+  <data name="OwedBefore" xml:space="preserve"><value>Owed before</value></data>
+  <data name="ChargesAndPayments" xml:space="preserve"><value>Charges and payments</value></data>
+  <data name="BlockExpensesHidden" xml:space="preserve"><value>Only members of block {0} see its expenses one by one.</value></data>
+  <data name="NoExpensesInPeriod" xml:space="preserve"><value>There are no expenses in this period.</value></data>
+  <data name="APerson" xml:space="preserve"><value>A person</value></data>
+  <data name="OtherBlockTotal" xml:space="preserve"><value>Block {0}, total of all categories</value></data>
+  <data name="ChosenCategory" xml:space="preserve"><value>The category chosen</value></data>
+  <data name="AsOfToday" xml:space="preserve"><value>As of today, {0}</value></data>
+  <data name="WhoLabel" xml:space="preserve"><value>Who</value></data>
+  <data name="OrderLabel" xml:space="preserve"><value>Order</value></data>
+  <data name="UnpaidShown.All" xml:space="preserve"><value>Everyone</value></data>
+  <data name="UnpaidShown.Residents" xml:space="preserve"><value>Residents</value></data>
+  <data name="UnpaidShown.Owners" xml:space="preserve"><value>Owners</value></data>
+  <data name="UnpaidShown.Former" xml:space="preserve"><value>Former ones</value></data>
+  <data name="UnpaidOrder.Oldest" xml:space="preserve"><value>Oldest first</value></data>
+  <data name="UnpaidOrder.Largest" xml:space="preserve"><value>Largest first</value></data>
+  <data name="UnpaidOrder.Apartment" xml:space="preserve"><value>Apartment</value></data>
+  <data name="NoOverdueDebts" xml:space="preserve"><value>There are no overdue debts.</value></data>
+  <data name="PayersLabel" xml:space="preserve"><value>Payers</value></data>
+  <data name="SinceLabel" xml:space="preserve"><value>Since</value></data>
+  <data name="LateLabel" xml:space="preserve"><value>Late</value></data>
+  <data name="LeftLabel" xml:space="preserve"><value>Left</value></data>
+  <data name="DaysN" xml:space="preserve"><value>{0} days</value></data>
+  <data name="DeactivatedNotInTotal" xml:space="preserve"><value>Deactivated debts, not in the total</value></data>
+  <data name="NoApartmentOwes" xml:space="preserve"><value>No apartment has overdue debts.</value></data>
+  <data name="OnlyBlocksListed" xml:space="preserve"><value>{0} only. Apartments of other blocks are not listed here.</value></data>
+  <data name="OpenedByRule" xml:space="preserve"><value>Names and amounts are not shown. A rule of the building opens this list:</value></data>
+  <data name="UnpaidNotOpen" xml:space="preserve"><value>This list is not open to owners and residents. Only a rule of the building can open it.</value></data>
+  <data name="Statement" xml:space="preserve"><value>Statement</value></data>
+  <data name="StatementOf" xml:space="preserve"><value>Statement of {0}</value></data>
+  <data name="MakingThePicture" xml:space="preserve"><value>Making the picture…</value></data>
+  <data name="PictureDownloaded" xml:space="preserve"><value>This browser cannot send it to other apps, so the picture was downloaded.</value></data>
+  <data name="PictureNotMade" xml:space="preserve"><value>The picture could not be made. Nothing was changed.</value></data>
+  <data name="SharePicture" xml:space="preserve"><value>Share the picture</value></data>
+  <data name="SeePicture" xml:space="preserve"><value>See the picture</value></data>
+  <data name="PdfToPrint" xml:space="preserve"><value>PDF to print</value></data>
+  <data name="AsText" xml:space="preserve"><value>Text</value></data>
+  <data name="ClaimNotTakenOff" xml:space="preserve"><value>The {0} rials you paid on {1} waits for the manager's review and is not taken off yet.</value></data>
+  <data name="DueNow" xml:space="preserve"><value>Due now</value></data>
+  <data name="Upcoming" xml:space="preserve"><value>Upcoming</value></data>
+  <data name="FirstDue" xml:space="preserve"><value>first due {0}</value></data>
+  <data name="NothingDue" xml:space="preserve"><value>Nothing is due.</value></data>
+  <data name="LastPayments" xml:space="preserve"><value>Last payments</value></data>
+  <data name="AllOfAPeriod" xml:space="preserve"><value>All charges and payments of a period</value></data>
+  <data name="StatementPicture" xml:space="preserve"><value>Statement as a picture</value></data>
+  <data name="StatementPictureAlt" xml:space="preserve"><value>The statement as a picture. The same is on the page behind it, and as text.</value></data>
+  <data name="StatementText" xml:space="preserve"><value>Statement as text</value></data>
+  <data name="TextNotCopied" xml:space="preserve"><value>The browser did not allow copying; select the text and copy it.</value></data>
+  <data name="StatementDenied" xml:space="preserve"><value>This statement is not yours, or you no longer have access to it.</value></data>
+  <data name="LinesAndRules" xml:space="preserve"><value>Lines and their rules: {0}</value></data>
+  <data name="BufferPart" xml:space="preserve"><value>{0}% of this part</value></data>
+  <data name="RuleAndVersion" xml:space="preserve"><value>Rule “{0}”, version {1}</value></data>
+  <data name="ManagersDecision" xml:space="preserve"><value>No rule, the manager's decision</value></data>
+  <data name="PaidPart" xml:space="preserve"><value>{0} paid</value></data>
+  <data name="StatementsIntro" xml:space="preserve"><value>Makes one picture for each resident and owner to send in a messenger, and one PDF with all of them to print. It shows today's debts, in Persian and in the building's currency unit.</value></data>
+  <data name="ApartmentsOf" xml:space="preserve"><value>Apartments of</value></data>
+  <data name="AllBlocks" xml:space="preserve"><value>All blocks</value></data>
+  <data name="EveryPayer" xml:space="preserve"><value>Everyone</value></data>
+  <data name="OnlyWhoOwes" xml:space="preserve"><value>Only who owes</value></data>
+  <data name="EveryPayerN" xml:space="preserve"><value>Everyone, payers: {0}</value></data>
+  <data name="OnlyOwingN" xml:space="preserve"><value>Only who owes, payers: {0}</value></data>
+  <data name="CurrentPayers" xml:space="preserve"><value>Current residents and owners: {0}.</value></data>
+  <data name="FormerPayers" xml:space="preserve"><value>Former ones who still owe or have credit: {0}.</value></data>
+  <data name="LeftOutPayers" xml:space="preserve"><value>Left out, because all they owe is deactivated: {0}.</value></data>
+  <data name="MakeThem" xml:space="preserve"><value>Make them</value></data>
+  <data name="MadeOfTotal" xml:space="preserve"><value>{0} of {1} made.</value></data>
+  <data name="Progress" xml:space="preserve"><value>Progress</value></data>
+  <data name="BatchGoesOn" xml:space="preserve"><value>You may close the page; the work goes on and the result stays here.</value></data>
+  <data name="BatchNotFinished" xml:space="preserve"><value>The statements were not finished: {0} of {1}. Nothing in the accounts was changed.</value></data>
+  <data name="ContinueBatch" xml:space="preserve"><value>Continue</value></data>
+  <data name="StatementsMade" xml:space="preserve"><value>Statements made: {0}.</value></data>
+  <data name="KeptHereUntil" xml:space="preserve"><value>They stay here until {0}.</value></data>
+  <data name="PicturesZip" xml:space="preserve"><value>Pictures (zip)</value></data>
+  <data name="OnePdf" xml:space="preserve"><value>One PDF</value></data>
+  <data name="MadeBefore" xml:space="preserve"><value>Made before</value></data>
+  <data name="MadeOn" xml:space="preserve"><value>Made</value></data>
+  <data name="KeptUntil" xml:space="preserve"><value>Kept until</value></data>
+  <data name="NOfM" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="BatchState.Stopped" xml:space="preserve"><value>Stopped</value></data>
+  <data name="BatchState.Failed" xml:space="preserve"><value>Not finished</value></data>
+  <data name="DeletedFiles" xml:space="preserve"><value>Deleted</value></data>
+  <data name="StatementsKeptNote" xml:space="preserve"><value>They are deleted after 7 days. Only the current manager sees and downloads them.</value></data>
+  <data name="WhatMembersSee" xml:space="preserve"><value>What owners and residents see</value></data>
+  <data name="MembersSeeReports" xml:space="preserve"><value>Everyone sees the reports of the whole building, without the names of payers.</value></data>
+  <data name="MembersSeeAllBlocks" xml:space="preserve"><value>Owners and residents see the reports of other blocks in full too</value></data>
+  <data name="MembersSeeAllBlocksHint" xml:space="preserve"><value>When off, they see only the total per cost category of other blocks. When on, they also see the expenses of those blocks one by one, and how much was collected. The names of debtors are never opened.</value></data>
+  <data name="SaveMembersSee" xml:space="preserve"><value>Save what owners and residents see</value></data>
+  <data name="MembersSeeSaved" xml:space="preserve"><value>Saved. It is visible from now on.</value></data>
+  <data name="OverdueHidden" xml:space="preserve"><value>Hidden from members. Only a rule of the building opens it.</value></data>
+  <data name="OverdueOpenedSince" xml:space="preserve"><value>Members see the apartment numbers. Since {0}, by the rule</value></data>
+  <data name="MembersMaySeeOverdue" xml:space="preserve"><value>Members may see which apartments have overdue debts</value></data>
+  <data name="MembersMaySeeOverdueHint" xml:space="preserve"><value>Apartment numbers only, without names or amounts, while this version is in force. Debts of former residents and owners are not counted.</value></data>
+  <data name="MembersSeeLabel" xml:space="preserve"><value>Members see</value></data>
+  <data name="MembersSeeOverdueFact" xml:space="preserve"><value>Which apartments have overdue debts</value></data>
+  <data name="MembersReadDescription" xml:space="preserve"><value>Owners and residents read this description; do not write the names of people in it.</value></data>
+  <data name="NextPeriodButton" xml:space="preserve"><value>Next period</value></data>
+  <data name="ShowCurrentYear" xml:space="preserve"><value>Current year</value></data>
+  <data name="YearThatIsClosed" xml:space="preserve"><value>{0}, closed</value></data>
+  <data name="OwedAfterRials" xml:space="preserve"><value>Owed (rials)</value></data>
 </root>

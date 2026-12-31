@@ -47,6 +47,10 @@
         <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="_busy">@L["Save"]</FluentButton>
       </div>
     </div>
+    @if (_saved is { } saved)
+    {
+      <MembersSeeCard Settings="saved" OnSaved="TakeSaved" />
+    }
     <BlocksCard />
   </LoadView>
 </RequireRole>
@@ -92,6 +96,13 @@
         {
             Show(building);
         }
+    }
+
+    /// <summary>What the card below saved. The fields of this form keep what is being written in them.</summary>
+    private void TakeSaved(BuildingResponse building)
+    {
+        _saved = building;
+        Session.Update(building);
     }
 
     private void Show(BuildingResponse building)

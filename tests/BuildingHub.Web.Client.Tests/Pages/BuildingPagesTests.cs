@@ -3,9 +3,11 @@ using BuildingHub.Contracts.Access;
 using BuildingHub.Contracts.Building;
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.Errors;
+using BuildingHub.Contracts.Rules;
 using BuildingHub.Web.Client.Components;
 using BuildingHub.Web.Client.Features.Building;
 using Bunit;
+using Microsoft.FluentUI.AspNetCore.Components;
 
 namespace BuildingHub.Web.Client.Tests.Pages;
 
@@ -139,5 +141,27 @@ public sealed class BuildingPagesTests() : ClientTestContext("en")
         await ClickAsync(page, "Save");
 
         Assert.Contains("\"chargeDueDays\":15", Assert.Single(Api.Posts("buildings/sample-tower/settings")).Body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Trait("AC", "R-0028.AC-6")]
+    public async Task The_manager_opens_the_reports_of_other_blocks_without_touching_the_rest_of_the_form()
+    {
+        await SignInWithBlocksAsync(Role.Manager);
+        Api.Json("POST buildings/sample-tower/settings", SampleBuilding with { Blocks = [BlockA, BlockB], MembersSeeAllBlocks = true })
+           .Json("GET buildings/sample-tower/rules/in-force", new RulesInForceResponse(new(2026, 12, 1), [], []));
+        var page = Render<SettingsPage>();
+        page.WaitForAssertion(() => Assert.Contains("Only a rule of the building opens it.", page.Markup, StringComparison.Ordinal));
+        await TypeAsync(page, "Days to pay a charge", "15");
+        var card = page.FindComponent<MembersSeeCard>();
+
+        await card.InvokeAsync(() => card.FindComponent<FluentCheckbox>().Instance.ValueChanged.InvokeAsync(true));
+        await card.InvokeAsync(() => card.FindComponent<FluentButton>().Instance.OnClick.InvokeAsync(new()));
+
+        var body = Assert.Single(Api.Posts("buildings/sample-tower/settings")).Body;
+        Assert.Contains("\"membersSeeAllBlocks\":true", body, StringComparison.Ordinal);
+        Assert.Contains("\"chargeDueDays\":null", body, StringComparison.Ordinal);
+        Assert.Contains("Saved. It is visible from now on.", page.Markup, StringComparison.Ordinal);
+        Assert.Equal("15", page.FindComponents<TextField>().Single(f => f.Instance.Label == "Days to pay a charge").Instance.Value);
     }
 }

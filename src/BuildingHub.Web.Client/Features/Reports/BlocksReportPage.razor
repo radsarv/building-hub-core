@@ -1,0 +1,99 @@
+@page "/{Building}/reports/blocks"
+@inherits ReportPage<BlockSummary>
+
+@* What each block was charged, paid and spent (R-0014 FR-3; R-0028 FR-7, FR-10, AC-6), from prototypes/m5/blocks.html. Of
+   blocks that are not theirs, owners and residents see only the total of each category. *@
+<ReportFrame Page="this" Title="@L["Report.Blocks"]" EmptyText="@L["NoBlockRecords"]"
+             IsEmpty="@(Report is { } r && r.Blocks.All(b => b.Categories.Count == 0 && b.Funds is not { Count: > 0 }) && r.WholeBuilding is not { Count: > 0 })">
+  <p class="muted small">@L["BlocksNote"]</p>
+  @if (Report!.WholeBuilding is { } whole)
+  {
+    @Funds([.. Report.Blocks.Where(b => b.Funds is { Count: > 0 }).Select(b => ((string?)L["BlockN", b.Block.Name].Value, b.Funds!)), .. whole.Count > 0 ? [(L["WholeBuildingRecords"].Value, whole)] : Array.Empty<(string?, IReadOnlyList<BlockFund>)>()])
+  }
+  @foreach (var block in Report.Blocks)
+  {
+    var name = L["BlockN", block.Block.Name].Value;
+    <h2>@name@(" ")@if (block.IsOwn) { <span class="badge brand">@L["YourBlock"]</span> }</h2>
+    @if (block.Categories.Count == 0 && block.Funds is not { Count: > 0 })
+    {
+      <p class="muted">@L["NothingInPeriod"]</p>
+      continue;
+    }
+
+    @if (Report.WholeBuilding is null && block.Funds is { Count: > 0 } own)
+    {
+      @Funds([(null, own)])
+    }
+    @if (block.Categories.Count > 0)
+    {
+      <table class="data responsive figures">
+        <caption class="sr-only">@L["CategoriesOfBlock", block.Block.Name]</caption>
+        <thead>
+          <tr>
+            <th scope="col">@L["Category"]</th>
+            <th scope="col" class="num">@L["Charged"]</th>
+            <th scope="col" class="num">@L["SpentRials"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var category in block.Categories)
+          {
+            <tr>
+              <th scope="row">@ReportText.Category(category.Category, category.Account)</th>
+              <Amount Label="@L["Charged"]" Value="category.Charged" />
+              <Amount Label="@L["SpentRials"]" Value="category.Spent" />
+            </tr>
+          }
+          <tr class="total">
+            <th scope="row">@L["Total"]</th>
+            <Amount Label="@L["Charged"]" Value="block.Categories.Sum(c => c.Charged)" />
+            <Amount Label="@L["SpentRials"]" Value="block.Categories.Sum(c => c.Spent)" />
+          </tr>
+        </tbody>
+      </table>
+    }
+    @if (block.Funds is null)
+    {
+      <p class="muted small">@L["OtherBlocksNote"]</p>
+    }
+    else if (block.Categories.Any(c => c.Spent != 0))
+    {
+      <p class="small no-print"><ExpensesLink Period="Report.Period" Query="@(Query.PeriodOnly with { BlockId = block.Block.Id })" /></p>
+    }
+  }
+</ReportFrame>
+
+@code {
+    protected override Task<ApiResult<BlockSummary>> FetchAsync(ReportQuery query) => Api.GetBlockSummaryAsync(query);
+
+    protected override ReportPeriod PeriodOf(BlockSummary report) => report.Period;
+
+    private RenderFragment Funds(IReadOnlyList<(string? Name, IReadOnlyList<BlockFund> Funds)> groups) => @<table class="data responsive">
+      <caption class="sr-only">@L["Report.Blocks"]</caption>
+      <thead>
+        <tr>
+          <th scope="col">@L[groups.Any(g => g.Name is not null) ? "BlockAndFund" : "Fund"]</th>
+          <th scope="col" class="num">@L["Charged"]</th>
+          <th scope="col" class="num">@L["Collected"]</th>
+          <th scope="col" class="num">@L["Spent"]</th>
+          <th scope="col" class="num">@L["LeftRials"]</th>
+        </tr>
+      </thead>
+      @foreach (var group in groups)
+      {
+        <tbody>
+          @if (group.Name is not null) { <tr class="group"><th scope="rowgroup" colspan="5">@group.Name</th></tr> }
+          @foreach (var fund in group.Funds)
+          {
+            <tr>
+              <th scope="row">@L["Fund." + fund.Fund]</th>
+              <Amount Label="@L["Charged"]" Value="fund.Charged" />
+              <Amount Label="@L["Collected"]" Value="fund.Collected" />
+              <Amount Label="@L["Spent"]" Value="fund.Spent" />
+              <Amount Label="@L["LeftRials"]" Value="fund.Left" />
+            </tr>
+          }
+        </tbody>
+      }
+    </table>;
+}

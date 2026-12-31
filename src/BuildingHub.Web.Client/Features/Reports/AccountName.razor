@@ -1,0 +1,20 @@
+@inject SessionState Session
+
+@* An account in a report. For who reads the ledger it leads to the account's movements in the same period (R-0014 FR-3). *@
+@if (WithCode) { <span class="muted">@Account.Code</span>@(" ") }
+@if (Session.HasAny(LedgerText.Readers))
+{
+  <a href="@(Session.Href($"reports/accounts/{Account.Code}") + (Query with { Page = 1, CategoryId = null }))">@LocalText.Of(Account.NameFa, Account.NameEn)</a>
+}
+else
+{
+  @LocalText.Of(Account.NameFa, Account.NameEn)
+}
+
+@code {
+    [Parameter, EditorRequired] public AccountReference Account { get; set; } = null!;
+
+    [Parameter, EditorRequired] public ReportQuery Query { get; set; } = new();
+
+    [Parameter] public bool WithCode { get; set; }
+}

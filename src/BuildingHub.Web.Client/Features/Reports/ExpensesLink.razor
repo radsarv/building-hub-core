@@ -1,0 +1,16 @@
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* From a sum of expenses to the expenses one by one: the full list for who reads the records, and the one without receipts and
+   names for everybody else (R-0014 FR-5). *@
+<a href="@Href">@L["ExpensesOneByOne"]</a>
+
+@code {
+    [Parameter, EditorRequired] public ReportPeriod Period { get; set; } = null!;
+
+    [Parameter, EditorRequired] public ReportQuery Query { get; set; } = new();
+
+    private string Href => Session.HasAny(TreasuryText.Readers)
+        ? Session.Href("expenses") + new ReportQuery(BlockId: Query.BlockId, WholeBuilding: Query.WholeBuilding).Between(Period.From, Period.To)
+        : Session.Href("reports/expenses") + (Query with { Fund = null, Page = 1 });
+}
