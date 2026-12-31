@@ -11,7 +11,7 @@ Usage:
   Size changes: none
   Tokens: input 1,400,786 (cache writes 1,400,657) · output 177,872 · cached 16,593,813 · Source: tool (up to the last test runs, before the pull request)
   Cost: unknown · Duration: 2026-12-31 17:54 to 21:29 UTC as the tool reports it, waits for tests and for the shared CPU queue included
-  Rework: tables were printed as on a phone, found in the browser check; the PostgreSQL suite lost its database during the first run, and its failed classes were run again; review rounds: 0 · Outcome: open
+  Rework: tables were printed as on a phone, found in the browser check; the PostgreSQL suite lost its database during the first run, and its failed classes were run again; the timed PDF test failed next to the other tests and now runs alone; review rounds: 0 · Outcome: open
 ```
 
 - Requests: 69 model responses.
