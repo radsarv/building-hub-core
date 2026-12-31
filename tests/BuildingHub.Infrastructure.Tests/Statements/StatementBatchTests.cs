@@ -53,18 +53,6 @@ public sealed class StatementBatchTests : IDisposable
         Assert.Equal(_renderer.RenderPages(document), _renderer.RenderPages(stored));
     }
 
-    /// <summary>The PDF is drawn in one go, so that of a building twice as large as planned for has to fit well into a chunk of
-    /// 25 seconds.</summary>
-    [Fact]
-    public void The_pdf_of_eight_hundred_statements_is_drawn_in_under_ten_seconds()
-    {
-        var document = Document(1);
-        var watch = Stopwatch.StartNew();
-        var pdf = _renderer.RenderPdf("All", Enumerable.Repeat(document, 800));
-        TestContext.Current.SendDiagnosticMessage($"800 statements: {watch.Elapsed.TotalSeconds:0.0} s, {pdf.Length / 1024} KB");
-        Assert.InRange(watch.Elapsed.TotalSeconds, 0, 10);
-    }
-
     private static StatementDocument Document(int moreDebts) =>
         SampleStatements.Writer(SampleStatements.PersianRials, SampleStatements.Owing(moreDebts)).Document();
 
@@ -76,3 +64,25 @@ public sealed class StatementBatchTests : IDisposable
         return text.Split("/Type /Page").Length - text.Split("/Type /Pages").Length;
     }
 }
+
+/// <summary>How long the one PDF takes.</summary>
+[Collection(nameof(MeasuredAlone))]
+public sealed class StatementPdfVolumeTests
+{
+    /// <summary>The PDF is drawn in one go, so that of a building twice as large as planned for has to fit well into a chunk of
+    /// 25 seconds.</summary>
+    [Fact]
+    public void The_pdf_of_eight_hundred_statements_is_drawn_in_under_ten_seconds()
+    {
+        using var renderer = new SkiaStatementRenderer();
+        var document = SampleStatements.Writer(SampleStatements.PersianRials, SampleStatements.Owing(1)).Document();
+        var watch = Stopwatch.StartNew();
+        var pdf = renderer.RenderPdf("All", Enumerable.Repeat(document, 800));
+        TestContext.Current.SendDiagnosticMessage($"800 statements: {watch.Elapsed.TotalSeconds:0.0} s, {pdf.Length / 1024} KB");
+        Assert.InRange(watch.Elapsed.TotalSeconds, 0, 10);
+    }
+}
+
+/// <summary>Tests that measure time run after the others, not next to them.</summary>
+[CollectionDefinition(nameof(MeasuredAlone), DisableParallelization = true)]
+public sealed class MeasuredAlone;
