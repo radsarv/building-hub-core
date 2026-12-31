@@ -53,7 +53,7 @@ public sealed class StoredFiles(IAppDb db, IFileStore store, IImageCleaner image
             content = cleaned.Value;
         }
 
-        var key = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(StoredFile.StorageKeyLength / 2));
+        var key = StoredFile.NewStorageKey();
         var file = StoredFile.Create(key, name, type, content.Length, Convert.ToHexString(SHA256.HashData(content)), userId, clock.GetUtcNow());
 
         // The content comes first, so that no record ever names content that was not stored.

@@ -1092,6 +1092,10 @@
   <data name="Error.jobs.busy" xml:space="preserve"><value>این کار اکنون در حال اجراست؛ پس از پایانش دوباره امتحان کنید.</value></data>
   <data name="Error.reports.block_hidden" xml:space="preserve"><value>از بلوک‌های دیگر فقط جمع هر دستهٔ هزینه را می‌بینید.</value></data>
   <data name="Error.reports.unpaid_hidden" xml:space="preserve"><value>هیچ قاعدهٔ جاری اجازه نمی‌دهد مالکان و ساکنان ببینند کدام واحدها بدهی سررسیدگذشته دارند.</value></data>
+  <data name="Error.reports.batch_running" xml:space="preserve"><value>صورت‌حساب‌ها هم‌اکنون در حال ساختن‌اند. صبر کنید تا آماده شوند، یا متوقفشان کنید.</value></data>
+  <data name="Error.reports.batch_ended" xml:space="preserve"><value>این کار پیش‌تر پایان یافته است. صورت‌حساب‌ها را دوباره بسازید.</value></data>
+  <data name="Error.reports.batch_empty" xml:space="preserve"><value>اینجا کسی نیست که صورت‌حساب بگیرد: چنین مالک یا ساکنی وجود ندارد.</value></data>
+  <data name="Error.reports.batch_without_files" xml:space="preserve"><value>پرونده‌ها آماده نیستند، یا پس از 7 روز پاک شده‌اند.</value></data>
   <data name="Error.rules.rule_in_use" xml:space="preserve"><value>یک پیش‌نویس یا شارژ تکراری از این قاعده پیروی می‌کند. نخست سطرهای آن را تغییر دهید.</value></data>
   <data name="Error.rules.version_in_use" xml:space="preserve"><value>شارژی که صادر شده از این نسخه پیروی می‌کند و دیگر تغییر نمی‌کند. نسخهٔ تازه‌ای بیفزایید.</value></data>
   <data name="Error.rules.decision_in_use" xml:space="preserve"><value>شارژهای صادرشده از این تصمیم پیروی می‌کنند و دیگر تغییر نمی‌کند. هنوز می‌توانید پرونده بیفزایید.</value></data>

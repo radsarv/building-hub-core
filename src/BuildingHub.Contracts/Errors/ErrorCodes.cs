@@ -321,6 +321,18 @@ public static class ErrorCodes
     /// <summary>No rule in force lets the reader see which apartments have overdue debts (R-0014 FR-6, AC-3; 403).</summary>
     public const string UnpaidHidden = "reports.unpaid_hidden";
 
+    /// <summary>The building's statements are being made already: wait or stop them (R-0014 FR-7).</summary>
+    public const string StatementBatchRunning = "reports.batch_running";
+
+    /// <summary>The batch of statements has ended, so it can be neither stopped nor continued.</summary>
+    public const string StatementBatchEnded = "reports.batch_ended";
+
+    /// <summary>Nobody gets a statement: there are no such owners and residents.</summary>
+    public const string StatementBatchEmpty = "reports.batch_empty";
+
+    /// <summary>The batch has no files to download: it is not ready, or they were deleted.</summary>
+    public const string StatementBatchWithoutFiles = "reports.batch_without_files";
+
     // Idempotency of financial POSTs (ADR 0010)
 
     /// <summary>The <c>Idempotency-Key</c> header is missing or not a UUID.</summary>

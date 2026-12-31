@@ -1,6 +1,7 @@
 using BuildingHub.Api.Access;
 using BuildingHub.Application.Reports;
 using BuildingHub.Application.Statements;
+using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.Ledger;
 using BuildingHub.Contracts.Reports;
 
@@ -81,8 +82,62 @@ internal static class ReportEndpoints
             .Reports<TenureStatement>("GetTenureStatement", Policies.ScopedRead)
             .Produces(StatusCodes.Status200OK, contentType: "image/png", additionalContentTypes: ["application/pdf", "text/plain", "text/csv"])
             .ProducesProblem(StatusCodes.Status404NotFound);
+        MapStatementBatches(reports.MapGroup("/statement-batches"));
         return building;
     }
+
+    /// <summary>Statements of all tenures at once, for the active manager and nobody else (FR-7).</summary>
+    private static void MapStatementBatches(RouteGroupBuilder batches)
+    {
+        batches.MapGet("/", async (int? page, int? pageSize, StatementBatches service, CancellationToken cancellationToken) =>
+                Problems.From(await service.ListAsync(page, pageSize, cancellationToken)))
+            .Reports<PagedList<StatementBatchSummary>>("GetStatementBatches", Policies.Management);
+        batches.MapGet("/payers", async (long? blockId, StatementBatches service, CancellationToken cancellationToken) =>
+                Problems.From(await service.PayersAsync(blockId, cancellationToken)))
+            .Reports<StatementBatchPayers>("GetStatementBatchPayers", Policies.Management);
+        batches.MapPost("/", async (StartStatementBatchRequest request, StatementBatches service, CancellationToken cancellationToken) =>
+                Problems.From(await service.StartAsync(request, cancellationToken)))
+            .Reports<StatementBatchSummary>("StartStatementBatch", Policies.Management)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+        batches.MapGet("/{id:long}", async (long id, StatementBatches service, CancellationToken cancellationToken) =>
+                Problems.From(await service.GetAsync(id, cancellationToken)))
+            .Reports<StatementBatchSummary>("GetStatementBatch", Policies.Management)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        batches.MapPost("/{id:long}/stop", async (long id, StatementBatches service, CancellationToken cancellationToken) =>
+                Problems.From(await service.StopAsync(id, cancellationToken)))
+            .Reports<StatementBatchSummary>("StopStatementBatch", Policies.Management)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+        batches.MapPost("/{id:long}/continue", async (long id, StatementBatches service, CancellationToken cancellationToken) =>
+                Problems.From(await service.ContinueAsync(id, cancellationToken)))
+            .Reports<StatementBatchSummary>("ContinueStatementBatch", Policies.Management)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+        batches.MapGet("/{id:long}/pdf", async (long id, StatementBatches service, HttpContext context, CancellationToken cancellationToken) =>
+            {
+                context.Response.Headers.CacheControl = "private, no-store";
+                var pdf = await service.PdfAsync(id, cancellationToken);
+                return pdf.IsSuccess ? TypedResults.Stream(pdf.Value.Content, "application/pdf", pdf.Value.Name) : Problems.From(pdf.Errors);
+            })
+            .Downloads("DownloadStatementBatchPdf", "application/pdf");
+        batches.MapGet("/{id:long}/pictures", async (long id, StatementBatches service, HttpContext context, CancellationToken cancellationToken) =>
+            {
+                context.Response.Headers.CacheControl = "private, no-store";
+                var pictures = await service.PicturesAsync(id, cancellationToken);
+                return pictures.IsSuccess
+                    ? TypedResults.Stream(output => pictures.Value.WriteAsync(output, cancellationToken), "application/zip", pictures.Value.Name)
+                    : Problems.From(pictures.Errors);
+            })
+            .Downloads("DownloadStatementBatchPictures", "application/zip");
+    }
+
+    private static void Downloads(this RouteHandlerBuilder endpoint, string name, string contentType) => endpoint
+        .RequirePolicy(Policies.Management)
+        .WithName(name)
+        .Produces(StatusCodes.Status200OK, contentType: contentType)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound)
+        .ProducesProblem(StatusCodes.Status409Conflict);
 
     private static RouteHandlerBuilder Reports<T>(this RouteHandlerBuilder endpoint, string name, string policy) => endpoint
         .RequirePolicy(policy)

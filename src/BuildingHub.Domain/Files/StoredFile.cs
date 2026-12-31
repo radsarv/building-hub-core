@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text;
 using BuildingHub.Domain.Common;
 
@@ -73,6 +74,9 @@ public sealed class StoredFile : TrackedEntity
         UploadedByUserId = uploadedByUserId,
         UploadedAt = now,
     };
+
+    /// <summary>A new <see cref="StorageKey"/>.</summary>
+    public static string NewStorageKey() => Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(StorageKeyLength / 2));
 
     /// <summary>A record of <paramref name="tenantId"/>, or a central one when null, takes the file. Once only: a file
     /// has one owner.</summary>

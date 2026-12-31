@@ -29,7 +29,8 @@ public sealed class TenureStatements(
             ? await ReadAsync(tenureId, cancellationToken)
             : new DomainError(ErrorCodes.NotFound);
 
-    private async Task<Result<TenureStatement>> ReadAsync(long tenureId, CancellationToken cancellationToken)
+    /// <summary>The statement of any tenure of the building, for a caller that has checked who asks.</summary>
+    internal async Task<Result<TenureStatement>> ReadAsync(long tenureId, CancellationToken cancellationToken)
     {
         if ((await debts.PayersAsync([tenureId], cancellationToken)).SingleOrDefault() is not { } payer)
         {

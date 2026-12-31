@@ -7,6 +7,7 @@ namespace BuildingHub.Application.Files;
 /// configuration. Keys are <see cref="StoredFile.StorageKey"/>.</summary>
 public interface IFileStore
 {
+    /// <summary>Saves the content whole or not at all, in place of what the key had.</summary>
     Task SaveAsync(string key, ReadOnlyMemory<byte> content, string contentType, CancellationToken cancellationToken);
 
     /// <summary>The content, which the caller disposes. Throws <see cref="FileNotFoundException"/> when it is missing:

@@ -1092,6 +1092,10 @@
   <data name="Error.jobs.busy" xml:space="preserve"><value>The job is running now; try again when it ends.</value></data>
   <data name="Error.reports.block_hidden" xml:space="preserve"><value>You see only the totals per cost category of other blocks.</value></data>
   <data name="Error.reports.unpaid_hidden" xml:space="preserve"><value>No rule in force lets owners and residents see which apartments have overdue debts.</value></data>
+  <data name="Error.reports.batch_running" xml:space="preserve"><value>Statements are being made already. Wait until they are ready, or stop them.</value></data>
+  <data name="Error.reports.batch_ended" xml:space="preserve"><value>This has ended already. Make the statements again.</value></data>
+  <data name="Error.reports.batch_empty" xml:space="preserve"><value>Nobody gets a statement here: there are no such owners or residents.</value></data>
+  <data name="Error.reports.batch_without_files" xml:space="preserve"><value>The files are not ready, or they were deleted after 7 days.</value></data>
   <data name="Error.rules.rule_in_use" xml:space="preserve"><value>A draft or a recurring charge follows this rule. Change its lines first.</value></data>
   <data name="Error.rules.version_in_use" xml:space="preserve"><value>An issued charge follows this version, so it cannot be changed. Add a new version instead.</value></data>
   <data name="Error.rules.decision_in_use" xml:space="preserve"><value>Issued charges follow this decision, so it no longer changes. You can still add files.</value></data>
