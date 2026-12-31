@@ -138,7 +138,6 @@ public sealed class ReportPagesTests : FormTestContext
     }
 
     [Fact]
-    [Trait("AC", "R-0014.AC-2")]
     public async Task Another_period_is_one_step_or_one_choice_away()
     {
         await SignInAsync(1, Role.Manager);
@@ -239,7 +238,6 @@ public sealed class ReportPagesTests : FormTestContext
     }
 
     [Fact]
-    [Trait("AC", "R-0014.AC-2")]
     public async Task The_two_sides_of_the_balance_sheet_are_equal_and_the_open_year_has_its_own_line()
     {
         await SignInAsync(1, Role.Resident);

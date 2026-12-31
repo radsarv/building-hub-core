@@ -162,7 +162,6 @@ public sealed class StatementPagesTests : FormTestContext
     }
 
     [Fact]
-    [Trait("AC", "R-0014.AC-5")]
     public async Task The_statements_of_all_are_made_while_the_page_asks_how_far_they_are()
     {
         var clock = new ManualClock();
