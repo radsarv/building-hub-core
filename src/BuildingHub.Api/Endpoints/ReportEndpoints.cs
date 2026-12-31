@@ -1,5 +1,6 @@
 using BuildingHub.Api.Access;
 using BuildingHub.Application.Reports;
+using BuildingHub.Application.Statements;
 using BuildingHub.Contracts.Ledger;
 using BuildingHub.Contracts.Reports;
 
@@ -8,7 +9,7 @@ namespace BuildingHub.Api.Endpoints;
 /// <summary>The reports of a building (R-0014), under <c>/buildings/{route}/reports</c>. Each takes the same period: a
 /// <c>period</c> around the day <c>on</c>, or the days <c>from</c> to <c>to</c>; without any, the current fiscal year. The books are
 /// for the manager, the auditor, the administrator and, within their terms, past managers. Owners and residents read the ledger of
-/// their own tenures and, without the names of payers, the reports of the building (FR-5).</summary>
+/// their own tenures and, without the names of payers, the reports of the building (FR-5). A statement is about today and has no period.</summary>
 internal static class ReportEndpoints
 {
     public static RouteGroupBuilder MapReportEndpoints(this RouteGroupBuilder building)
@@ -61,6 +62,24 @@ internal static class ReportEndpoints
                 long tenureId, [AsParameters] PeriodQuery period, FundCode? fund, int? page, int? pageSize, TenureLedgers ledgers, CancellationToken cancellationToken) =>
                 Problems.From(await ledgers.GetOwnAsync(tenureId, period.Choice, fund, page, pageSize, cancellationToken)))
             .Reports<TenureLedger>("GetOwnTenureLedger", Policies.OwnTenures)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        // One address for everyone, because a forwarded QR code is opened by whoever has it (AC-4).
+        reports.MapGet("/statements/{tenureId:long}", async (
+                long tenureId, StatementFormat? format, string? language, TenureStatements statements, StatementFiles files, HttpContext context, CancellationToken cancellationToken) =>
+            {
+                // Shared computers keep no copy.
+                context.Response.Headers.CacheControl = "private, no-store";
+                if (format is null)
+                {
+                    return Problems.From(await statements.GetAsync(tenureId, cancellationToken));
+                }
+
+                var file = await files.GetAsync(tenureId, format.Value, language, cancellationToken);
+                return file.IsSuccess ? TypedResults.File(file.Value.Content, file.Value.ContentType, file.Value.Name) : Problems.From(file.Errors);
+            })
+            .Reports<TenureStatement>("GetTenureStatement", Policies.ScopedRead)
+            .Produces(StatusCodes.Status200OK, contentType: "image/png", additionalContentTypes: ["application/pdf", "text/plain", "text/csv"])
             .ProducesProblem(StatusCodes.Status404NotFound);
         return building;
     }

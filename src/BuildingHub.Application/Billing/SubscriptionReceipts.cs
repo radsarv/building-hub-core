@@ -35,6 +35,7 @@ public sealed class SubscriptionReceipts(IAppDb db, BillingStatus billing, IStat
         var fa = language != "en";
         string T(string name, params object[] values) => Text(fa, name, values);
         string Date(DateOnly date) => Subscriptions.FormatDate(basis, date);
+        IReadOnlyList<StatementRow> Row(string name, string value) => [new StatementRow([T(name), value])];
         string Rials(Money money) => T("Rials", money.Rials.ToString("#,0", CultureInfo.InvariantCulture));
 
         var document = new StatementDocument(
@@ -42,18 +43,23 @@ public sealed class SubscriptionReceipts(IAppDb db, BillingStatus billing, IStat
             building,
             T("ReceiptTitle", period.Id),
             T("ReceiptPeriod", Date(period.StartsOn), Date(period.EndsOn)),
-            [new StatementColumn(T("ColumnItem"), 1.2f, false), new StatementColumn(T("ColumnValue"), 1.8f, false)],
             [
-                [T("RowKind"), T("Period" + period.Kind)],
-                [T("RowApartments"), claim.ApartmentCount.ToString(CultureInfo.InvariantCulture)],
-                [T("RowPrice"), Rials(claim.PricePerApartmentMonth)],
-                [T("RowFee"), Rials(period.Fee)],
-                [T("RowPaidOn"), Date(claim.PaidOn)],
-                [T("RowReference"), claim.Reference],
-                [T("RowAccepted"), Date(Access.UserRoles.PlatformDate(period.AcceptedAt))],
+                new StatementTable(
+                    null,
+                    [new StatementColumn(T("ColumnItem"), 1.2f, false), new StatementColumn(T("ColumnValue"), 1.8f, false)],
+                    [
+                        Row("RowKind", T("Period" + period.Kind)),
+                        Row("RowApartments", claim.ApartmentCount.ToString(CultureInfo.InvariantCulture)),
+                        Row("RowPrice", Rials(claim.PricePerApartmentMonth)),
+                        Row("RowFee", Rials(period.Fee)),
+                        Row("RowPaidOn", Date(claim.PaidOn)),
+                        Row("RowReference", claim.Reference),
+                        Row("RowAccepted", Date(Access.UserRoles.PlatformDate(period.AcceptedAt))),
+                    ],
+                    [T("RowAmount"), Rials(period.Amount)]),
             ],
-            [T("RowAmount"), Rials(period.Amount)],
-            T("ReceiptFooter"));
+            T("ReceiptFooter"),
+            "{0}/{1}");
         return renderer.RenderPdf(document);
     }
 

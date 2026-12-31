@@ -25,3 +25,5 @@ Option 2, with a building default and a per-user override (owner's choice). The 
 ## Consequences
 
 The per-user preference from step 1.4 (`UserAccount.PreferredDigits`, `Digits` in the preference contracts, null meaning the building default) stays as it is. Step 1.5 removes the character conversion in `MoneyText` and `UiLanguage.Digits` and puts the font feature on the page root from the effective style. Text produced outside the web page (PDF statements, shared images, messenger messages and exports) shows Western digits unless that output uses Vazirmatn with `ss01` too; each such output decides when it is built. Phone numbers, codes and amounts are the same characters everywhere they are copied to. Outputs shared with others (shared images) follow the building default.
+
+Revised 2026-12-31 (step 5.3 of M5): the picture and the PDF of a statement use Vazirmatn with `ss01` for Persian digits, and follow the choice of the user who downloads them, then the building's default, as accepted with the prototypes of step 5.0. The statements for all tenures, which the manager shares, follow the building. Plain text and CSV keep Western digits.

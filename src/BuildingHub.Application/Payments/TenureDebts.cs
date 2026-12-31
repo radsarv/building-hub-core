@@ -279,7 +279,7 @@ public sealed class TenureDebts(IAppDb db, TreasuryPosting treasury, IUserAccoun
     private static long FirstTenureOf(DebtRow row) => row.Debt.Debt.FirstTenureId ?? row.Debt.Debt.TenureId;
 
     /// <summary>Tells where the lines of a debt came from, when it was moved (R-0011 FR-8).</summary>
-    private async Task<Func<IReadOnlyList<DebtRow>, DebtOrigin?>> OriginsAsync(IReadOnlyList<DebtRow> rows, CancellationToken cancellationToken)
+    internal async Task<Func<IReadOnlyList<DebtRow>, DebtOrigin?>> OriginsAsync(IReadOnlyList<DebtRow> rows, CancellationToken cancellationToken)
     {
         var moved = rows.Where(r => r.Debt.Debt.MoveId is not null).ToList();
         if (moved.Count == 0)

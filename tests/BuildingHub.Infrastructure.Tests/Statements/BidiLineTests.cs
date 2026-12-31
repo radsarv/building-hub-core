@@ -15,12 +15,17 @@ public sealed class BidiLineTests
     [InlineData("قبض برق (همراه بانک)", "R:قبض برق (همراه بانک)")]
     [InlineData("پرداخت از کارت 1234", "L:1234|R:پرداخت از کارت ")]
     [InlineData("واریز ABC 12 تومان", "R: تومان|L:ABC 12|R:واریز ")]
+    [InlineData("پرداخت ABC (DEF)", "L:ABC (DEF)|R:پرداخت ")]
     public void Right_to_left_lines_keep_numbers_and_latin_left_to_right(string text, string expected) =>
         Assert.Equal(expected, Visual(text, rtl: true));
 
     [Theory]
     [InlineData("Unit 7", "L:Unit 7")]
     [InlineData("Paid by علی رضایی on 2025-04-04", "L:Paid by |R:علی رضایی|L: on 2025-04-04")]
+    [InlineData("Gas بانک (شناسهٔ 1234)", "L:Gas |R:)|L:1234|R:بانک (شناسهٔ ")]
+    [InlineData("Gas (شناسهٔ 1234)", "L:Gas (|L:1234|R:شناسهٔ |L:)")]
+    [InlineData("بانک (bank)", "R:بانک|L: (bank)")]
+    [InlineData("بانک ) (", "R:بانک|L: ) (")]
     public void Left_to_right_lines_keep_persian_names_right_to_left(string text, string expected) =>
         Assert.Equal(expected, Visual(text, rtl: false));
 
