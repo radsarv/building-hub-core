@@ -29,6 +29,7 @@ internal static class BidiLine
         var classes = text.Select(Classify).ToArray();
         ResolveNumberSeparators(classes);
         ResolveNumbersAfterLeft(classes, paragraphRightToLeft);
+        ResolveBrackets(text, classes, paragraphRightToLeft);
         var levels = ResolveLevels(classes, paragraphRightToLeft);
         return Reorder(text, levels);
     }
@@ -87,6 +88,39 @@ internal static class BidiLine
                     break;
                 default:
                     break;
+            }
+        }
+    }
+
+    // N0: both brackets of a pair take the paragraph direction when text of that direction is inside, or else the direction of
+    // what is inside when the text before the pair has it too, so that a Persian note in an English line keeps its brackets.
+    private static void ResolveBrackets(string text, CharClass[] classes, bool paragraphRightToLeft)
+    {
+        const string Opening = "([{";
+        const string Closing = ")]}";
+        var paragraph = Paragraph(paragraphRightToLeft);
+        var open = new List<int>();
+        var pairs = new List<(int Start, int End)>();
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (Opening.Contains(text[i], StringComparison.Ordinal))
+            {
+                open.Add(i);
+            }
+            else if (Closing.IndexOf(text[i], StringComparison.Ordinal) is >= 0 and var kind && open.FindLastIndex(o => text[o] == Opening[kind]) is >= 0 and var at)
+            {
+                pairs.Add((open[at], i));
+                open.RemoveRange(at, open.Count - at);
+            }
+        }
+
+        foreach (var (start, end) in pairs.Order())
+        {
+            var inside = classes[(start + 1)..end].Where(c => c != CharClass.Neutral).Select(AsStrong).ToList();
+            if (inside.Count > 0)
+            {
+                var before = classes[..start].Where(c => c != CharClass.Neutral).Select(AsStrong).LastOrDefault(paragraph);
+                classes[start] = classes[end] = inside.Contains(paragraph) ? paragraph : before;
             }
         }
     }

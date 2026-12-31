@@ -219,7 +219,8 @@ public sealed class ChargeLines(IAppDb db)
         rounding.Rials,
         buffer.Rials);
 
-    private async Task<Func<long?, long?, ChargeRuleReference?>> RulesAsync(IEnumerable<(long? RuleId, long? VersionId)> wanted, CancellationToken cancellationToken)
+    /// <summary>Names rules with the number of a version.</summary>
+    internal async Task<Func<long?, long?, ChargeRuleReference?>> RulesAsync(IEnumerable<(long? RuleId, long? VersionId)> wanted, CancellationToken cancellationToken)
     {
         var all = wanted.ToList();
         var ruleIds = all.Select(w => w.RuleId).OfType<long>().Distinct().ToList();
@@ -242,5 +243,5 @@ public sealed class ChargeLines(IAppDb db)
         line.ExemptApartmentIds ?? [],
         [.. (line.ApartmentAmounts ?? []).Select(a => new Domain.Charges.ApartmentAmount(a?.ApartmentId ?? 0, a?.Amount ?? 0))]);
 
-    private static Contracts.Rules.RuleSettings? Settings(RuleSettings? settings) => Rules.BuildingRules.Settings(settings);
+    internal static Contracts.Rules.RuleSettings? Settings(RuleSettings? settings) => Rules.BuildingRules.Settings(settings);
 }

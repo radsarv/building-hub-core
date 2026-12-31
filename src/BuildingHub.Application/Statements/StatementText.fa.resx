@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Unit.Irr" xml:space="preserve"><value>ریال</value></data>
+  <data name="Unit.Irt" xml:space="preserve"><value>تومان</value></data>
+  <data name="Amount" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="NameSeparator" xml:space="preserve"><value> و </value></data>
+  <data name="ListSeparator" xml:space="preserve"><value>، </value></data>
+  <data name="Owner" xml:space="preserve"><value>مالک</value></data>
+  <data name="Resident" xml:space="preserve"><value>ساکن</value></data>
+  <data name="FormerOwner" xml:space="preserve"><value>مالک پیشین</value></data>
+  <data name="FormerResident" xml:space="preserve"><value>ساکن پیشین</value></data>
+  <data name="Title" xml:space="preserve"><value>صورت‌حساب واحد {0}</value></data>
+  <data name="AsOf" xml:space="preserve"><value>وضع {0}</value></data>
+  <data name="AsOfInUnit" xml:space="preserve"><value>وضع {0} · مبلغ‌ها به {1}</value></data>
+  <data name="DueNow" xml:space="preserve"><value>اکنون پرداختنی</value></data>
+  <data name="Upcoming" xml:space="preserve"><value>سررسید نشده</value></data>
+  <data name="Credit" xml:space="preserve"><value>پیش‌پرداخت</value></data>
+  <data name="NothingDue" xml:space="preserve"><value>بدهی سررسیدشده ندارید.</value></data>
+  <data name="LastPayments" xml:space="preserve"><value>پرداخت‌های اخیر</value></data>
+  <data name="LastPayment" xml:space="preserve"><value>آخرین پرداخت: {0}، {1}</value></data>
+  <data name="KeptByBuilding" xml:space="preserve"><value>نزد ساختمان</value></data>
+  <data name="Due" xml:space="preserve"><value>مهلت {0}</value></data>
+  <data name="DebtDue" xml:space="preserve"><value>{0}، مهلت {1}</value></data>
+  <data name="More" xml:space="preserve"><value>و {0} مورد دیگر، با جمع {1}</value></data>
+  <data name="LinkTitle" xml:space="preserve"><value>صورت‌حساب به‌روز</value></data>
+  <data name="LinkHint" xml:space="preserve"><value>با دوربین گوشی باز کنید و وارد شوید.</value></data>
+  <data name="ColumnItem" xml:space="preserve"><value>شرح و قاعده</value></data>
+  <data name="ColumnAmount" xml:space="preserve"><value>مبلغ</value></data>
+  <data name="ColumnPaid" xml:space="preserve"><value>پرداخت‌شده</value></data>
+  <data name="ColumnLeft" xml:space="preserve"><value>مانده</value></data>
+  <data name="ColumnDate" xml:space="preserve"><value>تاریخ</value></data>
+  <data name="ColumnFor" xml:space="preserve"><value>برای</value></data>
+  <data name="Total" xml:space="preserve"><value>جمع</value></data>
+  <data name="Footer" xml:space="preserve"><value>ساخته‌شده با BuildingHub در {0}</value></data>
+  <data name="PageLabel" xml:space="preserve"><value>صفحهٔ {0} از {1}</value></data>
+  <data name="OpeningDebt" xml:space="preserve"><value>بدهی آغازین</value></data>
+  <data name="MovedDebt" xml:space="preserve"><value>{0} (منتقل‌شده)</value></data>
+  <data name="InAdvance" xml:space="preserve"><value>پیش‌پرداخت</value></data>
+  <data name="BufferOf" xml:space="preserve"><value>افزودهٔ پوشش کسری، {0}</value></data>
+  <data name="BufferPart" xml:space="preserve"><value>{0} درصد سهم</value></data>
+  <data name="LineOfBlock" xml:space="preserve"><value>{0} (بلوک {1})</value></data>
+  <data name="Rule" xml:space="preserve"><value>قاعدهٔ «{0}»، نسخهٔ {1}</value></data>
+  <data name="NoRule" xml:space="preserve"><value>بی قاعده، تصمیم مدیر</value></data>
+  <data name="WrittenOff" xml:space="preserve"><value>{0} بخشیده‌شده</value></data>
+  <data name="MovedOn" xml:space="preserve"><value>{0} به کس دیگری منتقل‌شده</value></data>
+  <data name="Origin" xml:space="preserve"><value>در {0} از ساکنی که در {1} رفت منتقل شده</value></data>
+  <data name="How.Fixed" xml:space="preserve"><value>{0} برای هر واحد</value></data>
+  <data name="How.ManualList" xml:space="preserve"><value>مبلغ فهرست</value></data>
+  <data name="How.Equal" xml:space="preserve"><value>برابر میان {0} واحد</value></data>
+  <data name="How.Area" xml:space="preserve"><value>{0} از {1} متر مربع</value></data>
+  <data name="How.Ratio" xml:space="preserve"><value>ضریب {0} از {1}</value></data>
+  <data name="How.Residents" xml:space="preserve"><value>{0} نفر از {1}</value></data>
+  <data name="DaysOf" xml:space="preserve"><value>{0} روز از {1}</value></data>
+  <data name="Vacant" xml:space="preserve"><value>خالی: {0} درصد</value></data>
+  <data name="RoundedUp" xml:space="preserve"><value>{0} گرد شده به بالا</value></data>
+  <data name="TextTitle" xml:space="preserve"><value>{0}، صورت‌حساب</value></data>
+  <data name="TextPayer" xml:space="preserve"><value>{0}، واحد {1}</value></data>
+  <data name="TextFigure" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="TextDebt" xml:space="preserve"><value>- {0}: {1}، مهلت {2}</value></data>
+  <data name="TextLink" xml:space="preserve"><value>صورت‌حساب زنده: {0}</value></data>
+  <data name="CsvDate" xml:space="preserve"><value>تاریخ</value></data>
+  <data name="CsvKind" xml:space="preserve"><value>نوع</value></data>
+  <data name="CsvItem" xml:space="preserve"><value>شرح</value></data>
+  <data name="CsvDue" xml:space="preserve"><value>مهلت</value></data>
+  <data name="CsvAmount" xml:space="preserve"><value>مبلغ ({0})</value></data>
+  <data name="CsvPaid" xml:space="preserve"><value>پرداخت‌شده ({0})</value></data>
+  <data name="CsvLeft" xml:space="preserve"><value>مانده ({0})</value></data>
+  <data name="CsvLines" xml:space="preserve"><value>سطرها و قاعده‌ها</value></data>
+  <data name="CsvLine" xml:space="preserve"><value>{0} {1} ({2})</value></data>
+  <data name="CsvLineShort" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="KindDueNow" xml:space="preserve"><value>اکنون پرداختنی</value></data>
+  <data name="KindUpcoming" xml:space="preserve"><value>سررسید نشده</value></data>
+  <data name="KindCredit" xml:space="preserve"><value>پیش‌پرداخت</value></data>
+  <data name="KindPayment" xml:space="preserve"><value>پرداخت</value></data>
+</root>

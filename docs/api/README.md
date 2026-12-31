@@ -23,7 +23,7 @@ Only GET and POST (API-02). GET reads; POST commands, named by action:
 | `POST charges/batches/{id}/preview` | Calculate shares (no posting) |
 | `POST charges/batches/{id}/issue` | Issue |
 | `POST charges/batches/{id}/reverse` | Reverse (body: reason) |
-| `GET reports/statements/{tenureId}?format=png` | Statement as PNG, PDF, text or CSV |
+| `GET reports/statements/{tenureId}?format=Png` | Statement as PNG, PDF, text or CSV |
 | `POST importing/batches/{id}/validate` | Validate an import |
 | `POST handover/handovers/{id}/accept` | Accept a handover |
 
@@ -231,7 +231,7 @@ Under `ledger/opening-balances` (R-0032; steps 3.5a and 3.7b). Until the books s
 
 ## Reports
 
-Under `buildings/{route}/reports` (R-0014; steps 5.1 and 5.2). "Readers" are the manager, the auditor, the administrator and past managers; "everyone" adds owners and residents. Amounts are whole rials, dates Gregorian. Every report answers its `period` and takes the same choice of one:
+Under `buildings/{route}/reports` (R-0014; steps 5.1 to 5.3). "Readers" are the manager, the auditor, the administrator and past managers; "everyone" adds owners and residents. Amounts are whole rials, dates Gregorian. Every report but the overdue debts and the statement, which are about today, answers its `period` and takes the same choice of one:
 
 | Query | Period |
 | --- | --- |
@@ -257,6 +257,8 @@ Under `buildings/{route}/reports` (R-0014; steps 5.1 and 5.2). "Readers" are the
 | `GET expenses?categoryId=&blockId=&wholeBuilding=&page=&pageSize=` | everyone | The expenses, latest first, without receipts, bank numbers and names of people: `company` is set only for a provider that is a company. Expenses of other blocks are only summed, in `otherBlocks`, and are part of `amount` but not of `total`. One taken back in the same period is left out; one of an earlier period is a line below zero with `isTakenBack` |
 | `GET unpaid?show=&blockId=&sort=&dir=&page=&pageSize=` | manager, auditor, administrator | The payers with overdue debts today, no period: `show` is `All`, `Residents`, `Owners` or `Former`; sorts by `since` (default), `amount` or `apartment`. `deactivated` is apart and not in `overdue` (R-0011 FR-10) |
 | `GET unpaid/apartments` | owners, residents | The apartments whose owner or resident of today has overdue debts, without names and amounts, with the `rules` that allow it and the `blocks` covered. 403 `reports.unpaid_hidden` without such a rule in force (AC-3), and for who left |
+| `GET statements/{tenureId}` | manager, auditor, administrator; owners and residents for their own tenures, ended ones too | The statement of today (FR-1): `dueNow` (due today or before, `dueSince`), `upcoming` (`nextDue`), `credit`, the open debts with all of their lines, and the last five `payments` that were not taken back. A line has the `rule` with the version it followed (R-0006 FR-7), the `share` with what it was worked out from, and the manager's `note`. Deactivated debts are left out for everyone; a debt moved from somebody else has its `origin` and no `share`. `link` is the page that the QR code opens (AC-4). 404 for anyone else, past managers included |
+| `GET statements/{tenureId}?format=Png\|Pdf\|Text\|Csv&language=` | the same | The statement as a file (FR-2), drawn on request and not stored, with `Cache-Control: private, no-store`. Currency unit, digits and calendar are those the user chose, or else the building's (calendar: Solar Hijri); so is the language unless `language` is `fa` or `en`. Digits are Western in text and CSV. The CSV begins with a byte order mark, has a row per debt, credit and payment, and puts an apostrophe before texts a spreadsheet would run as a formula. Field errors `validation.invalid_format` on `format` and `language` |
 
 Owners and residents who ask for a block they do not see in full get 403 `reports.block_hidden`. They see their own block and, when the building setting `membersSeeAllBlocks` is on, all of them (R-0028 FR-10); left out of a settings request, it stays as it is.
 

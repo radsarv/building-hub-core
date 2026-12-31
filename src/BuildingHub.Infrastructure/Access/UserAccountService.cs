@@ -339,7 +339,10 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
         user.LastSignInAt,
         user.MaxBuildings,
         user.MergedIntoId,
-        user.PreferredLanguage?.ToString().ToLowerInvariant());
+        user.PreferredLanguage?.ToString().ToLowerInvariant(),
+        user.PreferredCurrencyUnit,
+        user.PreferredDigits,
+        user.PreferredCalendar);
 
     private static void Succeeded(IdentityResult result)
     {

@@ -16,7 +16,7 @@ Shapes (TEST-02): backend **pyramid**, frontend **trophy**. Requirements: every 
 
 ## Special tests
 
-- **Golden images:** statement PNG and PDF rendered from fixed data compared with committed reference images (pixel tolerance). After an intended layout change, run with `BUILDINGHUB_UPDATE_GOLDEN=1`, review the new images and commit them.
+- **Golden images:** statement pictures and the pages of the PDF, drawn on a bitmap, from fixed data compared with committed reference images (pixel tolerance). After an intended layout change, run with `BUILDINGHUB_UPDATE_GOLDEN=1`, review the new images and commit them.
 - **Calendar:** see [reference/solar-hijri-calendar.md](../reference/solar-hijri-calendar.md).
 - **Import template:** generated template equals the committed file.
 - **Consistency:** after every integration test class that starts the app, `AppHost` checks that each fund of each building balances (R-0007 NFR-1); the other checks of the nightly consistency job join with it (step 2.2).

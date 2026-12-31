@@ -24,3 +24,5 @@ Option 1, with layouts that keep numbers, dates and references in separate cells
 Milestone 0 spike must prove Persian shaping and Linux native libraries in the Debian-based image. Revisit (option 2) if mixed-direction text cannot be made reliable.
 
 Spike result, 2026-12-11: passed ([findings](../plan/spikes/m0-6-statement-rendering.md)). The official .NET 10 images are Ubuntu 24.04, not Debian; the glibc requirement holds and the tags are pinned to `10.0-noble`.
+
+Built in step 5.3 of M5 (2026-12-31): two layouts over one pen, `PictureLayout` (a list in large text, 1080 px) and `PageLayout` (A4 tables; a debt stays on one page), with lines wrapped at spaces and the QR code drawn from QRCoder's modules (ADR 0016). HarfBuzz is called directly instead of through `SKShaper`, which takes no font features.

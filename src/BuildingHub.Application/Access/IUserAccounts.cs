@@ -66,7 +66,7 @@ public interface IUserAccounts
 }
 
 /// <summary>What use cases need to know about an account. <c>Language</c> is <c>fa</c>, <c>en</c>, or null when the user chose
-/// none.</summary>
+/// none; so are the unit, digits and calendar they see amounts and dates in (R-0003 FR-6).</summary>
 public sealed record AccountInfo(
     long Id,
     string DisplayName,
@@ -80,7 +80,10 @@ public sealed record AccountInfo(
     DateTimeOffset? LastSignInAt,
     int? MaxBuildings = null,
     long? MergedIntoId = null,
-    string? Language = null);
+    string? Language = null,
+    Domain.Buildings.CurrencyUnit? CurrencyUnit = null,
+    Domain.Buildings.DigitStyle? Digits = null,
+    Domain.Access.CalendarSystem? Calendar = null);
 
 public enum TotpCheck
 {

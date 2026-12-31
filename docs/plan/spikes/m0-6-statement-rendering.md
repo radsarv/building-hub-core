@@ -31,3 +31,7 @@
 ## Owner review
 
 Please look at `statement-fa.png` and `statement-en.png` in `tests/BuildingHub.Infrastructure.Tests/Statements/Golden/` (synthetic data) and say whether the layout, font size and alignment are acceptable as a starting point.
+
+## Afterwards
+
+Step 5.3 of M5 (2026-12-31) replaced the single table of this spike with the picture and the A4 pages of the prototypes of step 5.0, added line wrapping and the QR code, and called the renderer from `GET reports/statements/{tenureId}`. The golden images named above were replaced by `picture-*.png` and `page-*.png`.

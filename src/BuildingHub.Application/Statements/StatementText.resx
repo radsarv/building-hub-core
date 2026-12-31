@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Unit.Irr" xml:space="preserve"><value>IRR</value></data>
+  <data name="Unit.Irt" xml:space="preserve"><value>IRT</value></data>
+  <data name="Amount" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="NameSeparator" xml:space="preserve"><value> and </value></data>
+  <data name="ListSeparator" xml:space="preserve"><value>, </value></data>
+  <data name="Owner" xml:space="preserve"><value>Owner</value></data>
+  <data name="Resident" xml:space="preserve"><value>Resident</value></data>
+  <data name="FormerOwner" xml:space="preserve"><value>Former owner</value></data>
+  <data name="FormerResident" xml:space="preserve"><value>Former resident</value></data>
+  <data name="Title" xml:space="preserve"><value>Statement of apartment {0}</value></data>
+  <data name="AsOf" xml:space="preserve"><value>As of {0}</value></data>
+  <data name="AsOfInUnit" xml:space="preserve"><value>As of {0} · Amounts in {1}</value></data>
+  <data name="DueNow" xml:space="preserve"><value>Due now</value></data>
+  <data name="Upcoming" xml:space="preserve"><value>Upcoming</value></data>
+  <data name="Credit" xml:space="preserve"><value>Credit</value></data>
+  <data name="NothingDue" xml:space="preserve"><value>Nothing is due.</value></data>
+  <data name="LastPayments" xml:space="preserve"><value>Last payments</value></data>
+  <data name="LastPayment" xml:space="preserve"><value>Last payment: {0}, {1}</value></data>
+  <data name="KeptByBuilding" xml:space="preserve"><value>Kept by the building</value></data>
+  <data name="Due" xml:space="preserve"><value>Due {0}</value></data>
+  <data name="DebtDue" xml:space="preserve"><value>{0}, due {1}</value></data>
+  <data name="More" xml:space="preserve"><value>and {0} more, together {1}</value></data>
+  <data name="LinkTitle" xml:space="preserve"><value>The current statement</value></data>
+  <data name="LinkHint" xml:space="preserve"><value>Scan with the phone camera and sign in.</value></data>
+  <data name="ColumnItem" xml:space="preserve"><value>Item and rule</value></data>
+  <data name="ColumnAmount" xml:space="preserve"><value>Amount</value></data>
+  <data name="ColumnPaid" xml:space="preserve"><value>Paid</value></data>
+  <data name="ColumnLeft" xml:space="preserve"><value>Left</value></data>
+  <data name="ColumnDate" xml:space="preserve"><value>Date</value></data>
+  <data name="ColumnFor" xml:space="preserve"><value>For</value></data>
+  <data name="Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Footer" xml:space="preserve"><value>Made with BuildingHub on {0}</value></data>
+  <data name="PageLabel" xml:space="preserve"><value>Page {0} of {1}</value></data>
+  <data name="OpeningDebt" xml:space="preserve"><value>Opening debt</value></data>
+  <data name="MovedDebt" xml:space="preserve"><value>{0} (moved)</value></data>
+  <data name="InAdvance" xml:space="preserve"><value>In advance</value></data>
+  <data name="BufferOf" xml:space="preserve"><value>Collection buffer, {0}</value></data>
+  <data name="BufferPart" xml:space="preserve"><value>{0}% of the share</value></data>
+  <data name="LineOfBlock" xml:space="preserve"><value>{0} (block {1})</value></data>
+  <data name="Rule" xml:space="preserve"><value>Rule “{0}”, version {1}</value></data>
+  <data name="NoRule" xml:space="preserve"><value>No rule, the manager's decision</value></data>
+  <data name="WrittenOff" xml:space="preserve"><value>{0} written off</value></data>
+  <data name="MovedOn" xml:space="preserve"><value>{0} moved to someone else</value></data>
+  <data name="Origin" xml:space="preserve"><value>Moved here on {0} from the resident who left on {1}</value></data>
+  <data name="How.Fixed" xml:space="preserve"><value>{0} per apartment</value></data>
+  <data name="How.ManualList" xml:space="preserve"><value>Amount of the list</value></data>
+  <data name="How.Equal" xml:space="preserve"><value>Equally among {0} apartments</value></data>
+  <data name="How.Area" xml:space="preserve"><value>{0} of {1} square metres</value></data>
+  <data name="How.Ratio" xml:space="preserve"><value>Ratio {0} of {1}</value></data>
+  <data name="How.Residents" xml:space="preserve"><value>{0} of {1} people</value></data>
+  <data name="DaysOf" xml:space="preserve"><value>{0} of {1} days</value></data>
+  <data name="Vacant" xml:space="preserve"><value>Vacant: {0}%</value></data>
+  <data name="RoundedUp" xml:space="preserve"><value>Rounded up by {0}</value></data>
+  <data name="TextTitle" xml:space="preserve"><value>{0}, statement</value></data>
+  <data name="TextPayer" xml:space="preserve"><value>{0}, apartment {1}</value></data>
+  <data name="TextFigure" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="TextDebt" xml:space="preserve"><value>- {0}: {1}, due {2}</value></data>
+  <data name="TextLink" xml:space="preserve"><value>Live statement: {0}</value></data>
+  <data name="CsvDate" xml:space="preserve"><value>Date</value></data>
+  <data name="CsvKind" xml:space="preserve"><value>Kind</value></data>
+  <data name="CsvItem" xml:space="preserve"><value>Description</value></data>
+  <data name="CsvDue" xml:space="preserve"><value>Due</value></data>
+  <data name="CsvAmount" xml:space="preserve"><value>Amount ({0})</value></data>
+  <data name="CsvPaid" xml:space="preserve"><value>Paid ({0})</value></data>
+  <data name="CsvLeft" xml:space="preserve"><value>Left ({0})</value></data>
+  <data name="CsvLines" xml:space="preserve"><value>Lines and rules</value></data>
+  <data name="CsvLine" xml:space="preserve"><value>{0} {1} ({2})</value></data>
+  <data name="CsvLineShort" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="KindDueNow" xml:space="preserve"><value>Due now</value></data>
+  <data name="KindUpcoming" xml:space="preserve"><value>Upcoming</value></data>
+  <data name="KindCredit" xml:space="preserve"><value>Credit</value></data>
+  <data name="KindPayment" xml:space="preserve"><value>Payment</value></data>
+</root>

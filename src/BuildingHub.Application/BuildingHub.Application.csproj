@@ -4,6 +4,9 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="BuildingHub.Infrastructure.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../BuildingHub.Domain/BuildingHub.Domain.csproj" />
     <ProjectReference Include="../BuildingHub.Contracts/BuildingHub.Contracts.csproj" />
   </ItemGroup>
