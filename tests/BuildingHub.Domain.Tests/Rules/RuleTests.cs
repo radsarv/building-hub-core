@@ -140,6 +140,11 @@ public sealed class RuleTests
         Assert.True(Rule.Create("قبض آب", " ", RuleCategory.Financial, Text(First1403) with { Settings = Water }).IsSuccess);
         AssertError(Rule.Create("قبض آب", null, RuleCategory.Financial, Text(First1403)).Errors, "validation.required", "version.settings");
         AssertError(Rule.Create("ساعت سکوت", null, RuleCategory.NonFinancial, Text(First1403) with { Settings = Water }).Errors, "validation.not_applicable", "version.settings");
+        AssertError(
+            Rule.Create("قبض آب", null, RuleCategory.Financial, Text(First1403) with { Settings = Water, MembersSeeOverdue = true }).Errors,
+            "validation.not_applicable",
+            "version.membersSeeOverdue");
+        Assert.True(Rule.Create("بدهی‌ها", null, RuleCategory.NonFinancial, Text(First1403) with { MembersSeeOverdue = true }).Value.Versions.Single().MembersSeeOverdue);
     }
 
     [Theory]

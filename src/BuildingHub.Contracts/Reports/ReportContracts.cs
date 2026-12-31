@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
+using BuildingHub.Contracts.Building;
 using BuildingHub.Contracts.Ledger;
 using BuildingHub.Contracts.Payments;
+using BuildingHub.Contracts.Treasury;
 
 namespace BuildingHub.Contracts.Reports;
 
@@ -17,7 +19,7 @@ public enum ReportPeriodKind
 
 /// <summary>The period of a report. <c>Start</c> and <c>End</c> are the whole period, <c>From</c> and <c>To</c> the days the
 /// report covers: not before the start of the books, not after today while the period runs, and within one term for a past
-/// manager. <c>Label</c> is the Solar Hijri year of a fiscal year, or two joined with a hyphen; null for the other kinds.
+/// manager or one stay for an owner or resident who left. <c>Label</c> is the Solar Hijri year of a fiscal year, or two joined with a hyphen; null for the other kinds.
 /// <c>Previous</c> and <c>Next</c> are days in the periods beside it, null where there is nothing to show.</summary>
 public sealed record ReportPeriod(
     ReportPeriodKind Kind, DateOnly From, DateOnly To, DateOnly Start, DateOnly End, string? Label, bool IsGap, DateOnly? Previous, DateOnly? Next);
@@ -89,3 +91,106 @@ public sealed record FundBalanceSheet(FundCode Fund, IReadOnlyList<ReportAmount>
 
 /// <summary>What every fund has, owes and is worth on one day, <c>AsOf</c>: the last day the period covers.</summary>
 public sealed record BalanceSheet(ReportPeriod Period, DateOnly AsOf, IReadOnlyList<FundBalanceSheet> Funds, BalanceSheetTotals Totals);
+
+/// <summary>An amount of a cost category, or of an account of the ledger for what belongs to none, such as other income and the
+/// collection buffer. Exactly one of the two is set.</summary>
+public sealed record CategoryAmount(CostCategoryReference? Category, AccountReference? Account, long Amount);
+
+/// <summary>What was spent on a category since the start of the books, and the part no charge has asked for yet.</summary>
+public sealed record UnchargedCosts(CostCategoryReference Category, long Spent, long Charged, long Left);
+
+/// <summary>What a fund was worth when the period started and when it ended: <c>End</c> is <c>Start</c> and <c>CameIn</c> less
+/// <c>WentOut</c>, and <c>Moved</c>, what came from or went to other funds. Opening balances are in <c>Start</c>. <c>Money</c> is
+/// the part of <c>End</c> in the bank and the cash box. For the shortfall coverage reserve, <c>CameIn</c> is what was collected
+/// and <c>WentOut</c> what was used.</summary>
+public sealed record FundSummary(FundCode Fund, long Start, long CameIn, long WentOut, long Moved, long End, long Money);
+
+/// <summary>What payers owe the building today and what it keeps for them. <c>Overdue</c> is part of <c>Owed</c>,
+/// <c>Deactivated</c> is not (R-0011 FR-10).</summary>
+public sealed record OwedTotals(long Owed, long Overdue, long Deactivated, long Credit);
+
+/// <summary>Where the building's money came from, where it went and what is left. <c>CameIn</c> and <c>WentOut</c> are the income
+/// and the costs of the income statement, and <c>Funds</c> end as in the balance sheet. <c>Uncharged</c> has only categories that
+/// were charged on their own at least once. A summary of some records only (<c>blockId</c>, <c>wholeBuilding</c>) has no
+/// <c>Funds</c> and no <c>Owed</c>, which the blocks share. <c>Owed</c> is about today, whatever the period, so it is null too for
+/// who left and for past managers.</summary>
+public sealed record BuildingSummary(
+    ReportPeriod Period,
+    long CameIn,
+    long WentOut,
+    IReadOnlyList<CategoryAmount> Income,
+    IReadOnlyList<CategoryAmount> Spending,
+    IReadOnlyList<UnchargedCosts> Uncharged,
+    IReadOnlyList<FundSummary>? Funds,
+    OwedTotals? Owed);
+
+/// <summary>What was recorded for a block in a fund. <c>Charged</c> is all its income, <c>Collected</c> what was received in the
+/// period, also for older charges, and <c>Left</c> is <c>Charged</c> less <c>Spent</c>.</summary>
+public sealed record BlockFund(FundCode Fund, long Charged, long Collected, long Spent, long Left);
+
+/// <summary>What a block was charged and what was spent for it, by category; see <see cref="CategoryAmount"/>.</summary>
+public sealed record BlockCategory(CostCategoryReference? Category, AccountReference? Account, long Charged, long Spent);
+
+/// <summary>A block in the block summary. <c>Funds</c> is null when the reader sees only its totals per category (R-0028 FR-10).
+/// <c>IsOwn</c> tells owners and residents their own block.</summary>
+public sealed record BlockFigures(BlockReference Block, bool IsOwn, IReadOnlyList<BlockFund>? Funds, IReadOnlyList<BlockCategory> Categories);
+
+/// <summary>The records of each block in the period (R-0028 FR-7); empty while the building has one block. <c>WholeBuilding</c> is
+/// what was recorded for no block, for who reads the books, and null for owners and residents.</summary>
+public sealed record BlockSummary(ReportPeriod Period, IReadOnlyList<BlockFigures> Blocks, IReadOnlyList<BlockFund>? WholeBuilding);
+
+/// <summary>An expense as members see it. <c>Company</c> is null when the money went to a person, or to a payee without a record,
+/// who may be one. An expense of an earlier period that was taken back in this one <c>IsTakenBack</c>, with an
+/// <c>Amount</c> below zero.</summary>
+public sealed record ReportedExpense(
+    DateOnly Date, string Description, CostCategoryReference Category, BlockReference? Block, string? Company, long Amount, bool IsTakenBack);
+
+/// <summary>What was spent on a block whose expenses the reader does not see one by one.</summary>
+public sealed record BlockExpenses(BlockReference Block, long Amount);
+
+/// <summary>A page of the expenses of a period, the latest first. <c>Amount</c> is the sum of all that match, with
+/// <c>OtherBlocks</c>, which <c>Total</c> does not count. <c>Categories</c> are all that the period has, for the filter.</summary>
+public sealed record ExpenseReport(
+    ReportPeriod Period,
+    IReadOnlyList<ReportedExpense> Items,
+    int Page,
+    int PageSize,
+    int Total,
+    long Amount,
+    IReadOnlyList<BlockExpenses> OtherBlocks,
+    IReadOnlyList<CostCategoryReference> Categories);
+
+/// <summary>Whose overdue debts to list.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<UnpaidShown>))]
+public enum UnpaidShown
+{
+    All,
+
+    /// <summary>Residents of today.</summary>
+    Residents,
+
+    /// <summary>Owners of today.</summary>
+    Owners,
+
+    /// <summary>Owners and residents who left.</summary>
+    Former,
+}
+
+/// <summary>The overdue debts of a payer. <c>Since</c> is the oldest due date among them, <c>DaysLate</c> days ago.</summary>
+public sealed record UnpaidItem(PayerReference Payer, DateOnly Since, int DaysLate, long Overdue);
+
+/// <summary>Debts the manager does not count as owed (R-0011 FR-10), of so many payers.</summary>
+public sealed record DeactivatedDebts(int Payers, long Amount);
+
+/// <summary>A page of the payers with overdue debts on <c>AsOf</c>, today. <c>Overdue</c> is the sum of all that match;
+/// <c>Deactivated</c> is not in it.</summary>
+public sealed record UnpaidList(
+    DateOnly AsOf, IReadOnlyList<UnpaidItem> Items, int Page, int PageSize, int Total, long Overdue, DeactivatedDebts Deactivated);
+
+/// <summary>A rule by its name; without an English one the Persian is shown.</summary>
+public sealed record RuleReference(long Id, string NameFa, string? NameEn);
+
+/// <summary>What owners and residents see of overdue debts while <c>Rules</c> allow it (R-0014 FR-6): the apartments whose owner or
+/// resident of today has one, without names and amounts. <c>Blocks</c> are the blocks it covers; empty while the building has
+/// one.</summary>
+public sealed record UnpaidApartments(DateOnly AsOf, IReadOnlyList<string> Apartments, IReadOnlyList<RuleReference> Rules, IReadOnlyList<BlockReference> Blocks);

@@ -70,6 +70,7 @@ internal sealed class RuleVersionConfiguration : IEntityTypeConfiguration<RuleVe
         entity.HasIndex(v => new { v.TenantId, v.RuleId, v.Number }).IsUnique().HasDatabaseName("IX_RuleVersion_Number");
         entity.ToTable(t =>
         {
+            t.HasCheckConstraint("CK_RuleVersion_MembersSeeOverdue", "\"SplitMethod\" IS NULL OR \"MembersSeeOverdue\" = 'false'");
             t.HasCheckConstraint("CK_RuleVersion_Dates", "\"EffectiveTo\" IS NULL OR \"EffectiveTo\" >= \"EffectiveFrom\"");
             t.HasCheckConstraint(
                 "CK_RuleVersion_DecidedTo",

@@ -54,7 +54,7 @@ public sealed class BuildingRules(IAppDb db, AuditLog audit, TimeProvider clock)
 
         MemberRuleVersion? Member(RuleVersion? version) => version is null
             ? null
-            : new MemberRuleVersion(version.Number, version.EffectiveFrom, version.EffectiveTo, version.TextFa, version.TextEn, decisions[version.DecisionId]);
+            : new MemberRuleVersion(version.Number, version.EffectiveFrom, version.EffectiveTo, version.TextFa, version.TextEn, decisions[version.DecisionId], version.MembersSeeOverdue);
     }
 
     public async Task<Result<RuleItem>> AddAsync(AddRuleRequest input, CancellationToken cancellationToken)
@@ -128,7 +128,7 @@ public sealed class BuildingRules(IAppDb db, AuditLog audit, TimeProvider clock)
                 }
 
                 var before = Audited(version);
-                var errors = rule.ChangeVersion(version, Input(input));
+                var errors = rule.ChangeVersion(version, Input(input, version.MembersSeeOverdue));
                 if (!version.IsInUse)
                 {
                     errors = [.. errors, .. await CheckDecisionAsync(input.DecisionId, "decisionId", token)];
@@ -280,20 +280,22 @@ public sealed class BuildingRules(IAppDb db, AuditLog audit, TimeProvider clock)
                 Settings(v.Settings),
                 decisions[v.DecisionId],
                 v.EndDecisionId is { } end ? decisions[end] : null,
-                v.InUseThrough))],
+                v.InUseThrough,
+                v.MembersSeeOverdue))],
             blocks.Find(r.BlockId)));
     }
 
     private async Task<DateOnly> TodayAsync(CancellationToken token) =>
         (await db.Buildings.AsNoTracking().SingleAsync(token)).DateOf(clock.GetUtcNow());
 
-    private static RuleVersionInput Input(SaveRuleVersionRequest input) => new(
+    private static RuleVersionInput Input(SaveRuleVersionRequest input, bool membersSeeOverdue = false) => new(
         input.DecisionId,
         input.EffectiveFrom,
         input.EffectiveTo,
         input.TextFa,
         input.TextEn,
-        Settings(input.Settings));
+        Settings(input.Settings),
+        input.MembersSeeOverdue ?? membersSeeOverdue);
 
     internal static RuleSettings? Settings(Contracts.Rules.RuleSettings? settings) => settings is null
         ? null
@@ -324,5 +326,6 @@ public sealed class BuildingRules(IAppDb db, AuditLog audit, TimeProvider clock)
         version.TextFa,
         version.TextEn,
         Settings = Settings(version.Settings),
+        version.MembersSeeOverdue,
     };
 }

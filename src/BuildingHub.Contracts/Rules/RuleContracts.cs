@@ -95,7 +95,8 @@ public sealed record RuleDecision(long Id, DateOnly DecisionDate, DecisionSource
 
 /// <summary>A version. <c>EffectiveTo</c> is the last day in force: its own decided end (<c>DecidedTo</c>) or the day
 /// before the next version. <c>InUseThrough</c> is the last day of the issued charges that follow it; while it is set
-/// the version does not change, and the next one starts after it.</summary>
+/// the version does not change, and the next one starts after it. For <c>MembersSeeOverdue</c> see
+/// <see cref="SaveRuleVersionRequest"/>.</summary>
 public sealed record RuleVersionItem(
     long Id,
     int Number,
@@ -108,16 +109,19 @@ public sealed record RuleVersionItem(
     RuleSettings? Settings,
     RuleDecision Decision,
     RuleDecision? EndDecision,
-    DateOnly? InUseThrough);
+    DateOnly? InUseThrough,
+    bool MembersSeeOverdue = false);
 
 /// <summary>A rule with its versions, the latest first. <c>Block</c> is null for the whole building.</summary>
 public sealed record RuleItem(
     long Id, string NameFa, string? NameEn, RuleCategory Category, IReadOnlyList<RuleVersionItem> Versions, BlockReference? Block = null);
 
 /// <summary>A version to add or the new content of one. The days are inclusive; <c>EffectiveTo</c> null leaves the end
-/// open. <c>TextEn</c> is optional; <c>Settings</c> are for financial rules, which need them.</summary>
+/// open. <c>TextEn</c> is optional; <c>Settings</c> are for financial rules, which need them.
+/// <c>MembersSeeOverdue</c> is for the others: while the version is in force, owners and residents see which apartments have
+/// overdue debts (R-0014 FR-6). Null means no for a new version, and no change for an existing one.</summary>
 public sealed record SaveRuleVersionRequest(
-    long DecisionId, DateOnly EffectiveFrom, DateOnly? EffectiveTo, string TextFa, string? TextEn, RuleSettings? Settings);
+    long DecisionId, DateOnly EffectiveFrom, DateOnly? EffectiveTo, string TextFa, string? TextEn, RuleSettings? Settings, bool? MembersSeeOverdue = null);
 
 /// <summary>A new rule with its first version. <c>BlockId</c> is the block it is for, or null for the whole building; it
 /// does not change later (R-0028 FR-6).</summary>
@@ -128,7 +132,7 @@ public sealed record EndRuleRequest(DateOnly LastDay, long DecisionId);
 
 /// <summary>A version as every member sees it.</summary>
 public sealed record MemberRuleVersion(
-    int Number, DateOnly EffectiveFrom, DateOnly? EffectiveTo, string TextFa, string? TextEn, DecisionReference Decision);
+    int Number, DateOnly EffectiveFrom, DateOnly? EffectiveTo, string TextFa, string? TextEn, DecisionReference Decision, bool MembersSeeOverdue = false);
 
 /// <summary>A rule as every member sees it: the version in force, the next one when it is known, and the earlier ones,
 /// the latest first. Texts and names without English are shown in Persian. <c>Block</c> is null for the whole building;

@@ -83,6 +83,8 @@ public sealed class ReportTotalsTests(DatabaseFixture database) : IAsyncLifetime
             var sheet = await ReadAsync<BalanceSheet>("balance-sheet", query);
             Assert.Equal((from, to, to), (sheet.Period.From, sheet.Period.To, sheet.AsOf));
             CheckBalanceSheet(sheet, [.. lines.Where(l => l.Date <= to)], yearStart);
+            CheckSummary(await ReadAsync<BuildingSummary>("summary", query), [.. lines.Where(l => l.Date <= to)], from);
+            CheckBlocks(await ReadAsync<BlockSummary>("blocks", query), [.. lines.Where(l => l.Date >= from && l.Date <= to && !l.IsClosing)]);
             foreach (var (filter, counts) in new (string, Func<Line, bool>)[]
             {
                 ("", _ => true),
@@ -134,6 +136,45 @@ public sealed class ReportTotalsTests(DatabaseFixture database) : IAsyncLifetime
 
         var (allIncome, allRunning, allMajor) = (-Net(lines, '4'), Net(lines, '5'), Net(lines, '6'));
         Assert.Equal(new IncomeTotals(allIncome, allRunning, allMajor, allIncome - allRunning - allMajor), report.Totals);
+    }
+
+    /// <summary>Nothing here has a charge or an expense behind it, so every amount is told by its account.</summary>
+    private static void CheckSummary(BuildingSummary report, List<Line> lines, DateOnly from)
+    {
+        var inPeriod = lines.Where(l => l.Date >= from && !l.IsClosing).ToList();
+        Assert.Equal((-Net(inPeriod, '4'), Net(inPeriod, '5', '6')), (report.CameIn, report.WentOut));
+        Assert.Equal(
+            inPeriod.Where(l => l.Account[0] is '4' or '5' or '6').GroupBy(l => l.Account).Select(g => (g.Key, Net: g.Sum(l => l.Net))).Where(a => a.Net != 0).OrderBy(a => a.Key, StringComparer.Ordinal),
+            report.Income.Select(l => (l.Account!.Code, -l.Amount)).Concat(report.Spending.Select(l => (l.Account!.Code, l.Amount))).OrderBy(a => a.Code, StringComparer.Ordinal));
+        Assert.Empty(report.Uncharged);
+        foreach (var fund in report.Funds!)
+        {
+            var own = lines.Where(l => (int)l.Fund == (int)fund.Fund).ToList();
+            var now = own.Where(l => l.Date >= from && !l.IsClosing).ToList();
+            Assert.Equal(
+                new FundSummary(
+                    fund.Fund,
+                    -Net(own.Where(l => l.Date < from), '3', '4', '5', '6'),
+                    -Net(now, '4'),
+                    Net(now, '5', '6'),
+                    -Net(now.Where(l => l.IsMove), '3'),
+                    -Net(own, '3', '4', '5', '6'),
+                    own.Where(l => l.Account is "1100" or "1110").Sum(l => l.Net)),
+                fund);
+            Assert.Equal(fund.End, fund.Start + fund.CameIn - fund.WentOut + fund.Moved);
+        }
+    }
+
+    private void CheckBlocks(BlockSummary report, List<Line> lines)
+    {
+        Assert.Equal(_blocks, report.Blocks.Select(b => b.Block.Id));
+        foreach (var (block, funds) in report.Blocks.Select(b => ((long?)b.Block.Id, b.Funds!)).Append((null, report.WholeBuilding!)))
+        {
+            Assert.Equal(
+                lines.Where(l => l.Block == block && l.Account[0] is '4' or '5' or '6').Where(l => l.Block == block).GroupBy(l => l.Fund).OrderBy(g => g.Key)
+                    .Select(g => ((int)g.Key, -Net(g, '4'), Net(g, '5', '6'))).Where(f => (f.Item2, f.Item3) != (0, 0)),
+                funds.Select(f => ((int)f.Fund, f.Charged, f.Spent)));
+        }
     }
 
     private static void CheckBalanceSheet(BalanceSheet report, List<Line> lines, DateOnly yearStart)

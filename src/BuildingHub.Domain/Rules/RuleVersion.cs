@@ -54,6 +54,10 @@ public sealed class RuleVersion : TrackedEntity, ITenantOwned
     /// <summary>Set exactly for the versions of financial rules.</summary>
     public RuleSettings? Settings { get; private set; }
 
+    /// <summary>While the version is in force, owners and residents see which apartments have overdue debts (R-0014 FR-6).
+    /// Never set for financial rules.</summary>
+    public bool MembersSeeOverdue { get; private set; }
+
     /// <summary>The last day covered by an issued charge that follows this version; null while none does.</summary>
     public DateOnly? InUseThrough { get; private set; }
 
@@ -93,6 +97,7 @@ public sealed class RuleVersion : TrackedEntity, ITenantOwned
         TextFa = PersianText.Clean(input.TextFa)!;
         TextEn = PersianText.Clean(input.TextEn);
         Settings = input.Settings;
+        MembersSeeOverdue = input.MembersSeeOverdue;
     }
 
     internal void EndBy(DateOnly lastDay, long decisionId) => (EffectiveTo, DecidedTo, EndDecisionId) = (lastDay, lastDay, decisionId);

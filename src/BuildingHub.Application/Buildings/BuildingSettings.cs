@@ -52,6 +52,7 @@ public sealed class BuildingSettings(IAppDb db, FiscalYears years, ILedgerLocks 
 
                 await years.MoveFirstAsync(building, token);
                 building.SetMissingAttachmentWarning(request.WarnMissingAttachments ?? building.WarnMissingAttachments);
+                building.ShowAllBlocksToMembers(request.MembersSeeAllBlocks ?? building.MembersSeeAllBlocks);
 
                 audit.Record("building.settings_changed", nameof(Building), building.Id, new { Before = before, After = Audited(building) });
                 await db.SaveAsync(token);
@@ -75,7 +76,7 @@ public sealed class BuildingSettings(IAppDb db, FiscalYears years, ILedgerLocks 
     };
 
     private static object Audited(Building b) =>
-        new { b.Name, b.Address, b.TimeZone, b.GoLiveDate, DefaultCurrencyUnit = b.DefaultCurrencyUnit.ToString(), DefaultDigits = b.DefaultDigits.ToString(), b.WarnMissingAttachments, b.ChargeDueDays };
+        new { b.Name, b.Address, b.TimeZone, b.GoLiveDate, DefaultCurrencyUnit = b.DefaultCurrencyUnit.ToString(), DefaultDigits = b.DefaultDigits.ToString(), b.WarnMissingAttachments, b.ChargeDueDays, b.MembersSeeAllBlocks };
 
     private static BuildingResponse ToResponse(Building b, IReadOnlyList<BlockReference> blocks) => new(
         b.Name,
@@ -89,5 +90,6 @@ public sealed class BuildingSettings(IAppDb db, FiscalYears years, ILedgerLocks 
         b.IsLive,
         blocks,
         b.WarnMissingAttachments,
-        b.ChargeDueDays);
+        b.ChargeDueDays,
+        b.MembersSeeAllBlocks);
 }

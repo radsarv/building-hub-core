@@ -271,7 +271,8 @@ public static class ErrorCodes
     /// <summary>More of the opening credit was used already (R-0032 FR-9).</summary>
     public const string OpeningCreditUsed = "ledger.opening_credit_used";
 
-    /// <summary>A report was asked for days on which the past manager was not the manager (R-0004 FR-4).</summary>
+    /// <summary>A report was asked for days on which the past manager was not the manager, or for days outside the tenures of an
+    /// owner or resident who left (R-0004 FR-4, FR-5).</summary>
     public const string OutsideTerm = "ledger.outside_term";
 
     // Files (R-0017)
@@ -311,6 +312,14 @@ public static class ErrorCodes
 
     /// <summary>Issued charges follow the rule after the wanted last day; a field error.</summary>
     public const string RuleEndTooEarly = "rules.end_too_early";
+
+    // Reports (R-0014)
+
+    /// <summary>Owners and residents see only the totals per cost category of other blocks (R-0028 FR-10, AC-6; 403).</summary>
+    public const string ReportBlockHidden = "reports.block_hidden";
+
+    /// <summary>No rule in force lets the reader see which apartments have overdue debts (R-0014 FR-6, AC-3; 403).</summary>
+    public const string UnpaidHidden = "reports.unpaid_hidden";
 
     // Idempotency of financial POSTs (ADR 0010)
 

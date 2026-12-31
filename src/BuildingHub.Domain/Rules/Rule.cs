@@ -11,9 +11,9 @@ public enum RuleCategory
 }
 
 /// <summary>What the manager enters for a rule version (R-0006 FR-2). <paramref name="EffectiveTo"/> is the last day,
-/// inclusive; null while no end is decided.</summary>
+/// inclusive; null while no end is decided. <paramref name="MembersSeeOverdue"/> is for non-financial rules.</summary>
 public sealed record RuleVersionInput(
-    long DecisionId, DateOnly EffectiveFrom, DateOnly? EffectiveTo, string? TextFa, string? TextEn, RuleSettings? Settings);
+    long DecisionId, DateOnly EffectiveFrom, DateOnly? EffectiveTo, string? TextFa, string? TextEn, RuleSettings? Settings, bool MembersSeeOverdue = false);
 
 /// <summary>
 /// A building rule (<c>Rules.Rule</c>, R-0006 FR-2) and its versions in order of time. Versions never overlap (FR-4):
@@ -199,6 +199,10 @@ public sealed class Rule : TrackedEntity, ITenantOwned
             }
 
             input.Settings?.Validate(errors);
+            if (input.MembersSeeOverdue)
+            {
+                errors.Add(new DomainError(PeopleErrors.NotApplicable, "membersSeeOverdue"));
+            }
         }
         else if (input.Settings is not null)
         {

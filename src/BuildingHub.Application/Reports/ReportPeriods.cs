@@ -36,16 +36,24 @@ public sealed class ReportPeriods(IAppDb db, DataScopes scopes, TimeProvider clo
         return await FindAsync(choice, terms, cancellationToken);
     }
 
+    /// <summary>The period of a report that owners and residents read too: the part within the days <paramref name="reader"/>
+    /// sees.</summary>
+    public Task<Result<FoundPeriod>> ForReportsAsync(PeriodChoice choice, ReportReader reader, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        return FindAsync(choice, reader.Days, cancellationToken);
+    }
+
     /// <summary>The period of a report on the reader's own tenure, which has its own limits.</summary>
     public Task<Result<FoundPeriod>> ForOwnAsync(PeriodChoice choice, CancellationToken cancellationToken) => FindAsync(choice, null, cancellationToken);
 
-    private async Task<Result<FoundPeriod>> FindAsync(PeriodChoice choice, IReadOnlyList<DateRange>? terms, CancellationToken cancellationToken)
+    private async Task<Result<FoundPeriod>> FindAsync(PeriodChoice choice, IReadOnlyList<DateRange>? readable, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(choice);
         var building = await db.Buildings.AsNoTracking().SingleAsync(cancellationToken);
         var opened = await db.FiscalYears.AsNoTracking().OrderBy(y => y.StartDate).Select(y => new DateRange(y.StartDate, y.EndDate)).ToListAsync(cancellationToken);
         var today = building.DateOf(clock.GetUtcNow());
-        var calendar = new ReportCalendar(FiscalYears.TakingEntries(opened, building, today), today, terms);
+        var calendar = new ReportCalendar(FiscalYears.TakingEntries(opened, building, today), today, readable);
 
         var isRange = choice.From is not null || choice.To is not null;
         var kind = choice.Kind ?? (isRange ? ReportPeriodKind.Custom : ReportPeriodKind.FiscalYear);

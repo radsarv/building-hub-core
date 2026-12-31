@@ -28,7 +28,8 @@ public sealed record ReportingPeriod(ReportPeriodKind Kind, DateRange Whole, Dat
 /// The periods of a building's reports (R-0014 FR-4, R-0007 FR-5): only boundaries, since every report sums the ledger between
 /// two days. A report starts no earlier than the books and goes no further than the last period that takes entries. A month,
 /// season or year that still runs ends today; days of one's own choice stay as they are. A past manager gets the part within
-/// one of their terms, the latest that fits (R-0004 FR-4).
+/// one of their terms, and an owner or resident who left the part within one of their stays, the latest that fits (R-0004 FR-4,
+/// FR-5).
 /// </summary>
 public sealed class ReportCalendar
 {
@@ -39,7 +40,7 @@ public sealed class ReportCalendar
 
     /// <param name="years">The fiscal periods from the first one on, without a hole.</param>
     /// <param name="today">Today in the building.</param>
-    /// <param name="terms">The terms of a past manager by date; null for whoever reads everything.</param>
+    /// <param name="terms">The terms of a past manager, or the stays of who left, by date; null for whoever sees every day.</param>
     public ReportCalendar(IReadOnlyList<DateRange> years, DateOnly today, IReadOnlyList<DateRange>? terms = null)
     {
         ArgumentNullException.ThrowIfNull(years);
@@ -51,7 +52,7 @@ public sealed class ReportCalendar
     /// <summary>The fiscal period that contains <paramref name="date"/>, which lies within the books.</summary>
     public DateRange YearOf(DateOnly date) => _years.First(y => y.Contains(date));
 
-    /// <summary>The period of <paramref name="kind"/> around a day: today, or the last day of a past manager's last term, when
+    /// <summary>The period of <paramref name="kind"/> around a day: today, or the last day of the last term, when
     /// <paramref name="on"/> is null.</summary>
     public Result<ReportingPeriod> Around(ReportPeriodKind kind, DateOnly? on)
     {
