@@ -72,7 +72,7 @@ public sealed class JobRunnerTests(DatabaseFixture database) : IAsyncLifetime
 
         // Every enabled job is due when first seen; the failing test job fails and is recorded too.
         Assert.Equal(
-            ["ChunkedTest", "FailingTest", "IdempotencyCleanup", "JobRunsCleanup", "LedgerConsistency", "OutboxCleanup", "ReceivedUpdatesCleanup", "SubscriptionCheck", "UnusedFilesCleanup"],
+            ["ChunkedTest", "FailingTest", "IdempotencyCleanup", "JobRunsCleanup", "LedgerConsistency", "OutboxCleanup", "ReceivedUpdatesCleanup", "StatementBatches", "StatementBatchesCleanup", "SubscriptionCheck", "UnusedFilesCleanup"],
             ran.Runs.Select(r => r.Job).Order(StringComparer.Ordinal));
         Assert.All(ran.Runs, r => Assert.Equal(JobTrigger.Triggered, r.Trigger));
 
@@ -161,6 +161,50 @@ public sealed class JobRunnerTests(DatabaseFixture database) : IAsyncLifetime
         Assert.Equal(JobOutcome.Paused, (await _admin.PostOkAsync<JobRunItem>("system/jobs/ChunkedTest/run", null)).Outcome);
         var outcomes = (await _admin.GetOkAsync<PagedList<JobRunItem>>("system/jobs/runs?job=ChunkedTest")).Items.Select(r => r.Outcome);
         Assert.Equal([JobOutcome.Paused, JobOutcome.Abandoned, JobOutcome.Succeeded, JobOutcome.Paused], outcomes);
+    }
+
+    [Fact]
+    [Trait("Requirement", "R-0022.FR-4")]
+    public async Task In_manual_mode_a_visit_starts_the_jobs_that_are_due()
+    {
+        var seen = new Visitor();
+        await using var host = await AppHost.StartAsync(database, new Dictionary<string, string?> { ["Jobs:CatchUpSeconds"] = "60" }, services =>
+        {
+            services.AddSingleton(seen);
+            services.AddScoped<IJob, WhoAsksJob>();
+        });
+        using var visitor = host.CreateClient();
+        await visitor.GetSessionAsync();
+
+        var runs = new List<JobRun>();
+        for (var i = 0; i < 100 && runs.Count == 0; i++)
+        {
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+            runs = await host.WithDbAsync(db => db.JobRuns.AsNoTracking().Where(r => r.JobName == nameof(WhoAsksJob) && r.EndedAt != null).ToListAsync());
+        }
+
+        Assert.Equal((Domain.Jobs.JobTrigger.CatchUp, Domain.Jobs.JobOutcome.Succeeded), (runs.Single().Trigger, runs.Single().Outcome));
+
+        // It works for the system, not for the visitor.
+        Assert.Equal(Domain.Audit.AuditChannel.System, seen.Channel);
+    }
+
+    private sealed class Visitor
+    {
+        public Domain.Audit.AuditChannel? Channel { get; set; }
+    }
+
+    private sealed class WhoAsksJob(Application.Common.IRequestContext request, Visitor seen) : IJob
+    {
+        public string Name => nameof(WhoAsksJob);
+
+        public TimeSpan DefaultPeriod => TimeSpan.FromDays(1);
+
+        public Task<JobChunkResult> RunChunkAsync(JobContext context)
+        {
+            seen.Channel = request.Channel;
+            return Task.FromResult(new JobChunkResult(1));
+        }
     }
 
     [Fact]

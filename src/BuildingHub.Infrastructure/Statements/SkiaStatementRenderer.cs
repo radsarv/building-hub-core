@@ -21,22 +21,31 @@ public sealed class SkiaStatementRenderer : IStatementRenderer, IDisposable
     public byte[] RenderPdf(StatementDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
+        return RenderPdf(document.Title, [document]);
+    }
+
+    public byte[] RenderPdf(string title, IEnumerable<StatementDocument> documents)
+    {
+        ArgumentNullException.ThrowIfNull(documents);
         var metadata = new SKDocumentPdfMetadata
         {
-            Title = document.Title,
+            Title = title,
             Creator = "BuildingHub Core",
             Producer = "BuildingHub Core",
             RasterDpi = 300,
         };
-        using var pen = new StatementPen(_regular, _bold, document.RightToLeft, document.PersianDigits);
-        var layout = new PageLayout(pen, document);
         using var stream = new MemoryStream();
         using (var pdf = SKDocument.CreatePdf(stream, metadata))
         {
-            for (var page = 0; page < layout.PageCount; page++)
+            foreach (var document in documents)
             {
-                layout.Draw(pdf.BeginPage(PageLayout.Width, PageLayout.Height), page);
-                pdf.EndPage();
+                using var pen = new StatementPen(_regular, _bold, document.RightToLeft, document.PersianDigits);
+                var layout = new PageLayout(pen, document);
+                for (var page = 0; page < layout.PageCount; page++)
+                {
+                    layout.Draw(pdf.BeginPage(PageLayout.Width, PageLayout.Height), page);
+                    pdf.EndPage();
+                }
             }
 
             pdf.Close();

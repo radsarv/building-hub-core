@@ -92,19 +92,26 @@ public sealed class TenureDebts(IAppDb db, TreasuryPosting treasury, IUserAccoun
         return new OwedTotals(balances.Sum(b => b.Owed), balances.Sum(b => b.Overdue), balances.Sum(b => b.Deactivated), balances.Sum(b => b.Credits.Sum(c => c.Rials)));
     }
 
-    /// <summary>Who can pay now, also in advance: tenures that run, and ended ones that still owe something or have credit. By
-    /// apartment; an apartment with exactly this number comes first.</summary>
+    /// <summary>Who can pay now, also in advance (<see cref="CurrentAsync"/>). An apartment with exactly this number comes
+    /// first.</summary>
     internal async Task<IReadOnlyList<PayerBalance>> FindPayersAsync(string? search, int take, CancellationToken cancellationToken)
+    {
+        var key = PersianText.SearchKey(search);
+        return [.. (await CurrentAsync(cancellationToken)).Select(p => p.Balance)
+            .Where(b => key.Length == 0 || b.Payer.Payers.Append(b.Payer.Apartment).Any(text => PersianText.SearchKey(text).Contains(key, StringComparison.Ordinal)))
+            .OrderByDescending(b => key.Length > 0 && PersianText.SearchKey(b.Payer.Apartment) == key)
+            .Take(take)];
+    }
+
+    /// <summary>The tenures that run, and other ones that still owe something, deactivated debts included, or have credit; by
+    /// apartment.</summary>
+    internal async Task<IReadOnlyList<PlacedBalance>> CurrentAsync(CancellationToken cancellationToken)
     {
         var balances = await BalancesAsync(null, cancellationToken);
         var today = await treasury.TodayAsync(cancellationToken);
         var running = await db.Tenures.AsNoTracking().Where(t => t.FromDate <= today && (t.ToDate == null || t.ToDate >= today)).Select(t => t.Id).ToListAsync(cancellationToken);
-        var key = PersianText.SearchKey(search);
-        return [.. (await PayersAsync(running.Union(balances.Keys), cancellationToken)).Select(p => p.Reference)
-            .Where(p => key.Length == 0 || p.Payers.Append(p.Apartment).Any(text => PersianText.SearchKey(text).Contains(key, StringComparison.Ordinal)))
-            .OrderByDescending(p => key.Length > 0 && PersianText.SearchKey(p.Apartment) == key)
-            .Take(take)
-            .Select(p => (balances.GetValueOrDefault(p.TenureId) ?? new Balance()).Of(p))];
+        return [.. (await PayersAsync(running.Union(balances.Keys), cancellationToken))
+            .Select(p => new PlacedBalance(p.BlockId, (balances.GetValueOrDefault(p.Reference.TenureId) ?? new Balance()).Of(p.Reference)))];
     }
 
     /// <summary>The debts and the credit of one tenure, also when it has none.</summary>
@@ -352,6 +359,9 @@ public sealed class TenureDebts(IAppDb db, TreasuryPosting treasury, IUserAccoun
 
     /// <summary>A payer and the block they are listed under.</summary>
     internal sealed record PlacedPayer(long BlockId, PayerReference Reference);
+
+    /// <summary>The same with what they owe and have.</summary>
+    internal sealed record PlacedBalance(long BlockId, PayerBalance Balance);
 
     private sealed record Balance
     {

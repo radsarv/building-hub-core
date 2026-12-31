@@ -195,11 +195,12 @@ public sealed partial class JobRunner(IServiceScopeFactory scopes, JobsOptions o
             (outcome, error, checkpoint) = (JobOutcome.Failed, "The checkpoint is too long.", lease.Checkpoint);
         }
 
-        // Released even when the application is stopping, so a restart need not wait for the lease to expire.
+        // Released even when the application is stopping, so a restart need not wait for the lease to expire. A due time that
+        // IJobStarter changed during the run stays: the run may have ended before it saw the new work.
         await db.JobLeases.Where(l => l.Name == name && l.LeasedBy == Instance)
             .ExecuteUpdateAsync(
                 s => s.SetProperty(l => l.LeasedBy, (string?)null).SetProperty(l => l.LeaseUntil, (DateTimeOffset?)null)
-                    .SetProperty(l => l.DueAt, dueAt).SetProperty(l => l.Checkpoint, checkpoint),
+                    .SetProperty(l => l.DueAt, l => l.DueAt == lease.DueAt ? dueAt : l.DueAt).SetProperty(l => l.Checkpoint, checkpoint),
                 CancellationToken.None);
         run.End(end, outcome, result?.Processed ?? 0, result?.Failed ?? 0, result?.Skipped ?? 0, error);
         await SaveRecordAsync(db, CancellationToken.None);

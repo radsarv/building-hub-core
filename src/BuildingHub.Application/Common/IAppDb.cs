@@ -102,6 +102,12 @@ public interface IAppDb
     /// building.</summary>
     DbSet<StoredFile> StoredFiles { get; }
 
+    /// <summary>Statements made for many tenures at once (R-0014 FR-7); building-owned, like the next one.</summary>
+    DbSet<Domain.Statements.StatementBatch> StatementBatches { get; }
+
+    /// <summary>The statements of batches whose files are kept.</summary>
+    DbSet<Domain.Statements.StatementBatchItem> StatementBatchItems { get; }
+
     /// <summary>Feedback from users to the administrator (R-0024 FR-5); central.</summary>
     DbSet<Feedback> Feedback { get; }
 

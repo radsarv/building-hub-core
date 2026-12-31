@@ -40,6 +40,19 @@ public sealed class FileStorageTests : IDisposable
         await Assert.ThrowsAsync<FileNotFoundException>(() => store.OpenAsync(Key, Token));
     }
 
+    /// <summary>A job that was stopped between storing a file and recording it stores it again.</summary>
+    [Fact]
+    public async Task Saving_again_replaces_the_content_also_after_a_write_that_was_cut_off()
+    {
+        var store = new LocalFileStore(_root);
+        await store.SaveAsync(Key, "the first content"u8.ToArray(), "image/png", Token);
+        await File.WriteAllTextAsync(Path.Combine(_root, "aa", Key + ".partial"), "half of a much longer content", Token);
+
+        await store.SaveAsync(Key, "second"u8.ToArray(), "image/png", Token);
+
+        Assert.Equal("second", await File.ReadAllTextAsync(Assert.Single(Directory.GetFiles(_root, "*", SearchOption.AllDirectories)), Token));
+    }
+
     [Theory]
     [InlineData("../../etc/passwd")]
     [InlineData("")]

@@ -45,6 +45,7 @@ public static class DependencyInjection
         services.AddSingleton<Jobs.JobRunner>();
         services.AddSingleton<Jobs.JobCatchUp>();
         services.AddScoped<Jobs.JobsQueries>();
+        services.AddScoped<Application.Jobs.IJobStarter, Jobs.JobStarter>();
         services.AddHostedService<Jobs.InProcessJobTimer>();
         services.AddHostedService<Jobs.JobCatchUpAtStart>();
         services.AddScoped<Application.Jobs.IJob, Application.Jobs.SubscriptionCheckJob>();
@@ -53,6 +54,8 @@ public static class DependencyInjection
         services.AddScoped<Application.Jobs.IJob, Application.Jobs.LedgerConsistencyJob>();
         services.AddScoped<Application.Jobs.IJob, Application.Jobs.IdempotencyCleanupJob>();
         services.AddScoped<Application.Jobs.IJob, Application.Files.UnusedFilesCleanupJob>();
+        services.AddScoped<Application.Jobs.IJob, Application.Statements.StatementBatchesJob>();
+        services.AddScoped<Application.Jobs.IJob, Application.Statements.StatementBatchesCleanupJob>();
         services.AddScoped<Application.Jobs.IJob, Jobs.JobRunsCleanupJob>();
         services.AddSingleton<Files.FileStorageOptions>();
         services.AddSingleton<Application.Files.IFileStore>(provider => provider.GetRequiredService<Files.FileStorageOptions>() is { S3: { } s3 }

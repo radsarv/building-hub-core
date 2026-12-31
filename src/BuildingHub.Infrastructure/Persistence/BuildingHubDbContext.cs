@@ -103,6 +103,10 @@ public sealed class BuildingHubDbContext(
 
     public DbSet<Domain.Files.StoredFile> StoredFiles => Set<Domain.Files.StoredFile>();
 
+    public DbSet<Domain.Statements.StatementBatch> StatementBatches => Set<Domain.Statements.StatementBatch>();
+
+    public DbSet<Domain.Statements.StatementBatchItem> StatementBatchItems => Set<Domain.Statements.StatementBatchItem>();
+
     public DbSet<Feedback> Feedback => Set<Feedback>();
 
     public DbSet<BillingSettings> BillingSettings => Set<BillingSettings>();

@@ -14,6 +14,7 @@
   <data name="FormerOwner" xml:space="preserve"><value>Former owner</value></data>
   <data name="FormerResident" xml:space="preserve"><value>Former resident</value></data>
   <data name="Title" xml:space="preserve"><value>Statement of apartment {0}</value></data>
+  <data name="BatchTitle" xml:space="preserve"><value>Statements</value></data>
   <data name="AsOf" xml:space="preserve"><value>As of {0}</value></data>
   <data name="AsOfInUnit" xml:space="preserve"><value>As of {0} · Amounts in {1}</value></data>
   <data name="DueNow" xml:space="preserve"><value>Due now</value></data>

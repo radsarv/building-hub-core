@@ -25,8 +25,9 @@ public sealed class TenantScope : ITenantContext
     /// <summary>For a platform use case that changes several buildings in one transaction (a merge of verified
     /// persons, a number move): works in <paramref name="tenantId"/> until the result is disposed, then returns to no
     /// building. Save before leaving: rows of a building are saved only while working in it, and audit events join
-    /// the chain of the building in effect when they are saved (ADR 0021 point 10).</summary>
-    public IDisposable Visit(long tenantId)
+    /// the chain of the building in effect when they are saved (ADR 0021 point 10). <paramref name="route"/> is needed only
+    /// for what names the building's address.</summary>
+    public IDisposable Visit(long tenantId, string? route = null)
     {
         if (TenantId is not null)
         {
@@ -34,6 +35,7 @@ public sealed class TenantScope : ITenantContext
         }
 
         TenantId = tenantId;
+        Route = route;
         return new Leave(this);
     }
 

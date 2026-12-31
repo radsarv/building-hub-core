@@ -17,13 +17,13 @@ public sealed class LocalFileStore(string root) : IFileStore
         var partial = path + ".partial";
         try
         {
-            await using (var stream = new FileStream(partial, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            await using (var stream = new FileStream(partial, FileMode.Create, FileAccess.Write, FileShare.None))
             {
                 await stream.WriteAsync(content, cancellationToken);
                 stream.Flush(flushToDisk: true);
             }
 
-            File.Move(partial, path);
+            File.Move(partial, path, overwrite: true);
         }
         catch
         {
