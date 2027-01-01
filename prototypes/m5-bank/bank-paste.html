@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Paste messages of the bank — BuildingHub (prototype)">چسباندن پیامک‌های بانک — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="../m3/m3.css">
+<link rel="stylesheet" href="../m4/m4.css">
+<link rel="stylesheet" href="../m5/m5.css">
+<link rel="stylesheet" href="bank.css">
+<script src="../m2/m2.js"></script>
+<script src="../m3/m3.js"></script>
+<script src="../m4/m4.js"></script>
+<script src="../m5/m5.js"></script>
+<script src="bank.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="bank-paste.html" data-menu="bank-rows.html" data-role="manager">
+<div class="proto-bar" data-states="start read mixed gap dups none saved no-account other-bank error" data-label-start="آغاز" data-label-read="خوانده شد" data-label-mixed="ناخوانا و حساب دیگر" data-label-gap="پیامک جاافتاده" data-label-dups="همه تکراری" data-label-none="هیچ‌کدام" data-label-saved="افزوده شد" data-label-no-account="بی حساب بانکی" data-label-other-bank="بانک دیگر" data-label-error="خطا"></div>
+<main>
+<div class="proto-note">R-0013 FR-1، FR-4 تا FR-7، AC-1، AC-5؛ R-0029 FR-12. قالب پیامک همان <code class="ltr">tests/Fixtures/Sms</code> است. نخست نتیجه دیده می‌شود و پس از تأیید ذخیره می‌شود (پرسش 2). فقط مدیر این صفحه را دارد. پیامکی که نشان می‌دهد ردیفی پیش از آن جا مانده، هشدار می‌گیرد ولی افزوده می‌شود.</div>
+<p class="back no-print"><a href="bank-rows.html" data-en="← Bank transactions">→ گردش بانک</a></p>
+<h1 data-en="Paste messages of the bank">چسباندن پیامک‌های بانک</h1><div data-state="start none"><div class="card"><p class="muted"><span data-en="To the account">به حساب</span> <span data-en="Bank Mellat">بانک ملت</span> <span class="iban">•••• 7890</span></p><div data-state="none"><div class="message error" role="alert"><span data-en="No message could be read. Paste Bank Mellat’s messages with account, amount, balance and date, or type the transaction by hand.">هیچ پیامکی خوانده نشد. پیامک بانک ملت با شمارهٔ حساب، مبلغ، مانده و تاریخ را بچسبانید، یا ردیف را دستی ثبت کنید.</span></div></div>
+<div data-state="start"><div class="field"><label for="f52" data-en="Messages">پیامک‌ها</label><textarea id="f52" aria-describedby="f52h" rows="9" class="messages" lang="fa"></textarea><div class="hint" id="f52h" data-en="Paste one or more messages one after the other, just as the bank sent them.">یک یا چند پیامک را پشت سر هم بچسبانید، همان‌گونه که بانک فرستاده است.</div></div>
+</div>
+<div data-state="none"><div class="field"><label for="f53" data-en="Messages">پیامک‌ها</label><textarea id="f53" aria-describedby="f53h" rows="9" class="messages" lang="fa">مشتری گرامی، رمز پویای خود را به کسی ندهید.</textarea><div class="hint" id="f53h" data-en="Paste one or more messages one after the other, just as the bank sent them.">یک یا چند پیامک را پشت سر هم بچسبانید، همان‌گونه که بانک فرستاده است.</div></div>
+</div>
+<div class="actions start"><button type="button" class="primary" data-go="read" data-en="Read the messages">خواندن پیامک‌ها</button><a href="bank-rows.html?state=manual" class="button" data-en="Type it by hand">ثبت دستی</a></div></div>
+</div>
+<div data-state="read"><div class="card"><p class="muted"><span data-en="To the account">به حساب</span> <span data-en="Bank Mellat">بانک ملت</span> <span class="iban">•••• 7890</span></p><h2 data-en="3 messages were read: 2 new">3 پیامک خوانده شد: 2 تازه</h2><table class="responsive"><caption class="sr-only" data-en="Messages that were read">پیامک‌های خوانده‌شده</caption><thead><tr><th scope="col" data-en="Message">پیامک</th><th scope="col" class=num data-en="In (IRR)">واریز (ریال)</th><th scope="col" class=num data-en="Out (IRR)">برداشت (ریال)</th><th scope="col" class=num data-en="Balance (IRR)">موجودی (ریال)</th><th scope="col" data-en="Result">نتیجه</th></tr></thead><tbody><tr><td><span class="date">1405/10/19</span> <span class="muted">17:30</span></td><td class="num zero"></td><td class="num">3,006,000</td><td class="num">328,587,000</td><td><div><span class="badge" data-en="Already there">از پیش هست</span> <span class="small muted" data-en="From the statement">از صورت‌حساب</span></div></td></tr>
+<tr><td><span class="date">1405/10/20</span> <span class="muted">08:31</span></td><td class="num">5,200,000</td><td class="num zero"></td><td class="num">333,347,000</td><td><div><span class="badge ok" data-en="New">تازه</span></div></td></tr>
+<tr><td><span class="date">1405/10/20</span> <span class="muted">11:47</span></td><td class="num zero"></td><td class="num">2,306,000</td><td class="num">331,041,000</td><td><div><span class="badge ok" data-en="New">تازه</span></div></td></tr>
+</tbody></table>
+<p class="small muted" data-en="Nothing is saved yet.">هنوز چیزی ذخیره نشده است.</p><div class="actions start"><button type="button" class="primary" data-go="saved" data-en="Add 2 transactions">افزودن 2 ردیف</button><button type="button" data-go="start" data-en="Back to the text">بازگشت به متن</button></div></div>
+</div>
+<div data-state="mixed"><div class="card"><p class="muted"><span data-en="To the account">به حساب</span> <span data-en="Bank Mellat">بانک ملت</span> <span class="iban">•••• 7890</span></p><h2 data-en="2 new transactions from 5 messages">از 5 پیامک، 2 ردیف تازه</h2><table class="responsive"><caption class="sr-only" data-en="Messages that were read">پیامک‌های خوانده‌شده</caption><thead><tr><th scope="col" data-en="Message">پیامک</th><th scope="col" class=num data-en="In (IRR)">واریز (ریال)</th><th scope="col" class=num data-en="Out (IRR)">برداشت (ریال)</th><th scope="col" class=num data-en="Balance (IRR)">موجودی (ریال)</th><th scope="col" data-en="Result">نتیجه</th></tr></thead><tbody><tr><td><span class="date">1405/10/19</span> <span class="muted">17:30</span></td><td class="num zero"></td><td class="num">3,006,000</td><td class="num">328,587,000</td><td><div><span class="badge" data-en="Already there">از پیش هست</span> <span class="small muted" data-en="From the statement">از صورت‌حساب</span></div></td></tr>
+<tr><td><span class="date">1405/10/20</span> <span class="muted">08:31</span></td><td class="num">5,200,000</td><td class="num zero"></td><td class="num">333,347,000</td><td><div><span class="badge ok" data-en="New">تازه</span></div></td></tr>
+<tr><td><span class="date">1405/10/20</span> <span class="muted">11:47</span></td><td class="num zero"></td><td class="num">2,306,000</td><td class="num">331,041,000</td><td><div><span class="badge ok" data-en="New">تازه</span></div></td></tr>
+<tr><td><span class="date">1405/10/20</span> <span class="muted">12:30</span></td><td class="num">750,000</td><td class="num zero"></td><td class="num">1,950,000</td><td><div><span class="badge off" data-en="Another account">حساب دیگری است</span> <span class="iban">•••• 0000</span></div></td></tr>
+<tr><td><bdi class="bank-text" lang="fa">مشتری گرامی، رمز پویای خود…</bdi></td><td class="num zero"></td><td class="num zero"></td><td class="num zero"></td><td><div><span class="badge off" data-en="Could not be read">خوانده نشد</span></div></td></tr>
+</tbody></table>
+<p data-en="The message of another account and the one that could not be read are left out. If the second is about this account, type it by hand.">پیامک حساب دیگر و پیامکی که خوانده نشد کنار گذاشته می‌شوند. اگر دومی واریز یا برداشت این حساب است، آن را دستی ثبت کنید.</p><div class="actions start"><button type="button" class="primary" data-go="saved" data-en="Add 2 transactions">افزودن 2 ردیف</button><a href="bank-rows.html?state=manual" class="button" data-en="Type it by hand">ثبت دستی</a><button type="button" data-go="start" data-en="Back to the text">بازگشت به متن</button></div></div>
+</div>
+<div data-state="gap"><div class="card"><p class="muted"><span data-en="To the account">به حساب</span> <span data-en="Bank Mellat">بانک ملت</span> <span class="iban">•••• 7890</span></p><h2 data-en="1 message was read: 1 new">1 پیامک خوانده شد: 1 تازه</h2><div class="message warning" role="note"><span data-en="A transaction is missing between 1405/10/19 22:05 and this message: the balance rose by 5,200,000 IRR that no message tells.">میان 1405/10/19 ساعت 22:05 و این پیامک ردیفی جا مانده است: موجودی 5,200,000 ریال بیشتر شده که هیچ پیامکی آن را نمی‌گوید.</span></div><table class="responsive"><caption class="sr-only" data-en="Messages that were read">پیامک‌های خوانده‌شده</caption><thead><tr><th scope="col" data-en="Message">پیامک</th><th scope="col" class=num data-en="In (IRR)">واریز (ریال)</th><th scope="col" class=num data-en="Out (IRR)">برداشت (ریال)</th><th scope="col" class=num data-en="Balance (IRR)">موجودی (ریال)</th><th scope="col" data-en="Result">نتیجه</th></tr></thead><tbody><tr><td><span class="date">1405/10/20</span> <span class="muted">11:47</span></td><td class="num zero"></td><td class="num">2,306,000</td><td class="num">331,041,000</td><td><div><span class="badge ok" data-en="New">تازه</span></div></td></tr>
+</tbody></table>
+<div class="actions start"><button type="button" class="primary" data-go="saved" data-en="Add anyway">با این حال افزودن</button><button type="button" data-go="start" data-en="Back to the text">بازگشت به متن</button></div></div>
+</div>
+<div data-state="dups"><div class="card"><p class="muted"><span data-en="To the account">به حساب</span> <span data-en="Bank Mellat">بانک ملت</span> <span class="iban">•••• 7890</span></p><h2 data-en="3 messages were read, all there already">3 پیامک خوانده شد، همه از پیش هست</h2><table class="responsive"><caption class="sr-only" data-en="Messages that were read">پیامک‌های خوانده‌شده</caption><thead><tr><th scope="col" data-en="Message">پیامک</th><th scope="col" class=num data-en="In (IRR)">واریز (ریال)</th><th scope="col" class=num data-en="Out (IRR)">برداشت (ریال)</th><th scope="col" class=num data-en="Balance (IRR)">موجودی (ریال)</th><th scope="col" data-en="Result">نتیجه</th></tr></thead><tbody><tr><td><span class="date">1405/10/19</span> <span class="muted">17:30</span></td><td class="num zero"></td><td class="num">3,006,000</td><td class="num">328,587,000</td><td><div><span class="badge" data-en="Already there">از پیش هست</span></div></td></tr>
+<tr><td><span class="date">1405/10/20</span> <span class="muted">08:31</span></td><td class="num">5,200,000</td><td class="num zero"></td><td class="num">333,347,000</td><td><div><span class="badge" data-en="Already there">از پیش هست</span></div></td></tr>
+<tr><td><span class="date">1405/10/20</span> <span class="muted">11:47</span></td><td class="num zero"></td><td class="num">2,306,000</td><td class="num">331,041,000</td><td><div><span class="badge" data-en="Already there">از پیش هست</span></div></td></tr>
+</tbody></table>
+<div class="actions start"><a href="bank-rows.html" class="button primary" data-en="Bank transactions">گردش بانک</a></div></div>
+</div>
+<div data-state="saved"><div class="message success" role="status"><p data-en="2 transactions were added. 9 are waiting for review.">2 ردیف افزوده شد. 9 ردیف برای بررسی است.</p><a href="bank-rows.html" class="button primary" data-en="Review them">بررسی ردیف‌ها</a></div></div>
+<div data-state="no-account"><div class="card"><p data-en="Add the building’s bank account first.">نخست حساب بانکی ساختمان را ثبت کنید.</p><a href="../m3/money.html" class="button" data-en="Bank and cash">بانک و صندوق نقدی</a></div>
+</div>
+<div data-state="other-bank"><div class="card"><p data-en="Messages of this bank cannot be read yet. Type the transactions by hand; review and reconciliation are the same.">پیامک‌های این بانک را هنوز نمی‌خوانیم. ردیف‌ها را دستی ثبت کنید؛ بررسی و تطبیق همان است.</p><a href="bank-rows.html?state=manual" class="button primary" data-en="Type one by hand">ثبت دستی یک ردیف</a></div>
+</div>
+<div data-state="error"><div class="message error" role="alert"><p data-en="Not saved. Check your connection. Nothing was added.">ذخیره نشد. اتصال خود را بررسی کنید. چیزی افزوده نشده است.</p><button type="button" data-go="read" data-en="Try again">تلاش دوباره</button></div></div>
+</main>
+</body>
+</html>

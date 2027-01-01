@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Import bank numbers — BuildingHub (prototype)">ورود شماره‌های بانکی — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="../m3/m3.css">
+<link rel="stylesheet" href="../m4/m4.css">
+<link rel="stylesheet" href="../m5/m5.css">
+<link rel="stylesheet" href="bank.css">
+<script src="../m2/m2.js"></script>
+<script src="../m3/m3.js"></script>
+<script src="../m4/m4.js"></script>
+<script src="../m5/m5.js"></script>
+<script src="bank.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="numbers-import.html" data-menu="../m1t/parties.html" data-role="manager">
+<div class="proto-bar" data-states="start reading errors ready saved unreadable error" data-label-start="آغاز" data-label-reading="بررسی" data-label-errors="خطا دارد" data-label-ready="آماده" data-label-saved="ذخیره شد" data-label-unreadable="ناخوانا" data-label-error="خطا"></div>
+<main>
+<div class="proto-note">R-0020 FR-2، FR-3، FR-7، FR-8، AC-4، AC-4b، AC-5؛ پاسخ 10 برنامه. از صفحهٔ «اشخاص» باز می‌شود و فقط مدیر آن را دارد. پروندهٔ آماده نام اشخاص ساختمان را دارد و نامی که در ساختمان نیست خطاست (پرسش 13). بررسی چیزی ذخیره نمی‌کند؛ اصلاح در خود پرونده است.</div>
+<p class="back no-print"><a href="../m1t/parties.html" data-en="← People">→ اشخاص</a></p>
+<h1 data-en="Import bank numbers from Excel">ورود شماره‌های بانکی از اکسل</h1><div class="message error" role="alert" data-state="error"><p data-en="The page could not be loaded. Check your connection.">صفحه بارگیری نشد. اتصال خود را بررسی کنید.</p><button type="button" data-go="start" data-en="Try again">تلاش دوباره</button></div>
+<div data-state="start"><div class="card"><h2 data-en="1. Get the file">1. پرونده را بگیرید</h2><p data-en="It lists every person and company of the building. Write the numbers next to each name; repeat the line for several numbers.">نام همهٔ اشخاص و شرکت‌های ساختمان در آن نوشته شده است. جلوی هر نام شماره‌هایش را بنویسید؛ برای چند شماره، سطر را تکرار کنید.</p><p><button type="button" data-en="Download the Excel file">گرفتن پروندهٔ اکسل</button></p><h2 data-en="2. Send it filled in">2. پرشده‌اش را بفرستید</h2><div class="field"><label for="f71" data-en="Filled-in file (.xlsx)">پروندهٔ پرشده (.xlsx)</label><input id="f71" type="file" accept=".xlsx"></div><div class="actions start"><button type="button" class="primary" data-go="errors" data-en="Check the file">بررسی پرونده</button></div></div>
+</div>
+<div data-state="reading"><div class="card"><p role="status"><span data-en="Checking the file…">در حال بررسی پرونده…</span></p><progress aria-label="بررسی پرونده" data-en-aria-label="Checking the file"></progress></div>
+</div>
+<div data-state="errors"><div class="sum"><div><span class="muted" data-en="Fine">درست</span><strong>9</strong></div>
+<div><span class="muted" data-en="Warnings">هشدار</span><strong>3</strong></div>
+<div><span class="muted" data-en="Errors">خطا</span><strong>3</strong></div>
+</div><div class="message error" role="alert"><p data-en="Nothing is saved until the errors are corrected. Correct the file and send it again.">تا خطاها اصلاح نشود چیزی ذخیره نمی‌شود. پرونده را اصلاح کنید و دوباره بفرستید.</p></div><h2 data-en="Errors">خطاها</h2><table class="responsive"><caption class="sr-only" data-en="Errors">خطاها</caption><thead><tr><th scope="col" class=num data-en="Line">سطر</th><th scope="col" data-en="Person in the file">شخص در پرونده</th><th scope="col" data-en="Number">شماره</th><th scope="col" data-en="Result">نتیجه</th></tr></thead><tbody><tr><td class="num">7</td><td><bdi lang="fa">علی رضایی</bdi></td><td><span class="iban">6104 3300 0000 0011</span></td><td><div><span class="badge off" data-en="Error">خطا</span> <span class="small muted" data-en="The same card is Zahra Ahmadi’s on line 12">همین کارت در سطر 12 به نام زهرا احمدی است</span></div></td></tr>
+<tr><td class="num">12</td><td><bdi lang="fa">زهرا احمدی</bdi></td><td><span class="iban">6104 3300 0000 0011</span></td><td><div><span class="badge off" data-en="Error">خطا</span> <span class="small muted" data-en="The same card is Ali Rezaei’s on line 7">همین کارت در سطر 7 به نام علی رضایی است</span></div></td></tr>
+<tr><td class="num">14</td><td><bdi lang="fa">کاوه پیشین</bdi></td><td><span class="iban">0100 2016 10</span></td><td><div><span class="badge off" data-en="Error">خطا</span> <span class="small muted" data-en="There is no such person in the building">چنین شخصی در ساختمان نیست</span></div></td></tr>
+</tbody></table>
+<h2 data-en="Warnings">هشدارها</h2><table class="responsive"><caption class="sr-only" data-en="Warnings">هشدارها</caption><thead><tr><th scope="col" class=num data-en="Line">سطر</th><th scope="col" data-en="Person in the file">شخص در پرونده</th><th scope="col" data-en="Number">شماره</th><th scope="col" data-en="Result">نتیجه</th></tr></thead><tbody><tr><td class="num">5</td><td><bdi lang="fa">علي رضايي</bdi></td><td><span class="iban">0100 2014 08</span></td><td><div><span class="badge brand" data-en="Warning">هشدار</span> <span class="small muted" data-en="Taken as the person whose name has Persian letters">همان علی رضایی شمرده شد</span></div></td></tr>
+<tr><td class="num">9</td><td><bdi lang="fa">رضا آزمایشی</bdi></td><td><span class="iban">6037 9900 0000 0022</span></td><td><div><span class="badge brand" data-en="Warning">هشدار</span> <span class="small muted" data-en="Repeats line 4, left out">تکرار سطر 4، کنار گذاشته شد</span></div></td></tr>
+<tr><td class="num">13</td><td><bdi lang="fa">حسن فرضی</bdi></td><td><span class="iban">IR00 0000 0000 0000 0000 0000 00</span></td><td><div><span class="badge brand" data-en="Warning">هشدار</span> <span class="small muted" data-en="The check digits are wrong">رقم‌های کنترلی درست نیست</span></div></td></tr>
+</tbody></table>
+<div class="card"><div class="field"><label for="f72" data-en="Filled-in file (.xlsx)">پروندهٔ پرشده (.xlsx)</label><input id="f72" type="file" accept=".xlsx"></div><div class="actions start"><button type="button" class="primary" data-go="ready" data-en="Check again">بررسی دوباره</button></div></div>
+</div>
+<div data-state="ready"><div class="sum"><div><span class="muted" data-en="Fine">درست</span><strong>11</strong></div>
+<div><span class="muted" data-en="Warnings">هشدار</span><strong>3</strong></div>
+<div><span class="muted" data-en="Errors">خطا</span><strong>0</strong></div>
+</div><p data-en="13 numbers of 9 people will be saved. Please see the warnings.">13 شماره برای 9 نفر ذخیره می‌شود. هشدارها را ببینید.</p><h2 data-en="Warnings">هشدارها</h2><table class="responsive"><caption class="sr-only" data-en="Warnings">هشدارها</caption><thead><tr><th scope="col" class=num data-en="Line">سطر</th><th scope="col" data-en="Person in the file">شخص در پرونده</th><th scope="col" data-en="Number">شماره</th><th scope="col" data-en="Result">نتیجه</th></tr></thead><tbody><tr><td class="num">5</td><td><bdi lang="fa">علي رضايي</bdi></td><td><span class="iban">0100 2014 08</span></td><td><div><span class="badge brand" data-en="Warning">هشدار</span> <span class="small muted" data-en="Taken as the person whose name has Persian letters">همان علی رضایی شمرده شد</span></div></td></tr>
+<tr><td class="num">9</td><td><bdi lang="fa">رضا آزمایشی</bdi></td><td><span class="iban">6037 9900 0000 0022</span></td><td><div><span class="badge brand" data-en="Warning">هشدار</span> <span class="small muted" data-en="Repeats line 4, left out">تکرار سطر 4، کنار گذاشته شد</span></div></td></tr>
+<tr><td class="num">13</td><td><bdi lang="fa">حسن فرضی</bdi></td><td><span class="iban">IR00 0000 0000 0000 0000 0000 00</span></td><td><div><span class="badge brand" data-en="Warning">هشدار</span> <span class="small muted" data-en="The check digits are wrong">رقم‌های کنترلی درست نیست</span></div></td></tr>
+</tbody></table>
+<div class="actions start"><button type="button" class="primary" data-go="saved" data-en="Save 13 numbers">ذخیرهٔ 13 شماره</button><button type="button" data-go="start" data-en="Another file">پرونده‌ای دیگر</button></div></div>
+<div data-state="saved"><div class="message success" role="status"><p data-en="13 numbers were saved. The file was not kept. 2 transactions to review are now recognised.">13 شماره ذخیره شد. پرونده نگه داشته نشد. 2 ردیف بررسی‌نشده اکنون شناخته می‌شوند.</p><a href="bank-rows.html" class="button primary" data-en="Bank transactions">گردش بانک</a></div></div>
+<div data-state="unreadable"><div class="message error" role="alert"><span data-en="This file could not be read. It has no sheet PersonBankIdentifiers with the columns person and number.">این پرونده خوانده نشد. برگهٔ PersonBankIdentifiers با ستون‌های شخص و شماره در آن نیست.</span></div><div class="card"><div class="field"><label for="f73" data-en="Filled-in file (.xlsx)">پروندهٔ پرشده (.xlsx)</label><input id="f73" type="file" accept=".xlsx"></div><div class="actions start"><button type="button" class="primary" data-go="errors" data-en="Check the file">بررسی پرونده</button></div></div>
+</div>
+</main>
+</body>
+</html>
