@@ -1,0 +1,147 @@
+@page "/{Building}/reports/tenures"
+@page "/{Building}/reports/tenures/{TenureId:long}"
+@page "/{Building}/my-home/ledger/{TenureId:long}"
+@inherits ReportPage<TenureLedger>
+
+@* The charges and payments of one owner or resident (R-0014 FR-3, FR-5; R-0004 FR-5), in plain words instead of debit and
+   credit, from prototypes/m5/tenure-ledger.html. Who reads the ledger chooses a payer; payers reach their own from the statement,
+   without links to the books. *@
+<ReportFrame Page="this" Title="@L[Own ? "OwnTenureLedger" : "Report.TenureLedger"]" EmptyText="@L["NoTenureMovements"]" IsEmpty="@(Report is { Total: 0, Opening: 0 })"
+             BackHref="@(Own ? Session.Href($"statements/{TenureId}") : null)" BackText="@(Own ? L["BackToStatement"].Value : null)">
+  <Choice>
+    @if (!Own)
+    {
+      <div class="toolbar no-print">
+        <div class="grow">
+          <ChoiceField TValue="long" Label="@L["Payer"]" Value="@(TenureId ?? None)" ValueChanged="Choose" Items="@_payers.Keys.Prepend(None)" Text="@(id => id == None ? L["ChooseAPayer"] : _payers[id])" Id="ledger-payer" />
+        </div>
+      </div>
+    }
+    @if (Report is { } shown)
+    {
+      <p><strong>@L["ApartmentTitle", "\u2068" + shown.Payer.Apartment + "\u2069"]</strong> · <OpeningPayer Payers="shown.Payer.Payers" Kind="shown.Payer.TenureKind" /></p>
+    }
+  </Choice>
+  <ChildContent>
+    <div class="sum">
+      <div><span class="muted">@L["OwedAtStart"]</span><strong>@L["AmountInRials", MoneyText.Format(Report!.Opening)]</strong></div>
+      <div><span class="muted">@L["Charged"]</span><strong>@L["AmountInRials", MoneyText.Format(Report.Charged)]</strong></div>
+      <div><span class="muted">@L["PaidLabel"]</span><strong>@L["AmountInRials", MoneyText.Format(Report.Paid)]</strong></div>
+      <div><span class="muted">@L["OwedAtEnd"]</span><strong>@L["AmountInRials", MoneyText.Format(Report.Closing)]</strong></div>
+    </div>
+    <table class="data responsive ledger-lines">
+      <caption class="sr-only">@L["ChargesAndPayments"]</caption>
+      <thead>
+        <tr>
+          <th scope="col">@L["Date"]</th>
+          <th scope="col">@L["EntryNumber"]</th>
+          <th scope="col">@L["Description"]</th>
+          <th scope="col" class="num">@L["Charged"]</th>
+          <th scope="col" class="num">@L["PaidLabel"]</th>
+          <th scope="col" class="num">@L["OwedAfterRials"]</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (Report.Page == 1)
+        {
+          <tr><td></td><td></td><td>@L["OwedBefore"]</td><td></td><td></td><Amount Label="@L["OwedAfterRials"]" Value="Report.Opening" /></tr>
+        }
+        @foreach (var item in Report.Items)
+        {
+          var name = ReportText.Movement(item.Kind, item.Description, null, L);
+          <tr @key="item.EntryId">
+            <td>@DateText.Format(item.Date)</td>
+            <td>@item.Number</td>
+            <td>@if (Own) { @name } else { <a href="@Session.Href($"journal/{item.EntryId}")">@name</a> }</td>
+            <Amount Label="@L["Charged"]" Value="item.Charged" Blank="true" />
+            <Amount Label="@L["PaidLabel"]" Value="item.Paid" Blank="true" />
+            <Amount Label="@L["OwedAfterRials"]" Value="item.Owed" />
+          </tr>
+        }
+        @if (Report.Page * Report.PageSize >= Report.Total)
+        {
+          <tr class="total">
+            <td></td><td></td><td>@L["MovementsAndClosing"]</td>
+            <Amount Label="@L["Charged"]" Value="Report.Charged" />
+            <Amount Label="@L["PaidLabel"]" Value="Report.Paid" />
+            <Amount Label="@L["OwedAfterRials"]" Value="Report.Closing" />
+          </tr>
+        }
+      </tbody>
+    </table>
+    <Pager Page="Report.Page" PageSize="Report.PageSize" Total="Report.Total" PageChanged="@(page => Show(Query with { Page = page }))" />
+  </ChildContent>
+</ReportFrame>
+
+@code {
+    private const long None = 0;
+    private const int TenuresPerPage = 200;
+
+    private IReadOnlyDictionary<long, string> _payers = new Dictionary<long, string>();
+
+    [Parameter] public long? TenureId { get; set; }
+
+    /// <summary>Whether the page is opened by the payer. A manager who lives here has both ways.</summary>
+    private bool Own => Navigation.ToBaseRelativePath(Navigation.Uri).Contains("/my-home/", StringComparison.Ordinal);
+
+    public override Role[] Readers => Own ? [Role.Owner, Role.Resident] : LedgerText.Readers;
+
+    protected override object? Subject => (TenureId, Own);
+
+    public override bool CanLoad => TenureId is not null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (TenureId is { } known)
+        {
+            _payers = new Dictionary<long, string> { [known] = string.Empty };
+        }
+
+        if (!Own && Session.HasAny(Readers))
+        {
+            await LoadPayersAsync();
+        }
+    }
+
+    protected override Task<ApiResult<TenureLedger>> FetchAsync(ReportQuery query) => Api.GetTenureLedgerAsync(TenureId!.Value, Own, query);
+
+    protected override ReportPeriod PeriodOf(TenureLedger report) => report.Period;
+
+    private async Task LoadPayersAsync()
+    {
+        List<TenureSummary> tenures = [];
+        for (var page = 1; ; page++)
+        {
+            var result = await Api.ListTenuresAsync(null, null, page: page, pageSize: TenuresPerPage);
+            if (result.Value is not { } list)
+            {
+                break;
+            }
+
+            tenures.AddRange(list.Items);
+            if (list.Items.Count == 0 || tenures.Count >= list.Total)
+            {
+                break;
+            }
+        }
+
+        var today = DateText.Today(Session.Building?.TimeZone);
+        var payers = tenures
+            .OrderBy(t => ChargesText.ApartmentOrder(t.ApartmentNumber), StringComparer.Ordinal).ThenBy(t => t.ToDate < today).ThenBy(t => t.Kind).ThenByDescending(t => t.FromDate)
+            .ToDictionary(t => t.Id, t => Option(t, today));
+        if (TenureId is { } known)
+        {
+            payers.TryAdd(known, string.Empty);
+        }
+
+        _payers = payers;
+    }
+
+    private string Option(TenureSummary tenure, DateOnly today)
+    {
+        var name = PaymentsText.Option(tenure.ApartmentNumber, tenure.ContactPartyName is { } contact ? [contact] : [], tenure.Kind, L);
+        return tenure.ToDate is { } last && last < today ? name + " · " + L["UntilDay", DateText.Format(last)] : name;
+    }
+
+    private void Choose(long id) => Navigation.NavigateTo(Session.Href(id == None ? "reports/tenures" : $"reports/tenures/{id}") + Query.PeriodOnly);
+}

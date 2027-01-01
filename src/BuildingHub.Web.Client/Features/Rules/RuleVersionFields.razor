@@ -21,6 +21,11 @@
 }
 <div class="text-rtl"><TextAreaField Label="@L["RuleTextFa"]" @bind-Value="Draft.TextFa" Required="true" MaxLength="2000" Id="version-text-fa" Error="@(ProblemText.Required(Tried, Draft.TextFa, L) ?? FieldError("textFa"))" /></div>
 <div class="text-ltr"><TextAreaField Label="@L["RuleTextEn"]" @bind-Value="Draft.TextEn" MaxLength="2000" Id="version-text-en" Hint="@L["RuleTextEnHint"]" Error="@FieldError("textEn")" /></div>
+@if (!Financial)
+{
+  <FluentCheckbox @bind-Value="Draft.MembersSeeOverdue" Label="@L["MembersMaySeeOverdue"]" />
+  <p class="small muted">@L["MembersMaySeeOverdueHint"]</p>
+}
 
 @code {
     [Parameter, EditorRequired] public RuleVersionDraft Draft { get; set; } = new();

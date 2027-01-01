@@ -57,6 +57,10 @@
               <dt>@L["Buffer"]</dt><dd>@L["Percent", NumberText.Format(settings.BufferPercent)]</dd>
             </dl>
           }
+          @if (version.MembersSeeOverdue)
+          {
+            <dl class="facts"><dt>@L["MembersSeeLabel"]</dt><dd>@L["MembersSeeOverdueFact"]</dd></dl>
+          }
           @if (version.InUseThrough is { } through)
           {
             <p class="small muted">@L["VersionInUseNote", DateText.Format(through)]</p>

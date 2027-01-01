@@ -74,14 +74,24 @@ public static partial class ChargesText
     {
         ArgumentNullException.ThrowIfNull(share);
         ArgumentNullException.ThrowIfNull(line);
+        return How(line.Settings, share.Days, share.Weight, line.TotalWeight, share.Rounding, amount, from, to, text);
+    }
+
+    /// <summary>The same for a line of a statement, whose share stands alone (R-0014 FR-1).</summary>
+    public static string How(
+        RuleSettings settings, IReadOnlyList<ShareDays> shareDays, decimal weight, decimal totalWeight, long rounding, long? amount, DateOnly from, DateOnly to,
+        IStringLocalizer<Strings> text)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(shareDays);
         ArgumentNullException.ThrowIfNull(text);
         // Only the last day counts when everything goes to whoever is there at the end of the period.
-        var byDays = line.Settings.Proration == Proration.DayBased;
+        var byDays = settings.Proration == Proration.DayBased;
         var allDays = byDays ? to.DayNumber - from.DayNumber + 1 : 1;
-        var days = share.Days.Sum(Length);
-        var whole = NumberText.Format(line.TotalWeight / allDays);
+        var days = shareDays.Sum(Length);
+        var whole = NumberText.Format(totalWeight / allDays);
         var parts = new List<string>();
-        switch (line.Settings.SplitMethod)
+        switch (settings.SplitMethod)
         {
             case SplitMethod.Fixed:
                 parts.Add(text["RialsPerApartment", MoneyText.Format(amount ?? 0)].Value);
@@ -93,27 +103,27 @@ public static partial class ChargesText
                 parts.Add(text["HowEqual", whole].Value);
                 break;
             case SplitMethod.Residents when byDays:
-                parts.Add(string.Join(" + ", share.Days.Select(d => text["ResidentsTimesDays", NumberText.Format(d.Value), Length(d)].Value)));
-                parts.Add(text["ResidentDaysOf", NumberText.Format(share.Weight), NumberText.Format(line.TotalWeight)].Value);
+                parts.Add(string.Join(" + ", shareDays.Select(d => text["ResidentsTimesDays", NumberText.Format(d.Value), Length(d)].Value)));
+                parts.Add(text["ResidentDaysOf", NumberText.Format(weight), NumberText.Format(totalWeight)].Value);
                 break;
             default:
-                parts.Add(text["How." + line.Settings.SplitMethod, string.Join(text["ListSeparator"], share.Days.Select(d => NumberText.Format(d.Value)).Distinct()), whole].Value);
+                parts.Add(text["How." + settings.SplitMethod, string.Join(text["ListSeparator"], shareDays.Select(d => NumberText.Format(d.Value)).Distinct()), whole].Value);
                 break;
         }
 
-        if (days < allDays && line.Settings.SplitMethod != SplitMethod.Residents)
+        if (days < allDays && settings.SplitMethod != SplitMethod.Residents)
         {
             parts.Add(text["DaysOf", days, allDays].Value);
         }
 
-        if (line.Settings.Vacancy == VacancyTreatment.Percentage && line.Settings.SplitMethod != SplitMethod.ManualList && share.Days.Any(d => d.IsVacant))
+        if (settings.Vacancy == VacancyTreatment.Percentage && settings.SplitMethod != SplitMethod.ManualList && shareDays.Any(d => d.IsVacant))
         {
-            parts.Add(text["HowVacant", NumberText.Format(line.Settings.VacancyPercent)].Value);
+            parts.Add(text["HowVacant", NumberText.Format(settings.VacancyPercent)].Value);
         }
 
-        if (share.Rounding > 0)
+        if (rounding > 0)
         {
-            parts.Add(text["RoundedUpBy", MoneyText.Format(share.Rounding)].Value);
+            parts.Add(text["RoundedUpBy", MoneyText.Format(rounding)].Value);
         }
 
         return string.Join(text["PartSeparator"], parts);

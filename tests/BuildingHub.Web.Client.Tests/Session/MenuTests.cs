@@ -17,18 +17,18 @@ public sealed class MenuTests
     [Fact]
     public void The_administrator_reads_the_building_entered_without_its_settings() =>
         Assert.Equal(
-            ["sample-tower/people", "sample-tower/occupancy", "sample-tower/claims", "sample-tower/payments", "sample-tower/debts", "sample-tower/to-settle", "sample-tower/charges", "sample-tower/charges/recurring", "sample-tower/expenses", "sample-tower/income", "sample-tower/money", "sample-tower/manager-account", "sample-tower/providers", "sample-tower/opening-balances", "sample-tower/cost-categories", "sample-tower/journal", "sample-tower/accounts", "sample-tower/fiscal-years", "sample-tower/apartments", "sample-tower/rules-in-force", "sample-tower/rules", "sample-tower/decisions", "platform/buildings", "platform/tickets", "platform/feedback", "platform/billing", "users", "users/merges", "platform/settings", "account"],
+            ["sample-tower/people", "sample-tower/occupancy", "sample-tower/claims", "sample-tower/payments", "sample-tower/debts", "sample-tower/to-settle", "sample-tower/reports", "sample-tower/charges", "sample-tower/charges/recurring", "sample-tower/expenses", "sample-tower/income", "sample-tower/money", "sample-tower/manager-account", "sample-tower/providers", "sample-tower/opening-balances", "sample-tower/cost-categories", "sample-tower/journal", "sample-tower/accounts", "sample-tower/fiscal-years", "sample-tower/apartments", "sample-tower/rules-in-force", "sample-tower/rules", "sample-tower/decisions", "platform/buildings", "platform/tickets", "platform/feedback", "platform/billing", "users", "users/merges", "platform/settings", "account"],
             Links(Route, Role.Administrator));
 
     [Fact]
     public void The_manager_works_with_people_and_configures_the_building_under_its_route() =>
         Assert.Equal(
-            ["sample-tower/people", "sample-tower/occupancy", "sample-tower/claims", "sample-tower/payments", "sample-tower/debts", "sample-tower/to-settle", "sample-tower/charges", "sample-tower/charges/recurring", "sample-tower/expenses", "sample-tower/income", "sample-tower/money", "sample-tower/manager-account", "sample-tower/providers", "sample-tower/opening-balances", "sample-tower/cost-categories", "sample-tower/journal", "sample-tower/accounts", "sample-tower/fiscal-years", "sample-tower/apartments", "sample-tower/rules-in-force", "sample-tower/rules", "sample-tower/decisions", "sample-tower/settings", "sample-tower/subscription", "sample-tower/support", "account", "account/invitations", "account/feedback"],
+            ["sample-tower/people", "sample-tower/occupancy", "sample-tower/claims", "sample-tower/payments", "sample-tower/debts", "sample-tower/to-settle", "sample-tower/reports", "sample-tower/statements", "sample-tower/charges", "sample-tower/charges/recurring", "sample-tower/expenses", "sample-tower/income", "sample-tower/money", "sample-tower/manager-account", "sample-tower/providers", "sample-tower/opening-balances", "sample-tower/cost-categories", "sample-tower/journal", "sample-tower/accounts", "sample-tower/fiscal-years", "sample-tower/apartments", "sample-tower/rules-in-force", "sample-tower/rules", "sample-tower/decisions", "sample-tower/settings", "sample-tower/subscription", "sample-tower/support", "account", "account/invitations", "account/feedback"],
             Links(Route, Role.Manager));
 
     [Fact]
     public void The_auditor_reads_but_has_no_settings() =>
-        Assert.Equal(["sample-tower/people", "sample-tower/occupancy", "sample-tower/claims", "sample-tower/payments", "sample-tower/debts", "sample-tower/to-settle", "sample-tower/charges", "sample-tower/charges/recurring", "sample-tower/expenses", "sample-tower/income", "sample-tower/money", "sample-tower/manager-account", "sample-tower/providers", "sample-tower/opening-balances", "sample-tower/cost-categories", "sample-tower/journal", "sample-tower/accounts", "sample-tower/fiscal-years", "sample-tower/apartments", "sample-tower/rules-in-force", "sample-tower/rules", "sample-tower/decisions", "account", "account/invitations", "account/feedback"], Links(Route, Role.Auditor));
+        Assert.Equal(["sample-tower/people", "sample-tower/occupancy", "sample-tower/claims", "sample-tower/payments", "sample-tower/debts", "sample-tower/to-settle", "sample-tower/reports", "sample-tower/charges", "sample-tower/charges/recurring", "sample-tower/expenses", "sample-tower/income", "sample-tower/money", "sample-tower/manager-account", "sample-tower/providers", "sample-tower/opening-balances", "sample-tower/cost-categories", "sample-tower/journal", "sample-tower/accounts", "sample-tower/fiscal-years", "sample-tower/apartments", "sample-tower/rules-in-force", "sample-tower/rules", "sample-tower/decisions", "account", "account/invitations", "account/feedback"], Links(Route, Role.Auditor));
 
     [Theory]
     [Trait("AC", "R-0028.AC-1")]
@@ -51,6 +51,8 @@ public sealed class MenuTests
         var links = Links(Route, Role.PastManager, Role.Owner);
 
         Assert.Contains("sample-tower/journal", links);
+        Assert.Single(links, l => l == "sample-tower/reports");
+        Assert.DoesNotContain("sample-tower/statements", links);
         Assert.DoesNotContain("sample-tower/decisions", links);
         Assert.DoesNotContain("sample-tower/rules", links);
         Assert.Single(links, l => l == "sample-tower/rules-in-force");
@@ -75,7 +77,7 @@ public sealed class MenuTests
     [Fact]
     public void Owners_and_residents_see_their_home_first()
     {
-        Assert.Equal(["sample-tower/my-home", "sample-tower/rules-in-force", "account", "account/invitations", "account/feedback"], Links(Route, Role.Resident));
+        Assert.Equal(["sample-tower/my-home", "sample-tower/reports", "sample-tower/rules-in-force", "account", "account/invitations", "account/feedback"], Links(Route, Role.Resident));
         Assert.Equal("sample-tower/my-home", Menu.Home([Role.Owner], Route));
     }
 

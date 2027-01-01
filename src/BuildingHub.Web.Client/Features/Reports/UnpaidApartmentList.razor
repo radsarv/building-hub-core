@@ -1,0 +1,59 @@
+@using BuildingHub.Contracts.Errors
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* What owners and residents see of overdue debts (R-0014 FR-6, AC-3): the numbers of the apartments, without names and amounts,
+   while a rule in force allows it. *@
+<LoadView Loading="_loading" Problem="@(Hidden ? null : _problem)" OnRetry="LoadAsync">
+  @if (_list is { } list)
+  {
+    <p class="muted">@L["AsOfToday", DateText.Format(list.AsOf)]</p>
+    <div class="card">
+      @if (list.Apartments.Count == 0)
+      {
+        <p>@L["NoApartmentOwes"]</p>
+      }
+      else
+      {
+        <p><strong>@string.Join(L["ListSeparator"], list.Apartments.OrderBy(a => ChargesText.ApartmentOrder(a), StringComparer.Ordinal).Select(a => "\u2068" + a + "\u2069"))</strong></p>
+      }
+      @if (list.Blocks.Count > 0 && list.Blocks.Count < Session.Blocks.Count)
+      {
+        <p class="muted small">@L["OnlyBlocksListed", string.Join(L["ListSeparator"], list.Blocks.Select(b => L["BlockN", b.Name].Value))]</p>
+      }
+      <p class="small">
+        @L["OpenedByRule"]
+        @for (var i = 0; i < list.Rules.Count; i++)
+        {
+          var rule = list.Rules[i];
+          @(i == 0 ? " " : L["ListSeparator"])<a href="@Session.Href("rules-in-force")" lang="@LocalText.LanguageOf(rule.NameEn)">@LocalText.Of(rule.NameFa, rule.NameEn)</a>
+        }
+      </p>
+    </div>
+  }
+  else if (Hidden)
+  {
+    <div class="card">
+      <p>@L["UnpaidNotOpen"]</p>
+      <a href="@Session.Href("rules-in-force")">@L["NavRulesInForce"]</a>
+    </div>
+  }
+</LoadView>
+
+@code {
+    private UnpaidApartments? _list;
+    private bool _loading = true;
+    private ApiProblem? _problem;
+
+    private bool Hidden => _problem?.Code == ErrorCodes.UnpaidHidden;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.GetUnpaidApartmentsAsync();
+        (_loading, _problem, _list) = (false, result.Problem, result.Value);
+    }
+}

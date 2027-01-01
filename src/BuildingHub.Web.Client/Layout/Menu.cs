@@ -23,7 +23,7 @@ public sealed record MenuGroup(string TitleKey, IReadOnlyList<MenuLink> Links);
 /// The main menu by role, as reviewed in the prototypes (owner's review, 2026-12-13; ADR 0020): the administrator runs
 /// the platform (its buildings, accounts and settings) and reads any building it enters, as the auditor does (R-0023
 /// FR-5); in the building entered, the manager configures it and works with people, occupancy and the ledger, the auditor reads,
-/// owners and residents see their own apartments and the rules in force. Pages of a building are under its route. The server checks every
+/// owners and residents see their own apartments, the reports and the rules in force. Pages of a building are under its route. The server checks every
 /// call; the menu only leaves out what would be refused. The page of blocks is there only in a building with several
 /// (R-0028 FR-2).
 /// </summary>
@@ -56,6 +56,7 @@ public static class Menu
                 groups.Add(new("MenuPayments", [new(In("claims"), "NavClaims", MenuBadge.Claims), new(In("payments"), "NavPayments"), new(In("debts"), "NavDebts"), new(In("to-settle"), "NavToSettle")]));
             }
 
+            groups.Add(new("MenuReports", roles.Contains(Role.Manager) ? [new(In("reports"), "NavAllReports"), new(In("statements"), "NavStatements")] : [new(In("reports"), "NavAllReports")]));
             groups.Add(new("MenuSpending", spending));
             groups.Add(new("MenuAccounting", accounting));
             // Tickets are the active manager's (R-0024 FR-1); the administrator answers them on the platform's desk.
@@ -84,7 +85,7 @@ public static class Menu
             groups.Add(new("MenuMyHome", [new(In("my-home"), "NavMyHome")]));
             if (!groups.Exists(g => g.TitleKey == "MenuBuilding"))
             {
-                groups.Add(new("MenuBuilding", [new(In("rules-in-force"), "NavRulesInForce")]));
+                groups.Add(new("MenuBuilding", [new(In("reports"), "NavReports"), new(In("rules-in-force"), "NavRulesInForce")]));
             }
         }
 

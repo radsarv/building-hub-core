@@ -1,0 +1,278 @@
+@page "/{Building}/statements"
+@using BuildingHub.Contracts.Common
+@using BuildingHub.Contracts.Errors
+@implements IDisposable
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject TimeProvider Clock
+
+@* The statements of all owners and residents at once (R-0014 FR-7, NFR-1; R-0022 FR-5), from prototypes/m5/statements.html: a
+   picture for each and one PDF, kept for 7 days. The server makes them; this page asks how far it is while it is open. *@
+<PageTitle>@L["Report.Statements"]</PageTitle>
+<RequireRole Roles="[Role.Manager]">
+  <h1>@L["Report.Statements"]</h1>
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    <ProblemBar Problem="_problem" />
+    @if (Latest is { State: StatementBatchState.Running } running)
+    {
+      <div class="card">
+        <p role="status">@L["MadeOfTotal", running.Made, running.Total]</p>
+        <progress max="@running.Total" value="@running.Made" aria-label="@L["Progress"]"></progress>
+        <p class="muted small">@L["BatchGoesOn"]</p>
+        @if (CanChange)
+        {
+          <div class="actions start"><FluentButton OnClick="@(() => ChangeAsync(() => Api.StopStatementBatchAsync(running.Id)))" Disabled="_busy">@L["Stop"]</FluentButton></div>
+        }
+      </div>
+    }
+    else
+    {
+      @if (Latest is { State: StatementBatchState.Failed } failed && failed.KeptUntil > Clock.GetUtcNow())
+      {
+        <div class="message-block" role="alert">
+          <FluentMessageBar Intent="MessageBarIntent.Error" AllowDismiss="false">
+            @L["BatchNotFinished", failed.Made, failed.Total]
+            @if (CanChange) { @(" ")<FluentButton Size="ButtonSize.Small" OnClick="@(() => ChangeAsync(() => Api.ContinueStatementBatchAsync(failed.Id)))" Disabled="_busy">@L["ContinueBatch"]</FluentButton> }
+          </FluentMessageBar>
+        </div>
+      }
+      else if (Latest is { HasFiles: true } ready && ready.Id == _followed)
+      {
+        <div class="message-block" role="status">
+          <FluentMessageBar Intent="MessageBarIntent.Success" AllowDismiss="false">@L["StatementsMade", ready.Total] @(ready.KeptUntil is { } until ? L["KeptHereUntil", Day(until)].Value : null)</FluentMessageBar>
+          <div class="actions start under-actions">@Downloads(ready)</div>
+        </div>
+      }
+      @if (CanChange)
+      {
+        <div class="card">
+          <p>@L["StatementsIntro"]</p>
+          @if (Session.Blocks.Count > 0)
+          {
+            <div class="narrow field-gap">
+              <ChoiceField TValue="long" Label="@L["ApartmentsOf"]" Value="_block" ValueChanged="ChooseBlockAsync" Items="@Session.Blocks.Select(b => b.Id).Prepend(BlockFilter.AllBlocks)"
+                           Text="@(id => id == BlockFilter.AllBlocks ? L["AllBlocks"] : L["BlockN", Session.Blocks.First(b => b.Id == id).Name])" Id="statements-block" />
+            </div>
+          }
+          @if (_payers is { } payers)
+          {
+            <RadioField TValue="bool" Label="@L["ForLabel"]" Items="[false, true]" @bind-Value="_onlyOwing" Text="@(o => o ? L["OnlyOwingN", payers.Owing] : L["EveryPayerN", payers.All])" />
+            <p class="muted small">
+              @L["CurrentPayers", payers.Current]
+              @if (payers.Former > 0) { @(" ")@L["FormerPayers", payers.Former] }
+              @if (payers.LeftOut > 0) { @(" ")@L["LeftOutPayers", payers.LeftOut] }
+            </p>
+            <div class="actions start">
+              <FluentButton Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="@(_busy || (_onlyOwing ? payers.Owing : payers.All) == 0)"
+                            OnClick="@(() => ChangeAsync(() => Api.StartStatementBatchAsync(new StartStatementBatchRequest(BlockFilter.IdOf(_block), _onlyOwing))))">@L["MakeThem"]</FluentButton>
+            </div>
+          }
+        </div>
+      }
+    }
+    @if (_batches is { Items.Count: > 0 } batches && batches.Items.Any(b => b.State != StatementBatchState.Running))
+    {
+      <h2>@L["MadeBefore"]</h2>
+      <table class="data responsive">
+        <caption class="sr-only">@L["MadeBefore"]</caption>
+        <thead>
+          <tr>
+            <th scope="col">@L["MadeOn"]</th>
+            <th scope="col">@L["ForLabel"]</th>
+            <th scope="col" class="num">@L["NavStatements"]</th>
+            <th scope="col">@L["KeptUntil"]</th>
+            <th scope="col"><span class="sr-only">@L["Actions"]</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var batch in batches.Items.Where(b => b.State != StatementBatchState.Running))
+          {
+            <tr @key="batch.Id">
+              <td data-label="@L["MadeOn"]">@DateText.Format(batch.RequestedAt, Session.Building?.TimeZone)</td>
+              <td data-label="@L["ForLabel"]">@Scope(batch)</td>
+              <td class="num" data-label="@L["NavStatements"]">@(batch.State == StatementBatchState.Ready ? NumberText.Format(batch.Total) : L["NOfM", batch.Made, batch.Total])</td>
+              <td data-label="@L["KeptUntil"]">
+                @if (batch.State is StatementBatchState.Stopped or StatementBatchState.Failed) { <span class="muted">@L["BatchState." + batch.State]</span> }
+                else if (batch is { HasFiles: true, KeptUntil: { } until }) { @Day(until) }
+                else { <span class="muted">@L["DeletedFiles"]</span> }
+              </td>
+              <td class="row-actions">@if (batch.HasFiles) { @Downloads(batch) }</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <Pager Page="_page" PageSize="PageSize" Total="batches.Total" PageChanged="PageChangedAsync" />
+    }
+    <p class="muted small">@L["StatementsKeptNote"]</p>
+  </LoadView>
+</RequireRole>
+
+@code {
+    /// <summary>Between two questions how far the server is.</summary>
+    internal static readonly TimeSpan Interval = TimeSpan.FromSeconds(3);
+
+    private const int PageSize = 10;
+
+    private readonly CancellationTokenSource _closed = new();
+    private PagedList<StatementBatchSummary>? _batches;
+    private StatementBatchSummary? _newest;
+    private StatementBatchPayers? _payers;
+    private long _block;
+    private long? _followed;
+    private bool _onlyOwing;
+    private bool _following;
+    private int _page = 1;
+    private int _payersRequest;
+    private bool _loading = true;
+    private bool _busy;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    private bool CanChange => Session.CanChange(Role.Manager);
+
+    /// <summary>The batch asked for last, whatever page of the table is shown.</summary>
+    private StatementBatchSummary? Latest => _newest;
+
+    protected override Task OnInitializedAsync() => Session.Has(Role.Manager) ? LoadAsync() : Task.CompletedTask;
+
+    public void Dispose()
+    {
+        _closed.Cancel();
+        _closed.Dispose();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        await RefreshAsync();
+        if (_loadProblem is null && CanChange)
+        {
+            await LoadPayersAsync();
+        }
+
+        _loading = false;
+        Follow();
+    }
+
+    private async Task RefreshAsync()
+    {
+        var result = await Api.ListStatementBatchesAsync(_page, PageSize);
+        (_loadProblem, _batches) = (result.Problem, result.Value ?? _batches);
+        if (_page == 1)
+        {
+            _newest = _batches?.Items.Count > 0 ? _batches.Items[0] : null;
+        }
+    }
+
+    private async Task LoadPayersAsync()
+    {
+        var request = ++_payersRequest;
+        var payers = await Api.GetStatementBatchPayersAsync(BlockFilter.IdOf(_block));
+        if (request == _payersRequest)
+        {
+            (_payers, _problem) = (payers.Value, payers.Problem);
+        }
+    }
+
+    private Task ChooseBlockAsync(long block)
+    {
+        _block = block;
+        return LoadPayersAsync();
+    }
+
+    private async Task ChangeAsync(Func<Task<ApiResult<StatementBatchSummary>>> change)
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        var result = await change();
+        _busy = false;
+        _problem = result.Problem;
+        _page = 1;
+        if (result.Value is { } batch)
+        {
+            _newest = batch;
+        }
+
+        // Another tab may have started, stopped or finished one, which is also why a change is refused.
+        await RefreshAsync();
+        Follow();
+    }
+
+    /// <summary>Asks how far the running batch is until it ends or the page is left.</summary>
+    private void Follow()
+    {
+        if (_following || Latest is not { State: StatementBatchState.Running } running)
+        {
+            return;
+        }
+
+        (_following, _followed) = (true, running.Id);
+        _ = FollowAsync(running.Id);
+    }
+
+    private async Task FollowAsync(long id)
+    {
+        var closed = _closed.Token;
+        try
+        {
+            while (Latest is { State: StatementBatchState.Running })
+            {
+                await Task.Delay(Interval, Clock, closed);
+                var result = await Api.GetStatementBatchAsync(id, closed);
+                if (closed.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                // A question without an answer is asked again: the work goes on without this page.
+                if (result.Value is { } batch && _newest?.Id == id)
+                {
+                    _newest = batch;
+                    StateHasChanged();
+                }
+            }
+
+            await RefreshAsync();
+            StateHasChanged();
+        }
+        catch (OperationCanceledException)
+        {
+            // The page was left.
+        }
+        finally
+        {
+            _following = false;
+        }
+    }
+
+    private Task PageChangedAsync(int page)
+    {
+        _page = page;
+        return RefreshAsync();
+    }
+
+    private string Scope(StatementBatchSummary batch)
+    {
+        List<string> parts = [L[batch.OnlyOwing ? "OnlyWhoOwes" : "EveryPayer"]];
+        if (batch.Block is { } block)
+        {
+            parts.Insert(0, L["BlockN", block]);
+        }
+
+        return string.Join(" · ", parts);
+    }
+
+    private string Day(DateTimeOffset moment) => DateText.Format(moment, Session.Building?.TimeZone);
+
+    private RenderFragment Downloads(StatementBatchSummary batch) => @<text>
+      <a class="button-link" href="@Api.StatementBatchAddress(batch.Id, pictures: true)" download>@L["PicturesZip"] @if (batch.PicturesSize is { } pictures) { <span class="ltr small">@SizeText.Format(pictures)</span> }</a>
+      <a class="button-link" href="@Api.StatementBatchAddress(batch.Id, pictures: false)" download>@L["OnePdf"] @if (batch.PdfSize is { } pdf) { <span class="ltr small">@SizeText.Format(pdf)</span> }</a>
+    </text>;
+}

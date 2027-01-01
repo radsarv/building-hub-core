@@ -1,0 +1,74 @@
+@page "/{Building}/reports/balance-sheet"
+@inherits ReportPage<BalanceSheet>
+
+@* What each fund has, owes and is worth at the end of one day (R-0014 FR-3, FR-5; R-0007 FR-7), from
+   prototypes/m5/balance-sheet.html. It has no block filter, because the blocks share the funds and the bank account. The
+   result of a year that is not closed has a line of its own. On a phone the funds that are zero are left out. *@
+<ReportFrame Page="this" Title="@Title" OneDay="true" IsEmpty="@(Report is { Funds.Count: 0 })">
+  <table class="data responsive wide-figures">
+    <caption class="sr-only">@Title</caption>
+    <thead>
+      <tr>
+        <th scope="col">@L["Account"]</th>
+        @foreach (var fund in Report!.Funds)
+        {
+          <th scope="col" class="num">@L["Fund." + fund.Fund]</th>
+        }
+        <th scope="col" class="num">@L["TotalRials"]</th>
+      </tr>
+    </thead>
+    <tbody>
+      @Heading(L["AccountGroup.Asset"])
+      @foreach (var account in Accounts(f => f.Assets))
+      {
+        @AccountRow(account, f => f.Assets)
+      }
+      @Row(L["TotalAssets"], t => t.Assets, "total")
+    </tbody>
+    <tbody>
+      @Heading(L["AccountGroup.Liability"])
+      @foreach (var account in Accounts(f => f.Liabilities))
+      {
+        @AccountRow(account, f => f.Liabilities)
+      }
+      @Row(L["TotalLiabilities"], t => t.Liabilities, "total")
+    </tbody>
+    <tbody>
+      @Heading(L["AccountGroup.FundBalance"])
+      @Row(L["WorthEarlierYears"], t => t.Worth.EarlierYears)
+      @if (Report.Funds.Any(f => f.Totals.Worth.MovedThisYear != 0)) { @Row(L["WorthMoved"], t => t.Worth.MovedThisYear) }
+      @if (Report.Funds.Any(f => f.Totals.Worth.ResultThisYear != 0)) { @Row(L["WorthResult"], t => t.Worth.ResultThisYear) }
+      @Row(L["TotalFundBalances"], t => t.Worth.Total, "total")
+      @Row(L["LiabilitiesAndFunds"], t => t.Liabilities + t.Worth.Total, "result")
+    </tbody>
+  </table>
+  <p class="muted small">@L["ReceivablesNote"]</p>
+</ReportFrame>
+
+@code {
+    private string Title => L["Report.BalanceSheet"];
+
+    protected override Task<ApiResult<BalanceSheet>> FetchAsync(ReportQuery query) => Api.GetBalanceSheetAsync(query.PeriodOnly);
+
+    protected override ReportPeriod PeriodOf(BalanceSheet report) => report.Period;
+
+    private IEnumerable<AccountReference> Accounts(Func<FundBalanceSheet, IReadOnlyList<ReportAmount>> part) =>
+        Report!.Funds.SelectMany(part).Select(a => a.Account).DistinctBy(a => a.Code).OrderBy(a => a.Code, StringComparer.Ordinal);
+
+    private RenderFragment Heading(string text) => @<tr class="group"><th scope="rowgroup" colspan="@(Report!.Funds.Count + 2)">@text</th></tr>;
+
+    private RenderFragment AccountRow(AccountReference account, Func<FundBalanceSheet, IReadOnlyList<ReportAmount>> part) =>
+        Cells(@<AccountName Account="account" Query="Query.PeriodOnly" />, f => part(f).Where(a => a.Account.Code == account.Code).Sum(a => a.Amount), Report!.Funds.SelectMany(part).Where(a => a.Account.Code == account.Code).Sum(a => a.Amount), null);
+
+    private RenderFragment Row(string name, Func<BalanceSheetTotals, long> amount, string? kind = null) =>
+        Cells(@<text>@name</text>, f => amount(f.Totals), amount(Report!.Totals), kind);
+
+    private RenderFragment Cells(RenderFragment name, Func<FundBalanceSheet, long> amount, long total, string? kind) => @<tr class="@kind">
+      <th scope="row">@name</th>
+      @foreach (var fund in Report!.Funds)
+      {
+        <Amount Label="@L["Fund." + fund.Fund]" Value="amount(fund)" HideZero="true" />
+      }
+      <Amount Label="@L["TotalRials"]" Value="total" />
+    </tr>;
+}

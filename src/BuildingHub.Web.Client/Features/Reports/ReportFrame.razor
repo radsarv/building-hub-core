@@ -1,0 +1,99 @@
+@inject IStringLocalizer<Strings> L
+@inject BrowserPage Browser
+@inject SessionState Session
+
+@* What every report has around it (R-0014 FR-3 to FR-5), from prototypes/m5: the way back to the list, the title, printing,
+   the period, the filters, and a note for who sees only some of the days. A printed report has the name of the building and
+   the filters as text, because the bars are left out. *@
+<PageTitle>@Title</PageTitle>
+<RequireRole Roles="Page.Readers">
+  <p class="no-print"><a href="@(BackHref ?? Session.Href("reports") + Page.Query.PeriodOnly)">@(BackText ?? L["BackToReports"])</a></p>
+  <div class="toolbar">
+    <h1 class="grow">@Title</h1>
+    <div class="no-print"><FluentButton OnClick="@(async () => await Browser.PrintAsync())" Disabled="@(!Page.HasReport)">@L["Print"]</FluentButton></div>
+  </div>
+  <p class="print-only">@string.Join(" · ", Printed)</p>
+  @Choice
+  @if (Page.CanLoad)
+  {
+    <ReportPeriodBar Period="Page.Period" Query="Page.Query" OnShow="Page.Show" OneDay="OneDay" />
+  }
+  @if (Limit is { } limit)
+  {
+    <div class="message-block" role="note"><FluentMessageBar Intent="MessageBarIntent.Info" AllowDismiss="false">@limit</FluentMessageBar></div>
+  }
+  @if (Filters is not null)
+  {
+    <div class="toolbar no-print">@Filters</div>
+  }
+  <LoadView Loading="Page.Loading" Problem="Page.Problem" OnRetry="Page.LoadAsync" IsEmpty="IsEmpty">
+    <Empty>
+      <div class="card">
+        <p>@(EmptyText ?? L["NothingInPeriod"])</p>
+        @if (Page.Query.HasPeriod)
+        {
+          <FluentButton OnClick="@(() => Page.Show(Page.Query with { Period = null, On = null, From = null, To = null, Page = 1 }))">@L["ShowCurrentYear"]</FluentButton>
+        }
+      </div>
+    </Empty>
+    <ChildContent>@if (Page.HasReport) { @ChildContent }</ChildContent>
+  </LoadView>
+</RequireRole>
+
+@code {
+    [Parameter, EditorRequired] public IReportPage Page { get; set; } = null!;
+
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+
+    [Parameter] public bool IsEmpty { get; set; }
+
+    [Parameter] public string? EmptyText { get; set; }
+
+    /// <summary>True for a report of the last day of the period, such as the balance sheet.</summary>
+    [Parameter] public bool OneDay { get; set; }
+
+    [Parameter] public string? BackHref { get; set; }
+
+    [Parameter] public string? BackText { get; set; }
+
+    /// <summary>What the report is about, such as an account, above the period.</summary>
+    [Parameter] public RenderFragment? Choice { get; set; }
+
+    [Parameter] public RenderFragment? Filters { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Why the report ends before its period does: the reader's term as manager, or their time here, ended
+    /// (R-0004 FR-4, FR-5).</summary>
+    private string? Limit
+    {
+        get
+        {
+            var today = DateText.Today(Session.Building?.TimeZone);
+            return Page.Period is { } period && !Session.HasAny(TreasuryText.Readers) && period.To < today && period.To < period.End
+                ? L[Session.Has(Role.PastManager) ? "ReportsUntilTermEnd" : "ReportsUntilYouLeft", DateText.Format(period.To)].Value
+                : null;
+        }
+    }
+
+    private IEnumerable<string> Printed
+    {
+        get
+        {
+            yield return Session.BuildingSession?.Name ?? string.Empty;
+            if (Page.Query.WholeBuilding)
+            {
+                yield return L["WholeBuildingRecords"];
+            }
+            else if (Session.Blocks.FirstOrDefault(b => b.Id == Page.Query.BlockId) is { } block)
+            {
+                yield return L["BlockN", block.Name];
+            }
+
+            if (Page.Query.Fund is { } fund)
+            {
+                yield return L["Fund." + fund];
+            }
+        }
+    }
+}

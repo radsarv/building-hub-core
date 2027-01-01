@@ -1,0 +1,116 @@
+@page "/{Building}/reports"
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* All reports (R-0014 FR-3, FR-5, FR-6), from prototypes/m5/reports.html: one page instead of a long menu. Everybody finds the
+   reports that are for them. A period in the address goes along to each report. *@
+<PageTitle>@L["NavReports"]</PageTitle>
+<RequireRole Roles="ReportText.Everyone">
+  <h1>@L["NavReports"]</h1>
+  <BooksNotice />
+  @foreach (var group in _groups)
+  {
+    <section class="card" aria-labelledby="@("group-" + group.Title)">
+      <h2 id="@("group-" + group.Title)" class="dialog-title">@L[group.Title]</h2>
+      <ul class="report-list">
+        @foreach (var link in group.Links)
+        {
+          <li>
+            <a href="@Session.Href(link.Path)">@(link.Title ?? L["Report." + link.Key])</a>
+            <p class="muted small">@L[$"Report.{link.Key}.Hint"]</p>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</RequireRole>
+
+@code {
+    private sealed record Link(string Path, string Key, string? Title = null);
+
+    private sealed record Group(string Title, IReadOnlyList<Link> Links);
+
+    private IReadOnlyList<Group> _groups = [];
+    private IReadOnlyList<PayerReference> _own = [];
+    private bool _showsUnpaid;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    [SupplyParameterFromQuery(Name = "period")] public string? PeriodText { get; set; }
+
+    [SupplyParameterFromQuery(Name = "on")] public string? OnText { get; set; }
+
+    [SupplyParameterFromQuery(Name = "from")] public string? FromText { get; set; }
+
+    [SupplyParameterFromQuery(Name = "to")] public string? ToText { get; set; }
+
+    private bool IsMember => Session.HasAny(Role.Owner, Role.Resident);
+
+    protected override void OnParametersSet() => _groups = Groups();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!IsMember)
+        {
+            return;
+        }
+
+        // Neither answer is needed for the page: without them it only has fewer links.
+        var own = Api.GetOwnAccountsAsync();
+        var unpaid = Session.HasAny(TreasuryText.Readers) ? null : Api.GetUnpaidApartmentsAsync();
+        _own = [.. ((await own).Value ?? []).Select(a => a.Balance.Payer)];
+        _showsUnpaid = unpaid is not null && (await unpaid).IsSuccess;
+        _groups = Groups();
+    }
+
+    private IReadOnlyList<Group> Groups()
+    {
+        var period = ReportQuery.Parse(PeriodText, OnText, FromText, ToText, null, null, null, null, null);
+        Link Report(string path, string key) => new($"reports/{path}{period}", key);
+
+        var reads = Session.HasAny(TreasuryText.Readers);
+        List<Link> building = [Report("summary", "Summary")];
+        if (Session.Blocks.Count > 0)
+        {
+            building.Add(Report("blocks", "Blocks"));
+        }
+
+        building.AddRange([Report("income-statement", "IncomeStatement"), Report("balance-sheet", "BalanceSheet")]);
+        if (!reads)
+        {
+            // The manager and the auditor have the full list of expenses, with receipts.
+            building.Add(Report("expenses", "Expenses"));
+        }
+
+        if (_showsUnpaid)
+        {
+            building.Add(new("reports/unpaid", "UnpaidApartments"));
+        }
+
+        List<Group> groups = [new("ReportsOfBuilding", building)];
+        if (_own.Count > 0)
+        {
+            groups.Add(new("ReportsOfMine", [.. _own.Select(p => new Link(
+                $"statements/{p.TenureId}", "MyStatement", _own.Count == 1 ? null : L["StatementOf", PaymentsText.Option(p.Apartment, [], p.TenureKind, L)].Value))]));
+        }
+
+        if (reads)
+        {
+            List<Link> people = [new("reports/unpaid", "Unpaid"), Report("tenures", "TenureLedger")];
+            if (Session.Has(Role.Manager))
+            {
+                people.Add(new("statements", "Statements"));
+            }
+
+            groups.Add(new("ReportsOfPeople", people));
+        }
+
+        if (Session.HasAny(LedgerText.Readers))
+        {
+            groups.Add(new("ReportsOfBooks", [Report("general-ledger", "GeneralLedger"), Report("accounts", "AccountLedger"), Report("trial-balance", "TrialBalance"), new("journal", "Journal")]));
+        }
+
+        return groups;
+    }
+}

@@ -1,10 +1,16 @@
 @using BuildingHub.Web.Client.Formatting
 
 @* An amount in a table cell. The number is isolated, so the minus sign stays before it on a Persian page. *@
-<td class="num" data-label="@Label"><span class="ltr">@MoneyText.Format(Value)</span></td>
+<td class="@(HideZero && Value == 0 ? "num zero" : "num")" data-label="@Label">@if (!Blank || Value != 0) {<span class="ltr">@MoneyText.Format(Value)</span>}</td>
 
 @code {
     [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
 
     [Parameter] public long Value { get; set; }
+
+    /// <summary>Leaves a zero out on a phone, where each amount has a line of its own.</summary>
+    [Parameter] public bool HideZero { get; set; }
+
+    /// <summary>Leaves a zero out everywhere, as in the two columns of a ledger, of which each line has one.</summary>
+    [Parameter] public bool Blank { get; set; }
 }

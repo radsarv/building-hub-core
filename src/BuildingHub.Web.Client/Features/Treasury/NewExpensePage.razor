@@ -47,7 +47,7 @@
                      Hint="@L["FundHint"]" Error="@ProblemText.ForField(_problem, "fund", L)" />
         <BlockField @bind-Value="_draft.BlockId" Id="expense-block" Hint="@L["RecordBlockHint"]" Error="@ProblemText.ForField(_problem, "blockId", L)" />
       </div>
-      <TextField Label="@L["Description"]" @bind-Value="_draft.Description" Required="true" MaxLength="500" Id="expense-description"
+      <TextField Label="@L["Description"]" @bind-Value="_draft.Description" Required="true" MaxLength="500" Id="expense-description" Hint="@L["MembersReadDescription"]"
                  Error="@(ProblemText.Required(_tried, _draft.Description, L) ?? ProblemText.ForField(_problem, "description", L))" />
       <RadioField TValue="PaidFrom" Label="@L["PaidFromLabel"]" Items="Enum.GetValues<PaidFrom>()" @bind-Value="_draft.PaidFrom" Text="@(p => L["PaidFromLong." + p])" Error="@ProblemText.ForField(_problem, "paidFrom", L)" />
       @if (_draft.PaidFrom == PaidFrom.Manager)

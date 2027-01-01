@@ -1,0 +1,234 @@
+@page "/{Building}/statements/{TenureId:long}"
+@using System.Text
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject BrowserPage Browser
+@inject SessionState Session
+
+@* What one owner or resident owes and has today, with the rule behind every line, and the same as a picture, a PDF, text and CSV
+   (R-0014 FR-1, FR-2, AC-1, AC-4; R-0006 FR-7; R-0004 FR-5), from prototypes/m5/statement.html. The QR code of a picture leads
+   here: who is not signed in signs in first, and who may not see it is told so. *@
+<PageTitle>@L["Statement"]</PageTitle>
+<RequireRole Roles="[.. TreasuryText.Readers, Role.Owner, Role.Resident]">
+  <p><a href="@Session.Href(_own ? "my-home" : $"debts/{TenureId}")">@L[_own ? "BackToMyHome" : "BackToDebts"]</a></p>
+  <h1>@L["Statement"]</h1>
+  <LoadView Loading="_loading" Problem="@(Denied ? null : _loadProblem)" OnRetry="LoadAsync">
+    @if (_statement is { } statement)
+    {
+      <p>
+        <strong>@L["ApartmentTitle", "\u2068" + statement.Payer.Apartment + "\u2069"]</strong> ·
+        @if (statement.Payer.Payers.Count > 0) { @PaymentsText.Names(statement.Payer, L) @(" ") }
+        <span class="badge">@L[(PaymentsText.HasLeft(statement.Payer, statement.AsOf) ? "FormerPayer." : "PayerKind.") + statement.Payer.TenureKind]</span><br />
+        <span class="muted small">@L["AsOfToday", DateText.Format(statement.AsOf)]</span>
+      </p>
+      <div aria-live="polite">
+        @if (_sharing)
+        {
+          <div class="message-block"><FluentMessageBar Intent="MessageBarIntent.Info" AllowDismiss="false">@L["MakingThePicture"]</FluentMessageBar></div>
+        }
+        else if (_downloaded)
+        {
+          <div class="message-block"><FluentMessageBar Intent="MessageBarIntent.Success">@L["PictureDownloaded"]</FluentMessageBar></div>
+        }
+      </div>
+      @if (_fileProblem is not null)
+      {
+        <div class="message-block" role="alert">
+          <FluentMessageBar Intent="MessageBarIntent.Error">
+            @L["PictureNotMade"]
+            <FluentButton Appearance="ButtonAppearance.Transparent" Size="ButtonSize.Small" OnClick="ShareAsync">@L["Retry"]</FluentButton>
+          </FluentMessageBar>
+        </div>
+      }
+      <div class="actions start">
+        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="ShareAsync" Disabled="_sharing">@L["SharePicture"]</FluentButton>
+        <FluentButton OnClick="@(() => _dialog = Dialog.Picture)">@L["SeePicture"]</FluentButton>
+        <a class="button-link" href="@Api.StatementAddress(TenureId, StatementFormat.Pdf)" download>@L["PdfToPrint"]</a>
+        <FluentButton OnClick="ShowTextAsync">@L["AsText"]</FluentButton>
+        <a class="button-link" href="@Api.StatementAddress(TenureId, StatementFormat.Csv)" download>CSV</a>
+      </div>
+      @foreach (var claim in _waiting)
+      {
+        <div class="message-block" role="note">
+          <FluentMessageBar Intent="MessageBarIntent.Info" AllowDismiss="false">@L["ClaimNotTakenOff", MoneyText.Format(claim.Amount), DateText.Format(claim.PaidOn)] <a href="@Session.Href($"my-home/payments/{claim.Id}")">@L["YourPayment"]</a></FluentMessageBar>
+        </div>
+      }
+      <div class="sum">
+        <div>
+          <span class="muted">@L["DueNow"]</span><strong>@L["AmountInRials", MoneyText.Format(statement.DueNow)]</strong>
+          @if (statement.DueSince is { } since) { <span class="muted">@L["SinceDate", DateText.Format(since)]</span> }
+        </div>
+        <div>
+          <span class="muted">@L["Upcoming"]</span><strong>@L["AmountInRials", MoneyText.Format(statement.Upcoming)]</strong>
+          @if (statement.NextDue is { } next) { <span class="muted">@L["FirstDue", DateText.Format(next)]</span> }
+        </div>
+        <div><span class="muted">@L["Prepayment"]</span><strong>@L["AmountInRials", MoneyText.Format(statement.Credit)]</strong></div>
+      </div>
+      <h2>@L["DueNow"]</h2>
+      @if (statement.DueNowDebts.Count > 0)
+      {
+        <div class="card"><StatementDebts Debts="statement.DueNowDebts" Own="_own" /></div>
+      }
+      else
+      {
+        <p class="muted">@L["NothingDue"]</p>
+      }
+      @if (statement.UpcomingDebts.Count > 0)
+      {
+        <h2>@L["Upcoming"]</h2>
+        <div class="card"><StatementDebts Debts="statement.UpcomingDebts" Own="_own" /></div>
+      }
+      @if (statement.Payments.Count > 0)
+      {
+        <h2>@L["LastPayments"]</h2>
+        <div class="card">
+          <ul class="debts">
+            @foreach (var payment in statement.Payments)
+            {
+              <li @key="payment.Id">
+                <div class="head">
+                  <span>
+                    @if (_own) { @DateText.Format(payment.PaidOn) } else { <a href="@Session.Href($"payments/{payment.Id}")">@DateText.Format(payment.PaidOn)</a> }
+                    @(" ")<span class="muted small">@For(payment)</span>
+                  </span>
+                  <span>@L["AmountInRials", MoneyText.Format(payment.Amount)]</span>
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+      <p class="small"><a href="@Session.Href(_own ? $"my-home/ledger/{TenureId}" : $"reports/tenures/{TenureId}")">@L["AllOfAPeriod"]</a></p>
+
+      <ModalDialog Open="@(_dialog == Dialog.Picture)" Title="@L["StatementPicture"]" OnClose="Close" Wide="true">
+        <ChildContent><img class="statement-picture" src="@Api.StatementAddress(TenureId, StatementFormat.Png)" alt="@L["StatementPictureAlt"]" /></ChildContent>
+        <Actions><FluentButton OnClick="Close">@L["Close"]</FluentButton></Actions>
+      </ModalDialog>
+      <ModalDialog Open="@(_dialog == Dialog.Text)" Title="@L["StatementText"]" OnClose="Close" Wide="true">
+        <ChildContent>
+          <LoadView Loading="@(_text is null && _textProblem is null)" Problem="_textProblem" OnRetry="ShowTextAsync">
+            <pre class="plain-text" tabindex="0" dir="auto">@_text</pre>
+          </LoadView>
+          <p class="small muted" role="status">@_copied</p>
+        </ChildContent>
+        <Actions>
+          <FluentButton OnClick="Close">@L["Close"]</FluentButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="CopyAsync" Disabled="@(_text is null)">@L["Copy"]</FluentButton>
+        </Actions>
+      </ModalDialog>
+    }
+    else if (Denied)
+    {
+      <div class="card">
+        <p>@L["StatementDenied"]</p>
+        @if (Session.HasAny(Role.Owner, Role.Resident)) { <a href="@Session.Href("my-home")">@L["NavMyHome"]</a> }
+      </div>
+    }
+  </LoadView>
+</RequireRole>
+
+@code {
+    private enum Dialog
+    {
+        None,
+        Picture,
+        Text,
+    }
+
+    private const int NotFound = 404;
+    private const int ClaimsShown = 100;
+
+    private TenureStatement? _statement;
+    private IReadOnlyList<OwnClaim> _waiting = [];
+    private Dialog _dialog;
+    private string? _text;
+    private string? _copied;
+    private bool _own;
+    private bool _loading = true;
+    private bool _sharing;
+    private bool _downloaded;
+    private long _shown;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _fileProblem;
+    private ApiProblem? _textProblem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    [Parameter] public long TenureId { get; set; }
+
+    /// <summary>A statement of someone else reads as not found, whether or not there is one.</summary>
+    private bool Denied => _loadProblem?.Status == NotFound;
+
+    protected override Task OnParametersSetAsync()
+    {
+        if (_shown == TenureId || !Session.HasAny([.. TreasuryText.Readers, Role.Owner, Role.Resident]))
+        {
+            return Task.CompletedTask;
+        }
+
+        _shown = TenureId;
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var tenure = TenureId;
+        (_loading, _statement, _waiting, _dialog, _text, _fileProblem, _downloaded) = (true, null, [], Dialog.None, null, null, false);
+        var member = Session.HasAny(Role.Owner, Role.Resident);
+        // A manager may live here too, and then opens both their own statement and those of others.
+        _own = member && (!Session.HasAny(TreasuryText.Readers) || (await Api.GetOwnAccountsAsync()).Value?.Any(a => a.Balance.Payer.TenureId == tenure) == true);
+        var result = await Api.GetStatementAsync(tenure);
+        IReadOnlyList<OwnClaim> waiting = [];
+        if (_own && result.IsSuccess && (await Api.ListOwnClaimsAsync(1, ClaimsShown)).Value is { } claims)
+        {
+            waiting = [.. claims.Items.Where(c => c.TenureId == tenure && c.Status == ClaimStatus.Submitted)];
+        }
+
+        if (tenure == TenureId)
+        {
+            (_loading, _loadProblem, _statement, _waiting) = (false, result.Problem, result.Value, waiting);
+        }
+    }
+
+    private async Task ShareAsync()
+    {
+        if (_sharing || _statement is not { } statement)
+        {
+            return;
+        }
+
+        (_sharing, _downloaded, _fileProblem) = (true, false, null);
+        var picture = await Api.GetStatementFileAsync(TenureId, StatementFormat.Png);
+        _fileProblem = picture.Problem;
+        if (picture.Value is { } content)
+        {
+            // The name says nothing about the apartment or the person, because it stays in downloads and messengers.
+            var name = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"statement-{statement.Payer.TenureId}-{statement.AsOf:yyyyMMdd}.png");
+            _downloaded = await Browser.ShareAsync(content, name, "image/png") == ShareResult.Downloaded;
+        }
+
+        _sharing = false;
+    }
+
+    private async Task ShowTextAsync()
+    {
+        (_dialog, _text, _textProblem, _copied) = (Dialog.Text, null, null, null);
+        var file = await Api.GetStatementFileAsync(TenureId, StatementFormat.Text);
+        (_text, _textProblem) = (file.Value is { } content ? Encoding.UTF8.GetString(content) : null, file.Problem);
+    }
+
+    private async Task CopyAsync() => _copied = await Browser.CopyAsync(_text!) ? L["Copied"] : L["TextNotCopied"];
+
+    private void Close() => _dialog = Dialog.None;
+
+    private string For(StatementPayment payment)
+    {
+        List<string> parts = [.. payment.For.Select(d => PaymentsText.Debt(d, L)).Distinct()];
+        if (payment.Credit > 0)
+        {
+            parts.Add(L["Prepayment"]);
+        }
+
+        return string.Join(L["ListSeparator"], parts);
+    }
+}

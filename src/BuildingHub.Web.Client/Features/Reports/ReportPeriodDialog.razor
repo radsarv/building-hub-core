@@ -1,0 +1,210 @@
+@using System.Globalization
+@using BuildingHub.Domain.Calendar
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* The choice of a period (R-0014 FR-4, R-0007 FR-5), from prototypes/m5/period.html: a Solar Hijri month or season, a fiscal
+   year with its gap-filler periods, or any days. The days are shown before the report is. *@
+<ModalDialog Open="Open" Title="@L["PeriodOfReport"]" OnClose="OnClose">
+  <ChildContent>
+    <RadioField TValue="ReportPeriodKind" Label="@L["KindOfPeriod"]" Items="Kinds" Value="_kind" ValueChanged="ChooseKindAsync" Text="@(k => L["PeriodChoice." + k])" />
+    @switch (_kind)
+    {
+      case ReportPeriodKind.Month:
+        <div class="row">
+          <ChoiceField TValue="int" Label="@L["Month"]" @bind-Value="_month" Items="Enumerable.Range(1, 12)" Text="@(m => L[$"Month{m}"])" Id="period-month" />
+          <ChoiceField TValue="int" Label="@L["YearLabel"]" @bind-Value="_year" Items="Years" Text="@(y => y.ToString(CultureInfo.InvariantCulture))" Id="period-year" />
+        </div>
+        break;
+      case ReportPeriodKind.Season:
+        <div class="row">
+          <ChoiceField TValue="int" Label="@L["PeriodChoice.Season"]" @bind-Value="_season" Items="Enumerable.Range(1, 4)" Text="@(s => L[$"Season{s}"])" Id="period-season" />
+          <ChoiceField TValue="int" Label="@L["YearLabel"]" @bind-Value="_year" Items="Years" Text="@(y => y.ToString(CultureInfo.InvariantCulture))" Id="period-year" />
+        </div>
+        break;
+      case ReportPeriodKind.FiscalYear:
+        <LoadView Loading="@(_fiscalYears is null && _problem is null)" Problem="_problem" OnRetry="LoadYearsAsync">
+          <ChoiceField TValue="FiscalYearChoice" Label="@L["YearOrPeriod"]" @bind-Value="_fiscalYear" Items="_fiscalYears ?? []" Text="@(y => y.Name)" Id="period-fiscal-year" />
+        </LoadView>
+        break;
+      default:
+        <div class="row">
+          <DateField Label="@L["From"]" @bind-Value="_from" Today="Today" InputId="period-from" Required="true" Error="@ProblemText.Required(_tried, _from, L)"
+                     Hint="@(_from < BooksStart ? L["BooksStartHint", DateText.Format(BooksStart)].Value : null)" />
+          <DateField Label="@L["To"]" @bind-Value="_to" Today="Today" InputId="period-to" Required="true"
+                     Error="@(ProblemText.Required(_tried, _to, L) ?? (_to < _from ? L["PeriodBackwards"].Value : null))" />
+        </div>
+        break;
+    }
+    <p class="small @(BeforeBooks ? "error-text" : "muted")" role="status">@Summary</p>
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="OnClose">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="ShowAsync">@L["ShowReport"]</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    private sealed record FiscalYearChoice(DateOnly Start, DateOnly End, string Name);
+
+    private static readonly ReportPeriodKind[] Kinds = [ReportPeriodKind.Month, ReportPeriodKind.Season, ReportPeriodKind.FiscalYear, ReportPeriodKind.Custom];
+
+    private bool _wasOpen;
+    private bool _tried;
+    private ReportPeriodKind _kind;
+    private int _month;
+    private int _season;
+    private int _year;
+    private DateOnly? _from;
+    private DateOnly? _to;
+    private IReadOnlyList<FiscalYearChoice>? _fiscalYears;
+    private FiscalYearChoice? _fiscalYear;
+    private ApiProblem? _problem;
+
+    [Parameter] public bool Open { get; set; }
+
+    /// <summary>The period shown now, which the dialog starts with.</summary>
+    [Parameter] public ReportPeriod? Period { get; set; }
+
+    [Parameter, EditorRequired] public ReportQuery Query { get; set; } = new();
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    [Parameter] public EventCallback<ReportQuery> OnShow { get; set; }
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    private DateOnly BooksStart => Session.Building?.GoLiveDate ?? Today;
+
+    private IEnumerable<int> Years
+    {
+        get
+        {
+            var (first, last) = (SolarHijriCalendar.FromGregorian(BooksStart).Year, SolarHijriCalendar.FromGregorian(Today).Year);
+            (first, last) = (Math.Min(first, _year), Math.Max(last, _year));
+            return Enumerable.Range(first, last - first + 1).Reverse();
+        }
+    }
+
+    /// <summary>The first and last day of the choice; null while it is not complete.</summary>
+    private (DateOnly Start, DateOnly End)? Chosen => _kind switch
+    {
+        ReportPeriodKind.Month => SolarHijriCalendar.MonthOf(FirstDay(_month)),
+        ReportPeriodKind.Season => SolarHijriCalendar.SeasonOf(FirstDay(((_season - 1) * 3) + 1)),
+        ReportPeriodKind.FiscalYear => _fiscalYear is { } year ? (year.Start, year.End) : null,
+        _ => _from is { } from && _to is { } to && from <= to ? (from, to) : null,
+    };
+
+    private bool BeforeBooks => Chosen is { } chosen && chosen.End < BooksStart;
+
+    private string? Summary
+    {
+        get
+        {
+            if (Chosen is not { } chosen)
+            {
+                return null;
+            }
+
+            if (BeforeBooks)
+            {
+                return L["BeforeTheBooks", DateText.Format(BooksStart)];
+            }
+
+            var days = L["PeriodDays", DateText.Format(chosen.Start < BooksStart ? BooksStart : chosen.Start), DateText.Format(chosen.End)].Value;
+            var firstMonth = ((_season - 1) * 3) + 1;
+            return _kind == ReportPeriodKind.Season
+                ? L["SeasonDays", L[$"Month{firstMonth}"].Value, L[$"Month{firstMonth + 1}"].Value, L[$"Month{firstMonth + 2}"].Value, days]
+                : days;
+        }
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        if (Open == _wasOpen)
+        {
+            return Task.CompletedTask;
+        }
+
+        _wasOpen = Open;
+        if (!Open)
+        {
+            return Task.CompletedTask;
+        }
+
+        // The last day of the period, so that a long period leads to its latest month and not to the one it began with.
+        var day = SolarHijriCalendar.FromGregorian(Period?.To ?? Today);
+        (_month, _season, _year) = (day.Month, ((day.Month - 1) / 3) + 1, day.Year);
+        (_from, _to, _tried) = (Period?.From, Period?.To, false);
+        return ChooseKindAsync(Period?.Kind ?? ReportPeriodKind.FiscalYear);
+    }
+
+    private DateOnly FirstDay(int month) => SolarHijriCalendar.ToGregorian(SolarHijriDate.Create(_year, month, 1));
+
+    private async Task ChooseKindAsync(ReportPeriodKind kind)
+    {
+        _kind = kind;
+        if (kind == ReportPeriodKind.FiscalYear && _fiscalYears is null)
+        {
+            await LoadYearsAsync();
+        }
+
+        _fiscalYear = _fiscalYears?.FirstOrDefault(y => y.Start == Period?.Start) ?? _fiscalYears?.FirstOrDefault(y => y.Start <= Today && Today <= y.End) ?? _fiscalYears?.FirstOrDefault();
+    }
+
+    /// <summary>The fiscal years, the latest first. Owners and residents do not read the list of them, so theirs follow from the
+    /// first day of the books and the day years start on; if that day was changed, the server finds the period of the day.</summary>
+    private async Task LoadYearsAsync()
+    {
+        _problem = null;
+        if (!Session.HasAny(LedgerText.Readers))
+        {
+            _fiscalYears = [.. ComputedYears().Reverse()];
+            return;
+        }
+
+        var result = await Api.ListFiscalYearsAsync();
+        _problem = result.Problem;
+        _fiscalYears = result.Value is { } years
+            ? [.. years.Items.OrderByDescending(y => y.StartDate).Select(y => new FiscalYearChoice(
+                y.StartDate, y.EndDate, y.IsCurrent ? L["YearIsCurrent", LedgerText.Year(y, L)] : y.Status == FiscalYearStatus.Closed ? L["YearThatIsClosed", LedgerText.Year(y, L)] : LedgerText.Year(y, L)))]
+            : null;
+    }
+
+    private IEnumerable<FiscalYearChoice> ComputedYears()
+    {
+        if (Session.Building is not { } building)
+        {
+            yield break;
+        }
+
+        for (var year = SolarHijriCalendar.FromGregorian(BooksStart).Year - 1; StartIn(year) <= Today; year++)
+        {
+            var (start, end) = (StartIn(year), StartIn(year + 1).AddDays(-1));
+            if (end < BooksStart)
+            {
+                continue;
+            }
+
+            start = start < BooksStart ? BooksStart : start;
+            var label = new PreviewPeriod(start, end).Label;
+            yield return new FiscalYearChoice(start, end, end >= Today ? L["YearIsCurrent", label] : label);
+        }
+
+        DateOnly StartIn(int year) => SolarHijriCalendar.ToGregorian(SolarHijriDate.Create(year, building.FiscalYearStartMonth, building.FiscalYearStartDay));
+    }
+
+    private Task ShowAsync()
+    {
+        _tried = true;
+        if (Chosen is not { } chosen || BeforeBooks)
+        {
+            return Task.CompletedTask;
+        }
+
+        // A day of the period that is within the books, which its first day may not be.
+        var day = chosen.Start < BooksStart ? BooksStart : chosen.Start;
+        return OnShow.InvokeAsync(_kind == ReportPeriodKind.Custom ? Query.Between(chosen.Start, chosen.End) : Query.Around(_kind, day));
+    }
+}

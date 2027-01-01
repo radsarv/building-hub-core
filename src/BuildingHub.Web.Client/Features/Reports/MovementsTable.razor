@@ -1,0 +1,54 @@
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* The movements of an account with the balance after each (R-0014 FR-3), from prototypes/m5/account-ledger.html. Every line
+   leads to its journal entry, which leads to the record behind it. *@
+<table class="data responsive ledger-lines">
+  <caption class="sr-only">@L["MovementsOf", LocalText.Of(Ledger.Account.NameFa, Ledger.Account.NameEn)]</caption>
+  <thead>
+    <tr>
+      <th scope="col">@L["Date"]</th>
+      <th scope="col">@L["EntryNumber"]</th>
+      <th scope="col">@L["Description"]</th>
+      <th scope="col" class="num">@L["Debit"]</th>
+      <th scope="col" class="num">@L["Credit"]</th>
+      <th scope="col" class="num">@L["BalanceRials"]</th>
+    </tr>
+  </thead>
+  <tbody>
+    @if (Ledger.Page == 1)
+    {
+      <tr><td></td><td></td><td>@L["BalanceBefore"]</td><td></td><td></td><Amount Label="@L["BalanceRials"]" Value="Ledger.Opening" /></tr>
+    }
+    @foreach (var item in Ledger.Items)
+    {
+      <tr @key="(item.EntryId, item.Fund)">
+        <td>@DateText.Format(item.Date)</td>
+        <td>@item.Number</td>
+        <td><a href="@Session.Href($"journal/{item.EntryId}")">@ReportText.Movement(item.Kind, item.Description, item.Payer, L)</a>@if (ShowFund) { @(" ")<span class="muted small">@L["Fund." + item.Fund]</span> }</td>
+        <Amount Label="@L["Debit"]" Value="item.Debit" Blank="true" />
+        <Amount Label="@L["Credit"]" Value="item.Credit" Blank="true" />
+        <Amount Label="@L["BalanceRials"]" Value="item.Balance" />
+      </tr>
+    }
+    @if (Ledger.Page * Ledger.PageSize >= Ledger.Total)
+    {
+      <tr class="total">
+        <td></td><td></td><td>@L["MovementsAndClosing"]</td>
+        <Amount Label="@L["Debit"]" Value="Ledger.Debit" />
+        <Amount Label="@L["Credit"]" Value="Ledger.Credit" />
+        <Amount Label="@L["BalanceRials"]" Value="Ledger.Closing" />
+      </tr>
+    }
+  </tbody>
+</table>
+<Pager Page="Ledger.Page" PageSize="Ledger.PageSize" Total="Ledger.Total" PageChanged="OnPage" />
+
+@code {
+    [Parameter, EditorRequired] public AccountLedger Ledger { get; set; } = null!;
+
+    /// <summary>Names the fund of each line, unless the report is of one fund.</summary>
+    [Parameter] public bool ShowFund { get; set; }
+
+    [Parameter] public EventCallback<int> OnPage { get; set; }
+}

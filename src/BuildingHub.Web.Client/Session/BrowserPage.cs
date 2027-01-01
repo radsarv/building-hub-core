@@ -38,7 +38,17 @@ public sealed class BrowserPage(IJSRuntime js)
     /// <summary>Copies <paramref name="text"/>; false when the browser refused.</summary>
     public ValueTask<bool> CopyAsync(string text) => js.InvokeAsync<bool>("buildingHub.copy", text);
 
-    /// <summary>Opens the browser's print dialog, for recovery codes.</summary>
+    /// <summary>Hands a file to another app, such as a messenger on a phone. Where the browser cannot do that the file is
+    /// downloaded.</summary>
+    public async ValueTask<ShareResult> ShareAsync(byte[] content, string name, string contentType) =>
+        await js.InvokeAsync<string>("buildingHub.share", content, name, contentType) switch
+        {
+            "shared" => ShareResult.Shared,
+            "downloaded" => ShareResult.Downloaded,
+            _ => ShareResult.Cancelled,
+        };
+
+    /// <summary>Opens the browser's print dialog, for recovery codes and reports.</summary>
     public ValueTask PrintAsync() => js.InvokeVoidAsync("print");
 
     /// <summary>Asks the user to confirm with the browser's own dialog.</summary>
@@ -59,4 +69,14 @@ public sealed class BrowserPage(IJSRuntime js)
             return null;
         }
     }
+}
+
+/// <summary>What became of a file that was to be shared.</summary>
+public enum ShareResult
+{
+    Shared,
+
+    /// <summary>The user closed the browser's list of apps.</summary>
+    Cancelled,
+    Downloaded,
 }

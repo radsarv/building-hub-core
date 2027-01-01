@@ -1,0 +1,84 @@
+@page "/{Building}/reports/income-statement"
+@inherits ReportPage<IncomeStatement>
+
+@* Income and costs of each fund, the running costs apart from the major ones (R-0014 FR-3 to FR-5, R-0012 AC-3, R-0028 FR-9),
+   from prototypes/m5/income-statement.html. The entries that close a year are not in it. *@
+<ReportFrame Page="this" Title="@L["Report.IncomeStatement"]" IsEmpty="@(Report is { Funds.Count: 0 })">
+  <Filters><ReportFilters Query="Query" OnShow="Show" WithFund="true" /></Filters>
+  <ChildContent>
+    @if (Session.Blocks.FirstOrDefault(b => b.Id == Query.BlockId) is { } block)
+    {
+      <div class="message-block" role="note"><FluentMessageBar Intent="MessageBarIntent.Info" AllowDismiss="false">@L["OnlyBlockRecords", block.Name]</FluentMessageBar></div>
+    }
+    @if (Report!.Funds.Count > 1)
+    {
+      <table class="data responsive">
+        <caption class="sr-only">@L["AllFunds"]</caption>
+        <thead>
+          <tr>
+            <th scope="col">@L["Fund"]</th>
+            <th scope="col" class="num">@L["AccountGroup.Income"]</th>
+            <th scope="col" class="num">@L["RunningCosts"]</th>
+            <th scope="col" class="num">@L["MajorCosts"]</th>
+            <th scope="col" class="num">@L["ResultRials"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var fund in Report.Funds)
+          {
+            <tr><th scope="row">@L["Fund." + fund.Fund]</th>@Totals(fund.Totals)</tr>
+          }
+          <tr class="total"><th scope="row">@L["Total"]</th>@Totals(Report.Totals)</tr>
+        </tbody>
+      </table>
+    }
+    @foreach (var fund in Report.Funds)
+    {
+      <h2>@L["Fund." + fund.Fund]</h2>
+      <table class="data figures">
+        <caption class="sr-only">@L["TitleOfFund", Title, L["Fund." + fund.Fund].Value]</caption>
+        <thead>
+          <tr>
+            <th scope="col">@L["Account"]</th>
+            <th scope="col" class="num">@L["AmountRials"]</th>
+          </tr>
+        </thead>
+        @Part("AccountGroup.Income", "TotalIncome", fund.Income, fund.Totals.Income, fund.Fund)
+        @Part("RunningCosts", "TotalRunningCosts", fund.RunningCosts, fund.Totals.RunningCosts, fund.Fund)
+        @Part("MajorCosts", "TotalMajorCosts", fund.MajorCosts, fund.Totals.MajorCosts, fund.Fund)
+        <tbody>
+          <tr class="result"><th scope="row">@L["IncomeLessCosts"]</th><Amount Label="@L["AmountRials"]" Value="fund.Totals.Result" /></tr>
+        </tbody>
+      </table>
+    }
+  </ChildContent>
+</ReportFrame>
+
+@code {
+    private string Title => L["Report.IncomeStatement"];
+
+    protected override Task<ApiResult<IncomeStatement>> FetchAsync(ReportQuery query) => Api.GetIncomeStatementAsync(query);
+
+    protected override ReportPeriod PeriodOf(IncomeStatement report) => report.Period;
+
+    private RenderFragment Totals(IncomeTotals totals) => @<text>
+      <Amount Label="@L["AccountGroup.Income"]" Value="totals.Income" HideZero="true" />
+      <Amount Label="@L["RunningCosts"]" Value="totals.RunningCosts" HideZero="true" />
+      <Amount Label="@L["MajorCosts"]" Value="totals.MajorCosts" HideZero="true" />
+      <Amount Label="@L["ResultRials"]" Value="totals.Result" />
+    </text>;
+
+    private RenderFragment Part(string title, string totalTitle, IReadOnlyList<ReportAmount> items, long total, FundCode fund) => @<text>
+      @if (items.Count > 0)
+      {
+        <tbody>
+          <tr class="group"><th scope="rowgroup" colspan="2">@L[title]</th></tr>
+          @foreach (var item in items)
+          {
+            <tr><th scope="row"><AccountName Account="item.Account" Query="@(Query with { Fund = fund })" /></th><Amount Label="@L["AmountRials"]" Value="item.Amount" /></tr>
+          }
+          <tr class="total"><th scope="row">@L[totalTitle]</th><Amount Label="@L["AmountRials"]" Value="total" /></tr>
+        </tbody>
+      }
+    </text>;
+}

@@ -1,0 +1,27 @@
+@page "/{Building}/reports/unpaid"
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* Overdue debts of today (R-0014 FR-3, FR-6), from prototypes/m5/unpaid.html: with names and amounts for who reads the debts,
+   and only the numbers of apartments for owners and residents, while a rule allows it. *@
+<PageTitle>@Title</PageTitle>
+<RequireRole Roles="[.. TreasuryText.Readers, Role.Owner, Role.Resident]">
+  <p class="no-print"><a href="@Session.Href("reports")">@L["BackToReports"]</a></p>
+  @if (ForReaders)
+  {
+    <UnpaidDebts Title="@Title" />
+  }
+  else
+  {
+    <h1>@Title</h1>
+    <UnpaidApartmentList />
+  }
+</RequireRole>
+
+@code {
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    private bool ForReaders => Session.HasAny(TreasuryText.Readers);
+
+    private string Title => L[ForReaders ? "Report.Unpaid" : "Report.UnpaidApartments"];
+}

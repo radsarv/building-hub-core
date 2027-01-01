@@ -1,0 +1,51 @@
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* The block and fund a report is limited to (R-0028 FR-9). Owners and residents choose among the blocks whose reports they see
+   in full on these days (R-0028 FR-10), which the block summary tells. *@
+<BlockFilter Value="@(Query.WholeBuilding ? BlockFilter.WholeBuilding : Query.BlockId ?? BlockFilter.AllBlocks)" ValueChanged="ChooseBlock" Only="_visible" Id="report-block" />
+@if (WithFund)
+{
+  <div><ChoiceField TValue="string" Label="@L["Fund"]" Value="@(Query.Fund?.ToString() ?? All)" ValueChanged="ChooseFund" Items="Funds" Text="@(f => f == All ? L["All"] : L["Fund." + f])" Id="report-fund" /></div>
+}
+
+@code {
+    private const string All = "all";
+
+    private static readonly string[] Funds = [All, .. Enum.GetNames<FundCode>()];
+
+    private IReadOnlyCollection<long>? _visible;
+    private ReportQuery? _asked;
+
+    [Parameter, EditorRequired] public ReportQuery Query { get; set; } = new();
+
+    [Parameter] public EventCallback<ReportQuery> OnShow { get; set; }
+
+    [Parameter] public bool WithFund { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var period = Query.PeriodOnly;
+        if (Session.Blocks.Count == 0 || Session.HasAny(TreasuryText.Readers) || Session.Building?.MembersSeeAllBlocks == true || _asked == period)
+        {
+            return;
+        }
+
+        _asked = period;
+        _visible ??= Chosen();
+        var result = await Api.GetBlockSummaryAsync(period);
+        if (_asked == period && result.Value is { } summary)
+        {
+            // The block of the address stays in the list, so the page can say why it is not shown.
+            _visible = [.. summary.Blocks.Where(b => b.Funds is not null).Select(b => b.Block.Id), .. Chosen()];
+        }
+    }
+
+    private long[] Chosen() => Query.BlockId is { } id ? [id] : [];
+
+    private Task ChooseBlock(long value) =>
+        OnShow.InvokeAsync(Query with { BlockId = BlockFilter.IdOf(value), WholeBuilding = BlockFilter.IsWholeBuilding(value), Page = 1 });
+
+    private Task ChooseFund(string? value) => OnShow.InvokeAsync(Query with { Fund = Enum.TryParse<FundCode>(value, out var fund) ? fund : null, Page = 1 });
+}

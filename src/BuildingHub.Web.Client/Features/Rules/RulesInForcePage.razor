@@ -38,6 +38,10 @@
             {
               <div class="message-block"><FluentMessageBar Intent="MessageBarIntent.Info" AllowDismiss="false">@L["EndsOn", DateText.Format(end)]</FluentMessageBar></div>
             }
+            @if (current.MembersSeeOverdue && Session.HasAny(Role.Owner, Role.Resident))
+            {
+              <p><a href="@Session.Href("reports/unpaid")">@L["Report.UnpaidApartments"]</a></p>
+            }
             <p class="small muted">@L["InForceSince", DateText.Format(current.EffectiveFrom)] · @Decided(current.Decision)</p>
             @if (rule.Earlier.Count > 0)
             {

@@ -1,0 +1,97 @@
+@inject IStringLocalizer<Strings> L
+
+@* The open debts of a statement, and behind each its cost lines with how they were worked out and the rule they follow
+   (R-0014 FR-1, AC-1; R-0006 FR-7; R-0008 FR-8), from prototypes/m5/statement.html. *@
+<ul class="debts">
+  @foreach (var debt in Debts)
+  {
+    <li @key="(debt.Debt.ChargeId, debt.Debt.OpeningDebtId, debt.Debt.MoveId)">
+      <div class="head">
+        <span>@PaymentsText.Debt(debt.Debt, L)</span>
+        <span>@L["AmountInRials", MoneyText.Format(debt.Left)]</span>
+      </div>
+      <p class="muted small">@string.Join(" · ", Facts(debt))</p>
+      @if (debt.Origin is { } origin)
+      {
+        <p class="muted small">@L[Own ? "OwnDebtOrigin" : "DebtOrigin", DateText.Format(origin.MovedOn), DateText.Format(origin.LeftOn)]</p>
+      }
+      @if (debt.Lines.Any(l => l.Category is not null))
+      {
+        <details>
+          <summary>@L["LinesAndRules", debt.Lines.Count]</summary>
+          <ul class="how">
+            @foreach (var line in debt.Lines)
+            {
+              <li>
+                <span>@PaymentsText.Line(line.Kind, line.Category, L) <BlockBadge Block="line.Block" /></span>
+                <span class="num">@MoneyText.Format(line.Amount)</span>
+                <span class="why">@string.Join(" · ", Why(line, debt))</span>
+              </li>
+            }
+          </ul>
+        </details>
+      }
+    </li>
+  }
+</ul>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<StatementDebt> Debts { get; set; } = [];
+
+    /// <summary>Whether the reader is the payer.</summary>
+    [Parameter] public bool Own { get; set; }
+
+    private IEnumerable<string> Facts(StatementDebt debt)
+    {
+        yield return L[debt.Debt.OpeningDebtId is null ? "DueOn" : "OwedSinceDate", DateText.Format(debt.DueDate)];
+        if (debt.Paid > 0)
+        {
+            yield return L["PaidOf", MoneyText.Format(debt.Paid), MoneyText.Format(debt.Amount)];
+        }
+
+        if (debt.WrittenOff > 0)
+        {
+            yield return L["WrittenOffPart", MoneyText.Format(debt.WrittenOff)];
+        }
+
+        if (debt.Moved > 0)
+        {
+            yield return L["MovedPart", MoneyText.Format(debt.Moved)];
+        }
+    }
+
+    private IEnumerable<string> Why(StatementLine line, StatementDebt debt)
+    {
+        if (line.Share is { } share && debt.From is { } from && debt.To is { } to)
+        {
+            yield return line.Kind == DebtKind.Buffer
+                ? L["BufferPart", NumberText.Format(share.Settings.BufferPercent)]
+                : ChargesText.How(share.Settings, share.Days, share.Weight, share.TotalWeight, share.Rounding, share.LineAmount, from, to, L);
+        }
+
+        if (line.Category is not null)
+        {
+            yield return line.Rule is { VersionNumber: { } version } rule ? L["RuleAndVersion", LocalText.Of(rule.NameFa, rule.NameEn), version] : L["ManagersDecision"];
+        }
+
+        if (line is { Kind: not DebtKind.Buffer, Note: { Length: > 0 } note })
+        {
+            yield return "\u2068" + note + "\u2069";
+        }
+
+        if (line.Paid > 0)
+        {
+            yield return line.Paid == line.Amount ? L["LinePaid"] : L["PaidPart", MoneyText.Format(line.Paid)];
+        }
+
+        if (line.WrittenOff > 0)
+        {
+            yield return L["WrittenOffPart", MoneyText.Format(line.WrittenOff)];
+        }
+
+        if (line.Moved > 0)
+        {
+            yield return L["MovedPart", MoneyText.Format(line.Moved)];
+        }
+    }
+}

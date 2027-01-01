@@ -292,4 +292,33 @@ public sealed class RulesPagesTests : FormTestContext
         // Without English the Persian text shows, marked as Persian for screen readers.
         Assert.Equal("fa", page.FindAll("article")[1].QuerySelector("h3 span")!.GetAttribute("lang"));
     }
+
+    [Fact]
+    [Trait("AC", "R-0014.AC-3")]
+    public async Task A_rule_about_living_in_the_building_may_open_the_overdue_list()
+    {
+        await ManagerAsync();
+        var quiet = new RuleItem(6, "سکوت", "Notice board", RuleCategory.NonFinancial, [Second with { Settings = null, MembersSeeOverdue = true }]);
+        Api.Json($"GET {InBuilding}rules/6", quiet);
+
+        var rule = Render<RulePage>(p => p.Add(r => r.Id, 6));
+        rule.WaitForAssertion(() => Assert.Contains("Which apartments have overdue debts", rule.Markup, StringComparison.Ordinal));
+
+        var draft = RuleVersionDraft.Of(quiet.Versions[0], [YearEnd]);
+        Assert.True(draft.ToRequest(financial: false).MembersSeeOverdue);
+        Assert.Null(draft.ToRequest(financial: true).MembersSeeOverdue);
+        Assert.Contains("Members may see which apartments", Render<RuleVersionFields>(p => p.Add(f => f.Draft, draft).Add(f => f.Financial, false)).Markup, StringComparison.Ordinal);
+        Assert.DoesNotContain("Members may see which apartments", Render<RuleVersionFields>(p => p.Add(f => f.Draft, draft).Add(f => f.Financial, true)).Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Members_go_from_the_rule_to_the_list_it_opens()
+    {
+        await SignInAsync(4, Role.Resident);
+        Api.Json($"GET {InBuilding}rules/in-force", new RulesInForceResponse(
+            new(2026, 12, 21),
+            [new(6, "تابلو", "Notice board", RuleCategory.NonFinancial, new(1, new(2025, 3, 21), null, "متن", null, new(DecisionSource.BuildingMeeting, new(2025, 3, 5))) { MembersSeeOverdue = true }, null, [])], []));
+
+        Assert.Contains("href=\"sample-tower/reports/unpaid\"", Render<RulesInForcePage>().Markup, StringComparison.Ordinal);
+    }
 }

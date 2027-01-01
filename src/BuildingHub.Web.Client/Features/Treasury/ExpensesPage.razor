@@ -140,7 +140,21 @@
 
     private bool HasFilter => (_from ?? _to) is not null || _category != AllItems || _fund != All || _block != BlockFilter.AllBlocks || _show != Show.All;
 
-    protected override Task OnInitializedAsync() => Session.HasAny(TreasuryText.Readers) ? LoadAsync() : Task.CompletedTask;
+    [SupplyParameterFromQuery(Name = "from")] public string? FromText { get; set; }
+
+    [SupplyParameterFromQuery(Name = "to")] public string? ToText { get; set; }
+
+    [SupplyParameterFromQuery(Name = "blockId")] public string? BlockText { get; set; }
+
+    [SupplyParameterFromQuery(Name = "wholeBuilding")] public string? WholeBuildingText { get; set; }
+
+    protected override Task OnInitializedAsync()
+    {
+        // A sum in a report leads here with its days and block.
+        var asked = ReportQuery.Parse(null, null, FromText, ToText, null, BlockText, WholeBuildingText, null, null);
+        (_from, _to, _block) = (asked.From, asked.To, asked.WholeBuilding ? BlockFilter.WholeBuilding : asked.BlockId ?? BlockFilter.AllBlocks);
+        return Session.HasAny(TreasuryText.Readers) ? LoadAsync() : Task.CompletedTask;
+    }
 
     private async Task LoadAsync()
     {

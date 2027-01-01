@@ -20,6 +20,25 @@ window.buildingHub = {
   async copy(text) {
     try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
   },
+  // Sharing has to follow the click within seconds; when the browser refuses because it took longer, the file is
+  // downloaded like in browsers that cannot share files.
+  async share(bytes, name, type) {
+    const file = new File([bytes], name, { type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+        return "shared";
+      } catch (error) {
+        if (error.name === "AbortError") return "cancelled";
+      }
+    }
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    return "downloaded";
+  },
   // The fragment never reaches the server or its logs; the reset link keeps its token there.
   fragment() {
     return window.location.hash.replace(/^#/, "");

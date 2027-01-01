@@ -1,0 +1,112 @@
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject BrowserPage Browser
+@inject SessionState Session
+
+@* Who has overdue debts, how much and since when (R-0014 FR-3, R-0011 FR-10). Deactivated debts are not in the total. *@
+<div class="toolbar">
+  <h1 class="grow">@Title</h1>
+  <div class="no-print"><FluentButton OnClick="@(async () => await Browser.PrintAsync())" Disabled="@(_list is null)">@L["Print"]</FluentButton></div>
+</div>
+<p class="print-only">@Session.BuildingSession?.Name</p>
+<p class="muted">@L["AsOfToday", DateText.Format(_list?.AsOf ?? DateText.Today(Session.Building?.TimeZone))]</p>
+<div class="toolbar no-print">
+  <BlockFilter Value="_block" ValueChanged="@(b => FilterAsync(() => _block = b))" WithWholeBuilding="false" Id="unpaid-block" />
+  <div><ChoiceField TValue="UnpaidShown" Label="@L["WhoLabel"]" Value="_show" ValueChanged="@(s => FilterAsync(() => _show = s))" Items="Enum.GetValues<UnpaidShown>()" Text="@(s => L["UnpaidShown." + s])" Id="unpaid-who" /></div>
+  <div><ChoiceField TValue="Order" Label="@L["OrderLabel"]" Value="_order" ValueChanged="@(o => FilterAsync(() => _order = o))" Items="Enum.GetValues<Order>()" Text="@(o => L["UnpaidOrder." + o])" Id="unpaid-order" /></div>
+</div>
+<LoadView Loading="_loading" Problem="_problem" OnRetry="LoadAsync" IsEmpty="@(_list is { Total: 0, Deactivated.Payers: 0 })">
+  <Empty><div class="card"><p>@L["NoOverdueDebts"]</p></div></Empty>
+  <ChildContent>
+    @if (_list is { } list)
+    {
+      <div class="sum">
+        <div><span class="muted">@L["Overdue"]</span><strong>@L["AmountInRials", MoneyText.Format(list.Overdue)]</strong></div>
+        <div><span class="muted">@L["PayersLabel"]</span><strong>@list.Total</strong></div>
+      </div>
+      <table class="data responsive">
+        <caption class="sr-only">@Title</caption>
+        <thead>
+          <tr>
+            <th scope="col">@L["PayerColumn"]</th>
+            <th scope="col">@L["SinceLabel"]</th>
+            <th scope="col">@L["LateLabel"]</th>
+            <th scope="col" class="num">@L["AmountRials"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var item in list.Items)
+          {
+            <tr @key="item.Payer.TenureId">
+              <th scope="row"><PayerName Payer="item.Payer" Link="true" />@if (PaymentsText.HasLeft(item.Payer, list.AsOf)) { @(" ")<span class="badge">@L["LeftLabel"]</span> }</th>
+              <td data-label="@L["SinceLabel"]">@DateText.Format(item.Since)</td>
+              <td data-label="@L["LateLabel"]">@L["DaysN", item.DaysLate]</td>
+              <Amount Label="@L["AmountRials"]" Value="item.Overdue" />
+            </tr>
+          }
+          <tr class="total">
+            <th scope="row" colspan="3">@L["Total"]</th>
+            <Amount Label="@L["AmountRials"]" Value="list.Overdue" />
+          </tr>
+          @if (list.Deactivated.Payers > 0)
+          {
+            <tr>
+              <th scope="row" colspan="3">@L["DeactivatedNotInTotal"] <span class="muted small">@L["PayersN", list.Deactivated.Payers]</span></th>
+              <Amount Label="@L["AmountRials"]" Value="list.Deactivated.Amount" />
+            </tr>
+          }
+        </tbody>
+      </table>
+      <Pager Page="_page" PageSize="PageSize" Total="list.Total" PageChanged="PageChangedAsync" />
+    }
+  </ChildContent>
+</LoadView>
+
+@code {
+    private enum Order
+    {
+        Oldest,
+        Largest,
+        Apartment,
+    }
+
+    private const int PageSize = 100;
+
+    private UnpaidList? _list;
+    private long _block;
+    private UnpaidShown _show;
+    private Order _order;
+    private int _page = 1;
+    private int _request;
+    private bool _loading = true;
+    private ApiProblem? _problem;
+
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var request = ++_request;
+        var sort = _order switch { Order.Largest => "amount", Order.Apartment => "apartment", _ => "since" };
+        var result = await Api.GetUnpaidAsync(_show, BlockFilter.IdOf(_block), sort, _order == Order.Largest, _page, PageSize);
+        if (request == _request)
+        {
+            (_loading, _problem, _list) = (false, result.Problem, result.Value);
+        }
+    }
+
+    private Task FilterAsync(Action change)
+    {
+        change();
+        _page = 1;
+        return LoadAsync();
+    }
+
+    private Task PageChangedAsync(int page)
+    {
+        _page = page;
+        return LoadAsync();
+    }
+}
