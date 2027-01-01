@@ -94,6 +94,10 @@ public static class DependencyInjection
         services.AddScoped<Treasury.Expenses>();
         services.AddScoped<Treasury.OtherIncomes>();
         services.AddScoped<Treasury.ManagerAccounts>();
+        services.AddScoped<BankImport.BankImportAccounts>();
+        services.AddScoped<BankImport.BankTransactions>();
+        services.AddScoped<BankImport.BankMessages>();
+        services.AddScoped<BankImport.BankStatements>();
         services.AddScoped<Payments.TenureDebts>();
         services.AddScoped<Payments.TenurePayments>();
         services.AddScoped<Payments.TenureCredits>();

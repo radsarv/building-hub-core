@@ -405,6 +405,32 @@ public static class ErrorCodes
     /// <summary>The building pays someone else at this number.</summary>
     public const string ImportOthersPaymentDetail = "import.others_payment_detail";
 
+    // Bank messages and statements (R-0013)
+
+    /// <summary>Messages and statements of the account's bank cannot be read yet (409): type the transactions by hand.</summary>
+    public const string BankNotSupported = "bank_import.bank_not_supported";
+
+    /// <summary>The pasted text is no message of a known bank (FR-7).</summary>
+    public const string BankMessageUnreadable = "bank_import.message_unreadable";
+
+    /// <summary>The statement is neither CSV nor an <c>.xlsx</c> workbook, or damaged.</summary>
+    public const string BankStatementUnreadable = "bank_import.statement_unreadable";
+
+    /// <summary>The statement has no column for the field.</summary>
+    public const string BankColumnMissing = "bank_import.column_missing";
+
+    /// <summary>A row of the statement whose day, time, amount or balance cannot be read; it is left out.</summary>
+    public const string BankRowUnreadable = "bank_import.row_unreadable";
+
+    /// <summary>The account has the same transaction already (409).</summary>
+    public const string BankTransactionAlreadyThere = "bank_import.already_there";
+
+    /// <summary>Only what the manager typed is deleted by itself (409).</summary>
+    public const string BankTransactionNotManual = "bank_import.not_manual";
+
+    /// <summary>Another import came after this one (409): take that one back first.</summary>
+    public const string BankImportNotLast = "bank_import.not_last_import";
+
     // Money accounts and spending (R-0012, R-0027, R-0029)
 
     /// <summary>The building has an active bank account already: replace it (R-0012 AC-2).</summary>

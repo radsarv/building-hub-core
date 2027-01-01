@@ -16,7 +16,7 @@ Bank data enters the system by paste or file, is matched to claims and expenses,
 
 - **FR-1:** The manager must be able to paste one or more bank SMS messages; the system must parse account, direction, amount, balance after, and date and time (and a reference when the bank sends one) using per-bank templates. The first template is Bank Mellat (format in `tests/Fixtures/README.md`); its two-digit Solar Hijri year `YY` means `14YY`.
 - **FR-2:** A parsed deposit must be suggested as a match for a pending claim (same amount, near date or same reference) or turned into a direct payment for a chosen tenure; a parsed withdrawal must become a draft expense.
-- **FR-3:** The manager must be able to import CSV or Excel statements for the single active bank account using a saved column mapping per bank.
+- **FR-3:** The manager must be able to import CSV or Excel (`.xlsx`) statements for the single active bank account. The column mapping is part of the bank's template in the code. Buildings with another bank type their transactions by hand (FR-7).
 - **FR-4:** Bank transactions must be deduplicated across SMS and statement imports by account, direction, amount, balance after, and date and time to the minute (SMS messages carry no reference). The statement's serial number is stored when present.
 - **FR-5:** Each imported transaction must be matched to at most one payment, expense, other income, refund or transfer, or marked personal (R-0029 FR-7), or ignored with a reason. The other party may be a person, a provider or company of the building (R-0020, R-0027), or the bank itself, for fees and interest.
 - **FR-6:** Nothing parsed or imported must post to the ledger until the manager confirms it.
@@ -47,7 +47,7 @@ Bank data enters the system by paste or file, is matched to claims and expenses,
 ## Constraints
 
 - One active bank account at a time in release 1.0 (several: R-0031).
-- An uploaded statement file is not kept after its rows are read (R-0029 FR-9, proposed).
+- An uploaded statement file is not kept after its rows are read (R-0029 FR-9).
 - Templates are part of the code, each with sample tests; a format change needs a release.
 
 ## Assumptions
@@ -72,3 +72,5 @@ Bank data enters the system by paste or file, is matched to claims and expenses,
 | 2026-12-11 | Bank Mellat SMS and statement formats; dedupe without reference; FR-8 to FR-10; fixture-based criteria | Owner supplied samples | Project owner |
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
 | 2026-12-23 | FR-5: personal rows, more kinds of match, the bank as the other party; constraint on the uploaded file (proposed) | R-0029 | Project owner, 2026-12-23 |
+| 2027-01-01 | FR-3: the column mapping is part of the template; other banks by hand. Rows before the first day of the account are skipped and counted, and the opening balance is the one before the first row. Messages and files are checked first and sent again to save. A statement completes the rows of messages. A row typed by hand needs its balance and can be deleted; the last import can be taken back. The auditor sees only the number and the sums of rows to review, the administrator nothing | Accepted answers of step 5.0 (questions 2 and 6 of the plan) and step 5.6 (questions 2, 3, 9, 10 and 11) | Project owner, with the merges of PR #70 and PR #77 |
+| 2027-01-01 | Step 5.8, choices: FR-9: within a day the balances decide the order, not the times, because messages have no seconds and the sample statement has days out of order; a gap is shown wherever the balances do not follow, over all rows of the account. FR-4: a row typed with a text of its own is recognised but not completed, so that nothing typed is lost. A row of a statement that cannot be read is left out and listed, and does not stop the import. FR-7: text between messages that is no message is shown as unread | Implementation | Proposed with the pull request of step 5.8 |

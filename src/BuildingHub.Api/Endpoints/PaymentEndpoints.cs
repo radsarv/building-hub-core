@@ -1,5 +1,7 @@
 using BuildingHub.Api.Access;
+using BuildingHub.Application.BankImport;
 using BuildingHub.Application.Payments;
+using BuildingHub.Contracts.BankImport;
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.Payments;
 using BuildingHub.Contracts.Treasury;
@@ -207,6 +209,12 @@ internal static class PaymentEndpoints
                 SendClaimRequest request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, PaymentClaims service, CancellationToken cancellationToken) =>
                 WithKeyAsync(idempotencyKey, key => service.RecordAsync(request, key, cancellationToken)))
             .Posts<ClaimDetails>("RecordPaymentClaim");
+        claims.MapPost("/read-receipt", (ReadReceiptRequest request, BankMessages service) => Problems.From(service.ReadReceipt(request)))
+            .RequirePolicy(Policies.Management)
+            .WithName("ReadClaimReceipt")
+            .Produces<ReadReceiptResponse>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
         claims.MapPost("/{id:long}/approve", (
                 long id, ApproveClaimRequest request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, PaymentClaims service, CancellationToken cancellationToken) =>
                 WithKeyAsync(idempotencyKey, key => service.ApproveAsync(id, request, key, cancellationToken)))
@@ -282,6 +290,12 @@ internal static class PaymentEndpoints
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+        own.MapPost("/claims/read-receipt", (ReadReceiptRequest request, BankMessages service) => Problems.From(service.ReadReceipt(request)))
+            .RequirePolicy(Policies.OwnTenures)
+            .WithName("ReadOwnReceipt")
+            .Produces<ReadReceiptResponse>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
         own.MapPost("/claims/{id:long}/withdraw", (
                 long id, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey, OwnPayments service, CancellationToken cancellationToken) =>
                 WithKeyAsync(idempotencyKey, key => service.WithdrawAsync(id, key, cancellationToken)))

@@ -32,3 +32,5 @@ Added 2026-12-14, approved by the owner with step 1.6: two transitive native pac
 Added 2026-12-13, approved by the owner for the shared-hosting deploy tool (R-0022 FR-9): FluentFTP (MIT) for FTPS, because .NET's `FtpWebRequest` is obsolete (SYSLIB0014). Tests use an FTPS server image through the existing Testcontainers package.
 
 Note 2027-01-01, step 5.7: ClosedXML 0.105.1 (MIT), approved above, brings DocumentFormat.OpenXml, ExcelNumberFormat, ClosedXML.Parser and RBush.Signed (MIT) and SixLabors.Fonts. SixLabors.Fonts is pinned to 1.0.0, the version under Apache-2.0; from 2.0 on it has the Six Labors licence, which this project does not accept.
+
+Note 2027-01-01, step 5.8: CsvHelper, approved above, is used in version 33.1.0 under Apache-2.0 (it is offered under MS-PL or Apache-2.0) and brings no other package. Version 34 replaced its reader with a new one with another API; files come from people, so the reader that is long in use is kept for now.

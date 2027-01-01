@@ -12,6 +12,8 @@ The owner provided real SMS messages and a statement export from the building's 
 
 Never commit real bank data, card or account numbers, names or real amounts and dates from a real account.
 
+Read by `MellatTemplateTests` (the formats) and `BankImportTests` (the flows). The template is `src/BuildingHub.Infrastructure/BankImport/MellatTemplate.cs`.
+
 ## Bank Mellat SMS (`Sms/`)
 
 ```text

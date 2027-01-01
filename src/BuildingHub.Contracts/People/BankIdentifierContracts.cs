@@ -29,14 +29,16 @@ public enum BankIdentifierSource
 
 /// <summary>One of a person's bank identifiers. <c>Value</c> is for the active manager and the auditor only; others get
 /// <c>Last4</c>, at most the last four characters, and no warning (FR-9). <c>Id</c> is null for a payment detail, which
-/// is not changed here. <c>CheckDigitsWrong</c> is a warning (FR-3).</summary>
+/// is not changed here. <c>CheckDigitsWrong</c> is a warning (FR-3). <c>LastTransactionOn</c> is the day of the last bank
+/// transaction with it, for the active manager only.</summary>
 public sealed record BankIdentifierItem(
     long? Id,
     BankIdentifierSource Source,
     BankIdentifierKind Kind,
     string? Value,
     string Last4,
-    bool CheckDigitsWrong);
+    bool CheckDigitsWrong,
+    DateOnly? LastTransactionOn = null);
 
 /// <summary>Adds an identifier to a person. <c>MoveHere</c> takes it from the person who has it; without it that is
 /// refused (FR-4, AC-3).</summary>

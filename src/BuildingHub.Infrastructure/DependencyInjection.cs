@@ -63,6 +63,7 @@ public static class DependencyInjection
             : new Files.LocalFileStore(provider.GetRequiredService<Files.FileStorageOptions>().LocalPath));
         services.AddSingleton<Application.Files.IImageCleaner, Files.SkiaImageCleaner>();
         services.AddSingleton<ISpreadsheets, Files.ClosedXmlSpreadsheets>();
+        services.AddSingleton<Application.BankImport.IBankTemplate, BankImport.MellatTemplate>();
         services.AddSingleton<Application.Statements.IStatementRenderer, Statements.SkiaStatementRenderer>();
         services.AddSingleton(TimeProvider.System);
         services.AddDataProtection().SetApplicationName("BuildingHub");

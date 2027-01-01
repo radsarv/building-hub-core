@@ -16,6 +16,10 @@
     <ProjectReference Include="../../src/BuildingHub.Web.Client/BuildingHub.Web.Client.csproj" Aliases="WebClient" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Anonymised samples of bank messages and statements (tests/Fixtures/README.md). -->
+    <None Include="../Fixtures/Sms/*;../Fixtures/BankImport/*" LinkBase="Fixtures" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <Compile Include="../Shared/SampleImages.cs" Link="SampleImages.cs" />
   </ItemGroup>
 </Project>

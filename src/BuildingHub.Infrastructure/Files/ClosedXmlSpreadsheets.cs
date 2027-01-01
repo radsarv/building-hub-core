@@ -1,12 +1,15 @@
 using System.Globalization;
 using System.IO.Compression;
+using System.Text;
 using BuildingHub.Application.Common;
 using BuildingHub.Domain.Common;
 using ClosedXML.Excel;
+using CsvHelper;
+using CsvHelper.Configuration;
 
 namespace BuildingHub.Infrastructure.Files;
 
-/// <summary>Excel workbooks with ClosedXML (ADR 0016). Uploads are at most 5 MB, but a zip can unpack to much more, so
+/// <summary>Excel workbooks with ClosedXML, and CSV with CsvHelper (ADR 0016). Uploads are at most 5 MB, but a zip can unpack to much more, so
 /// what it holds is measured before the library reads it.</summary>
 public sealed class ClosedXmlSpreadsheets : ISpreadsheets
 {
@@ -15,7 +18,7 @@ public sealed class ClosedXmlSpreadsheets : ISpreadsheets
 
     private const int MaxColumns = 50;
 
-    public Result<IReadOnlyList<SheetRow>> Read(byte[] content, string sheet, int maxRows)
+    public Result<IReadOnlyList<SheetRow>> Read(byte[] content, string? sheet, int maxRows)
     {
         ArgumentNullException.ThrowIfNull(content);
         try
@@ -27,7 +30,8 @@ public sealed class ClosedXmlSpreadsheets : ISpreadsheets
 
             using var stream = new MemoryStream(content, writable: false);
             using var workbook = new XLWorkbook(stream);
-            if (!workbook.TryGetWorksheet(sheet, out var worksheet))
+            var worksheet = workbook.Worksheets.FirstOrDefault(w => sheet is null || string.Equals(w.Name, sheet, StringComparison.OrdinalIgnoreCase));
+            if (worksheet is null)
             {
                 return new DomainError(ImportErrors.SheetMissing);
             }
@@ -49,6 +53,40 @@ public sealed class ClosedXmlSpreadsheets : ISpreadsheets
         catch (Exception e) when (e is not OutOfMemoryException)
         {
             // The library has no exception of its own for a damaged file, one with a password or one that is not a workbook.
+            return new DomainError(ImportErrors.Unreadable);
+        }
+    }
+
+    public Result<IReadOnlyList<SheetRow>> ReadCsv(byte[] content, int maxRows)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        try
+        {
+            // Bytes that are not text throw instead of becoming question marks.
+            using var reader = new StreamReader(
+                new MemoryStream(content, writable: false), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true), detectEncodingFromByteOrderMarks: true);
+            using var parser = new CsvParser(reader, new CsvConfiguration(CultureInfo.InvariantCulture) { Delimiter = ",", IgnoreBlankLines = false });
+            var rows = new List<SheetRow>();
+            while (parser.Read())
+            {
+                var cells = (parser.Record ?? []).Take(MaxColumns).ToArray();
+                if (cells.All(string.IsNullOrWhiteSpace))
+                {
+                    continue;
+                }
+
+                if (rows.Count == maxRows)
+                {
+                    return new DomainError(ImportErrors.TooManyRows);
+                }
+
+                rows.Add(new SheetRow(parser.Row, [.. cells.Select(c => new SheetCell(c, SheetCellKind.Text))]));
+            }
+
+            return rows;
+        }
+        catch (Exception e) when (e is CsvHelperException or DecoderFallbackException)
+        {
             return new DomainError(ImportErrors.Unreadable);
         }
     }

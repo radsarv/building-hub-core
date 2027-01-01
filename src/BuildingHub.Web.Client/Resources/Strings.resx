@@ -767,6 +767,14 @@
   <data name="Field.import.check_digits_wrong" xml:space="preserve"><value>The check digits are wrong.</value></data>
   <data name="Field.import.number_cell" xml:space="preserve"><value>The cell is not text, so zeros at the beginning may be missing.</value></data>
   <data name="Field.import.others_payment_detail" xml:space="preserve"><value>The building pays someone else at this number.</value></data>
+  <data name="Error.bank_import.bank_not_supported" xml:space="preserve"><value>Messages and statements of this bank cannot be read yet. Type the transactions by hand.</value></data>
+  <data name="Error.bank_import.message_unreadable" xml:space="preserve"><value>This text could not be read. Fill in the amount and the date yourself.</value></data>
+  <data name="Error.bank_import.statement_unreadable" xml:space="preserve"><value>The file could not be read. Send the statement as CSV or Excel (.xlsx), unchanged, as the bank gives it.</value></data>
+  <data name="Error.bank_import.already_there" xml:space="preserve"><value>This transaction is there already.</value></data>
+  <data name="Error.bank_import.not_manual" xml:space="preserve"><value>Only transactions typed by hand can be deleted.</value></data>
+  <data name="Error.bank_import.not_last_import" xml:space="preserve"><value>Another statement was imported after this one. Take that one back first.</value></data>
+  <data name="Field.bank_import.column_missing" xml:space="preserve"><value>The file does not have this column.</value></data>
+  <data name="Field.bank_import.row_unreadable" xml:space="preserve"><value>The day, time, amount or balance of this row could not be read; left out.</value></data>
   <data name="Error.files.too_many_unused" xml:space="preserve"><value>You have uploaded many files without sending them. Send them, or try again tomorrow.</value></data>
   <data name="Field.files.type_not_allowed" xml:space="preserve"><value>This kind of file is not accepted here.</value></data>
   <data name="Field.files.too_many" xml:space="preserve"><value>Too many files.</value></data>

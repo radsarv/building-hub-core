@@ -40,6 +40,10 @@ internal static class Policies
     /// The managers' own payment details follow the same rule (R-0027 FR-9).</summary>
     public const string LedgerRead = "LedgerRead";
 
+    /// <summary>The state of the bank data (R-0013, R-0029): the manager and the auditor. Not the administrator, because the
+    /// account holder's own money is in it (owner's decision, prototypes of step 5.6).</summary>
+    public const string BankRead = "BankRead";
+
     /// <summary>Reset codes and the manual verification of a mobile (R-0003 FR-5, revised; R-0023 FR-11): the
     /// administrator, outside any building. Managers issue no codes and change no accounts (ADR 0021 point 8).</summary>
     public const string AccountSupport = "AccountSupport";
@@ -54,6 +58,7 @@ internal static class Policies
         [ScopedRead] = [Role.Manager, Role.Auditor, Role.PastManager, Role.Owner, Role.Resident, Role.Administrator],
         [OwnTenures] = BuildingRoles.OwnTenures,
         [LedgerRead] = BuildingRoles.LedgerRead,
+        [BankRead] = BuildingRoles.BankRead,
         [AccountSupport] = [Role.Administrator],
     };
 
