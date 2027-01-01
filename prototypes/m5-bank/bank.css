@@ -1,0 +1,54 @@
+/* Additions for the prototypes of the bank data only (UX-03); the base styles are those of m1 to m5. */
+/* The suggestions for a transaction: one is chosen, each says why it is here. */
+.suggest { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.5rem; }
+.suggest label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 0.6rem; margin: 0; padding: 0.6rem 0.75rem; font-weight: 400; border: 1px solid var(--stroke); border-radius: var(--radius); cursor: pointer; }
+.suggest label:has(input:checked) { border-color: var(--brand); background: var(--brand-light); }
+.suggest input { inline-size: auto; margin-block-start: 0.35rem; }
+.suggest .why { grid-column: 2 / -1; color: var(--fg2); font-size: 12px; }
+.suggest label:has(input:checked) .why { color: var(--fg1); }
+.suggest .amount { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+/* The bank's own words stay as the bank wrote them, in every language. */
+.bank-text { direction: rtl; unicode-bidi: isolate; overflow-wrap: anywhere; }
+.messages { min-block-size: 14rem; direction: rtl; }
+.other-ways { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block-start: 0.5rem; }
+.other-ways button { font-weight: 400; }
+/* How the building's money is worked out, one line under the other. */
+table.calc { max-inline-size: 40rem; }
+table.calc td:last-child { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.why-cell { max-inline-size: 24rem; }
+.field-line { display: flex; gap: 0.5rem; align-items: end; flex-wrap: wrap; }
+.field-line > .grow { flex: 1 1 14rem; }
+.card > h2:first-child { margin-block-start: 0; }
+.left { font-weight: 600; }
+@media (max-width: 720px) {
+  /* A transaction in the list: what it is and how much, with the day and the suggestion below. */
+  table.bank tr:not(.total) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.1rem 0.75rem; padding: 0.55rem 0.75rem; }
+  table.bank td { display: block; padding: 0; text-align: start; }
+  table.bank td::before { content: none; }
+  table.bank td:nth-child(1) { grid-area: 2 / 1; color: var(--fg2); font-size: 12px; }
+  table.bank td:nth-child(2) { grid-area: 1 / 1; }
+  table.bank td.num { grid-area: 1 / 2; white-space: nowrap; }
+  /* One column is left for the amount, so its sign tells money in from money out. */
+  table.bank td.in::before { content: "+"; font-size: inherit; color: inherit; }
+  table.bank td.out::before { content: "−"; font-size: inherit; color: inherit; }
+  table.bank td.in, table.bank td.out { direction: ltr; }
+  table.bank tr.total td { display: flex; padding: 0.15rem 0.75rem; }
+  table.bank tr.total td:first-child { font-size: inherit; color: inherit; }
+  table.bank tr.total td.num::before { content: attr(data-label); }
+  table.bank td:nth-child(5) { grid-area: 3 / 1 / 4 / 3; }
+  table.bank td:empty, table.bank td.zero { display: none; }
+  .actions.start > *, .suggest + .actions > * { flex: 1 1 auto; text-align: center; }
+  table.calc td { display: table-cell; }
+  .messages { min-block-size: 11rem; }
+}
+/* A link in a coloured message takes the message's colour, but not one that looks like a button. */
+.message a.button { color: var(--fg1); }
+.message a.button.primary { color: var(--on-brand); }
+/* Keeps the hidden words of the menu's counts inside the menu, which scrolls sideways on a phone. */
+nav.side { position: relative; }
+.actions-cell { display: inline-flex; gap: 1rem; }
+@media (max-width: 720px) {
+  /* One line above the whole result, not above each of its figures. */
+  table.responsive tr.result { border-block-start: 2px solid var(--fg2); }
+  table.responsive tr.result td { border-block-start: 0; }
+}

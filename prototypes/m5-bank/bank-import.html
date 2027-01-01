@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Import a statement of the bank — BuildingHub (prototype)">ورود صورت‌حساب بانک — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="../m3/m3.css">
+<link rel="stylesheet" href="../m4/m4.css">
+<link rel="stylesheet" href="../m5/m5.css">
+<link rel="stylesheet" href="bank.css">
+<script src="../m2/m2.js"></script>
+<script src="../m3/m3.js"></script>
+<script src="../m4/m4.js"></script>
+<script src="../m5/m5.js"></script>
+<script src="bank.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="bank-import.html" data-menu="bank-rows.html" data-role="manager">
+<div class="proto-bar" data-states="start reading checked gaps all-there other before unreadable saved saved-gaps undone other-bank error" data-label-start="آغاز" data-label-reading="خواندن" data-label-checked="بررسی شد" data-label-gaps="جای خالی" data-label-all-there="همه تکراری" data-label-other="حساب دیگر؟" data-label-before="پیش از حساب" data-label-unreadable="ناخوانا" data-label-saved="وارد شد" data-label-saved-gaps="با جای خالی وارد شد" data-label-undone="پس گرفته شد" data-label-other-bank="بانک دیگر" data-label-error="خطا"></div>
+<main>
+<div class="proto-note">R-0013 FR-3، FR-4، FR-8، FR-9، FR-11، AC-2، AC-4 تا AC-6؛ R-0029 FR-9، FR-12. پرونده نخست فقط بررسی می‌شود و با تأیید دوباره خوانده و ذخیره می‌شود؛ در سامانه نمی‌ماند (پرسش 2). ردیف‌های پیش از نخستین روز حساب کنار گذاشته می‌شوند (پاسخ 6 برنامه). ورودِ نادرست تا پیش از نخستین بررسی پس گرفته می‌شود (پرسش 10).</div>
+<p class="back no-print"><a href="bank-rows.html" data-en="← Bank transactions">→ گردش بانک</a></p>
+<h1 data-en="Import a statement of the bank">ورود صورت‌حساب بانک</h1><div data-state="start"><div class="card"><p><span data-en="Account:">حساب:</span> <span data-en="Bank Mellat">بانک ملت</span> <span class="iban">•••• 7890</span><br><span data-en="Transactions so far:">اکنون ردیف‌ها:</span> <span data-en="From">از</span> <span class="date">1405/10/01</span> <span data-en="to">تا</span> <span class="date">1405/10/07</span></p><div class="field"><label for="f54" data-en="File from the bank’s website">پروندهٔ گرفته‌شده از سایت بانک</label><input id="f54" type="file" accept=".csv,.xlsx" aria-describedby="f54h"><div class="hint" id="f54h" data-en="CSV or Excel (.xlsx). The file is not kept; only its transactions are.">CSV یا اکسل (.xlsx). خود پرونده نگه داشته نمی‌شود، فقط ردیف‌هایش.</div></div><div class="actions start"><button type="button" class="primary" data-go="checked" data-en="Check the file">بررسی پرونده</button></div></div>
+</div>
+<div data-state="reading"><div class="card"><p><span data-en="File:">پرونده:</span> <bdi class="ltr">1405-10.csv</bdi></p><p role="status"><span data-en="Reading the file…">در حال خواندن پرونده…</span></p><progress aria-label="خواندن پرونده" data-en-aria-label="Reading the file"></progress></div>
+</div>
+<div data-state="checked"><div class="card"><p><span data-en="File:">پرونده:</span> <bdi class="ltr">1405-10.csv</bdi></p><p><span data-en="Account:">حساب:</span> <span data-en="Bank Mellat">بانک ملت</span> <span class="iban">•••• 7890</span><br><span data-en="From">از</span> <span class="date">1405/10/01</span> <span data-en="to">تا</span> <span class="date">1405/10/19</span></p><div class="sum"><div><span class="muted" data-en="Transactions in the file">ردیف در پرونده</span><strong>20</strong></div>
+<div><span class="muted" data-en="New">تازه</span><strong>15</strong></div>
+<div><span class="muted" data-en="Already there">از پیش هست</span><strong>5</strong></div>
+<div><span class="muted" data-en="Gaps">جای خالی</span><strong>0</strong></div>
+</div><p data-en="The transactions follow on from those already there, without a gap. Nothing is saved yet.">ردیف‌ها به ردیف‌های پیشین می‌چسبند و جایی خالی نیست. هنوز چیزی ذخیره نشده است.</p><div class="actions start"><button type="button" class="primary" data-go="saved" data-en="Import 15 transactions">ورود 15 ردیف</button><button type="button" data-go="start" data-en="Another file">پرونده‌ای دیگر</button></div></div>
+</div>
+<div data-state="gaps"><div class="card"><p><span data-en="File:">پرونده:</span> <bdi class="ltr">1405-10.csv</bdi></p><p><span data-en="Account:">حساب:</span> <span data-en="Bank Mellat">بانک ملت</span> <span class="iban">•••• 7890</span><br><span data-en="From">از</span> <span class="date">1405/10/01</span> <span data-en="to">تا</span> <span class="date">1405/10/19</span></p><div class="sum"><div><span class="muted" data-en="Transactions in the file">ردیف در پرونده</span><strong>18</strong></div>
+<div><span class="muted" data-en="New">تازه</span><strong>13</strong></div>
+<div><span class="muted" data-en="Already there">از پیش هست</span><strong>5</strong></div>
+<div><span class="muted" data-en="Gaps">جای خالی</span><strong>1</strong></div>
+</div><div class="message warning" role="note"><p data-en="There is one gap: the bank’s balance changed, but the file has no transaction for it.">یک جای خالی هست: موجودی بانک تغییر کرده، ولی ردیفش در پرونده نیست.</p><p data-en="Get the full file from the bank, or import this one and add the missing days later. Transactions are never added twice.">پروندهٔ کامل را از بانک بگیرید، یا همین را وارد کنید و روزهای جاافتاده را بعداً بیفزایید. ردیف‌های تکراری دوباره وارد نمی‌شوند.</p></div><table class="responsive"><caption class="sr-only" data-en="Gaps">جاهای خالی</caption><thead><tr><th scope="col" data-en="Between">میان</th><th scope="col" data-en="And">و</th><th scope="col" class=num data-en="Unexplained change (IRR)">تغییر بی ردیف (ریال)</th></tr></thead><tbody><tr><td><span class="date">1405/10/08</span> <span class="muted">16:05</span></td><td><span class="date">1405/10/14</span> <span class="muted">09:05</span></td><td class="num"><bdi class="ltr">+17,200,000</bdi></td></tr>
+</tbody></table>
+<div class="actions start"><button type="button" class="primary" data-go="saved-gaps" data-en="Import 13 with the gap">ورود 13 ردیف با جای خالی</button><button type="button" data-go="start" data-en="Another file">پرونده‌ای دیگر</button></div></div>
+</div>
+<div data-state="all-there"><div class="card"><p><span data-en="File:">پرونده:</span> <bdi class="ltr">1405-10.csv</bdi></p><p><span data-en="Account:">حساب:</span> <span data-en="Bank Mellat">بانک ملت</span> <span class="iban">•••• 7890</span><br><span data-en="From">از</span> <span class="date">1405/10/01</span> <span data-en="to">تا</span> <span class="date">1405/10/19</span></p><div class="sum"><div><span class="muted" data-en="Transactions in the file">ردیف در پرونده</span><strong>20</strong></div>
+<div><span class="muted" data-en="New">تازه</span><strong>0</strong></div>
+<div><span class="muted" data-en="Already there">از پیش هست</span><strong>20</strong></div>
+<div><span class="muted" data-en="Gaps">جای خالی</span><strong>0</strong></div>
+</div><p data-en="Every transaction is there already. There is nothing to import.">همهٔ ردیف‌ها از پیش هست. چیزی برای ورود نیست.</p><div class="actions start"><a href="bank-rows.html" class="button primary" data-en="Bank transactions">گردش بانک</a><button type="button" data-go="start" data-en="Another file">پرونده‌ای دیگر</button></div></div>
+</div>
+<div data-state="other"><div class="card"><p><span data-en="File:">پرونده:</span> <bdi class="ltr">export.csv</bdi></p><p><span data-en="Account:">حساب:</span> <span data-en="Bank Mellat">بانک ملت</span> <span class="iban">•••• 7890</span><br><span data-en="From">از</span> <span class="date">1405/10/01</span> <span data-en="to">تا</span> <span class="date">1405/10/19</span></p><div class="sum"><div><span class="muted" data-en="Transactions in the file">ردیف در پرونده</span><strong>31</strong></div>
+<div><span class="muted" data-en="New">تازه</span><strong>31</strong></div>
+<div><span class="muted" data-en="Already there">از پیش هست</span><strong>0</strong></div>
+</div><div class="message warning" role="alert"><p data-en="This file may be of another account. It names no account, but its transactions do not fit those of the same days: the first balance is 18,240,000 IRR and should be 300,306,000.">این پرونده شاید از حساب دیگری باشد. پرونده شمارهٔ حساب ندارد، ولی ردیف‌هایش با ردیف‌های موجود در همین روزها نمی‌خوانند: نخستین موجودی 18,240,000 ریال است و باید 300,306,000 باشد.</p></div><label class="checkbox"><input type="checkbox"> <span data-en="I am sure this is the statement of this account">مطمئنم که این صورت‌حساب همین حساب است</span></label><div class="actions start"><button type="button" class="primary" data-go="start" data-en="Another file">پرونده‌ای دیگر</button><button type="button" disabled data-en="Import 31 transactions">ورود 31 ردیف</button></div></div>
+</div>
+<div data-state="before"><div class="card"><p><span data-en="File:">پرونده:</span> <bdi class="ltr">1405-h1.csv</bdi></p><p><span data-en="Account:">حساب:</span> <span data-en="Bank Mellat">بانک ملت</span> <span class="iban">•••• 7890</span><br><span data-en="From">از</span> <span class="date">1405/03/20</span> <span data-en="to">تا</span> <span class="date">1405/10/19</span></p><div class="sum"><div><span class="muted" data-en="Transactions in the file">ردیف در پرونده</span><strong>214</strong></div>
+<div><span class="muted" data-en="New">تازه</span><strong>15</strong></div>
+<div><span class="muted" data-en="Already there">از پیش هست</span><strong>188</strong></div>
+<div><span class="muted" data-en="Gaps">جای خالی</span><strong>0</strong></div>
+</div><p data-en="11 transactions before 1405/04/01 were left out, because the building has used this account since that day.">11 ردیف پیش از 1405/04/01 کنار گذاشته شد، چون ساختمان از آن روز این حساب را دارد.</p><div class="actions start"><button type="button" class="primary" data-go="saved" data-en="Import 15 transactions">ورود 15 ردیف</button><button type="button" data-go="start" data-en="Another file">پرونده‌ای دیگر</button></div></div>
+</div>
+<div data-state="unreadable"><div class="message error" role="alert"><p data-en="This file could not be read: it has no columns for the balance, the date and the time.">این پرونده خوانده نشد: ستون‌های «مانده»، «تاریخ» و «زمان» در آن نیست.</p><p data-en="In Mellat’s internet bank, download the statement as CSV or Excel and send it unchanged.">در اینترنت‌بانک ملت «صورت‌حساب» را با خروجی CSV یا اکسل بگیرید و بی تغییر بفرستید.</p></div><div class="card"><div class="field"><label for="u1" data-en="File from the bank’s website">پروندهٔ گرفته‌شده از سایت بانک</label><input id="u1" type="file" accept=".csv,.xlsx" aria-describedby="u1h"><div class="hint" id="u1h" data-en="CSV or Excel (.xlsx). The file is not kept; only its transactions are.">CSV یا اکسل (.xlsx). خود پرونده نگه داشته نمی‌شود، فقط ردیف‌هایش.</div></div><div class="actions start"><button type="button" class="primary" data-go="checked" data-en="Check the file">بررسی پرونده</button></div></div>
+</div>
+<div data-state="saved"><div class="message success" role="status"><p data-en="15 new transactions were added. The file was not kept.">15 ردیف تازه افزوده شد. پرونده نگه داشته نشد.</p><a href="bank-rows.html?state=imported" class="button primary" data-en="Review them">بررسی ردیف‌ها</a></div><p><button type="button" class="link" data-go="undone" data-en="Take this import back">پس گرفتن این ورود</button> <span class="small muted" data-en="As long as none of its transactions is reviewed">تا وقتی هیچ ردیفش بررسی نشده است</span></p></div>
+<div data-state="saved-gaps"><div class="message success" role="status"><p data-en="13 new transactions were added. The file was not kept.">13 ردیف تازه افزوده شد. پرونده نگه داشته نشد.</p><a href="bank-rows.html?state=imported" class="button primary" data-en="Review them">بررسی ردیف‌ها</a></div><div class="message warning" role="note"><span data-en="The days 1405/10/08 to 1405/10/14 are not complete. Until they are, “The building’s money in the bank” is not certain.">روزهای 1405/10/08 تا 1405/10/14 کامل نیست. تا پر شدنشان «پول ساختمان در بانک» قطعی نیست.</span></div><p><button type="button" class="link" data-go="undone" data-en="Take this import back">پس گرفتن این ورود</button> <span class="small muted" data-en="As long as none of its transactions is reviewed">تا وقتی هیچ ردیفش بررسی نشده است</span></p></div>
+<div data-state="undone"><div class="message success" role="status"><p data-en="The import was taken back and its 15 transactions were removed. Earlier messages stay.">این ورود پس گرفته شد و 15 ردیفش پاک شد. پیامک‌های پیشین ماندند.</p><button type="button" data-go="start" data-en="Another file">پرونده‌ای دیگر</button></div></div>
+<div data-state="other-bank"><div class="card"><p data-en="Statements of this bank cannot be read yet. Type the transactions by hand, or send an anonymous sample through Support so that your bank can be added.">صورت‌حساب این بانک را هنوز نمی‌خوانیم. ردیف‌ها را دستی ثبت کنید، یا از بخش پشتیبانی یک نمونهٔ بی‌نام بفرستید تا بانک شما افزوده شود.</p><a href="bank-rows.html?state=manual" class="button primary" data-en="Type one by hand">ثبت دستی یک ردیف</a> <a href="../m1t/tickets.html" class="button" data-en="Support">پشتیبانی</a></div>
+</div>
+<div data-state="error"><div class="message error" role="alert"><p data-en="The import did not happen. Check your connection. No transaction was added.">ورود انجام نشد. اتصال خود را بررسی کنید. هیچ ردیفی افزوده نشده است.</p><button type="button" data-go="checked" data-en="Try again">تلاش دوباره</button></div></div>
+</main>
+</body>
+</html>

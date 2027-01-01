@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Bank reconciliation — BuildingHub (prototype)">تطبیق بانک — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="../m3/m3.css">
+<link rel="stylesheet" href="../m4/m4.css">
+<link rel="stylesheet" href="../m5/m5.css">
+<link rel="stylesheet" href="bank.css">
+<script src="../m2/m2.js"></script>
+<script src="../m3/m3.js"></script>
+<script src="../m4/m4.js"></script>
+<script src="../m5/m5.js"></script>
+<script src="bank.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="bank-report.html" data-menu="../m5/reports.html" data-role="manager">
+<div class="proto-bar" data-states="diff equal incomplete empty loading error reader" data-label-diff="ماه جاری" data-label-equal="ماه بسته‌شده" data-label-incomplete="جای خالی" data-label-empty="بی ردیف" data-label-loading="بارگیری" data-label-error="خطا" data-label-reader="حسابرس"></div>
+<main>
+<div class="proto-note">R-0014 FR-3، FR-4؛ R-0029 FR-10، FR-12. از فهرست «گزارش‌ها» باز می‌شود و همان نوار دورهٔ گزارش‌های دیگر را دارد. عددهای آذر و ماندهٔ دی همان عددهای <a href="../m5/account-ledger.html">گردش حساب بانکی</a> و <a href="../m5/balance-sheet.html">ترازنامهٔ</a> نمونه‌ها هستند. مدیر و حسابرس آن را می‌بینند و مدیر پیشین تا پایان دورهٔ خودش (پاسخ 3 برنامه).</div>
+<p class="back no-print"><a href="../m5/reports.html" data-en="← Reports">→ گزارش‌ها</a></p>
+<div class="toolbar"><h1 class="grow" data-en="Bank reconciliation">تطبیق بانک</h1><span class="no-print" data-state="diff equal incomplete reader"><button type="button" data-en="Print">چاپ</button></span></div><div data-state="loading"><p role="status" class="sr-only" data-en="Loading">در حال بارگیری</p>
+<div class="card loading" aria-hidden="true"><span></span><span></span><span></span></div></div>
+<div class="message error" role="alert" data-state="error"><p data-en="The page could not be loaded. Check your connection.">صفحه بارگیری نشد. اتصال خود را بررسی کنید.</p><button type="button" data-go="diff" data-en="Try again">تلاش دوباره</button></div>
+<div data-state="equal"><div class="period no-print"><div class="what"><strong data-en="Azar 1405">آذر 1405</strong><span class="muted"><span class="date">1405/09/01</span> <span data-en="to">تا</span> <span class="date">1405/09/30</span></span></div><div class="steps"><button type="button" data-en="Previous">دورهٔ پیشین</button><button type="button" data-en="Next">دورهٔ بعدی</button><button type="button" data-en="Change">تغییر دوره</button></div></div>
+<div class="message success" role="status"><span data-en="The bank and the books agree for this period. Every transaction is there and reviewed.">بانک و دفترها در این دوره با هم می‌خوانند. همهٔ ردیف‌ها کامل و بررسی شده‌اند.</span></div><table class="responsive"><caption class="sr-only" data-en="Reconciliation of the bank with the books">تطبیق بانک با دفترها</caption><thead><tr><th scope="col" data-en="What">چه</th><th scope="col" class=num data-en="Start (IRR)">آغاز (ریال)</th><th scope="col" class=num data-en="In (IRR)">واریز (ریال)</th><th scope="col" class=num data-en="Out (IRR)">برداشت (ریال)</th><th scope="col" class=num data-en="End (IRR)">پایان (ریال)</th></tr></thead><tbody><tr><td><span data-en="The whole bank account">همهٔ حساب بانک</span></td><td class="num">297,874,000</td><td class="num">60,604,000</td><td class="num">52,566,000</td><td class="num">305,912,000</td></tr>
+<tr><td><span data-en="Kept by the bank">آنچه بانک نگه می‌دارد</span></td><td class="num">1,000,000</td><td class="num">0</td><td class="num">0</td><td class="num">1,000,000</td></tr>
+<tr><td><span data-en="The holder’s own money">پول شخصی صاحب حساب</span></td><td class="num">3,000,000</td><td class="num">5,000,000</td><td class="num">3,500,000</td><td class="num">4,500,000</td></tr>
+<tr class="total"><td><span data-en="The building’s money">پول ساختمان</span></td><td class="num">293,874,000</td><td class="num">55,604,000</td><td class="num">49,066,000</td><td class="num">300,412,000</td></tr>
+<tr><td><span data-en="The bank account in the books">حساب بانکی در دفترها</span></td><td class="num">293,874,000</td><td class="num">55,604,000</td><td class="num">49,066,000</td><td class="num">300,412,000</td></tr>
+<tr class="result"><td><span data-en="Difference">تفاوت</span></td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+</tbody></table>
+<p class="muted small"><span data-en="Bank Mellat, account">بانک ملت، حساب</span> <span class="iban">•••• 7890</span> <span data-en="in the name of Maryam Sample. Made on">به نام مریم نمونه. آماده‌شده در</span> <span class="date">1405/10/20</span></p></div>
+<div data-state="diff"><div class="period no-print"><div class="what"><strong data-en="Dey 1405">دی 1405</strong><span class="muted"><span class="date">1405/10/01</span> <span data-en="to">تا</span> <span class="date">1405/10/20</span></span></div><div class="steps"><button type="button" data-en="Previous">دورهٔ پیشین</button><button type="button" data-en="Next">دورهٔ بعدی</button><button type="button" data-en="Change">تغییر دوره</button></div></div>
+<div class="message info" role="note"><span data-en="There is a difference of 7,648,000 IRR at the end of the period, and all of it is explained.">در پایان دوره 7,648,000 ریال تفاوت هست و علت همهٔ آن روشن است.</span></div><table class="responsive"><caption class="sr-only" data-en="Reconciliation of the bank with the books">تطبیق بانک با دفترها</caption><thead><tr><th scope="col" data-en="What">چه</th><th scope="col" class=num data-en="Start (IRR)">آغاز (ریال)</th><th scope="col" class=num data-en="In (IRR)">واریز (ریال)</th><th scope="col" class=num data-en="Out (IRR)">برداشت (ریال)</th><th scope="col" class=num data-en="End (IRR)">پایان (ریال)</th></tr></thead><tbody><tr><td><span data-en="The whole bank account">همهٔ حساب بانک</span></td><td class="num">305,912,000</td><td class="num">70,900,000</td><td class="num">45,771,000</td><td class="num">331,041,000</td></tr>
+<tr><td><span data-en="Kept by the bank">آنچه بانک نگه می‌دارد</span></td><td class="num">1,000,000</td><td class="num">0</td><td class="num">0</td><td class="num">1,000,000</td></tr>
+<tr><td><span data-en="The holder’s own money">پول شخصی صاحب حساب</span></td><td class="num">4,500,000</td><td class="num">6,000,000</td><td class="num">1,506,000</td><td class="num">8,994,000</td></tr>
+<tr class="total"><td><span data-en="The building’s money">پول ساختمان</span></td><td class="num">300,412,000</td><td class="num">64,900,000</td><td class="num">44,265,000</td><td class="num">321,047,000</td></tr>
+<tr><td><span data-en="The bank account in the books">حساب بانکی در دفترها</span></td><td class="num">300,412,000</td><td class="num">46,000,000</td><td class="num">33,013,000</td><td class="num">313,399,000</td></tr>
+<tr class="result"><td><span data-en="Difference">تفاوت</span></td><td class="num">0</td><td class="num">18,900,000</td><td class="num">11,252,000</td><td class="num">7,648,000</td></tr>
+</tbody></table>
+<h2 data-en="Transactions of this period">ردیف‌های این دوره</h2><table class="responsive"><caption class="sr-only" data-en="Transactions of this period">ردیف‌های این دوره</caption><thead><tr><th scope="col" data-en="Transactions">ردیف‌ها</th><th scope="col" class=num data-en="How many">چند تا</th><th scope="col" class=num data-en="In (IRR)">واریز (ریال)</th><th scope="col" class=num data-en="Out (IRR)">برداشت (ریال)</th></tr></thead><tbody><tr><td><span data-en="Recorded in the books">ثبت‌شده در دفترها</span></td><td class="num">11</td><td class="num">46,000,000</td><td class="num">14,462,000</td></tr>
+<tr><td><span data-en="Personal">شخصی</span></td><td class="num">2</td><td class="num">6,000,000</td><td class="num">1,506,000</td></tr>
+<tr><td><span data-en="Ignored">نادیده‌گرفته</span></td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><td><a href="bank-rows.html" data-en="To review">برای بررسی</a></td><td class="num">9</td><td class="num">18,900,000</td><td class="num">29,803,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">22</td><td class="num">70,900,000</td><td class="num">45,771,000</td></tr>
+</tbody></table>
+<h2 data-en="Records without a transaction">رکوردهای بی ردیف بانک</h2><table class="responsive"><caption class="sr-only" data-en="Records without a transaction">رکوردهای بی ردیف بانک</caption><thead><tr><th scope="col" data-en="Day">روز</th><th scope="col" data-en="Record">رکورد</th><th scope="col" data-en="Entry">سند</th><th scope="col" class=num data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr><td><span class="date">1405/10/18</span></td><td><a href="../m3/expenses.html" data-en="Gas bill of Dey">قبض گاز دی</a></td><td><a href="../m2/entry.html">179</a></td><td class="num"><bdi class="ltr">−18,551,000</bdi></td></tr>
+</tbody></table>
+<p class="muted small"><span data-en="Bank Mellat, account">بانک ملت، حساب</span> <span class="iban">•••• 7890</span> <span data-en="in the name of Maryam Sample. Made on">به نام مریم نمونه. آماده‌شده در</span> <span class="date">1405/10/20</span></p></div>
+<div data-state="reader"><div class="period no-print"><div class="what"><strong data-en="Dey 1405">دی 1405</strong><span class="muted"><span class="date">1405/10/01</span> <span data-en="to">تا</span> <span class="date">1405/10/20</span></span></div><div class="steps"><button type="button" data-en="Previous">دورهٔ پیشین</button><button type="button" data-en="Next">دورهٔ بعدی</button><button type="button" data-en="Change">تغییر دوره</button></div></div>
+<div class="message info" role="note"><span data-en="There is a difference of 7,648,000 IRR at the end of the period, and all of it is explained.">در پایان دوره 7,648,000 ریال تفاوت هست و علت همهٔ آن روشن است.</span></div><table class="responsive"><caption class="sr-only" data-en="Reconciliation of the bank with the books">تطبیق بانک با دفترها</caption><thead><tr><th scope="col" data-en="What">چه</th><th scope="col" class=num data-en="Start (IRR)">آغاز (ریال)</th><th scope="col" class=num data-en="In (IRR)">واریز (ریال)</th><th scope="col" class=num data-en="Out (IRR)">برداشت (ریال)</th><th scope="col" class=num data-en="End (IRR)">پایان (ریال)</th></tr></thead><tbody><tr><td><span data-en="The whole bank account">همهٔ حساب بانک</span></td><td class="num">305,912,000</td><td class="num">70,900,000</td><td class="num">45,771,000</td><td class="num">331,041,000</td></tr>
+<tr><td><span data-en="Kept by the bank">آنچه بانک نگه می‌دارد</span></td><td class="num">1,000,000</td><td class="num">0</td><td class="num">0</td><td class="num">1,000,000</td></tr>
+<tr><td><span data-en="The holder’s own money">پول شخصی صاحب حساب</span></td><td class="num">4,500,000</td><td class="num">6,000,000</td><td class="num">1,506,000</td><td class="num">8,994,000</td></tr>
+<tr class="total"><td><span data-en="The building’s money">پول ساختمان</span></td><td class="num">300,412,000</td><td class="num">64,900,000</td><td class="num">44,265,000</td><td class="num">321,047,000</td></tr>
+<tr><td><span data-en="The bank account in the books">حساب بانکی در دفترها</span></td><td class="num">300,412,000</td><td class="num">46,000,000</td><td class="num">33,013,000</td><td class="num">313,399,000</td></tr>
+<tr class="result"><td><span data-en="Difference">تفاوت</span></td><td class="num">0</td><td class="num">18,900,000</td><td class="num">11,252,000</td><td class="num">7,648,000</td></tr>
+</tbody></table>
+<h2 data-en="Transactions of this period">ردیف‌های این دوره</h2><table class="responsive"><caption class="sr-only" data-en="Transactions of this period">ردیف‌های این دوره</caption><thead><tr><th scope="col" data-en="Transactions">ردیف‌ها</th><th scope="col" class=num data-en="How many">چند تا</th><th scope="col" class=num data-en="In (IRR)">واریز (ریال)</th><th scope="col" class=num data-en="Out (IRR)">برداشت (ریال)</th></tr></thead><tbody><tr><td><span data-en="Recorded in the books">ثبت‌شده در دفترها</span></td><td class="num">11</td><td class="num">46,000,000</td><td class="num">14,462,000</td></tr>
+<tr><td><span data-en="Personal">شخصی</span></td><td class="num">2</td><td class="num">6,000,000</td><td class="num">1,506,000</td></tr>
+<tr><td><span data-en="Ignored">نادیده‌گرفته</span></td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><td><span data-en="To review">برای بررسی</span></td><td class="num">9</td><td class="num">18,900,000</td><td class="num">29,803,000</td></tr>
+<tr class="total"><td><span data-en="Total">جمع</span></td><td class="num">22</td><td class="num">70,900,000</td><td class="num">45,771,000</td></tr>
+</tbody></table>
+<h2 data-en="Records without a transaction">رکوردهای بی ردیف بانک</h2><table class="responsive"><caption class="sr-only" data-en="Records without a transaction">رکوردهای بی ردیف بانک</caption><thead><tr><th scope="col" data-en="Day">روز</th><th scope="col" data-en="Record">رکورد</th><th scope="col" data-en="Entry">سند</th><th scope="col" class=num data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead><tbody><tr><td><span class="date">1405/10/18</span></td><td><a href="../m3/expenses.html" data-en="Gas bill of Dey">قبض گاز دی</a></td><td><a href="../m2/entry.html">179</a></td><td class="num"><bdi class="ltr">−18,551,000</bdi></td></tr>
+</tbody></table>
+<p class="muted small"><span data-en="Bank Mellat, account">بانک ملت، حساب</span> <span class="iban">•••• 7890</span> <span data-en="in the name of Maryam Sample. Made on">به نام مریم نمونه. آماده‌شده در</span> <span class="date">1405/10/20</span></p></div>
+<div data-state="incomplete"><div class="period no-print"><div class="what"><strong data-en="Dey 1405">دی 1405</strong><span class="muted"><span class="date">1405/10/01</span> <span data-en="to">تا</span> <span class="date">1405/10/20</span></span></div><div class="steps"><button type="button" data-en="Previous">دورهٔ پیشین</button><button type="button" data-en="Next">دورهٔ بعدی</button><button type="button" data-en="Change">تغییر دوره</button></div></div>
+<div class="message warning" role="note"><p data-en="Transactions from 1405/10/08 to 1405/10/14 are not complete. Until they are, this report is not certain.">ردیف‌های 1405/10/08 تا 1405/10/14 کامل نیست. تا پر شدن این روزها این گزارش قطعی نیست.</p><a href="bank-import.html" class="button" data-en="Import a statement">ورود صورت‌حساب بانک</a></div><table class="responsive"><caption class="sr-only" data-en="Gaps">جاهای خالی</caption><thead><tr><th scope="col" data-en="Between">میان</th><th scope="col" data-en="And">و</th><th scope="col" class=num data-en="Unexplained change (IRR)">تغییر بی ردیف (ریال)</th></tr></thead><tbody><tr><td><span class="date">1405/10/08</span> <span class="muted">16:05</span></td><td><span class="date">1405/10/14</span> <span class="muted">09:05</span></td><td class="num"><bdi class="ltr">+12,200,000</bdi></td></tr>
+</tbody></table>
+<p class="muted small"><span data-en="Bank Mellat, account">بانک ملت، حساب</span> <span class="iban">•••• 7890</span> <span data-en="in the name of Maryam Sample. Made on">به نام مریم نمونه. آماده‌شده در</span> <span class="date">1405/10/20</span></p></div>
+<div data-state="empty"><div class="period no-print"><div class="what"><strong data-en="Khordad 1405">خرداد 1405</strong><span class="muted"><span class="date">1405/03/01</span> <span data-en="to">تا</span> <span class="date">1405/03/31</span></span></div><div class="steps"><button type="button" data-en="Previous">دورهٔ پیشین</button><button type="button" data-en="Next">دورهٔ بعدی</button><button type="button" data-en="Change">تغییر دوره</button></div></div>
+<div class="card"><p data-en="There are no bank transactions for this period. Those of this account start on 1405/04/01.">برای این دوره ردیفی از بانک نیست. ردیف‌های این حساب از 1405/04/01 آغاز می‌شود.</p></div>
+</div>
+</main>
+</body>
+</html>
