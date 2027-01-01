@@ -24,7 +24,7 @@ internal static class FileEndpoints
         // framework's middleware, and this API checks the X-CSRF header itself (AntiforgeryMiddleware).
         files.MapPost("/", async (HttpRequest request, StoredFiles service, CancellationToken cancellationToken) =>
             {
-                var upload = await ReadAsync(request, cancellationToken);
+                var upload = await ReadUploadAsync(request, cancellationToken);
                 return upload.IsSuccess
                     ? Problems.From(await service.UploadAsync(upload.Value.Content, upload.Value.Name, cancellationToken))
                     : Problems.From(upload.Errors);
@@ -60,7 +60,8 @@ internal static class FileEndpoints
         return files;
     }
 
-    private static async Task<Result<(byte[] Content, string? Name)>> ReadAsync(HttpRequest request, CancellationToken cancellationToken)
+    /// <summary>The form's <c>file</c>, at most 5 MB, kept in memory.</summary>
+    internal static async Task<Result<(byte[] Content, string? Name)>> ReadUploadAsync(HttpRequest request, CancellationToken cancellationToken)
     {
         if (!request.HasFormContentType)
         {

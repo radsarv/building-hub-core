@@ -48,6 +48,9 @@ public interface IAppDb
     /// <summary>Where the building pays its providers and reimburses its managers (R-0027 FR-4, FR-6).</summary>
     DbSet<PaymentDetail> PaymentDetails { get; }
 
+    /// <summary>By what bank transactions of people and companies are recognised (R-0020).</summary>
+    DbSet<PartyBankIdentifier> PartyBankIdentifiers { get; }
+
     DbSet<VerifiedPerson> VerifiedPersons { get; }
 
     DbSet<MobileLookupDay> MobileLookupDays { get; }

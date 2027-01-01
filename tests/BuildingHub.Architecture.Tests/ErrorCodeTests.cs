@@ -14,7 +14,7 @@ public sealed class ErrorCodeTests
         var published = typeof(ErrorCodes).GetFields(BindingFlags.Public | BindingFlags.Static)
             .Where(f => f.IsLiteral).Select(f => (string)f.GetRawConstantValue()!).ToHashSet();
         var domain = typeof(DomainError).Assembly.GetTypes()
-            .Where(t => t.IsAbstract && t.IsSealed && (t.Name.EndsWith("Errors", StringComparison.Ordinal) || t.Name == "TextRules"))
+            .Where(t => t.IsAbstract && t.IsSealed && (t.Name.EndsWith("Errors", StringComparison.Ordinal) || t.Name.EndsWith("Warnings", StringComparison.Ordinal) || t.Name == "TextRules"))
             .SelectMany(t => t.GetFields(BindingFlags.Public | BindingFlags.Static))
             .Where(f => f.IsLiteral && f.FieldType == typeof(string))
             .Select(f => $"{f.DeclaringType!.Name}.{f.Name} = {f.GetRawConstantValue()}")

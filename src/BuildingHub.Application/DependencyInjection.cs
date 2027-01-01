@@ -60,6 +60,9 @@ public static class DependencyInjection
         services.AddScoped<ServiceCategories>();
         services.AddScoped<ServiceProviders>();
         services.AddScoped<PaymentDetails>();
+        services.AddScoped<BankIdentifierOwners>();
+        services.AddScoped<BankIdentifiers>();
+        services.AddScoped<BankIdentifierImports>();
         services.AddScoped<Tenures>();
         services.AddScoped<Occupancy>();
         services.AddScoped<SupportNotices>();

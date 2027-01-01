@@ -32,6 +32,12 @@
     <!-- S3-compatible file storage (R-0017 FR-3); approved in ADR 0016. -->
     <PackageVersion Include="AWSSDK.S3" Version="4.1.100.2" />
   </ItemGroup>
+  <ItemGroup Label="Import">
+    <!-- Excel files (R-0020 FR-7); approved in ADR 0016. -->
+    <PackageVersion Include="ClosedXML" Version="0.105.1" />
+    <!-- Comes with ClosedXML. Pinned to the last version under Apache-2.0: from 2.0 on it has the Six Labors licence. -->
+    <PackageVersion Include="SixLabors.Fonts" Version="1.0.0" />
+  </ItemGroup>
   <ItemGroup Label="Statements">
     <PackageVersion Include="SkiaSharp" Version="4.159.0" />
     <PackageVersion Include="SkiaSharp.HarfBuzz" Version="4.159.0" />

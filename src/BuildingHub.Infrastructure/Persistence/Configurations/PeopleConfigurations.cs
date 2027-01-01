@@ -186,3 +186,19 @@ internal sealed class PaymentDetailConfiguration : IEntityTypeConfiguration<Paym
             .HasFilter($"{isDefault} AND \"ManagementTermId\" IS NOT NULL").HasDatabaseName(PaymentDetails.TermDefaultIndex);
     }
 }
+
+internal sealed class PartyBankIdentifierConfiguration : IEntityTypeConfiguration<PartyBankIdentifier>
+{
+    public void Configure(EntityTypeBuilder<PartyBankIdentifier> entity)
+    {
+        entity.ToTable("PartyBankIdentifier", "People");
+        entity.MapTenantOwned();
+        entity.MapEnumAsText(i => i.Kind, nameof(PartyBankIdentifier.Kind));
+        entity.Property(i => i.Value).HasMaxLength(CheckedBankIdentifier.MaxLength).IsRequired();
+        entity.Property(i => i.SearchKey).HasMaxLength(CheckedBankIdentifier.MaxLength).IsRequired();
+        entity.HasOne<BuildingParty>().WithMany()
+            .HasForeignKey(i => new { i.TenantId, i.PartyId }).HasPrincipalKey(p => new { p.TenantId, p.Id }).OnDelete(DeleteBehavior.Restrict);
+        // Each identifier belongs to one person (R-0020 FR-4).
+        entity.HasIndex(i => new { i.TenantId, i.SearchKey }).IsUnique().HasDatabaseName(BankIdentifiers.SearchKeyIndex);
+    }
+}

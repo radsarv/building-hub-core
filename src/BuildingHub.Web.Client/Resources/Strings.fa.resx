@@ -751,6 +751,22 @@
   <data name="Error.files.type_not_allowed" xml:space="preserve"><value>تنها تصویر JPEG، PNG و WebP و پروندهٔ PDF پذیرفته می‌شود. تغییر نام، نوع پرونده را تغییر نمی‌دهد.</value></data>
   <data name="Error.files.image_unreadable" xml:space="preserve"><value>تصویر آسیب دیده یا ناقص است. نسخهٔ دیگری را امتحان کنید.</value></data>
   <data name="Error.files.image_too_large" xml:space="preserve"><value>تصویر بیش از 25 مگاپیکسل است. تصویر کوچک‌تری بفرستید.</value></data>
+  <data name="Error.people.identifier_taken" xml:space="preserve"><value>این شماره یا نام از آنِ شخص دیگری است. اگر از آنِ این شخص است، آن را به او منتقل کنید.</value></data>
+  <data name="Error.import.unreadable" xml:space="preserve"><value>پرونده خوانده نشد. یک پروندهٔ اکسل (.xlsx) بدون گذرواژه بفرستید.</value></data>
+  <data name="Error.import.sheet_missing" xml:space="preserve"><value>برگهٔ PersonBankIdentifiers با ستون‌های شخص و شماره در پرونده نیست. از پروندهٔ آماده استفاده کنید.</value></data>
+  <data name="Error.import.too_many_rows" xml:space="preserve"><value>پرونده بیش از 10,000 سطر دارد. آن را به چند پرونده تقسیم کنید.</value></data>
+  <data name="Error.import.has_errors" xml:space="preserve"><value>برخی سطرها هنوز خطا دارند و چیزی ذخیره نشد. پرونده را دوباره بررسی کنید.</value></data>
+  <data name="Field.import.person_unknown" xml:space="preserve"><value>چنین شخصی در ساختمان نیست.</value></data>
+  <data name="Field.import.person_ambiguous" xml:space="preserve"><value>چند نفر در ساختمان این نام را دارند. کد شخص را هم بنویسید.</value></data>
+  <data name="Field.import.person_mismatch" xml:space="preserve"><value>کد و نام از آنِ دو شخص‌اند.</value></data>
+  <data name="Field.import.identifier_conflict" xml:space="preserve"><value>سطر دیگری همین شماره را به نام شخصی دیگر دارد.</value></data>
+  <data name="Field.import.digits_lost" xml:space="preserve"><value>اکسل رقم‌های آخر این شماره را عوض کرده است. خانه را متنی کنید و شماره را دوباره بنویسید.</value></data>
+  <data name="Field.import.name_spelling" xml:space="preserve"><value>املای نام فرق دارد؛ همان شخصِ ساختمان شمرده شد.</value></data>
+  <data name="Field.import.duplicate_row" xml:space="preserve"><value>تکرار سطری پیشین است؛ کنار گذاشته شد.</value></data>
+  <data name="Field.import.already_saved" xml:space="preserve"><value>این شخص آن را از پیش دارد؛ کنار گذاشته شد.</value></data>
+  <data name="Field.import.check_digits_wrong" xml:space="preserve"><value>رقم‌های کنترلی درست نیست.</value></data>
+  <data name="Field.import.number_cell" xml:space="preserve"><value>خانه متنی نیست؛ شاید صفرهای آغاز شماره افتاده باشد.</value></data>
+  <data name="Field.import.others_payment_detail" xml:space="preserve"><value>ساختمان با این شماره به شخص دیگری پول می‌دهد.</value></data>
   <data name="Error.files.too_many_unused" xml:space="preserve"><value>پرونده‌های زیادی بارگذاری کرده‌اید که هنوز فرستاده نشده‌اند. آن‌ها را بفرستید یا فردا دوباره امتحان کنید.</value></data>
   <data name="Field.files.type_not_allowed" xml:space="preserve"><value>این نوع پرونده این‌جا پذیرفته نمی‌شود.</value></data>
   <data name="Field.files.too_many" xml:space="preserve"><value>شمار پرونده‌ها زیاد است.</value></data>

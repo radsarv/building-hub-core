@@ -205,8 +205,8 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
     /// <summary>Merges a duplicate record into another of the same kind (ADR 0021 point 9): the tenures it is part of
     /// move to the survivor, adding up shares where both own the same apartment; its auditor assignments and its link
     /// move too, unless both are linked to different persons or hold the role for overlapping periods. The duplicate is
-    /// deleted, with any acceptance of it that waited for confirmation. What makes it a service provider moves as well;
-    /// a company, or a duplicate with payment details, needs a TOTP code for that (R-0027 FR-3, FR-7).</summary>
+    /// deleted, with any acceptance of it that waited for confirmation. Its bank identifiers move too
+    /// (R-0020), and what makes it a service provider; a company, or a duplicate with payment details, needs a TOTP code for that (R-0027 FR-3, FR-7).</summary>
     public async Task<Result<PartySummary>> MergeAsync(long id, MergePartiesRequest input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -290,11 +290,15 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
                     survivor.Link(person.Id, person.FirstName, person.LastName, person.Mobile);
                 }
 
+                // An identifier belongs to one person, so the two records never have the same one (R-0020 FR-4).
+                var identifiers = await db.PartyBankIdentifiers.Where(i => i.PartyId == duplicate.Id).ToListAsync(token);
+                identifiers.ForEach(i => i.MoveToParty(survivor.Id));
+
                 await providers.MoveAsync(duplicate, survivor, token);
                 await db.SaveAsync(token);
                 db.Parties.Remove(duplicate);
                 await db.SaveAsync(token);
-                audit.Record("parties.merged", nameof(BuildingParty), survivor.Id, new { From = duplicate.Id, Tenures = tenures.Count, Assignments = assignments.Count });
+                audit.Record("parties.merged", nameof(BuildingParty), survivor.Id, new { From = duplicate.Id, Tenures = tenures.Count, Assignments = assignments.Count, BankIdentifiers = identifiers.Count });
                 await db.SaveAsync(token);
                 return Summarize(survivor, DataScope.Everything, clock.GetUtcNow());
             },

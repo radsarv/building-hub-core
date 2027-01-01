@@ -26,6 +26,7 @@ internal static class ApiRoutes
         building.MapBuildingEndpoints();
         building.MapPeopleEndpoints();
         building.MapProviderEndpoints();
+        building.MapBankIdentifierEndpoints();
         building.MapBuildingAccessEndpoints();
         building.MapBuildingSupportEndpoints();
         building.MapBuildingBillingEndpoints();
