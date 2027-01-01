@@ -30,6 +30,8 @@ internal static class Problems
         [ErrorCodes.HeadcountOverlap] = StatusCodes.Status409Conflict,
         [ErrorCodes.VacancyOverlap] = StatusCodes.Status409Conflict,
         [ErrorCodes.PaymentDetailIsDefault] = StatusCodes.Status409Conflict,
+        [ErrorCodes.IdentifierTaken] = StatusCodes.Status409Conflict,
+        [ErrorCodes.ImportHasErrors] = StatusCodes.Status409Conflict,
         [ErrorCodes.UseHandover] = StatusCodes.Status409Conflict,
         [ErrorCodes.TotpAlreadyEnabled] = StatusCodes.Status409Conflict,
         [ErrorCodes.InvalidCredentials] = StatusCodes.Status401Unauthorized,

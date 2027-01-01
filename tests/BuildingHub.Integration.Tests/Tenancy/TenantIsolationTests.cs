@@ -6,6 +6,7 @@ using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.People;
 using BuildingHub.Integration.Tests.Access;
 using BuildingHub.Integration.Tests.Infrastructure;
+using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -59,10 +60,10 @@ public sealed class TenantIsolationTests(DatabaseFixture database) : IAsyncLifet
         Assert.True(endpoints.Count >= 25, $"only {endpoints.Count} building endpoints found");
 
         var leaks = new List<string>();
-        foreach (var (method, pattern) in endpoints)
+        foreach (var (method, pattern, takesForm) in endpoints)
         {
             var path = Fill(pattern, SetupData.Route);
-            using var response = method == "GET" ? await _otherManager.GetAsync(path) : await _otherManager.PostAsync(path, new { });
+            using var response = method == "GET" ? await _otherManager.GetAsync(path) : await PostAsync(_otherManager, path, takesForm);
             var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
             if (response.StatusCode != HttpStatusCode.NotFound || !body.Contains("tenancy.building_not_found", StringComparison.Ordinal))
             {
@@ -105,10 +106,10 @@ public sealed class TenantIsolationTests(DatabaseFixture database) : IAsyncLifet
         var endpoints = BuildingEndpoints();
 
         var wrong = new List<string>();
-        foreach (var (method, pattern) in endpoints)
+        foreach (var (method, pattern, takesForm) in endpoints)
         {
             var path = Fill(pattern, SetupData.Route);
-            using var response = method == "GET" ? await admin.GetAsync(path) : await admin.PostAsync(path, new { });
+            using var response = method == "GET" ? await admin.GetAsync(path) : await PostAsync(admin, path, takesForm);
             var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
             var refusedAsReadOnly = response.StatusCode == HttpStatusCode.Forbidden && body.Contains("tenancy.building_read_only", StringComparison.Ordinal);
             // A read the auditor may not make either (the manager's own lists) is refused by role, not by building.
@@ -159,13 +160,19 @@ public sealed class TenantIsolationTests(DatabaseFixture database) : IAsyncLifet
         await SetupData.CreateBuildingAsync(_host, managerId, SetupData.Building(OtherRoute, "Other Tower"));
     }
 
-    /// <summary>Every endpoint under <c>/buildings/{route}</c>, as method and route pattern.</summary>
-    private List<(string Method, string Pattern)> BuildingEndpoints() =>
+    /// <summary>Posts an empty body of the type the endpoint takes: with another type, routing answers 415 to everyone before
+    /// any building is looked up.</summary>
+    private static async Task<HttpResponseMessage> PostAsync(ApiClient client, string path, bool takesForm) => takesForm
+        ? await client.UploadAsync([1], "a.bin", path: path)
+        : await client.PostAsync(path, new { });
+
+    /// <summary>Every endpoint under <c>/buildings/{route}</c>, as method, route pattern and whether it takes a form.</summary>
+    private List<(string Method, string Pattern, bool TakesForm)> BuildingEndpoints() =>
         [.. _host.Factory.Services.GetRequiredService<EndpointDataSource>().Endpoints
             .OfType<RouteEndpoint>()
             .Where(e => e.Metadata.GetMetadata<BuildingScopeMetadata>() is not null)
             .SelectMany(e => (e.Metadata.GetMetadata<Microsoft.AspNetCore.Routing.HttpMethodMetadata>()?.HttpMethods ?? ["GET"])
-                .Select(m => (m, e.RoutePattern.RawText!)))];
+                .Select(m => (m, e.RoutePattern.RawText!, e.Metadata.GetMetadata<IAcceptsMetadata>()?.ContentTypes.Contains("multipart/form-data") == true)))];
 
     /// <summary>The path of a pattern, under the API prefix, with the route and any id of the sample building.</summary>
     private string Fill(string pattern, string route)

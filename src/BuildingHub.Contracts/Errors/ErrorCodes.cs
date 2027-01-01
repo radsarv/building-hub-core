@@ -354,6 +354,57 @@ public static class ErrorCodes
     /// <summary>Another service category has the name (FR-1); a field error.</summary>
     public const string CategoryNameTaken = "people.category_name_taken";
 
+    // Bank identifiers of people (R-0020)
+
+    /// <summary>The identifier belongs to another person (FR-4, AC-3; 409): move it explicitly. Also an error of an imported
+    /// row.</summary>
+    public const string IdentifierTaken = "people.identifier_taken";
+
+    // Imports from Excel (R-0020 FR-7, FR-8)
+
+    /// <summary>Not an <c>.xlsx</c> workbook, a damaged one, or one with a password.</summary>
+    public const string ImportUnreadable = "import.unreadable";
+
+    /// <summary>The workbook has no sheet of the expected name with the expected columns.</summary>
+    public const string ImportSheetMissing = "import.sheet_missing";
+
+    public const string ImportTooManyRows = "import.too_many_rows";
+
+    /// <summary>Rows with errors are left, so nothing was saved (409): check the file again.</summary>
+    public const string ImportHasErrors = "import.has_errors";
+
+    /// <summary>Errors of a row: its person is not in the building.</summary>
+    public const string ImportPersonUnknown = "import.person_unknown";
+
+    /// <summary>Several records have the row's name: the code tells them apart.</summary>
+    public const string ImportPersonAmbiguous = "import.person_ambiguous";
+
+    /// <summary>The row's code and name are of different people.</summary>
+    public const string ImportPersonMismatch = "import.person_mismatch";
+
+    /// <summary>The file gives one identifier to different people (AC-4b).</summary>
+    public const string ImportIdentifierConflict = "import.identifier_conflict";
+
+    /// <summary>Excel kept a long number as a quantity and replaced its last digits with zeros.</summary>
+    public const string ImportDigitsLost = "import.digits_lost";
+
+    /// <summary>Warnings of a row: the name is spelled differently from the record it was taken for (AC-4).</summary>
+    public const string ImportNameSpelling = "import.name_spelling";
+
+    /// <summary>An earlier row says the same; this one is dropped.</summary>
+    public const string ImportDuplicateRow = "import.duplicate_row";
+
+    /// <summary>The person has the identifier already; the row is dropped.</summary>
+    public const string ImportAlreadySaved = "import.already_saved";
+
+    public const string ImportCheckDigitsWrong = "import.check_digits_wrong";
+
+    /// <summary>The cell is a quantity and not text, so zeros at the beginning may be missing.</summary>
+    public const string ImportNumberCell = "import.number_cell";
+
+    /// <summary>The building pays someone else at this number.</summary>
+    public const string ImportOthersPaymentDetail = "import.others_payment_detail";
+
     // Money accounts and spending (R-0012, R-0027, R-0029)
 
     /// <summary>The building has an active bank account already: replace it (R-0012 AC-2).</summary>

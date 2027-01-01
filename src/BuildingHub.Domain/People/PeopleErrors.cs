@@ -21,6 +21,9 @@ public static class PeopleErrors
     /// <summary>Another service category has the name (R-0027 FR-1).</summary>
     public const string CategoryNameTaken = "people.category_name_taken";
 
+    /// <summary>The bank identifier belongs to another person: move it explicitly (R-0020 FR-4, AC-3).</summary>
+    public const string IdentifierTaken = "people.identifier_taken";
+
     public const string EndBeforeStart = "validation.end_before_start";
     public const string Duplicate = "validation.duplicate";
     public const string NotApplicable = "validation.not_applicable";

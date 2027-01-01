@@ -89,7 +89,7 @@ A building's people and companies (ADR 0021), under `buildings/{route}/people/pa
 | --- | --- | --- |
 | `GET parties`, `GET parties/{id}` | members, by data scope | Records; contact details only for the manager, the auditor and one's own record |
 | `POST parties`, `POST parties/{id}/update` | manager | Real (first and last name) or Legal (legal name); the answer lists other records with the same national code as a warning |
-| `POST parties/{id}/merge` | manager | Merges a duplicate into `intoId`: tenures and link move, and what makes it a service provider; the duplicate is deleted. A company, or a duplicate with payment details, needs a code in `totpCode` (R-0027 FR-7) |
+| `POST parties/{id}/merge` | manager | Merges a duplicate into `intoId`: tenures, bank identifiers and link move, and what makes it a service provider; the duplicate is deleted. A company, or a duplicate with payment details, needs a code in `totpCode` (R-0027 FR-7) |
 | `POST parties/lookup` | manager | Whether a verified person holds one exact mobile, with their name only; daily limit, 429 `tenancy.lookup_limit` |
 | `GET parties/{id}/invitation` | manager, auditor, administrator | The record as an invitation: `NotInvitable`, `Open`, `AwaitingConfirmation` (with the verified names), `Declined`, `Removed` or `Linked`, and the platform bot's link with the route as its start parameter. `Open` does not say whether anyone verified the number (ADR 0021 fault 4) |
 | `POST parties/{id}/invite-again` | manager | Shows the building's invitations again after a decline or removal; 409 `tenancy.not_invitable` |
@@ -117,6 +117,40 @@ The people and companies a building pays for services (R-0027; step 3.2), under 
 | `GET payment-detail-changes` | readers | The changes of the last 30 days for the auditor's notice (FR-7): who, when, whose, from and to with the last four digits, `isDefault`, and `shownUntil` |
 
 Changes of payment details answer the owner's list of details. `number` is the normalised number for the active manager and the auditor, and null for others, who get `last4` (FR-9). With the number come two warnings, neither of which refuses anything: `checkDigitsWrong` (R-0020 FR-3) and `sameAs`, who else in the building has the same number: `Manager`, `PastManager`, `Member` (a record with a tenure, an auditor assignment or an account) or `Provider`. "TOTP" is as in Ledger.
+
+## Bank identifiers
+
+The cards, accounts, IBANs and names by which bank transactions of people and companies are recognised (R-0020; step 5.7), under `buildings/{route}/people`. The building never pays to them, so changing them needs no TOTP code; where it pays are payment details (see Service providers).
+
+| Endpoint | Who | Purpose |
+| --- | --- | --- |
+| `GET parties/{id}/bank-identifiers` | manager, auditor, past manager, administrator | The identifiers of a person the user may see: `source` `Identifier`, then the payment details that recognise them too (`PaymentDetail`, without `id`; changed in their own place) |
+| `POST parties/{id}/bank-identifiers` | manager | Adds `identifier`. 409 `people.identifier_taken` when it is another person's, unless `moveHere`; field error `validation.duplicate` when this person has it, as an identifier or a payment detail |
+| `POST .../bank-identifiers/{id}/update`, `.../move`, `.../delete` | manager | Changes the text (`identifier`), gives it to `toPartyId`, or deletes it |
+| `POST bank-identifiers/lookup` | manager | What `identifier` would be saved as (`kind`, `value`, `checkDigitsWrong`) and its `owners`: the person it is an identifier of, and whom the building pays there, a manager too (`ManagerPaymentDetail`, without `partyId`). Saves nothing |
+| `GET bank-identifiers/template?language=` | manager | An `.xlsx` with the code and name of everyone in the building, to fill in; Persian or English (`fa`, `en`), by default the user's |
+| `POST bank-identifiers/import/check` | manager | Reads the form's `file` (at most 5 MB and 10,000 rows) and answers what it holds: how many rows are fine, have warnings or errors, how many `identifiers` of how many `people` would be saved, and the `findings` by row. Saves nothing, and the file is not kept |
+| `POST bank-identifiers/import` | manager | Checks the same file again and saves all of it; 409 `import.has_errors` and nothing saved while a row has an error |
+
+The server finds out the `kind`: `IR` and 24 digits are an `Iban`, 16 digits a `Card`, 5 to 24 other digits an `Account`, and text with letters a `NameAlias`. Persian and Arabic digits, spaces, dashes and a point at the end do not matter; names are compared whatever their letter forms and spacing. `value` is for the active manager and the auditor; others get null and `last4`, at most the last four characters (FR-9).
+
+The sheet of an import is `PersonBankIdentifiers`, with the person's code, name, or both, and the number or name, in Persian or English columns as in the template. Rows without a number are left out. A file that cannot be read is refused with `import.unreadable`, `import.sheet_missing` or `import.too_many_rows`. Findings of a row:
+
+| Error | Meaning |
+| --- | --- |
+| `import.person_unknown`, `import.person_ambiguous`, `import.person_mismatch`, `validation.required` | Nobody in the building has the code or name; several people have the name (give the code); the code and the name (`otherName`) are of different people; the row names nobody |
+| `import.identifier_conflict` | Row `otherRow` gives the same identifier to `otherName` |
+| `people.identifier_taken` | The building has it for `otherName` already: move it there |
+| `import.digits_lost` | The cell is a quantity of more than 15 digits, whose last ones Excel replaced with zeros: type it as text |
+| `validation.invalid_format`, `validation.too_long` | Not a number or a name |
+
+| Warning | Meaning |
+| --- | --- |
+| `import.name_spelling` | Spelled differently from the record it was taken for |
+| `import.duplicate_row`, `import.already_saved` | Dropped: row `otherRow` says the same, or the person has it already |
+| `import.check_digits_wrong` | The check digits of the card or IBAN are wrong (FR-3) |
+| `import.number_cell` | The cell is a quantity, so zeros at the beginning may be missing |
+| `import.others_payment_detail` | The building pays `otherName` at this number |
 
 ## Platform bot
 

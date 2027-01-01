@@ -751,6 +751,22 @@
   <data name="Error.files.type_not_allowed" xml:space="preserve"><value>Only JPEG, PNG and WebP images and PDF files are accepted. Renaming a file does not change its type.</value></data>
   <data name="Error.files.image_unreadable" xml:space="preserve"><value>The image is damaged or incomplete. Try another copy.</value></data>
   <data name="Error.files.image_too_large" xml:space="preserve"><value>The picture has more than 25 megapixels. Send a smaller one.</value></data>
+  <data name="Error.people.identifier_taken" xml:space="preserve"><value>This number or name belongs to another person. Move it here if it is this person’s.</value></data>
+  <data name="Error.import.unreadable" xml:space="preserve"><value>The file could not be read. Send an Excel file (.xlsx) without a password.</value></data>
+  <data name="Error.import.sheet_missing" xml:space="preserve"><value>The file has no sheet “PersonBankIdentifiers” with the columns for the person and the number. Use the prepared file.</value></data>
+  <data name="Error.import.too_many_rows" xml:space="preserve"><value>The file has more than 10,000 rows. Split it into several files.</value></data>
+  <data name="Error.import.has_errors" xml:space="preserve"><value>Some rows still have errors, so nothing was saved. Check the file again.</value></data>
+  <data name="Field.import.person_unknown" xml:space="preserve"><value>Nobody in the building has this name or code.</value></data>
+  <data name="Field.import.person_ambiguous" xml:space="preserve"><value>Several people in the building have this name. Write the person’s code too.</value></data>
+  <data name="Field.import.person_mismatch" xml:space="preserve"><value>The code and the name belong to different people.</value></data>
+  <data name="Field.import.identifier_conflict" xml:space="preserve"><value>Another row gives the same number to someone else.</value></data>
+  <data name="Field.import.digits_lost" xml:space="preserve"><value>Excel has changed the last digits of this number. Format the cell as text and type the number again.</value></data>
+  <data name="Field.import.name_spelling" xml:space="preserve"><value>Spelled differently; taken for the person in the building.</value></data>
+  <data name="Field.import.duplicate_row" xml:space="preserve"><value>Repeats an earlier row; left out.</value></data>
+  <data name="Field.import.already_saved" xml:space="preserve"><value>This person has it already; left out.</value></data>
+  <data name="Field.import.check_digits_wrong" xml:space="preserve"><value>The check digits are wrong.</value></data>
+  <data name="Field.import.number_cell" xml:space="preserve"><value>The cell is not text, so zeros at the beginning may be missing.</value></data>
+  <data name="Field.import.others_payment_detail" xml:space="preserve"><value>The building pays someone else at this number.</value></data>
   <data name="Error.files.too_many_unused" xml:space="preserve"><value>You have uploaded many files without sending them. Send them, or try again tomorrow.</value></data>
   <data name="Field.files.type_not_allowed" xml:space="preserve"><value>This kind of file is not accepted here.</value></data>
   <data name="Field.files.too_many" xml:space="preserve"><value>Too many files.</value></data>

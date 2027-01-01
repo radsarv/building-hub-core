@@ -46,7 +46,7 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `Identity.MobileLookupDay` (central) | UserId, Day (platform date), Count: mobile lookups per manager per day (R-0023 AC-5) |
 | `People.Tenure` | ApartmentId, Kind (Ownership, Residency), FromDate, ToDate (inclusive), ContactPartyId (residency only), SettledAt (added with balances in M4) |
 | `People.CoOwner` | TenureId, PartyId (unique together), SharePercent (`numeric(5,2)`, shares of a tenure total 100) |
-| `People.PartyBankIdentifier` | PartyId, Kind (Card, Account, Iban, NameAlias), Value (normalised; unique) |
+| `People.PartyBankIdentifier` (step 5.7) | PartyId, Kind (Iban, Card, Account, NameAlias), Value (the normalised number, or the name as the bank writes it), SearchKey (what transactions are compared with: the number, or the name without letter-form and spacing differences; unique per building, `IX_PartyBankIdentifier_SearchKey`) |
 | `People.Headcount` | ApartmentId, FromDate, ToDate, Count |
 | `People.VacancyPeriod` | ApartmentId, FromDate, ToDate, Note |
 | `Access.UserAccount` (Identity) | besides Identity's columns: DisplayName, LastFailedLoginAt, CreatedAt, PreferredLanguage, PreferredCurrencyUnit, PreferredDigits, PreferredCalendar (null follows the building), MaxBuildings (null follows the platform), MergedIntoId (the account a merge kept; this one is locked, without password or TOTP), PasswordSetThroughBot (set by a reset link of the bot, cleared by the next sign-in with the app) |
