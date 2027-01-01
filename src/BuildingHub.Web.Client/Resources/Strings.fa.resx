@@ -767,6 +767,14 @@
   <data name="Field.import.check_digits_wrong" xml:space="preserve"><value>رقم‌های کنترلی درست نیست.</value></data>
   <data name="Field.import.number_cell" xml:space="preserve"><value>خانه متنی نیست؛ شاید صفرهای آغاز شماره افتاده باشد.</value></data>
   <data name="Field.import.others_payment_detail" xml:space="preserve"><value>ساختمان با این شماره به شخص دیگری پول می‌دهد.</value></data>
+  <data name="Error.bank_import.bank_not_supported" xml:space="preserve"><value>پیامک و صورت‌حساب این بانک را هنوز نمی‌توان خواند. ردیف‌ها را دستی ثبت کنید.</value></data>
+  <data name="Error.bank_import.message_unreadable" xml:space="preserve"><value>این متن خوانده نشد. مبلغ و تاریخ را خودتان بنویسید.</value></data>
+  <data name="Error.bank_import.statement_unreadable" xml:space="preserve"><value>پرونده خوانده نشد. صورت‌حساب را به صورت CSV یا اکسل (.xlsx)، همان‌گونه که بانک می‌دهد، بفرستید.</value></data>
+  <data name="Error.bank_import.already_there" xml:space="preserve"><value>این ردیف از پیش هست.</value></data>
+  <data name="Error.bank_import.not_manual" xml:space="preserve"><value>فقط ردیف‌هایی که دستی ثبت شده‌اند پاک می‌شوند.</value></data>
+  <data name="Error.bank_import.not_last_import" xml:space="preserve"><value>پس از این ورود، صورت‌حساب دیگری وارد شده است. نخست آن را پس بگیرید.</value></data>
+  <data name="Field.bank_import.column_missing" xml:space="preserve"><value>این ستون در پرونده نیست.</value></data>
+  <data name="Field.bank_import.row_unreadable" xml:space="preserve"><value>روز، ساعت، مبلغ یا موجودی این سطر خوانده نشد؛ کنار گذاشته شد.</value></data>
   <data name="Error.files.too_many_unused" xml:space="preserve"><value>پرونده‌های زیادی بارگذاری کرده‌اید که هنوز فرستاده نشده‌اند. آن‌ها را بفرستید یا فردا دوباره امتحان کنید.</value></data>
   <data name="Field.files.type_not_allowed" xml:space="preserve"><value>این نوع پرونده این‌جا پذیرفته نمی‌شود.</value></data>
   <data name="Field.files.too_many" xml:space="preserve"><value>شمار پرونده‌ها زیاد است.</value></data>

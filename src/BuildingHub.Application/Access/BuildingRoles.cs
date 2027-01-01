@@ -15,6 +15,9 @@ public static class BuildingRoles
     /// <summary>The ledger and the managers' accounts; a past manager sees what is of their terms.</summary>
     public static IReadOnlyList<Role> LedgerRead { get; } = [Role.Manager, Role.Auditor, Role.PastManager, Role.Administrator];
 
+    /// <summary>The bank data. Not the administrator: the account holder's own money is in it (R-0029).</summary>
+    public static IReadOnlyList<Role> BankRead { get; } = [Role.Manager, Role.Auditor];
+
     /// <summary>What owners and residents see and send of their own tenures.</summary>
     public static IReadOnlyList<Role> OwnTenures { get; } = [Role.Owner, Role.Resident];
 }

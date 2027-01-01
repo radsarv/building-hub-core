@@ -2,6 +2,7 @@ using BuildingHub.Application.Audit;
 using BuildingHub.Application.Common;
 using BuildingHub.Contracts.Errors;
 using BuildingHub.Contracts.People;
+using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.People;
 using Microsoft.EntityFrameworkCore;
@@ -14,7 +15,7 @@ namespace BuildingHub.Application.People;
 /// FR-4, FR-9). The endpoints allow changes to the active manager only. They need no second factor, because the building
 /// never pays to these numbers. Every change is audited with the identifier masked.
 /// </summary>
-public sealed class BankIdentifiers(IAppDb db, AuditLog audit, Parties parties, PaymentDetails payments, BankIdentifierOwners owners)
+public sealed class BankIdentifiers(IAppDb db, AuditLog audit, Parties parties, PaymentDetails payments, BankIdentifierOwners owners, IRequestContext request)
 {
     public const string SearchKeyIndex = "IX_PartyBankIdentifier_SearchKey";
 
@@ -227,6 +228,7 @@ public sealed class BankIdentifiers(IAppDb db, AuditLog audit, Parties parties, 
         var identifiers = await db.PartyBankIdentifiers.AsNoTracking().Where(i => i.PartyId == partyId).OrderBy(i => i.Id).ToListAsync(cancellationToken);
         var known = identifiers.Select(i => i.SearchKey).ToHashSet(StringComparer.Ordinal);
         var details = await db.PaymentDetails.AsNoTracking().Where(d => d.PartyId == partyId).OrderBy(d => d.Id).ToListAsync(cancellationToken);
+        var last = await LastTransactionsAsync([.. known.Union(details.Select(d => d.Value))], cancellationToken);
         return
         [
             .. identifiers.Select(i => new BankIdentifierItem(
@@ -235,16 +237,29 @@ public sealed class BankIdentifiers(IAppDb db, AuditLog audit, Parties parties, 
                 (BankIdentifierKind)i.Kind,
                 whole ? i.Value : null,
                 i.Last4,
-                whole && !new CheckedBankIdentifier(i.Kind, i.Value, i.SearchKey).HasValidCheckDigits)),
+                whole && !new CheckedBankIdentifier(i.Kind, i.Value, i.SearchKey).HasValidCheckDigits,
+                last.TryGetValue(i.SearchKey, out var on) ? on : null)),
             .. details.Where(d => !known.Contains(d.Value)).Select(d => new BankIdentifierItem(
                 null,
                 BankIdentifierSource.PaymentDetail,
                 Enum.Parse<BankIdentifierKind>(d.Kind.ToString()),
                 whole ? d.Value : null,
                 d.Last4,
-                whole && !BankNumbers.HasValidCheckDigits(d.Kind, d.Value))),
+                whole && !BankNumbers.HasValidCheckDigits(d.Kind, d.Value),
+                last.TryGetValue(d.Value, out var on) ? on : null)),
         ];
     }
+
+    /// <summary>The day of the last bank transaction of each number or name. Only the active manager gets it: transactions that are
+    /// not reviewed are shown to nobody else (R-0029 FR-9).</summary>
+    private async Task<Dictionary<string, DateOnly>> LastTransactionsAsync(List<string> keys, CancellationToken cancellationToken) =>
+        request.Roles.Contains(Role.Manager)
+            ? await db.BankTransactions.AsNoTracking()
+                .Where(t => t.CounterpartyKey != null && keys.Contains(t.CounterpartyKey))
+                .GroupBy(t => t.CounterpartyKey!)
+                .Select(g => new { g.Key, On = g.Max(t => t.Date) })
+                .ToDictionaryAsync(g => g.Key, g => g.On, StringComparer.Ordinal, cancellationToken)
+            : [];
 
     private void Record(string action, PartyBankIdentifier identifier, object changes) =>
         audit.Record("bank_identifiers." + action, nameof(PartyBankIdentifier), identifier.Id, changes);

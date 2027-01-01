@@ -193,6 +193,12 @@ public interface IAppDb
     /// <summary>The payment details expenses and reimbursements were paid to, as they were (R-0027 FR-5).</summary>
     DbSet<Domain.Treasury.PaidTo> PaidTo { get; }
 
+    /// <summary>Deposits and withdrawals of the bank account as the bank tells them (R-0013); building-owned, like the next
+    /// one.</summary>
+    DbSet<Domain.BankImport.BankTransaction> BankTransactions { get; }
+
+    DbSet<Domain.BankImport.BankStatementImport> BankStatementImports { get; }
+
     /// <summary>What owners and residents paid (R-0011); building-owned, like the next one.</summary>
     DbSet<Domain.Payments.Payment> Payments { get; }
 

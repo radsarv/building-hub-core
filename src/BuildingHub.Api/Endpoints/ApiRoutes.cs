@@ -35,6 +35,7 @@ internal static class ApiRoutes
         building.MapCostCategoryEndpoints();
         building.MapChargeEndpoints();
         building.MapTreasuryEndpoints();
+        building.MapBankImportEndpoints();
         building.MapPaymentEndpoints();
         building.MapReportEndpoints();
         building.MapBuildingFileEndpoints();

@@ -8,6 +8,8 @@
     <PackageReference Include="AWSSDK.S3" />
     <!-- Excel files (R-0020 FR-7); approved in ADR 0016. -->
     <PackageReference Include="ClosedXML" />
+    <!-- CSV files (R-0013 FR-3); approved in ADR 0016. -->
+    <PackageReference Include="CsvHelper" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />

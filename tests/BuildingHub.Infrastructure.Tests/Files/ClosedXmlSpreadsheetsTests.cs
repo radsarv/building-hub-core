@@ -81,6 +81,25 @@ public sealed class ClosedXmlSpreadsheetsTests
         Assert.Equal(ImportErrors.TooManyRows, Code(_spreadsheets.Read(file, Sheet, 1)));
     }
 
+    [Fact]
+    public void Csv_is_read_as_text()
+    {
+        var rows = _spreadsheets.ReadCsv(Encoding.UTF8.GetBytes("\uFEFFکد,نام\r\n\r\n\"1,000\",\"a \"\"b\"\"\nc\"\r\n,\r\n007\r\n"), 3).Value;
+        Assert.Equal(["کد", "نام"], rows[0].Cells.Select(c => c.Text));
+        Assert.Equal(("1,000", "a \"b\"\nc", "007", ""), (rows[1][0].Text, rows[1][1].Text, rows[2][0].Text, rows[2][1].Text));
+        Assert.Equal([1, 3, 5], rows.Select(r => r.Number));
+        Assert.Equal("کد", Assert.Single(_spreadsheets.ReadCsv([.. Encoding.Unicode.GetPreamble(), .. Encoding.Unicode.GetBytes("کد")], 1).Value)[0].Text);
+        Assert.Empty(_spreadsheets.ReadCsv([], 1).Value);
+    }
+
+    [Fact]
+    public void What_is_no_csv_is_refused()
+    {
+        Assert.Equal(ImportErrors.Unreadable, Code(_spreadsheets.ReadCsv([0xC3, 0x28, 0xA0, 0xA1], 10)));
+        Assert.Equal(ImportErrors.Unreadable, Code(_spreadsheets.ReadCsv(Encoding.UTF8.GetBytes("a,b\"c\"\n"), 10)));
+        Assert.Equal(ImportErrors.TooManyRows, Code(_spreadsheets.ReadCsv(Encoding.UTF8.GetBytes("a\nb\nc"), 2)));
+    }
+
     private static string Code<T>(Result<T> result) => Assert.Single(result.Errors).Code;
 
     private static byte[] Workbook(Action<IXLWorksheet> fill)

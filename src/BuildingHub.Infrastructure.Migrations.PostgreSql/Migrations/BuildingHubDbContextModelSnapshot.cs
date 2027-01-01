@@ -426,6 +426,171 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BuildingHub.Domain.BankImport.BankStatementImport", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Added")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Completed")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateOnly>("FirstDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("LastDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("MoneyAccountId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("AK_BankStatementImport_TenantId_Id");
+
+                    b.HasIndex("TenantId", "MoneyAccountId");
+
+                    b.ToTable("BankStatementImport", "BankImport", t =>
+                        {
+                            t.HasCheckConstraint("CK_BankStatementImport_Dates", "\"LastDate\" >= \"FirstDate\"");
+                        });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.BankImport.BankTransaction", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AmountRials")
+                        .HasColumnType("bigint")
+                        .HasColumnName("Amount");
+
+                    b.Property<long>("Balance")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Counterparty")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("CounterpartyKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<string>("DepositId")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Direction")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("MoneyAccountId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("Second")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SerialNumber")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<long?>("StatementImportId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<TimeOnly>("Time")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("AK_BankTransaction_TenantId_Id");
+
+                    b.HasIndex("TenantId", "StatementImportId");
+
+                    b.HasIndex("TenantId", "CounterpartyKey", "Date");
+
+                    b.HasIndex("TenantId", "MoneyAccountId", "Date", "Time", "Direction", "AmountRials", "Balance")
+                        .IsUnique()
+                        .HasDatabaseName("IX_BankTransaction_Same");
+
+                    b.ToTable("BankTransaction", "BankImport", t =>
+                        {
+                            t.HasCheckConstraint("CK_BankTransaction_Amount", "\"Amount\" > 0");
+
+                            t.HasCheckConstraint("CK_BankTransaction_Direction", "\"Direction\" IN ('Deposit', 'Withdrawal')");
+
+                            t.HasCheckConstraint("CK_BankTransaction_Import", "\"Source\" <> 'Statement' OR \"StatementImportId\" IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_BankTransaction_Second", "\"Second\" IS NULL OR (\"Second\" >= 0 AND \"Second\" <= 59)");
+
+                            t.HasCheckConstraint("CK_BankTransaction_Source", "\"Source\" IN ('Message', 'Statement', 'Manual')");
+                        });
+                });
+
             modelBuilder.Entity("BuildingHub.Domain.Billing.BillingSettings", b =>
                 {
                     b.Property<long>("Id")
@@ -6607,6 +6772,44 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.HasOne("BuildingHub.Domain.People.BuildingParty", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "PartyId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.BankImport.BankStatementImport", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Treasury.MoneyAccount", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MoneyAccountId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.BankImport.BankTransaction", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Treasury.MoneyAccount", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MoneyAccountId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.BankImport.BankStatementImport", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "StatementImportId")
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict);
                 });

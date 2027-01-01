@@ -18,6 +18,7 @@ Only GET and POST (API-02). GET reads; POST commands, named by action:
 | --- | --- |
 | `GET payments/claims?status=submitted&sort=createdAt&dir=desc&page=1&pageSize=50` | List claims |
 | `POST payments/claims` | Submit a claim |
+| `POST payments/claims/read-receipt`, `POST payments/own/claims/read-receipt` | manager; owner, resident | Reads the pasted `text` of a bank message to fill in a claim (R-0010 FR-9): `paidOn`, `amount`, `direction` and `reference` (null for banks that send none). Saves nothing. The amount of a `Withdrawal` may include the bank's fee, so the payer checks it. 400 `bank_import.message_unreadable` when no template can read it |
 | `POST payments/claims/{id}/approve` | Approve (body: approvedAmount, reason, allocations) |
 | `POST payments/claims/{id}/reject` | Reject (body: reason) |
 | `POST charges/batches/{id}/preview` | Calculate shares (no posting) |
@@ -151,6 +152,28 @@ The sheet of an import is `PersonBankIdentifiers`, with the person's code, name,
 | `import.check_digits_wrong` | The check digits of the card or IBAN are wrong (FR-3) |
 | `import.number_cell` | The cell is a quantity, so zeros at the beginning may be missing |
 | `import.others_payment_detail` | The building pays `otherName` at this number |
+
+For the active manager an identifier also has `lastTransactionOn`, the day of the last bank transaction with it (step 5.8).
+
+## Bank transactions
+
+What the bank tells about the building's account (R-0013; step 5.8), under `buildings/{route}/bankimport`. Nothing here is posted to the ledger. The same content sent twice adds nothing, so these endpoints take no `Idempotency-Key`. Days and times are those the bank writes, in Tehran.
+
+| Endpoint | Who | Purpose |
+| --- | --- | --- |
+| `GET bankimport` | manager, auditor | The `account` in use (`canRead` is false when its bank has no template), up to when there are statements and messages, the number of transactions to review with their deposits and withdrawals, and the `gaps`. `lastImport` is for the manager. Not for the administrator, because the account holder's own money is in it |
+| `GET bankimport/transactions` | manager | All transactions, the latest first; paged |
+| `POST bankimport/transactions` | manager | Adds one typed by hand, for every bank. When its balance does not fit the ones beside it, the answer has the `gaps`, `transaction` is null and nothing is added, unless `acceptGaps` |
+| `POST bankimport/transactions/{id}/delete` | manager | Deletes one typed by hand; 409 `bank_import.not_manual` for what the bank told |
+| `POST bankimport/messages/check`, `POST bankimport/messages` | manager | Reads the messages in `text` (up to 20,000 characters). The first saves nothing; the second reads the same text again and adds the new ones. Each message has a `result`: `New`, `AlreadyThere` (with its `source`), `OtherAccount` (with `accountLast4`), `BeforeAccount` or `Unreadable` (with the beginning of the text) |
+| `POST bankimport/statements/check`, `POST bankimport/statements` | manager | The same for a statement in the form's `file`: CSV (UTF-8) or `.xlsx`, at most 5 MB and 10,000 rows. The file is not kept |
+| `POST bankimport/statements/{id}/take-back` | manager | Deletes the transactions of the last import, and what it added to those of messages; 409 `bank_import.not_last_import` when another came after it |
+
+Two transactions are the same when account, direction, amount, balance after and minute are the same, whatever they were read from (R-0013 FR-4). A statement adds the other party, description and serial number to one that came from a message (`completed`); it never replaces what the manager typed. A statement names no account: `mayBeOtherAccount` warns when its first transaction does not follow from what is there and nothing in it is there already. Rows before the first day of the account are counted in `beforeAccount` and left out.
+
+A gap has the transactions beside it (`earlier` is null before the first one), the `expectedBalance`, the `foundBalance` and the difference (`change`). In the answer about a file, `row` is the later one's row, counted from 1 without the header, as in `findings`. Findings are `bank_import.row_unreadable` and `validation.out_of_range` (a day after today), which leave the row out, and the warning `import.digits_lost`: Excel changed the other party's number, so the transaction has none.
+
+Refused are a building without a bank account (409 `treasury.bank_account_required`), a bank without a template (409 `bank_import.bank_not_supported`), a file that is neither kind (`bank_import.statement_unreadable`), and one without a needed column (field error `bank_import.column_missing` for `balance`, `credit`, `debit`, `date` or `time`).
 
 ## Platform bot
 

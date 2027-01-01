@@ -35,6 +35,9 @@
   <ItemGroup Label="Import">
     <!-- Excel files (R-0020 FR-7); approved in ADR 0016. -->
     <PackageVersion Include="ClosedXML" Version="0.105.1" />
+    <!-- CSV files (R-0013 FR-3); approved in ADR 0016, used under Apache-2.0. 34 is a new reader with
+         another API; 33 is the last of the one that is long in use. -->
+    <PackageVersion Include="CsvHelper" Version="33.1.0" />
     <!-- Comes with ClosedXML. Pinned to the last version under Apache-2.0: from 2.0 on it has the Six Labors licence. -->
     <PackageVersion Include="SixLabors.Fonts" Version="1.0.0" />
   </ItemGroup>

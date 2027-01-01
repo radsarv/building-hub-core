@@ -65,6 +65,10 @@ public sealed class BuildingHubDbContext(
 
     public DbSet<PartyBankIdentifier> PartyBankIdentifiers => Set<PartyBankIdentifier>();
 
+    public DbSet<Domain.BankImport.BankTransaction> BankTransactions => Set<Domain.BankImport.BankTransaction>();
+
+    public DbSet<Domain.BankImport.BankStatementImport> BankStatementImports => Set<Domain.BankImport.BankStatementImport>();
+
     public DbSet<VerifiedPerson> VerifiedPersons => Set<VerifiedPerson>();
 
     public DbSet<PersonMerge> PersonMerges => Set<PersonMerge>();

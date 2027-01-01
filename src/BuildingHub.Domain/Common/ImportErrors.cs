@@ -1,7 +1,7 @@
 namespace BuildingHub.Domain.Common;
 
 /// <summary>What can be wrong with an imported Excel file and its rows (R-0020 FR-7, FR-8). The first four refuse the
-/// file; the others are of one row.</summary>
+/// file; the others are of one row. What only bank statements can have is in <see cref="BankImport.BankImportErrors"/>.</summary>
 public static class ImportErrors
 {
     /// <summary>Not an <c>.xlsx</c> workbook, a damaged one, or one with a password.</summary>
